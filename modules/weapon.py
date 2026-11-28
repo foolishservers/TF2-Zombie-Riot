@@ -3,8 +3,7 @@ import util
 import vdf
 import os
 import json
-import f3d
-from modules.gamedata import items_game, modelmapping, strings_english
+from modules.gamedata import items_game, modelmapping, get_tf_token
 from collections import defaultdict
 from typing import Any
 type WeaponAttributes = dict[str,list[str]]
@@ -13,65 +12,87 @@ type SubweaponList = dict[str,str | list[Weapon | WeaponPap]]
 
 # THUMBNAIL ========================================================================
 # Patch pyassimp to prevent null pointer error
-# NOTE workflow uses 'venv' instead of '.venv'
-if os.path.isdir("venv/lib/python3.14/site-packages/pyassimp/"): # source/wiki update
-    util.write("venv/lib/python3.14/site-packages/pyassimp/core.py", util.read("venv/lib/python3.14/site-packages/pyassimp/core.py").replace("""else:
+# NOTE workflow uses 'venv' instead of '.venv'; Windows uses 'Lib/site-packages'
+for _pyassimp_dir in (
+    "venv/lib/python3.14/site-packages/pyassimp",
+    ".venv/lib/python3.14/site-packages/pyassimp",
+    "venv/Lib/site-packages/pyassimp",
+    ".venv/Lib/site-packages/pyassimp",
+):
+    if os.path.isdir(_pyassimp_dir):
+        _core_py = f"{_pyassimp_dir}/core.py"
+        util.write(_core_py, util.read(_core_py).replace("""else:
                         setattr(target, name, [obj[i] for i in range(length)])""","""elif obj:
                         setattr(target, name, [obj[i] for i in range(length)])"""))
-if os.path.isdir(".venv/lib/python3.14/site-packages/pyassimp/"): # local
-    util.write(".venv/lib/python3.14/site-packages/pyassimp/core.py", util.read(".venv/lib/python3.14/site-packages/pyassimp/core.py").replace("""else:
-                        setattr(target, name, [obj[i] for i in range(length)])""","""elif obj:
-                        setattr(target, name, [obj[i] for i in range(length)])"""))
-import pyassimp # noqa: E402
-from pyassimp.errors import AssimpError
 
-# https://github.com/f3d-app/f3d/blob/master/examples/libf3d/python/offscreen-thumbnail/offscreen_thumbnail.py
-f3d.Engine.autoload_plugins()
-eng = f3d.Engine.create(True)
-eng.window.size = 128,128
-opt = eng.options
+try:
+    import pyassimp # noqa: E402
+    from pyassimp.errors import AssimpError
+except (KeyboardInterrupt, SystemExit):
+    raise
+except BaseException as _assimp_err:
+    pyassimp = None # type: ignore[assignment]
+    AssimpError = BaseException # type: ignore[assignment,misc]
+    util.log(f"[Weapon] pyassimp unavailable ({_assimp_err}); pre-generated icons will still be used.", "WARNING")
 
-# No UI overlays in thumbnails
-opt["ui.axis"] = False
-opt["ui.fps"] = False
-opt["ui.filename"] = False
-opt["ui.metadata"] = False
-opt["ui.console"] = False
-opt["ui.cheatsheet"] = False
-opt["render.grid.enable"] = False
+try:
+    import f3d
+    # https://github.com/f3d-app/f3d/blob/master/examples/libf3d/python/offscreen-thumbnail/offscreen_thumbnail.py
+    f3d.Engine.autoload_plugins()
+    eng = f3d.Engine.create(True)
+    eng.window.size = 128,128
+    opt = eng.options
 
-# Slightly stronger lighting so assets read well at small sizes
-opt["render.light.intensity"] = 1.2
-opt["model.color.rgb"] = (.7,.7,.7)
+    # No UI overlays in thumbnails
+    opt["ui.axis"] = False
+    opt["ui.fps"] = False
+    opt["ui.filename"] = False
+    opt["ui.metadata"] = False
+    opt["ui.console"] = False
+    opt["ui.cheatsheet"] = False
+    opt["render.grid.enable"] = False
 
-# Post-processing: AA + AO for better thumbnails
-opt["render.effect.antialiasing.enable"] = True
-opt["render.effect.antialiasing.mode"] = "ssaa"
-opt["render.effect.ambient_occlusion"] = True
+    # Slightly stronger lighting so assets read well at small sizes
+    opt["render.light.intensity"] = 1.2
+    opt["model.color.rgb"] = (.7,.7,.7)
+
+    # Post-processing: AA + AO for better thumbnails
+    opt["render.effect.antialiasing.enable"] = True
+    opt["render.effect.antialiasing.mode"] = "ssaa"
+    opt["render.effect.ambient_occlusion"] = True
+except Exception as _f3d_err:
+    eng = None # type: ignore[assignment]
+    util.log(f"[Weapon] f3d unavailable ({_f3d_err}); pre-generated icons will still be used.", "WARNING")
 
 BODYGROUP_MAPPINGS={} # file cache to prevent multiple reads
 def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename:str, prefix:str="", bodygroup_prefix:str="")->str:
     util.debug(f"[weaponicon] {weapon_name}, {pure_filename}, {prefix if prefix else "noprefix"}","weaponicon","OKBLUE")
 
-    # Get SMD file
+    # Get bodygroup & check pre-generated icons first
     mdl_bodygroup = "1" if (key_bodygroup:=f"{bodygroup_prefix}weapon_bodygroup") not in weapon_data else weapon_data[key_bodygroup]
+    rel_icon_path = f"{prefix}icons/{pure_filename}_{mdl_bodygroup}.png"
+    if os.path.isfile(f"gh-pages/{rel_icon_path}"): # Pre-generated icons
+        util.debug(f"[weaponicon]     {rel_icon_path} is cached!","weaponicon","OKCYAN")
+        return f"{util.asset_prefix()}{rel_icon_path}"
 
-    if (bodygroupmap_path:=f"{prefix}decompiled/{pure_filename}.json") not in BODYGROUP_MAPPINGS:
+    if pyassimp is None or eng is None:
+        return ""
+
+    # Get SMD file
+    bodygroupmap_path = f"{prefix}decompiled/{pure_filename}.json"
+    if not os.path.isfile(bodygroupmap_path):
+        return ""
+    if bodygroupmap_path not in BODYGROUP_MAPPINGS:
         BODYGROUP_MAPPINGS[bodygroupmap_path] = json.loads(util.read(bodygroupmap_path))
     smd_path = f"{prefix}decompiled/{BODYGROUP_MAPPINGS[bodygroupmap_path][mdl_bodygroup]}"
 
     # NOTE pyassimp crashes if a triangle has more than 1 material!
-    if smd_path == "decompiled/w_crossbow_reference.smd":
+    if smd_path == "decompiled/w_crossbow_reference.smd" and os.path.isfile(smd_path):
         util.write(smd_path, util.read(smd_path).replace(" dirtmap",""))
 
     util.debug(f"[weaponicon] {"✓" if os.path.isfile(smd_path) else "✗"} {smd_path} : {mdl_bodygroup}","weaponicon","OKBLUE")
 
-    if os.path.isfile(f"gh-pages/{prefix}icons/{pure_filename}_{mdl_bodygroup}.png"): # Pre-generated icons
-        util.debug(f"[weaponicon]     {prefix}icons/{pure_filename}_{mdl_bodygroup}.png is cached!","weaponicon","OKCYAN")
-        return f"{prefix}icons/{pure_filename}_{mdl_bodygroup}.png"
-
     # Convert SMD => OBJ
-    #  # <class 'contextlib._GeneratorContextManager'> must have storage info
     try:
         with pyassimp.load(smd_path) as assimp_scene:
             pyassimp.export(assimp_scene, f"{prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj", "obj")
@@ -80,12 +101,13 @@ def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename
         return ""
 
     # Generate thumbnail using F3D
+    os.makedirs(f"./gh-pages/{prefix}icons", exist_ok=True)
     util.log(f"Generating thumbnail of {prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj")
     eng.scene.clear()
     eng.scene.add(f"{prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj")
     eng.interactor.trigger_command("set_camera isometric")
-    eng.window.render_to_image(no_background=True).save(f"./gh-pages/{prefix}icons/{pure_filename}_{mdl_bodygroup}.png")
-    return f"{prefix}icons/{pure_filename}_{mdl_bodygroup}.png"
+    eng.window.render_to_image(no_background=True).save(f"./gh-pages/{rel_icon_path}")
+    return f"{util.asset_prefix()}{rel_icon_path}"
 
 # Will not be implenenting custom attributes since attributes are already inaccurate. Won't bother adding more info to such a thing.
 def shared_parse_weapon_attrs(weapon_data: WeaponData, pap_key:str="") -> WeaponAttributes:
@@ -113,14 +135,8 @@ def shared_parse_weapon_attrs(weapon_data: WeaponData, pap_key:str="") -> Weapon
                     val_str=val_str.strip()
 
                     if val_str != "0":
-                        if desc_str in strings_english:
-                            desc_pre = strings_english[desc_str]
-                            # tf2 itself shows +- sometimes, so this is disabled for consistency
-                            """
-                            if val_str.startswith("-"):
-                                if desc_pre.startswith("+") or desc_pre.startswith("-"):
-                                    desc_pre=desc_pre[1:] # Prevent attributes showing up as "+-200% [attribute desc]"
-                            """
+                        desc_pre = get_tf_token(desc_str)
+                        if desc_pre is not None:
                             desc = desc_pre.replace("%s1", val_str)
                         else:
                             desc = f"{val_str} {desc_str}"
@@ -141,7 +157,8 @@ def shared_parse_weapon_icon(weapon_data: WeaponData, weapon_name:str, pap_key:s
             elif os.path.isfile(f"tf_decompiled/{pure_filename}.json"): # only generate icon if decompiled data exists
                 icon = generate_weapon_icon(weapon_data,weapon_name,pure_filename, prefix="tf_",bodygroup_prefix=pap_key)
             else:
-                util.log(f"[Weapon] Skipping thumbnail generation: bodygroup mappings missing for {pure_filename}","WARNING")
+                if util.CURRENT_LANG == "en":
+                    util.log(f"[Weapon] Skipping thumbnail generation: bodygroup mappings missing for {pure_filename}","WARNING")
     elif f"{pap_key}classname" in weapon_data:
         path = modelmapping[weapon_data[f"{pap_key}classname"]]
         pure_filename = path.split("/")[-1].split(".")[0]
@@ -150,7 +167,7 @@ def shared_parse_weapon_icon(weapon_data: WeaponData, weapon_name:str, pap_key:s
 
 # CONFIG ========================================================================
 CFG_WEAPONS: dict[str,Any] = vdf.loads(util.read("./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/weapons.cfg"))["Weapons"]
-COMPLETE_ITEM_MAP: dict[str,dict[str,str]] = json.loads(util.read("gh-pages/data/complete_item_map.json"))
+COMPLETE_ITEM_MAP: dict[str,dict[str,str]] = {}
 # Item blacklist for hidden items that aren't indicated as hidden
 ITEM_BLACKLIST = util.load_yaml("./config/item_blacklist.yml")
 FACTION_MAPPINGS = {
@@ -190,11 +207,26 @@ ARCHETYPE_MAPPINGS = defaultdict(int, {
     "21": "Fallen Warrior"  # 21 Special
 })
 
+def _translate_category(cat: str) -> str:
+    tr = util.get_key(cat, silent=True)
+    if tr != cat:
+        return tr
+    ui_key = f"CAT_{cat}"
+    if ui_key in util.UI_PHRASES:
+        return util.ui(ui_key)
+    return cat
+
+def _translate_label(raw: str) -> str:
+    if not raw:
+        return ""
+    return util.get_key(raw, silent=True)
+
 # MAIN ========================================================================
 g_tags:list[str] = []
 class Weapon:
     def __init__(self, weapon_name: str, weapon_data: WeaponData):
-        self.NAME:str=weapon_name
+        self.RAW_NAME:str = weapon_name
+        self.NAME:str = util.get_key(weapon_name, silent=True)
         self._WEAPON_DATA:WeaponData=weapon_data
         self.WEAPON_ID:str = util.id_from_str(weapon_name, 3) # override hexdigest because Ancestor Launcher and The Ritualist had same ids
         self.IS_HIDDEN:bool = weapon_data["hidden"]=="1" if "hidden" in weapon_data else False
@@ -202,17 +234,18 @@ class Weapon:
         self.taglist:list[str] = [] if "tags" not in weapon_data else weapon_data["tags"].split(",") if "," in weapon_data["tags"] else weapon_data["tags"].split(";")
         self.tags:str = " ".join(f"{tag}" for tag in self.taglist if len(tag)>2)
 
-        self.author:str = f"By {weapon_data["author"]}" if "author" in weapon_data else ""
+        self.author:str = util.ui("BY_AUTHOR", author=weapon_data["author"]) if "author" in weapon_data else ""
 
-        self.cost:str = "Free" if weapon_data["cost"]=="0" else f"${weapon_data["cost"]}"
+        self.cost:str = util.ui("FREE") if weapon_data["cost"]=="0" else f"${weapon_data["cost"]}"
 
         self.description:str = util.get_key(weapon_data["desc"]).replace("\\n","\n").replace("\n-","\n - ") if "desc" in weapon_data else ""
 
         self.lvl:str = weapon_data["level"] if "level" in weapon_data else ""
 
-        self.faction:str = FACTION_MAPPINGS[weapon_data["weapon_faction"]] if "weapon_faction" in weapon_data else ""
+        self.faction:str = _translate_label(FACTION_MAPPINGS[weapon_data["weapon_faction"]]) if "weapon_faction" in weapon_data else ""
 
-        self.archetype:str = ARCHETYPE_MAPPINGS[weapon_data["weapon_archetype"]] if "weapon_archetype" in weapon_data else ""
+        raw_arch = ARCHETYPE_MAPPINGS[weapon_data["weapon_archetype"]] if "weapon_archetype" in weapon_data else ""
+        self.archetype:str = _translate_label(str(raw_arch)) if raw_arch else ""
 
         self.attributes: WeaponAttributes = shared_parse_weapon_attrs(weapon_data)
 
@@ -227,14 +260,14 @@ class Weapon:
         pap_#_papskip Skips a number of paps to choose ("1" skip on "PaP 1" allows you to choose "PaP 3" instead)
         """
         self.subweapons: SubweaponList = {
-            "name": "Weapon Enhancements",
+            "name": util.ui("WEAPON_ENHANCEMENTS"),
             "items": []
         }
         pap_idx = 0
         def item_block(parent_pap: WeaponPap | WeaponPap_Dummy, idx:int, output: SubweaponList) -> dict[str,Any]:
             for _ in range(int(parent_pap.pappaths)):
                 idx += 1
-                pd = WeaponPap(self.NAME,self._WEAPON_DATA,idx)
+                pd = WeaponPap(self.RAW_NAME,self._WEAPON_DATA,idx)
                 if pd.valid:
                     if pd.pappaths!="0":
                         pd.subweapons = item_block(pd, idx+int(pd.papskip), defaultdict(list))
@@ -256,6 +289,7 @@ class Weapon:
             "type": getattr(self,"type","weapon"),
             "tags": self.tags.split(),
             "name": self.NAME,
+            "raw_name": self.RAW_NAME,
             "wid": self.WEAPON_ID,
             "description": self.description,
             "author": self.author,
@@ -283,18 +317,23 @@ class WeaponPap:
             self.cost:str = f"${weapon_data[f"{pap_key}cost"]}"
             self.rawcost:str = weapon_data[f"{pap_key}cost"]
 
-            self.NAME:str = weapon_name if pap_key + "custom_name" not in weapon_data else weapon_data[pap_key + "custom_name"]
+            raw_pap_name = weapon_name if pap_key + "custom_name" not in weapon_data else weapon_data[pap_key + "custom_name"]
+            self.RAW_NAME:str = raw_pap_name
+            self.NAME:str = util.get_key(raw_pap_name, silent=True)
 
             self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n")
 
             self.attributes: WeaponAttributes = shared_parse_weapon_attrs(weapon_data, pap_key)
 
-            self.faction:str = FACTION_MAPPINGS[weapon_data[f"{pap_key}weapon_faction"]] if f"{pap_key}weapon_faction" in weapon_data else ""
+            self.faction:str = _translate_label(FACTION_MAPPINGS[weapon_data[f"{pap_key}weapon_faction"]]) if f"{pap_key}weapon_faction" in weapon_data else ""
             
-            self.archetype:str = ARCHETYPE_MAPPINGS[weapon_data[f"{pap_key}weapon_archetype"]] if f"{pap_key}weapon_archetype" in weapon_data else ""
-            if self.archetype == 0:
-                util.log(f"{weapon_name} has malformed key {f"{pap_key}weapon_archetype"}: {weapon_data[f"{pap_key}weapon_archetype"]}","FAIL")
+            raw_arch = ARCHETYPE_MAPPINGS[weapon_data[f"{pap_key}weapon_archetype"]] if f"{pap_key}weapon_archetype" in weapon_data else ""
+            if raw_arch == 0:
+                if util.CURRENT_LANG == "en":
+                    util.log(f"{weapon_name} has malformed key {f"{pap_key}weapon_archetype"}: {weapon_data[f"{pap_key}weapon_archetype"]}","FAIL")
                 self.archetype=""
+            else:
+                self.archetype = _translate_label(str(raw_arch)) if raw_arch else ""
 
             self.icon:str = shared_parse_weapon_icon(weapon_data, weapon_name, pap_key)
 
@@ -311,11 +350,10 @@ class WeaponPap:
             "type": "weaponpap", # items.js directly shows nested subweapons if type=="weaponpap"
             "tags": self.tags.split(),
             "name": self.NAME,
+            "raw_name": self.RAW_NAME,
             "description": self.description,
-            #"lvl": self.lvl,
             "cost": self.cost,
             "rawcost": self.rawcost,
-            #"is_hidden": defaultdict(str,self._weapon_data)["hidden"]=="1",
             "icon": self.icon,
             "faction": self.faction,
             "archetype": self.archetype,
@@ -337,13 +375,11 @@ class GenericItem:
         self.is_text:bool=("whiteout" in item_data) and (item_data["whiteout"] == "1")
         self.is_category:bool="author" not in item_data and ("filter" in item_data or "nokit" in item_data) and not self.is_text
 
-util.log("Parsing Weapon List...")
-
 def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:str) -> dict[str,Any]:
     if ("hidden" not in data) or key=="Koshi's Goods":
         if key=="Koshi's Goods":
             output["$description"] = [
-                "Only available in the Freeplay gamemode."
+                util.ui("KOSHI_GOODS_DESC")
             ]
         for item in data:
             item_data = data[item]
@@ -351,30 +387,22 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
             if item in ITEM_BLACKLIST:
                 continue
             if itm.is_trophy:
-                """
-                "Magia Wings [???]"
-                    {
-                        "desc"		"Oh how the Stars shine upon those who rule Ruina..." (can be a desc key!)
-                        "cost"		"0"
-                        "textstore"	"Magia Wings [???]"
-                        "visual_desc_only"	"0"
-                        "attributes"	"2 ; 1.0"
-                        "index"		"2" //0 = primary, 1 = secondary, 2 = melee, 3 = Body, 4 = mage?
-                        "slot"		"11" // 11 is cosmetics
-                    }
-                """
+                en_name = util.get_key(item, silent=True, lang="en")
                 name = util.get_key(item, silent=True)
-                trophy = {
+                trophy: dict[str, Any] = {
                     "type": "trophy",
                     "name": name,
-                    "wid": util.id_from_str(name),
+                    "raw_name": en_name,
+                    "wid": util.id_from_str(en_name),
                     "tags": [],
                     "description": util.get_key(item_data["desc"], silent=True),
                     "wtags": "",
                     "wcfghidden": "",
                 }
-                if name in COMPLETE_ITEM_MAP:
-                    trophy["to_obtain"] = COMPLETE_ITEM_MAP[name]
+                if item in COMPLETE_ITEM_MAP:
+                    trophy["to_obtain"] = COMPLETE_ITEM_MAP[item]
+                elif en_name in COMPLETE_ITEM_MAP:
+                    trophy["to_obtain"] = COMPLETE_ITEM_MAP[en_name]
                 output["$items"].append(trophy)
             elif itm.is_weapon:
                 wep = Weapon(item,item_data)
@@ -390,7 +418,7 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                 if (override_keys := type_override.split(",")):
                     kit.type = override_keys[0]
                 kit.add_global_tags()
-                kit.subweapons["name"] = "Kit Items"
+                kit.subweapons["name"] = util.ui("KIT_ITEMS")
                 kit.subweapons["items"] = []
 
                 # kit items (has pap)
@@ -409,25 +437,35 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                     type_override = "weaponkit"
                 elif key == "Koshi's Goods":
                     type_override = "upgrade,nohide"
-                output[item] = item_block(item, item_data, defaultdict(list),type_override)
+                display_cat = _translate_category(item)
+                output[display_cat] = item_block(item, item_data, defaultdict(list),type_override)
                 type_override = prev_override
             elif "Trophies" == item:
-                output[item] = item_block(item, item_data, defaultdict(list), "")
+                display_cat = _translate_category(item)
+                output[display_cat] = item_block(item, item_data, defaultdict(list), "")
             elif itm.is_text: # Text shown in menu
-                output["$description"].append(item)
+                output["$description"].append(util.get_key(item, silent=True))
     return output
 
-WEAPONSDATA = {}
-type_override = ""
-for item_category in CFG_WEAPONS.keys():
-    if GenericItem(CFG_WEAPONS[item_category]).is_item_category:
-        if item_category == "Upgrades":
-            type_override = "upgrade"
-        output = item_block(item_category, CFG_WEAPONS[item_category], defaultdict(list), type_override)
-        type_override = ""
-        if output: # no empty categories
-            WEAPONSDATA[item_category] = output
+def build():
+    global COMPLETE_ITEM_MAP, g_tags
+    out = util.out_dir()
+    util.log(f"[{util.CURRENT_LANG}] Parsing Weapon List...")
+    COMPLETE_ITEM_MAP = json.loads(util.read(f"{out}/data/complete_item_map.json"))
+    g_tags = []
 
-WEAPONSDATA["$gtags"] = g_tags
+    WEAPONSDATA: dict[str, Any] = {}
+    type_override = ""
+    for item_category in CFG_WEAPONS.keys():
+        if GenericItem(CFG_WEAPONS[item_category]).is_item_category:
+            if item_category == "Upgrades":
+                type_override = "upgrade"
+            output = item_block(item_category, CFG_WEAPONS[item_category], defaultdict(list), type_override)
+            type_override = ""
+            if output: # no empty categories
+                display_cat = _translate_category(item_category)
+                WEAPONSDATA[display_cat] = output
 
-util.write("gh-pages/data/items.json", json.dumps(WEAPONSDATA,indent=2))
+    WEAPONSDATA["$gtags"] = g_tags
+
+    util.write(f"{out}/data/items.json", json.dumps(WEAPONSDATA,indent=2))

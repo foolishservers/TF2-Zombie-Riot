@@ -12,6 +12,16 @@ FLAG_MAPPINGS = {
     "MVM_CLASS_FLAG_ALWAYSCRIT": "Crits", #// Add Blue Borders
     "MVM_CLASS_FLAG_SUPPORT_LIMITED": "Limited Support" #// Only Visible When Active (waveset viewer is static so no way to simulate this) (also this may be completely unused in zr code)
 }
+FLAG_UI_KEYS = {
+    "MVM_CLASS_FLAG_MINIBOSS": "FLAG_MINIBOSS",
+    "MVM_CLASS_FLAG_ALWAYSCRIT": "FLAG_CRITS",
+    "MVM_CLASS_FLAG_SUPPORT_LIMITED": "FLAG_LIMITED_SUPPORT",
+}
+def get_flag_label(flag: str) -> str:
+    if flag in FLAG_UI_KEYS:
+        return util.ui(FLAG_UI_KEYS[flag])
+    return FLAG_MAPPINGS.get(flag, "")
+
 FLAG_CSS = {
     "MVM_CLASS_FLAG_NONE": "", #// Show Nothing
     "MVM_CLASS_FLAG_NORMAL": "", #// Normal
@@ -36,7 +46,7 @@ def get_npc_icon(icon:str) -> str:
         if os.path.isfile(vtf_path):
             return util.vtftoimg(vtf_path, png_path)
         elif os.path.isfile(f"gh-pages/{legacy_path}"):
-            return f"./{legacy_path}"
+            return f"{util.asset_prefix() or './'}{legacy_path}"
         else:
             return util.vtftoimg(MISSING_ICON_VTF,MISSING_ICON_PNG)
     else:
@@ -46,8 +56,8 @@ global_vars: dict[str,str] = {} # RAIDBOSS_TWIRL_THEME is used for stella but is
 type TypeNPCData = None | bool | str | list[dict[str,str | bool]] | list[str] | list[list[str]] | dict[str,str] # what a mess
 class BaseNPC:
     def __init__(self, path: str):
-        self.PATH: str=path
-        self.RELATIVE_PATH: str = path.replace(os.getcwd(),"").replace("/TF2-Zombie-Riot/","")
+        self.PATH: str = path.replace("\\", "/")
+        self.RELATIVE_PATH: str = self.PATH.replace(os.getcwd().replace("\\", "/"),"").replace("/TF2-Zombie-Riot/","")
         util.debug(f"Init NPC {self.PATH}", "npcs", "OKCYAN")
         self.FILE_DATA: str = util.normalize_whitespace(
             util.remove_multiline_comments(
@@ -65,12 +75,14 @@ class BaseNPC:
                 "lantean_data",
                 "data_buffed" # addons/sourcemod/scripting/zombie_riot/npc/bonezone/wave60/npc_necromancer.sp
             ]
-            self.name: None | str = None
+            self.raw_name: None | str = None
             for prefix in prefixes:
-                if self.name is None:
+                if self.raw_name is None:
                     self.main_prefix:str = prefix
                     self._get_name()
-            assert self.name is not None
+            assert self.raw_name is not None
+            self.name: str = util.get_key(self.raw_name, silent=True)
+
             # Get NPC constants
             self.npc_vars_dict: dict[str,str] = {}
             self.get_npc_constants()
@@ -119,7 +131,7 @@ class BaseNPC:
                         self.music_entries.append(music_entry)
                         music_hashes.append(music_hash)
 
-            desc_key = f"{self.name} Desc"
+            desc_key = f"{self.raw_name} Desc"
             # Lots of NPCs with intentionally missing descriptions, hence silent=True
             self.description: str = util.get_key(desc_key, empty_on_fail=True, silent=True)#.replace("\\n", "<div class=\"flex_break\"></div>\n")
 
@@ -135,9 +147,9 @@ class BaseNPC:
     def _get_name(self):
         try:
             NAME_STR = f'strcopy({self.main_prefix}.Name, sizeof({self.main_prefix}.Name), \"'
-            self.name = self.FILE_DATA.split(NAME_STR)[1].split("\");")[0]
+            self.raw_name = self.FILE_DATA.split(NAME_STR)[1].split("\");")[0]
         except IndexError:
-            self.name = None
+            self.raw_name = None
 
 
     def _get_music_val(self, code: str, property_name: str) -> str:
@@ -252,7 +264,7 @@ class BaseNPC:
             self.health = "?"
     
     def _set_npc_cclot_data_multiple(self):
-        if self.name != "Herald of the Abyss": raise NotImplementedError("Parser only supports npc_herald_!")
+        if self.raw_name != "Herald of the Abyss": raise NotImplementedError("Parser only supports npc_herald_!")
         base_path = self.PATH.replace(self.PATH.split("/")[-1],"") # remove deepest item
         self.health = []
         for idx,p in enumerate(self.plugin):
@@ -303,6 +315,7 @@ class BaseNPC:
     def __json__(self):
         return {
             "name": self.name,
+            "raw_name": self.raw_name,
             "category": self.category,
             "description": self.description,
             "plugin": self.plugin,

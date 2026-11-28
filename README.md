@@ -55,7 +55,9 @@ Expected output:
 
 ## Generating the Wiki
 **Environment Variables**
+- `LANGS=en,ko`: Languages to generate (`en` outputs to `gh-pages/`, `ko` outputs to `gh-pages/ko/`, sharing static assets and generated icons). Defaults to `en,ko`.
 - `SCOPE=static,phrase,wavesets,npcs,items,music,skilltree,statusfx`: Limit which parts of the wiki are generated. **Modules will load dependencies as needed.**  
+- `LANGS=en,ko`: Comma-separated list of languages to generate (defaults to `en,ko`; English is generated at `gh-pages/`, Korean at `gh-pages/ko/`).  
 - `DEBUG=npcs,wavesets,weaponpap,weaponicon`: Show more info for specified category.  
   Waveset-specific config:  
 - `FILESCOPE`: Limit waveset data generation to a specific config file, e.g. `FILESCOPE=maps/zr_matrix.cfg`. (excluded: maps/zr_holdout.cfg, maps/arena_.cfg)  

@@ -9,12 +9,10 @@
 
 .waveset_bg {
     margin-top: 2em;
-    /*padding-bottom: 1.5em; */ /* normal */
     padding-bottom: 2.5em; /* adjusted for wave npc count */
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    /*align-items: center; */ /* align vertically */
 
     background-color: #26292b;
     border: solid var(--text-dark) 3px;
@@ -46,7 +44,7 @@
 }
 
 .wave_btn {
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
     background-color: #181a1b;
     color: var(--text-dark);
     border: solid var(--text-dark) 1px;
@@ -107,8 +105,7 @@
 #support_npc_container {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center; /* this is the cause of the bandaid fix below, I couldn't find any other way to fix it */
-     /* if support npc is a single one this goes over the divider. manually fixed in waves.js */
+    justify-content: center;
 }
 
 #wave_music_container {
@@ -133,12 +130,12 @@
     padding: 25px;
 }
 
-.wave_npc:hover .tooltip, .wave_npc:focus .tooltip { /* focus for clicking and selecting music in npc desc */
+.wave_npc:hover .tooltip, .wave_npc:focus .tooltip {
     opacity:1;
     top: 115%;
 }
 
-.wave_npc:focus .tooltip { /* on click */
+.wave_npc:focus .tooltip {
     pointer-events: all;
     cursor: auto;
 }
@@ -201,7 +198,7 @@
         background-color: var(--ivory);
     }
 }
-.flag_mission { /* basically unused, I think this is for random events */
+.flag_mission {
     animation: blink 1s infinite;
     animation-timing-function: step-end
 }
@@ -241,7 +238,7 @@ input[type=number] {
     /* font */
     font-size: 1em;
     font-weight: 500;
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
     /* center number */
     text-align: center;
@@ -260,7 +257,7 @@ input[type=number] {
     cursor: pointer;
 }
 
-.audio * { /* clicks go through to parent of music modal content */
+.audio * {
     pointer-events: none;
 }
 

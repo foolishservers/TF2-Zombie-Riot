@@ -72,11 +72,8 @@ ctx.canvas.addEventListener("wheel", function (e) {
 
     let zoompos = [mousepos[0]-campos[0],mousepos[1]-campos[1]]
 
-    // https://stackoverflow.com/questions/2916081/zoom-in-on-a-point-using-scale-and-translate
-    // kinda janky
     campos[0] += -(zoompos[0] * diff)/zoom;
     campos[1] += -(zoompos[1] * diff)/zoom;
-
 
     return false;
 
@@ -114,7 +111,7 @@ function draw() {
   ctx.stroke();
   ctx.restore();
 
-  ctx.font = `${16*zoom}px Oswald`;
+  ctx.font = `${16*zoom}px "Oswald", "Noto Sans KR", sans-serif`;
   ctx.canvas.style.cursor = "grab";
   parse_main(skilltree_data[0],campos[0],campos[1]-150*zoom, 0);
   prerun=render(prerun);
@@ -150,10 +147,12 @@ function parse_main(data,px,py,parentpts) {
     "size": [150*zoom,150*zoom],
     "onhover": {
       "func": function(data) {
-        ctx.font = "16px Noto Sans";
+        const tooltipFont = '16px "Noto Sans", "Noto Sans KR", sans-serif';
+        ctx.font = tooltipFont;
         let text = ctx.measureText(data.desc);
-        let keytext = ctx.measureText(data.reqkey);
-        let w = keytext.width+text.width+50;
+        let reqLabel = data.reqkey.length>0 ? t("required_item", {item: data.reqkey}) : "";
+        let keytext = ctx.measureText(reqLabel);
+        let w = Math.max(text.width, keytext.width)+50;
         postrun.push({
           "type": "roundrect",
           "fillStyle": "#181a1b",
@@ -168,16 +167,16 @@ function parse_main(data,px,py,parentpts) {
           "textAlign": "center",
           "text": data.desc,
           "pos": [mousepos[0], mousepos[1]+70],
-          "font": "16px Noto Sans"
+          "font": tooltipFont
         })
         if (data.reqkey.length>0) {
           postrun.push({
             "type": "text",
             "fillStyle": "#ccc8c1",
             "textAlign": "center",
-            "text": `Required item: ${data.reqkey}`,
+            "text": reqLabel,
             "pos": [mousepos[0], mousepos[1]+70+35],
-            "font": "16px Noto Sans"
+            "font": tooltipFont
           })
         }
       },
@@ -239,7 +238,7 @@ function parse_main(data,px,py,parentpts) {
       "type": "text",
       "fillStyle": unlocked ? "#ffffff" : "#ffffff22",
       "textAlign": "center",
-      "text": `PARENT ${data.minparent}`,
+      "text": t("parent_pts", {pts: data.minparent}),
       "pos": [x+75*zoom, y+ay*zoom]
     })
   }
@@ -249,7 +248,7 @@ function parse_main(data,px,py,parentpts) {
       "type": "text",
       "fillStyle": unlocked ? "#ffffff" : "#ffffff22",
       "textAlign": "center",
-      "text": `COST ${data.cost}`,
+      "text": t("cost_pts", {pts: data.cost}),
       "pos": [x+75*zoom, y+ay*zoom]
     })
   }
@@ -293,16 +292,18 @@ function render(arr) {
   arr.forEach(function(element) {
     if (element.type === "text") {
       ctx.save()
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.textAlign=element.textAlign;
-      ctx.font = element.font;
+      if (element.font !== undefined) {
+        ctx.font = element.font;
+      }
       ctx.fillText(element.text, ...element.pos);
       ctx.restore();
     } else if (element.type === "line") {
       ctx.save();
       ctx.beginPath();
-      ctx.strokeStyle=element.strokeStyle; // Text color
-      ctx.lineWidth=element.lineWidth; // Text color
+      ctx.strokeStyle=element.strokeStyle;
+      ctx.lineWidth=element.lineWidth;
       ctx.moveTo(...element.from);
       ctx.lineTo(...element.to);
       ctx.stroke();
@@ -329,7 +330,7 @@ function render(arr) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(...element.pos,...element.size);
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.fill();
       if (element.strokeStyle !== undefined) {
         ctx.lineWidth = element.lineWidth;
@@ -341,7 +342,7 @@ function render(arr) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(...element.pos,...element.size,5);
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.fill();
       if (element.strokeStyle !== undefined) {
         ctx.lineWidth = element.lineWidth;
@@ -405,10 +406,10 @@ function skilltree_filltree() {
 function skilltree_fullscreen(fullscreen_btn) {
   if (document.fullscreenElement) {
     document.exitFullscreen();
-    fullscreen_btn.src = "static/img/maximize.svg";
+    fullscreen_btn.src = `${ASSET_PREFIX}static/img/maximize.svg`;
   } else {
     document.getElementsByClassName("overlay")[0].requestFullscreen();
-    fullscreen_btn.src = "static/img/minimize.svg";
+    fullscreen_btn.src = `${ASSET_PREFIX}static/img/minimize.svg`;
   }
 }
 

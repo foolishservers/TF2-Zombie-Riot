@@ -1,56 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="static/css/items.css">
-        <link rel="icon" href="favicon.ico"/>
-        <script src="static/js/morecolors.js"></script>
-        <script src="static/js/items.js" defer></script>
-        <script src="static/js/swr.js" defer></script>
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/items.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <script src="__ASSET_PREFIX__static/js/morecolors.js"></script>
+        <script src="__ASSET_PREFIX__static/js/items.js" defer></script>
+        <script src="__ASSET_PREFIX__static/js/swr.js" defer></script>
         <!-- Libraries -->
         <!-- uFuzzy: Item filter by string -->
-        <script src="static/js/lib/uFuzzy.iife.min.js"></script>
+        <script src="__ASSET_PREFIX__static/js/lib/uFuzzy.iife.min.js"></script>
         <!-- noUiSlider: Item filter by cost -->
-        <link href="static/js/lib/nouislider.min.css" rel="stylesheet">
-        <script src="static/js/lib/nouislider.min.js"></script>
-        <title>ZR Encyclopedia - Items</title>
+        <link href="__ASSET_PREFIX__static/js/lib/nouislider.min.css" rel="stylesheet">
+        <script src="__ASSET_PREFIX__static/js/lib/nouislider.min.js"></script>
+        <title>__UI_SITE_TITLE_ITEMS__</title>
     </head>
     <body>
         <div class="header">
-            <i><a href="/TF2-Zombie-Riot/">Back to home</a></i>
+            <i><a href="index.html">__UI_BACK_HOME__</a></i>
             <div class="slider_container">
-                <div class="text">Price range</div>
+                <div class="text">__UI_PRICE_RANGE__</div>
                 <input type="text" onkeypress='validate_numeric(event)' data-sliderid="0" maxlength="5">
                 <div id="cost_slider"></div>
                 <input type="text" onkeypress='validate_numeric(event)' data-sliderid="1" maxlength="5">
             </div>
             <div class="secondary">
-                Right-click for link to weapon <!-- no clue where else to put this, would bloat tooltips even more -->
+                __UI_RCLICK_WEAPON__
             </div>
-            <div id="search" onclick="open_search()">
-                <img src="static/img/search.svg">
-                <span class="secondary">Ctrl+K</span>
+            <div class="header_actions">
+                <div id="search" onclick="open_search()">
+                    <img src="__ASSET_PREFIX__static/img/search.svg">
+                    <span class="secondary">Ctrl+K</span>
+                </div>
+                __LANG_SWITCHER__
             </div>
         </div>
         <div class="header">
             <div>
-                <label>Weapon Archetype</label>
+                <label>__UI_WEAPON_ARCHETYPE__</label>
                 <select id="archetype_filter" class="gtag">
-                    <option value="">All</option>
+                    <option value="">__UI_ALL__</option>
                 </select>
             </div>
             <div>
-                <label>Weapon Faction</label>
+                <label>__UI_WEAPON_FACTION__</label>
                 <select id="faction_filter" class="gtag">
-                    <option value="">All</option>
+                    <option value="">__UI_ALL__</option>
                 </select>
             </div>
         </div>
         <div id="gtags" class="header"></div>
         <div class="block hidden">
             <div id="taglist">
-                <div class="btn btn-active" tabindex="0" onclick="filter_set_tag('All');">All</div>
+                <div class="btn btn-active" tabindex="0" onclick="filter_set_tag('All');">__UI_ALL__</div>
             </div>
         </div>
     </body>

@@ -1,18 +1,12 @@
 /* currently used for rogue coloring only & niche music entries */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap");
 @import url("morecolors.css");
 
 :root {
-/*    --ash-grey: #b4b8abff;
-    --deep-space-blue: #153243ff;
-    --yale-blue: #284b63ff;
-    --ivory: #f4f9e9ff;
-    --soft-linen: #eef0ebff;
-*/
     --bg-light: #b4b8abff;
     --bg-dark: #181a1bff;
     --text-dark: #ccc8c1ff;
     --link-dark: #95bbd4ff;
-
 
     --deep-space-blue: #153243ff;
     --yale-blue: #284b63ff;
@@ -36,11 +30,60 @@ body {
     padding: 75px;
     background-color: var(--bg-dark);
     color: var(--text-dark);
-    font-family: "Noto Sans";
+    font-family: "Noto Sans", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
 * {
     scrollbar-width: thin;
+}
+
+/* Top bar & Language Switcher */
+.top_bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5em;
+}
+
+.header_actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.lang_switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #26292b;
+    border: 1px solid #3c4043;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: 0.9em;
+    user-select: none;
+}
+
+.lang_switcher .lang_btn {
+    color: var(--text-dark);
+    opacity: 0.65;
+    text-decoration: none;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.lang_switcher .lang_btn:hover {
+    opacity: 1;
+    color: var(--link-dark);
+}
+
+.lang_switcher .lang_btn.active {
+    opacity: 1;
+    font-weight: 700;
+    color: var(--link-dark);
+}
+
+.lang_switcher .lang_sep {
+    opacity: 0.4;
 }
 
 /* Link Styling */
@@ -56,25 +99,25 @@ a:hover, a:focus {
 h1, .h1 {
     font-size: 2em;
     font-weight: 500;
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
 h2, .h2 {
     font-size: 1.5em;
     font-weight: 500;
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
 h3, .h3 {
     font-size: 1em;
     font-weight: 500;
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
 h4, .h4 {
     font-size: 1em;
     font-weight: 250;
-    font-family: "Oswald";
+    font-family: "Oswald", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
 .space_top {
@@ -82,11 +125,6 @@ h4, .h4 {
 }
 
 .noselect {
-    /*-webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -o-user-select: none;
-    user-select: none;*/
     cursor: default;
 }
 
@@ -132,10 +170,6 @@ li:before {
 .btn:hover {
     background-color: #333333;
 }
-
-/*.btn-active {
-    background-color: hsl(from var(--bg-light) h s 45%);
-}*/
 
 .money:before {
     content: "$";

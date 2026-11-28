@@ -1,27 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="static/css/music.css">
-        <link rel="icon" href="favicon.ico"/>
-        <script src="static/js/audioplayer.js"></script>
-        <script src="static/js/morecolors.js"></script>
-        <title>ZR Encyclopedia - Music list</title>
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/music.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <script src="__ASSET_PREFIX__static/js/audioplayer.js"></script>
+        <script src="__ASSET_PREFIX__static/js/morecolors.js"></script>
+        <title>__UI_SITE_TITLE_MUSIC__</title>
     </head>
     <body>
-        <i><a href="/TF2-Zombie-Riot/">Back to home</a></i>
+        <div class="top_bar">
+            <i><a href="index.html">__UI_BACK_HOME__</a></i>
+            __LANG_SWITCHER__
+        </div>
         <div class="music_bg hidden">
             <div id="music_title"></div>
             <div class="flex_break"></div>
             <div style="display:flex;">
                 <div class="setting">
                     <input type="checkbox" onchange="shuffle=this.checked;" autocomplete="off">
-                    <label style="margin-left:1em;">Shuffle</label>
+                    <label style="margin-left:1em;">__UI_MUSIC_SHUFFLE__</label>
                 </div>
                 <div class="setting">
                     <input type="checkbox" onchange="setloop(this.checked)" autocomplete="off">
-                    <label style="margin-left:1em;">Loop</label>
+                    <label style="margin-left:1em;">__UI_MUSIC_LOOP__</label>
                 </div>
             </div>
             <div class="flex_break"></div>

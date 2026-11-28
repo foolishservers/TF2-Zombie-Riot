@@ -8,16 +8,7 @@ from typing import Any
 SKILLTREE_CFG: dict[str,Any] = vdf.loads(util.read("./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/skilltree.cfg"))
 PARSECFG = util.load_yaml("./config/skilltree.yml")
 
-"""
-   	"name"		"Luck Up 1"	            // Name
-    "player"	"SkillPlayer_LuckUp"	// Function
-//	"weapon"	"Tree_LuckUp"	        // Function
-    "max"	"5"	                        // Max Charges
-    "cost"	"1"	                        // Point Cost
-//	"min"	"-1"	                    // Charge Required from Parent
-//	"key"	""	                        // Inventory Item Required
-"""
-def skill_block(x:int, y:int, skill: dict[str,Any], skill_json:list[dict[str,str]], depth:int) -> list[dict[str,str]]:
+def skill_block(x:int, y:int, skill: dict[str,Any], skill_json:list[dict[str,Any]], depth:int) -> list[dict[str,Any]]:
     depth += 1
     for subskill in skill.keys():
         if subskill.startswith("a"): # detect if key is an actual skill
@@ -57,7 +48,6 @@ def skill_block(x:int, y:int, skill: dict[str,Any], skill_json:list[dict[str,str
                     else:
                         ny+=1*PARSECFG.get(subskill,1)
 
-            #skill_md += f'{" "*depth}{subskill}["{desc}"]\n'
             util.log(f"{subskill:<10} {data["name"]:<32} {(nx,ny)}")
             skill_json.append({
                 "name": util.get_key(data["name"]),
@@ -72,5 +62,7 @@ def skill_block(x:int, y:int, skill: dict[str,Any], skill_json:list[dict[str,str
             })
     return skill_json
 
-skilltree_pointmap = skill_block(0,0,SKILLTREE_CFG,[],0)
-util.write("gh-pages/data/skilltree.json", json.dumps(skilltree_pointmap,indent=2))
+def build():
+    out = util.out_dir()
+    skilltree_pointmap = skill_block(0,0,SKILLTREE_CFG,[],0)
+    util.write(f"{out}/data/skilltree.json", json.dumps(skilltree_pointmap,indent=2))

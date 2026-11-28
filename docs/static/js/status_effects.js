@@ -39,6 +39,7 @@ function fxobject(parent_element, effect, root) {
     if (root) {
         contents = [
             effect.name,
+            effect.raw_name || "",
             effect.icon,
             effect.icon_name,
             effect.description
@@ -48,10 +49,10 @@ function fxobject(parent_element, effect, root) {
         /* Weapon selector clipboard shortcut */
         fxitem.addEventListener("contextmenu", (event) => {
             event.preventDefault();
-            let source_url = window.location.href.split('?')[0]; // get url w/o params
+            let source_url = window.location.href.split('?')[0];
             navigator.clipboard.writeText(`${source_url}?id=${event.target.dataset.id}`);
 
-            let notification = create_element("div","notify_copied","Link copied!");
+            let notification = create_element("div","notify_copied",t("link_copied"));
             notification.style.setProperty("--top",`${event.clientY + window.scrollY - 32}px`);
             notification = document.body.appendChild(notification);
             notification.style["left"] = `${event.clientX - (notification.getBoundingClientRect().width/2)}px`;
@@ -65,14 +66,12 @@ function fxobject(parent_element, effect, root) {
     fxitem.addEventListener("mouseover", event => {
         let item_tooltip = event.target.getElementsByClassName("item_tooltip")[0];
 
-        /* do not switch sides every time */
         item_tooltip.classList.remove("item_tooltip_toright");
         item_tooltip.classList.remove("item_tooltip_toleft");
         item_tooltip.offsetHeight;
 
         tooltip_bbox = item_tooltip.getBoundingClientRect();
 
-        // absolute jank
         if (tooltip_bbox.left < 0) {
             item_tooltip.classList.add("notr-right");item_tooltip.offsetHeight;item_tooltip.classList.remove("notr-right");
             item_tooltip.classList.add("item_tooltip_toright");
@@ -92,7 +91,7 @@ function fxobject(parent_element, effect, root) {
 // INTERFACE ===================================================
 async function update_items() {
     document.body.getElementsByClassName("fx_container")[0].remove();
-    let effect_by_contents = {};
+    effect_by_contents = {};
     await parse_items(false);
 }
 function set_tag(type, event) {
@@ -108,12 +107,11 @@ function set_tag(type, event) {
 }
 
 async function interface_goto(wid) {
-    if (wid===null) {return}; // no params given
+    if (wid===null) {return};
     console.log("goto",wid)
     const query = `[data-id='${wid}']`;
     const search = document.querySelectorAll(query)
     if (search.length===1) {
-        // remove all existing highlights first & clear their timeouts
         let highlights = document.body.getElementsByClassName("highlight");
         while (highlights.length) {
             clearTimeout(highlights[0].dataset.timeout_id);
@@ -128,26 +126,25 @@ async function interface_goto(wid) {
         }, 3000, welement);
     } else if (search.length>1) {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Found multiple status effect matches!"));
-        notification.style.padding = "4px"; // no red dot before load
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("multi_effects")));
+        notification.style.padding = "4px";
         setTimeout(function(notification){
             notification.remove();
         }, 2000, notif_container)
         console.warn("[interface_goto] Found multiple matches for id!");
     } else {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Status effect not found!"));
-        notification.style.padding = "4px"; // no red dot before load
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("effect_not_found")));
+        notification.style.padding = "4px";
         setTimeout(function(notification){
             notification.remove();
         }, 2000, notif_container);
     }
 }
 
-// reference: https://unixpapa.com/js/key.html
 document.addEventListener("keydown", (event) => {
     if (event.code==="KeyK" && event.ctrlKey) {
-        event.preventDefault();  // Prevent Ctrl+K browser search keybind
+        event.preventDefault();
         search_modal = document.getElementById("search_modal");
         if (search_modal === null) {
             open_search();
@@ -164,7 +161,7 @@ document.addEventListener("keydown", (event) => {
         if ((search_results = document.getElementById("search_results")) !== null) {
             if (search_results.innerHTML.length > 0) {
                 document.getElementById("search_modal").remove();
-                interface_goto(search_results.getElementsByClassName("item_instance")[0].dataset.id,null) // get first item (best match) and go to it
+                interface_goto(search_results.getElementsByClassName("item_instance")[0].dataset.id,null)
             }
         }
     }
@@ -189,7 +186,6 @@ async function open_search() {
 }
 
 async function search(event) {
-    // get results container and create if not present
     let results_container = document.getElementById("search_results");
     if (results_container===null) {
         results_container = create_element("div","search_modal_results");
@@ -199,34 +195,24 @@ async function search(event) {
         results_container = event.target.parentElement.appendChild(results_container);
     }
     results_container.innerHTML="";
-    // From the uFuzzy example: https://github.com/leeoniya/uFuzzy
     let haystack = Object.keys(effect_by_contents);
     let needle = event.target.value;
-    let opts = {};
+    let opts = typeof UFUZZY_OPTS !== "undefined" ? UFUZZY_OPTS : {};
     let uf = new uFuzzy(opts);
 
-    // pre-filter
     let idxs = uf.filter(haystack, needle);
 
-    // idxs can be null when the needle is non-searchable (has no alpha-numeric chars)
     if (idxs != null && idxs.length > 0) {
         let info = uf.info(idxs, haystack, needle);
-
-        // order is a double-indirection array (a re-order of the passed-in idxs)
-        // this allows corresponding info to be grabbed directly by idx, if needed
         let order = uf.sort(info, haystack, needle).slice(0,30);
 
-        // render post-filtered & ordered matches
         order.forEach((element, element_index) => {
-            // using info.idx here instead of idxs because uf.info() may have
-            // further reduced the initial idxs based on prefix/suffix rules
             let idx = info.idx[element];
             let item = effect_by_contents[haystack[idx]];
             const item_el = fxobject(results_container, item, false);
-            // tooltip text
             item_el.style["cursor"] = "pointer";
             const item_tooltip = item_el.getElementsByClassName("item_tooltip")[0]
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", `Click to go to effect`));
+            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_effect")));
             item_el.addEventListener("click", (event) => {
                 document.getElementById("search_modal").remove();
                 interface_goto(event.target.dataset.id);

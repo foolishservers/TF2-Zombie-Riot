@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="static/css/waves.css">
-        <link rel="icon" href="favicon.ico"/>
-        <script src="static/js/waves.js" defer></script>
-        <script src="static/js/audioplayer.js"></script>
-        <script src="static/js/morecolors.js"></script>
-        <title>ZR Encyclopedia - Unknown waveset</title>
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/waves.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <script src="__ASSET_PREFIX__static/js/waves.js" defer></script>
+        <script src="__ASSET_PREFIX__static/js/audioplayer.js"></script>
+        <script src="__ASSET_PREFIX__static/js/morecolors.js"></script>
+        <title>__UI_SITE_TITLE_WAVESET_UNKNOWN__</title>
     </head>
     <body>
+        <div class="top_bar">
+            <i><a href="index.html">__UI_BACK_HOME__</a></i>
+            __LANG_SWITCHER__
+        </div>
         <div class="waveset_bg">
             <!-- Header -->
-            <h1 id="wavesetname">Unknown waveset</h1>
+            <h1 id="wavesetname">__UI_UNKNOWN_WAVESET__</h1>
             <div class="flex_break"></div>
             <h2 id="wave_progress_text">WAVE <input type="number" min="1" max="40" value="1" onchange="set_wave(this.value);">/ <span>40</span></h2>
             <div class="flex_break"></div>
@@ -25,7 +30,7 @@
             <div class="flex_break" style="margin-bottom: 1em;"></div>
             <!-- Body -->
             <div id="npc_container">
-                <img src="static/img/loader.svg" class="rotating">
+                <img src="__ASSET_PREFIX__static/img/loader.svg" class="rotating">
             </div>
 
             <div class="flex_break"></div>
@@ -35,13 +40,13 @@
         </div>
 
         <div class="waveset_bg hidden">
-            <h2>Waveset Information</h2>
+            <h2>__UI_WAVESET_INFO__</h2>
             <div class="flex_break"></div>
             <div id="waveset_info"></div>
         </div>
 
         <div class="waveset_bg hidden">
-            <h2>Music Player</h2>
+            <h2>__UI_MUSIC_PLAYER__</h2>
             <div class="flex_break"></div>
             <div id="music_title"></div>
             <div class="flex_break"></div>

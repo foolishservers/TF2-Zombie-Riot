@@ -1,0 +1,485 @@
+# Site UI & Generator Translations (en / ko)
+SITE_TITLE_HOME:
+  en: "ZR Encyclopedia - Home"
+  ko: "ZR 백과사전 - 홈"
+SITE_TITLE_ITEMS:
+  en: "ZR Encyclopedia - Items"
+  ko: "ZR 백과사전 - 아이템"
+SITE_TITLE_ARTIFACTS:
+  en: "ZR Encyclopedia - Artifacts"
+  ko: "ZR 백과사전 - 유물"
+SITE_TITLE_MULTIPLIERS:
+  en: "ZR Encyclopedia - Multipliers"
+  ko: "ZR 백과사전 - 배율 아이콘"
+SITE_TITLE_SKILLTREE:
+  en: "ZR Encyclopedia - Skilltree"
+  ko: "ZR 백과사전 - 스킬트리"
+SITE_TITLE_STATUS_EFFECTS:
+  en: "ZR Encyclopedia - Status Effects"
+  ko: "ZR 백과사전 - 상태 효과"
+SITE_TITLE_WAVESET_UNKNOWN:
+  en: "ZR Encyclopedia - Unknown waveset"
+  ko: "ZR 백과사전 - 알 수 없는 웨이브셋"
+SITE_TITLE_NPCS:
+  en: "ZR Encyclopedia - NPC Encyclopedia"
+  ko: "ZR 백과사전 - NPC 도감"
+SITE_TITLE_MUSIC:
+  en: "ZR Encyclopedia - Music list"
+  ko: "ZR 백과사전 - 음악 목록"
+SITE_TITLE_PREFIX:
+  en: "ZR Encyclopedia - "
+  ko: "ZR 백과사전 - "
+
+# Navigation & Common
+HOME_HEADING:
+  en: "TF2 Zombie Riot Wiki"
+  ko: "TF2 좀비 라이엇 위키"
+NAV_GENERAL:
+  en: "General"
+  ko: "일반"
+NAV_ITEMS:
+  en: "Items"
+  ko: "아이템"
+NAV_NPCS:
+  en: "NPC Encyclopedia"
+  ko: "NPC 도감"
+NAV_MUSIC:
+  en: "Music list"
+  ko: "음악 목록"
+NAV_SKILLTREE:
+  en: "Skilltree"
+  ko: "스킬트리"
+NAV_STATUS_EFFECTS:
+  en: "Status Effects"
+  ko: "상태 효과"
+NAV_ARTIFACTS:
+  en: "Artifacts"
+  ko: "유물"
+NAV_GAMEMODES:
+  en: "Gamemodes"
+  ko: "게임모드"
+NAV_SURVIVAL:
+  en: "ZR: Survival"
+  ko: "ZR: 서바이벌"
+NAV_RAIDRUSH:
+  en: "ZR: Raidrush"
+  ko: "ZR: 레이드 러시"
+NAV_SPECIAL_MAPS:
+  en: "ZR: Special Maps"
+  ko: "ZR: 특수 맵"
+NAV_ROGUE:
+  en: "ZR: Rogue"
+  ko: "ZR: 로그라이크"
+NAV_CONSTRUCTION:
+  en: "ZR: Construction"
+  ko: "ZR: 생존연산"
+HOME_MULTIPLIERS_LINK:
+  en: "What do the icons mean?"
+  ko: "아이콘의 의미는 무엇인가요?"
+BACK_HOME:
+  en: "Back to home"
+  ko: "홈으로 돌아가기"
+BACK_SPECIAL_MAPS:
+  en: "Back to ZR: Special Maps"
+  ko: "ZR: 특수 맵으로 돌아가기"
+ALL:
+  en: "All"
+  ko: "전체"
+
+# Footer parse info
+PARSE_RUN_TIME:
+  en: "Code parsed at {time} H:M:S D.M.Y {tz}"
+  ko: "코드 파싱 시각: {time} (시:분:초 일.월.년 {tz})"
+PARSE_RUN_COMMIT:
+  en: "Source repository commit"
+  ko: "원본 저장소 커밋:"
+
+# Items page
+PRICE_RANGE:
+  en: "Price range"
+  ko: "가격 범위"
+RCLICK_WEAPON:
+  en: "Right-click for link to weapon"
+  ko: "우클릭하여 무기 링크 복사"
+WEAPON_ARCHETYPE:
+  en: "Weapon Archetype"
+  ko: "무기 역할군"
+WEAPON_FACTION:
+  en: "Weapon Faction"
+  ko: "무기 진영"
+FREE:
+  en: "Free"
+  ko: "무료"
+BY_AUTHOR:
+  en: "By {author}"
+  ko: "제작: {author}"
+WEAPON_ENHANCEMENTS:
+  en: "Weapon Enhancements"
+  ko: "무기 강화"
+KIT_ITEMS:
+  en: "Kit Items"
+  ko: "키트 구성품"
+KOSHI_GOODS_DESC:
+  en: "Only available in the Freeplay gamemode."
+  ko: "움브랄 인커션(Freeplay) 모드에서만 사용할 수 있습니다."
+
+# Artifacts & Status Effects pages
+RCLICK_ARTIFACT:
+  en: "Right-click for link to artifact"
+  ko: "우클릭하여 유물 링크 복사"
+RCLICK_STATUS_EFFECT:
+  en: "Right-click for link to status effect"
+  ko: "우클릭하여 상태 효과 링크 복사"
+BUFFS:
+  en: "Buffs"
+  ko: "버프"
+DEBUFFS:
+  en: "Debuffs"
+  ko: "디버프"
+
+# Skilltree page
+SKILLTREE_LMB:
+  en: "LMB - Add point"
+  ko: "좌클릭 - 포인트 투자"
+SKILLTREE_MMB:
+  en: "MMB - Add max points"
+  ko: "휠클릭 - 최대치 투자"
+SKILLTREE_RMB:
+  en: "RMB - Remove point"
+  ko: "우클릭 - 포인트 회수"
+SKILLTREE_MWHEEL:
+  en: "mwheel - Zoom"
+  ko: "마우스 휠 - 확대/축소"
+SKILLPOINTS_IN_USE:
+  en: "Skillpoints in use:"
+  ko: "사용한 스킬 포인트:"
+REQUIRED_LEVELS:
+  en: "Required levels:"
+  ko: "필요 레벨:"
+BTN_RESET:
+  en: "RESET"
+  ko: "초기화"
+BTN_FULL_TREE:
+  en: "FULL TREE"
+  ko: "전체 마스터"
+
+# Multipliers page
+MULT_HEADING:
+  en: "Multipliers"
+  ko: "배율 아이콘"
+MULT_ALL_DMG:
+  en: "⚔ All Damage"
+  ko: "⚔ 모든 피해량"
+MULT_MELEE_DMG:
+  en: "☛ Melee Damage"
+  ko: "☛ 근접 피해"
+MULT_RANGED_DMG:
+  en: "➶ Ranged Damage"
+  ko: "➶ 원거리 피해"
+MULT_ENCYCLOPEDIA_ONLY:
+  en: "Encyclopedia only:"
+  ko: "백과사전 전용:"
+MULT_SPEED:
+  en: "↗ Speed"
+  ko: "↗ 이동 속도"
+MULT_SIZE:
+  en: "⤡ Size"
+  ko: "⤡ 크기"
+MULT_THINKSPEED:
+  en: "≫ Thinkspeed"
+  ko: "≫ 행동 속도 (Thinkspeed)"
+MULT_THINKSPEED_NOTE:
+  en: "only multiplier is shown, the base attackspeed may vary"
+  ko: "배율만 표시되며 기본 공격 속도는 다를 수 있습니다"
+
+# Music page
+MUSIC_SHUFFLE:
+  en: "Shuffle"
+  ko: "셔플"
+MUSIC_LOOP:
+  en: "Loop"
+  ko: "반복"
+
+# Waveset Viewer & Lists
+UNKNOWN_WAVESET:
+  en: "Unknown waveset"
+  ko: "알 수 없는 웨이브셋"
+WAVESET_INFO:
+  en: "Waveset Information"
+  ko: "웨이브셋 정보"
+MUSIC_PLAYER:
+  en: "Music Player"
+  ko: "음악 플레이어"
+STARTING_CASH:
+  en: "Starting cash:"
+  ko: "시작 자금:"
+HIRED_BY:
+  en: "Hired by:"
+  ko: "고용주:"
+SPECIAL_MAPS_TITLE:
+  en: "Special Maps"
+  ko: "특수 맵"
+
+# Generator strings (wavesets.py / npcs.py / shared.py)
+NPC_RAID_NOTE:
+  en: "This assumes you are on the final encounter unless stated otherwise."
+  ko: "별도 언급이 없는 한 최종전을 기준으로 합니다."
+NPC_UNKNOWN_CATEGORY:
+  en: "Unknown"
+  ko: "분류 없음"
+
+# NPC Encyclopedia categories / factions
+# Key format: NPC_CAT_<name after "Type_"> (e.g. Type_Expidonsa -> NPC_CAT_Expidonsa)
+# If "ko" is missing, the "en" value is used. If the key itself is missing, the English name is shown.
+NPC_CAT_Unknown:
+  en: "Unknown"
+  ko: "분류 없음"
+NPC_CAT_Ally:
+  en: "Ally"
+  ko: "아군"
+NPC_CAT_AlminaExpiAlliance:
+  en: "Alminaexpialliance"
+  ko: "알미나 & 엑스피돈사 연합"
+NPC_CAT_Alt:
+  en: "Alt"
+  ko: "블리츠크리그의 하수인들"
+NPC_CAT_Aperture:
+  en: "Aperture"
+  ko: "애퍼쳐"
+NPC_CAT_BTD:
+  en: "Btd"
+  ko: "풍선 타워 디펜스"
+NPC_CAT_BlueParadox:
+  en: "Chaos Allience (Rogue 2)"
+  ko: "혼돈 연합 (로그라이크 2)"
+NPC_CAT_COF:
+  en: "Cry of Fear"
+NPC_CAT_Common:
+  en: "Common"
+  ko: "일반"
+NPC_CAT_Curtain:
+  en: "Curtain Occupants"
+  ko: "장막 속의 존재들"
+NPC_CAT_Dweller:
+  en: "Dweller"
+  ko: "드웰러"
+NPC_CAT_Expidonsa:
+  en: "Expidonsa"
+  ko: "엑스피돈사"
+NPC_CAT_GmodZS:
+  en: "Gmod ZS"
+  ko: "좀비 서바이벌"
+NPC_CAT_Interitus:
+  en: "Interitus Alliances"
+  ko: "인테리투스 연합"
+NPC_CAT_Matrix:
+  en: "Matrix"
+  ko: "매트릭스"
+NPC_CAT_Medieval:
+  en: "Medieval Empire"
+  ko: "중세 제국"
+NPC_CAT_Mutation:
+  en: "Mutation"
+  ko: "변형 모드"
+NPC_CAT_Necropolain:
+  en: "Necropolain"
+  ko: "네크로폴리스의 거주민"
+NPC_CAT_Outlaws:
+  en: "Outlaws"
+  ko: "무법자들"
+NPC_CAT_Raid:
+  en: "Raid"
+  ko: "레이드"
+NPC_CAT_Ruina:
+  en: "Ruina"
+  ko: "루이나"
+NPC_CAT_Special:
+  en: "Special Enemies"
+  ko: "특수형 적군"
+NPC_CAT_Vesta:
+  en: "Vesta"
+  ko: "베스타"
+NPC_CAT_Void:
+  en: "Voided Subjects"
+  ko: "공허 침식체들"
+NPC_CAT_WhiteflowerSpecial:
+  en: "Whiteflower Specials"
+  ko: "배풍등의 정예군"
+NPC_CAT_Xeno:
+  en: "Xeno Infection"
+  ko: "제노 감염체들"
+FLAGS_PREFIX:
+  en: "Flags: "
+  ko: "플래그: "
+WAVE_XP:
+  en: "Wave XP: {xp}"
+  ko: "웨이브 경험치: {xp}"
+WAVE_CASH:
+  en: "Wave cash: {cash}"
+  ko: "웨이브 자금: {cash}"
+SETUP_TIME:
+  en: "Setup time: {time}"
+  ko: "준비 시간: {time}"
+MODIFIERS:
+  en: "Modifiers"
+  ko: "모디파이어"
+LEVEL_VAL:
+  en: "Level: {lvl}"
+  ko: "레벨: {lvl}"
+BETTING_BUDGET:
+  en: "Budget"
+  ko: "예산"
+BETTING_COUNT:
+  en: "Count"
+  ko: "수량"
+BETTING_NPC:
+  en: "NPC"
+  ko: "NPC"
+BETTING_DESC:
+  en: "Higher budget means more powerful NPC group"
+  ko: "예산이 높을수록 더 강력한 NPC 그룹입니다"
+STARTING_ARTIFACTS:
+  en: "Starting artifacts"
+  ko: "시작 유물"
+ARTIFACTS:
+  en: "Artifacts"
+  ko: "유물"
+CURSES:
+  en: "Curses"
+  ko: "저주"
+FLOORS:
+  en: "Floors"
+  ko: "층"
+FINAL:
+  en: "Final"
+  ko: "최종"
+ONLY_WITH_KEY:
+  en: "Only with key: {key}"
+  ko: "해당 유물 필요: {key}"
+ONLY_WITHOUT_KEY:
+  en: "Only without key: {key}"
+  ko: "해당 유물이 없을 때만: {key}"
+ROOMS_SINGLE:
+  en: "{rooms} room"
+  ko: "방 {rooms}개"
+ROOMS_PLURAL:
+  en: "{rooms} rooms"
+  ko: "방 {rooms}개"
+DROPCHANCE:
+  en: "dropchance {chance}"
+  ko: "출현 확률 {chance}"
+KEY_ON_WIN:
+  en: "Key on win: {key}"
+  ko: "승리 시 열쇠: {key}"
+RESEARCH:
+  en: "Research"
+  ko: "연구"
+REQUIRED_RESEARCH:
+  en: "Required research: {key}"
+  ko: "선행 연구: {key}"
+RESOURCES:
+  en: "Resources"
+  ko: "자원"
+MAX_RESOURCES:
+  en: "Max resources: {count}"
+  ko: "최대 자원 수: {count}"
+RES_MIN_DIST:
+  en: "Min. distance away from base: {dist}hu"
+  ko: "기지로부터 최소 거리: {dist}HU"
+RES_RATE:
+  en: "Appearance rate: {rate}"
+  ko: "출현 빈도: {rate}"
+RES_HEALTH:
+  en: "Health: {hp}HP (scaling)"
+  ko: "체력: {hp}HP (스케일링)"
+RES_MIN_DMG:
+  en: "Min. damage required: {dmg}HP (no scaling)"
+  ko: "최소 요구 피해량: {dmg}HP (스케일링 없음)"
+MUSIC_HEADING:
+  en: "Music"
+  ko: "음악"
+MUSIC_INTERACTIVE_NOTE:
+  en: "Different cases have different parts of a song."
+  ko: "상황에 따라 곡의 다른 파트가 재생됩니다."
+ATTACKS:
+  en: "Attacks"
+  ko: "습격"
+ATTACK_NUM:
+  en: "Attack {num}"
+  ko: "습격 {num}"
+FINAL_ATTACK:
+  en: "Final Attack"
+  ko: "최종 습격"
+RAIDS:
+  en: "Raids"
+  ko: "레이드"
+CONST2_INCOMPLETE:
+  en: "Construction 2 (incomplete info)"
+  ko: "생존연산 2 (불완전한 정보)"
+
+# Flags & Wave Properties
+FLAG_MINIBOSS:
+  en: "Miniboss"
+  ko: "미니보스"
+FLAG_CRITS:
+  en: "Crits"
+  ko: "치명타"
+FLAG_LIMITED_SUPPORT:
+  en: "Limited Support"
+  ko: "제한 있는 지원 병력"
+PROP_BOSS:
+  en: "Boss"
+  ko: "보스"
+PROP_RAID_PREP:
+  en: "RaidWithPrepare"
+  ko: "레이드 (준비 시간 있음)"
+PROP_RAID_NOPREP:
+  en: "RaidNoPrepare"
+  ko: "레이드 (준비 시간 없음)"
+PROP_OUTLINE:
+  en: "Outline"
+  ko: "윤곽선"
+PROP_FORCE_SCALING:
+  en: "ForceScaling"
+  ko: "강제 스케일링"
+PROP_HEALTH_SCALING:
+  en: "HealthScaling"
+  ko: "체력 스케일링"
+
+# Item Categories & Archetypes fallback (used if not in SourceMod phrases)
+CAT_Weapons:
+  en: "Weapons"
+  ko: "무기"
+CAT_Upgrades:
+  en: "Upgrades"
+  ko: "업그레이드"
+CAT_Koshi's Goods:
+  en: "Koshi's Goods"
+  ko: "코시의 상점 (Koshi's Goods)"
+CAT_Level Perks:
+  en: "Level Perks"
+  ko: "레벨 특전"
+CAT_Barracks Civilization:
+  en: "Barracks Civilization"
+  ko: "배럭 진영"
+CAT_Weapon Kits:
+  en: "Weapon Kits"
+  ko: "무기 키트"
+CAT_Trophies:
+  en: "Trophies"
+  ko: "트로피"
+CAT_Primary:
+  en: "Primary"
+  ko: "주무기"
+CAT_Secondary:
+  en: "Secondary"
+  ko: "보조무기"
+CAT_Melee:
+  en: "Melee"
+  ko: "근접무기"
+CAT_PDA:
+  en: "PDA"
+  ko: "PDA"
+CAT_Magic:
+  en: "Magic"
+  ko: "마법"

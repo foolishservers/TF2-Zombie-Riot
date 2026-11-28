@@ -1,26 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="static/css/items.css">
-        <link rel="icon" href="favicon.ico"/>
-        <script src="static/js/morecolors.js"></script>
-        <script src="static/js/artifacts.js" defer></script>
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/items.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <script src="__ASSET_PREFIX__static/js/morecolors.js"></script>
+        <script src="__ASSET_PREFIX__static/js/artifacts.js" defer></script>
         <!-- Libraries -->
         <!-- uFuzzy: Artifact filter by string -->
-        <script src="static/js/lib/uFuzzy.iife.min.js"></script>
-        <title>ZR Encyclopedia - Artifacts</title>
+        <script src="__ASSET_PREFIX__static/js/lib/uFuzzy.iife.min.js"></script>
+        <title>__UI_SITE_TITLE_ARTIFACTS__</title>
     </head>
     <body>
         <div class="header">
-            <i><a href="/TF2-Zombie-Riot/">Back to home</a></i>
+            <i><a href="index.html">__UI_BACK_HOME__</a></i>
             <div class="secondary">
-                Right-click for link to artifact
+                __UI_RCLICK_ARTIFACT__
             </div>
-            <div id="search" onclick="open_search()">
-                <img src="static/img/search.svg">
-                <span class="secondary">Ctrl+K</span>
+            <div class="header_actions">
+                <div id="search" onclick="open_search()">
+                    <img src="__ASSET_PREFIX__static/img/search.svg">
+                    <span class="secondary">Ctrl+K</span>
+                </div>
+                __LANG_SWITCHER__
             </div>
         </div>
         <div id="gtags" class="header fx_header">

@@ -29,7 +29,7 @@ async function parse_items(goto = true) {
     async function item_block(parent_element,parent_data) {
         let hide_parent_block = true;
         for (const [category, data] of Object.entries(parent_data)) {
-            if (isUppercase(category)) { // nest
+            if (!category.startsWith("$")) { // nest
                 block = document.createElement("div");
                 block.classList.add("block");
                 block.innerHTML = `<h1>${category}</h1>`
@@ -124,25 +124,25 @@ function iter_item(parent_element, item, sw_opt) {
                 item_icon.src = subweapon["icon"]
                 kit_container.appendChild(item_icon);
             } else if ((max==1) || !has_existing_icons) { // Insert missing icon
-                insert_svg("static/img/missing_item.svg", "#b2b2b2", "item_icon kit_icon", kit_container);
+                insert_svg(`${ASSET_PREFIX}static/img/missing_item.svg`, "#b2b2b2", "item_icon kit_icon", kit_container);
             }
         });
     } else {
         switch (item["type"]) {
             case "trophy":
-                icon_path = "static/img/award.svg";
+                icon_path = `${ASSET_PREFIX}static/img/award.svg`;
                 break;
             case "barrack":
-                icon_path = "static/img/users.svg";
+                icon_path = `${ASSET_PREFIX}static/img/users.svg`;
                 break;
             case "perk":
-                icon_path = "static/img/arrow-up-circle.svg";
+                icon_path = `${ASSET_PREFIX}static/img/arrow-up-circle.svg`;
                 break;
             case "upgrade":
-                icon_path = "static/img/chevrons-up.svg";
+                icon_path = `${ASSET_PREFIX}static/img/chevrons-up.svg`;
                 break;
             default:
-                icon_path = "static/img/missing_item.svg";
+                icon_path = `${ASSET_PREFIX}static/img/missing_item.svg`;
         }
         insert_svg(icon_path, "#b2b2b2", "item_icon", item_el);
     }
@@ -152,7 +152,7 @@ function iter_item(parent_element, item, sw_opt) {
     if (Number.isInteger(Number(item.rawcost))) {
         highestPrice = Math.max(highestPrice,Number(item.rawcost));
     }
-    if (tag === "Free" && Boolean(item["lvl"])) {
+    if ((item.rawcost === "0" || tag === "Free") && Boolean(item["lvl"])) {
         tag = `LVL${item["lvl"]}`
     }
     item_el.appendChild(create_element("div", "item_price", tag))
@@ -176,15 +176,15 @@ function iter_item(parent_element, item, sw_opt) {
     };
 
     if (Boolean(item["faction"])) {
-        item_tooltip.appendChild(create_element("div", "secondary", `Faction: ${item["faction"]}`));
+        item_tooltip.appendChild(create_element("div", "secondary", t("faction", {val: item["faction"]})));
     };
 
     if (Boolean(item["archetype"])) {
-        item_tooltip.appendChild(create_element("div", "secondary", `Archetype: ${item["archetype"]}`));
+        item_tooltip.appendChild(create_element("div", "secondary", t("archetype", {val: item["archetype"]})));
     };
 
     if (item["is_hidden"]) {
-        item_tooltip.appendChild(create_element("div", "secondary", "Hidden"));
+        item_tooltip.appendChild(create_element("div", "secondary", t("hidden")));
     }
 
 
@@ -216,6 +216,7 @@ function iter_item(parent_element, item, sw_opt) {
         item_by_id[item.wid] = item
         contents = [
             item.name,
+            item.raw_name || "",
             item.faction,
             item.archetype,
         //    item.description
@@ -233,7 +234,7 @@ function iter_item(parent_element, item, sw_opt) {
         if ("subweapons" in item) {
             if ("items" in item["subweapons"]) {
                 item_el.style["cursor"] = "pointer";
-                item_tooltip.appendChild(create_element("div", "secondary item_notice", `Click to view ${item["subweapons"]["name"]}`)); // Show "Click to view Weapon Enhancements/Kit Items" in tooltip
+                item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_view", {name: item["subweapons"]["name"]}))); // Show "Click to view Weapon Enhancements/Kit Items" in tooltip
 
                 item_el.addEventListener("click", (event) => {
                     item = item_by_id[event.target.dataset.id];
@@ -244,9 +245,10 @@ function iter_item(parent_element, item, sw_opt) {
                 });
 
                 function _swexplore(parentsubwep,swpath) {
-                    if (parentsubwep.name !== item.name) { // no "duplicates" as in you can just search for the main wep and check paps
+                    if (parentsubwep.name !== item.name || parentsubwep.raw_name !== item.raw_name) { // no "duplicates" as in you can just search for the main wep and check paps
                         contents = [
                             parentsubwep.name,
+                            parentsubwep.raw_name || "",
                         //    parentsubwep.description
                         ]
                         parentsubwep.id = item.wid;
@@ -268,8 +270,8 @@ function iter_item(parent_element, item, sw_opt) {
 
         if ("to_obtain" in item) {
             item_el.style["cursor"] = "pointer";
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", `Obtained in: ${item.to_obtain.name}`));
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", `Click to go to waveset`));
+            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("obtained_in", {name: item.to_obtain.name})));
+            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_waveset")));
 
             item_el.addEventListener("click", (event) => {
                 item = item_by_id[event.target.dataset.id];
@@ -284,7 +286,7 @@ function iter_item(parent_element, item, sw_opt) {
             let source_url = window.location.href.split('?')[0]; // get url w/o params
             navigator.clipboard.writeText(`${source_url}?wid=${event.target.dataset.id}`);
 
-            let notification = create_element("div","notify_copied","Link copied!");
+            let notification = create_element("div","notify_copied",t("link_copied"));
             notification.style.setProperty("--top",`${event.clientY + window.scrollY - 32}px`);
             notification = document.body.appendChild(notification);
             notification.style["left"] = `${event.clientX - (notification.getBoundingClientRect().width/2)}px`;
@@ -377,7 +379,7 @@ async function setup_filters() {
         })
 
         // - Add hidden item toggle
-        let tag_el = create_element("div", "gtag", "Hidden items");
+        let tag_el = create_element("div", "gtag", t("hidden_items"));
         tag_el.addEventListener("click", event => {
             if (showHiddenItems) {
                 showHiddenItems = false;
@@ -449,7 +451,7 @@ async function interface_goto(wid,swid) {
         }
     } else if (search.length>1) {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Found multiple item matches!"));
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("multi_items")));
         notification.style.padding = "4px"; // no red dot before load
         setTimeout(function(notification){
             notification.remove();
@@ -457,7 +459,7 @@ async function interface_goto(wid,swid) {
         console.warn("[interface_goto] Found multiple matches for wid!");
     } else {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Item not found!"));
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("item_not_found")));
         notification.style.padding = "4px"; // no red dot before load
         setTimeout(function(notification){
             notification.remove();
@@ -473,7 +475,7 @@ async function open_subweapon_modal(item) {
 
     // title
     modal_content.appendChild(create_element("h1","",`${item["name"]}: ${item["subweapons"]["name"]}`));
-    insert_svg("static/img/x.svg", "#ccc8c1", "close_button", modal_content, {
+    insert_svg(`${ASSET_PREFIX}static/img/x.svg`, "#ccc8c1", "close_button", modal_content, {
         "args": [],
         "func": function(element){
             element.addEventListener("click", function(){
@@ -552,7 +554,7 @@ async function search(event) {
     // From the uFuzzy example: https://github.com/leeoniya/uFuzzy
     let haystack = Object.keys(item_by_contents);
     let needle = event.target.value;
-    let opts = {};
+    let opts = typeof UFUZZY_OPTS !== "undefined" ? UFUZZY_OPTS : {};
     let uf = new uFuzzy(opts);
 
     // pre-filter
@@ -583,7 +585,7 @@ async function search(event) {
             // tooltip text
             item_el.style["cursor"] = "pointer";
             const item_tooltip = item_el.getElementsByClassName("item_tooltip")[0]
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", `Click to go to ${item.type}`));
+            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_item", {type: item.type})));
             item_el.addEventListener("click", (event) => {
                 document.getElementById("search_modal").remove();
                 interface_goto(event.target.dataset.id,event.target.dataset.swid || null);

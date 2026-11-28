@@ -19,19 +19,20 @@ TODO
 """
 
 # General ================================
-PROPERTY_MAPPINGS = {
-    "is_boss": {
-        "0": "", # used in rogue??? why..
-        "1": "Boss",
-        "2": "RaidWithPrepare",
-        "3": "RaidNoPrepare",
-        "4": "" # unknown, used in bossrush
-    },
-    "is_outlined": "Outline",
-    "force_scaling": "ForceScaling",
-    "is_health_scaling": "HealthScaling",
-    "is_immune_to_nuke": "" # deprecated => hidden
-}
+def get_property_mappings() -> dict[str, Any]:
+    return {
+        "is_boss": {
+            "0": "", # used in rogue??? why..
+            "1": util.ui("PROP_BOSS"),
+            "2": util.ui("PROP_RAID_PREP"),
+            "3": util.ui("PROP_RAID_NOPREP"),
+            "4": "" # unknown, used in bossrush
+        },
+        "is_outlined": util.ui("PROP_OUTLINE"),
+        "force_scaling": util.ui("PROP_FORCE_SCALING"),
+        "is_health_scaling": util.ui("PROP_HEALTH_SCALING"),
+        "is_immune_to_nuke": "" # deprecated => hidden
+    }
 
 MULTIPLIER_MAPPINGS = {
     "extra_melee_res": "☛",
@@ -41,14 +42,24 @@ MULTIPLIER_MAPPINGS = {
     "extra_size": "⤡",
 }
 
+PATH_NPC = "./TF2-Zombie-Riot/addons/sourcemod/scripting/zombie_riot/npc/"
+
 waveset_cache: dict[str,dict[str,Any]] = {}
+NPCS_BY_FILENAME: dict[str, modules.shared.BaseNPC] = {}
+NPCS_BY_CATEGORY: dict[str, list[modules.shared.BaseNPC]] = {}
+DEFAULT_CASH_BY_WAVE: list[str] = []
+DEFAULT_MISSION_CLIENT: str = ""
+MUSIC_BY_TITLE: dict[str, Any] = {}
+ARTIFACTS: list[dict[str, Any]] = []
+COMPLETE_ITEM_MAP: dict[str, dict[str, Any]] = {}
+
 def parse_all_npcs() -> tuple[dict[str, modules.shared.BaseNPC], dict[str, list[modules.shared.BaseNPC]]]:
     npc_by_file: dict[str,modules.shared.BaseNPC] = {}
     npc_by_category: dict[str,list[modules.shared.BaseNPC]] = {}
 
-    def map_to_dummy(key, dummy, npc_obj):
+    def map_to_dummy(key, dummy, npc_obj, idx):
         ref = getattr(npc_obj, key)
-        setattr(dummy,key,ref[min(len(ref)-1,i)])
+        setattr(dummy,key,ref[min(len(ref)-1,idx)])
 
     for file in pathlib.Path(PATH_NPC).glob('**/*'):
         if os.path.isfile(file.absolute()):
@@ -70,7 +81,7 @@ def parse_all_npcs() -> tuple[dict[str, modules.shared.BaseNPC], dict[str, list[
                         else:
                             dummy.health = npc_obj.health
 
-                        [map_to_dummy(k, dummy, npc_obj) for k in [
+                        [map_to_dummy(k, dummy, npc_obj, i) for k in [
                             "plugin",
                             "category",
                             "flags"
@@ -88,7 +99,7 @@ def parse_all_npcs() -> tuple[dict[str, modules.shared.BaseNPC], dict[str, list[
                         npc_by_category[npc_obj.category]=[]
                     npc_by_category[npc_obj.category].append(npc_obj)
 
-    if "npcs" in util.DEBUG:
+    if "npcs" in util.DEBUG and util.CURRENT_LANG == "en":
         util.write("npc_data.json",json.dumps(npc_by_file,indent=2))
 
     return npc_by_file, npc_by_category
@@ -126,8 +137,8 @@ def get_npc(plugin: str) -> dict[str, str]:
     npc_data = NPCS_BY_FILENAME[plugin]
     assert type(npc_data.flags) is list
     if "0" not in npc_data.flags and "-1" not in npc_data.flags:
-        npc_flags = "Flags: "
-        dflags = ", ".join([modules.shared.FLAG_MAPPINGS[item] for item in npc_data.flags])
+        npc_flags = util.ui("FLAGS_PREFIX")
+        dflags = ", ".join([lbl for item in npc_data.flags if (lbl := modules.shared.get_flag_label(item))])
         npc_flags += dflags + "  \n"
     else:
         npc_flags = ""
@@ -142,6 +153,7 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
     output_hashes: dict[str,int] = {}
     has_cash_entry = False
     obtainables = []
+    property_mappings = get_property_mappings()
 
     for wave_entry, wave_entry_data in wave_data.items():
         try:
@@ -155,69 +167,22 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
             if wave_entry == "xp":
                 output.append({
                     "type": "info",
-                    "text": f"Wave XP: {int(wave_entry_data)*5}"
+                    "text": util.ui("WAVE_XP", xp=int(wave_entry_data)*5)
                 })
 
             if wave_entry == "cash":
                 has_cash_entry = True
                 output.append({
                     "type": "info",
-                    "text": f"Wave cash: <span class=\"money\">{wave_entry_data}</span>"
+                    "text": util.ui("WAVE_CASH", cash=f"<span class=\"money\">{wave_entry_data}</span>")
                 })
 
             if wave_entry == "setup":
                 output.append({
                     "type": "info",
-                    "text": f"Setup time: {util.as_duration(int(wave_entry_data))}"
+                    "text": util.ui("SETUP_TIME", time=util.as_duration(int(wave_entry_data)))
                 })
             continue
-
-        """
-        ? - use unknown
-        // comment from TF2-Zombie-Riot code
-        ( ) own comment
-
-        Builtin - accounted for on its own
-        Flag - self explanatory
-        Special Flag - in flag list but accounted for on its own
-        Mult - multipliers (melee res, ranged res, speed, dmg), after flag
-
-        # Wave
-        Int count => Builtin //how many of that npc spawns. note: on max player counts this number is multiplied by 4. on 4 playercount, its just this number.
-        Float delay => Hidden //setting this to "0.0" will make it wait for this npc group to die before spawning the next npc group.
-
-        # NPC
-        Int health => Hidden
-        Bool is_boss => Flag //if a npc has this, they will get outlined, bonus damage, and their health scales. (1: boss 2: raid w/prepare :3 raid w/o prepare 4: ?)
-        Bool force_scaling => Flag
-        Float waiting_time_give ?
-        Bool does_not_scale (true if count <= 0) => Flag ?
-        Bool ignore_max_cap (ignore npc count and spawn forever => Support Type)
-        Bool is_outlined => Flag //if the npc is outlined.
-        Bool is_health_scaling => Flag //if the npc's health should scale.
-        Bool is_immune_to_nuke => Flag //if immune to the nuke powerup drop.
-        Bool is_static ?
-        Int team_npc (default 3) => Support Type (not in PROPERTY_MAPPINGS) //the team the npc is on. 999 = free for all. 2 = red team, aka ally. (NOTE: red team shown in support section of wave)
-        Float cash => Hidden //how much cash this npc drops when it dies, note: this is now mostly redundant since raidmode can automatically calculate this. (thank god). full cash gotten = this*count.
-
-        ％
-        Float extra_melee_res => ☛ Mult //dmg is multiplied by this. 1.0 = 0% dmg resistance, 2.0 = npc takes 2x damage. 0.5 = npc takes half dmg.
-        Float extra_ranged_res => ➶ Mult
-        Float extra_speed => ↗ Mult [Value not shown in-game] (unsure about this icon) //multiplies the base speed of the npc by this much.
-        Float extra_damage => ⚔ Mult
-        Float extra_size => ⤡ Mult [Value not shown in-game] //size multi.
-        Float extra_thinkspeed => ≫ Mult affects f_AttackSpeedNpcIncrease
-            attackspeed = attackspeed * extra_thinkspeed
-            default of attackspeed is 1.0 but npc code can change that so shown value is only speculative
-            displayed with (1.0 / Attackspeed) * 100.0
-
-        Int danger_level ? (Only used in challenges/freeplay/advanced.cfg)
-        String custom_name => Builtin (replaces NPC name)
-        (
-        String data => Builtin (variations of the same NPC)
-        String spawn ?
-        )
-        """
 
         # NOTE count is no longer bold when not scaled!!
         count = "1" if wave_entry_data["count"] == "0" else wave_entry_data["count"]
@@ -227,46 +192,35 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
             if (npc_data.category=="Type_Hidden") and (wave_entry_data["plugin"] not in modules.shared.NPC_WHITELIST):
                 continue
         else:
-            # force argument would be used here, but the code is no longer handling None values properly
             raise FileNotFoundError(f"Plugin name {wave_entry_data["plugin"]} missing!")
 
         try:
             npc_name = npc_data.name
+            npc_raw_name = npc_data.raw_name or npc_data.name
         except AttributeError:
             npc_name = wave_entry_data["plugin"]
-        #npc_name_raw = npc_name
+            npc_raw_name = wave_entry_data["plugin"]
 
         if "custom_name" in wave_entry_data:
-            npc_name = wave_entry_data["custom_name"]
+            npc_raw_name = wave_entry_data["custom_name"]
+            npc_name = util.get_key(wave_entry_data["custom_name"], silent=True)
 
         if npc_data.obtain_item:
             obtainables.append({
                 "item": npc_data.obtain_item,
                 "npc_name": npc_name,
+                "npc_raw_name": npc_raw_name,
             })
 
         dd = defaultdict(str, wave_entry_data)
         npc_name_prefix = ""
         # Health data
-        """
-        bool carrier = data[0] == 'R';
-        bool elite = !carrier && data[0];
-        """
         extra_info:str = ""
         if "health" in wave_entry_data:
             extra_info += f" {util.format_num(wave_entry_data["health"])}HP"
         elif npc_data:
             if type(npc_data.health) is dict:
                 if len(dd["data"])>0 and npc_data.has_prefix_logic:
-                    """
-                    prefix logic:
-                        bool carrier = data[0] == 'R';
-                        bool elite = !carrier && data[0];
-
-                    usually accompanied with data like:
-                        "Regressed"
-                        "Elite"
-                    """
                     data_key = wave_entry_data["data"]
 
                     # prefixes (logic carried over from zr code)
@@ -283,7 +237,8 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
                     elif data_key not in npc_data.health:
                         data_key = "default"
 
-                    npc_name_prefix += wave_entry_data["data"].capitalize()
+                    prefix_raw = wave_entry_data["data"].capitalize()
+                    npc_name_prefix += util.get_key(prefix_raw, silent=True) + " "
                     util.debug(f"Parsing HP Value {npc_data.health} DATA value {wave_entry_data["data"]} CHOSEN value {data_key}", "npcs", "OKCYAN")
                     h = f" {npc_data.health[data_key.lower()]}"
                 else:
@@ -295,21 +250,6 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
         else:
             extra_info += " ?HP"
 
-        # (by property in waveset) Auto NPC flags (SetupFlags logic in waves.sp)
-        """
-        Miniboss
-        if(data.Is_Boss || data.Is_Outlined)
-            flags |= MVM_CLASS_FLAG_MINIBOSS;
-
-        Alwayscrit
-        if(data.ExtraMeleeRes < 1.0 ||
-        data.ExtraRangedRes < 1.0 ||
-        data.ExtraSpeed > 1.0 ||
-        data.ExtraDamage > 1.0 ||
-        data.ExtraThinkSpeed > 1.0 ||
-        data.Is_Boss > 1)
-            flags |= MVM_CLASS_FLAG_ALWAYSCRIT;
-        """
         npc_css_class = ""
         npc_extra_flags: list[str] = []
 
@@ -326,13 +266,17 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
         if npc_data:
             for flag,case_ in cases.items():
                 if case_ and (flag not in npc_data.flags):
-                    extra_info += f" {modules.shared.FLAG_MAPPINGS[flag]}"
+                    lbl = modules.shared.get_flag_label(flag)
+                    if lbl:
+                        extra_info += f" {lbl}"
                     npc_css_class += f" {modules.shared.FLAG_CSS[flag]}"
                     npc_extra_flags.append(flag)
         else:
             for flag,case_ in cases.items():
                 if case_:
-                    extra_info += f" {modules.shared.FLAG_MAPPINGS[flag]}"
+                    lbl = modules.shared.get_flag_label(flag)
+                    if lbl:
+                        extra_info += f" {lbl}"
                     npc_css_class += f" {modules.shared.FLAG_CSS[flag]}"
                     npc_extra_flags.append(flag)
 
@@ -341,7 +285,9 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
         if npc_data:
             for flag in npc_data.flags:
                 if flag != "0" and flag != "-1":
-                    extra_info += f" {modules.shared.FLAG_MAPPINGS[flag]}"
+                    lbl = modules.shared.get_flag_label(flag)
+                    if lbl:
+                        extra_info += f" {lbl}"
                     npc_css_class += f" {modules.shared.FLAG_CSS[flag]}"
                     npc_extra_flags.append(flag)
 
@@ -351,15 +297,16 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
             if npc_data.category != "Type_Hidden":
                 desc = f"<div class=\"flex_break\"></div>\n{util.divfornewline(npc_data.description)}"
         else:
-            # temporarily an actual missing image
-            image = "missing.png" # npc not found at all. this only happens when parse_wave has force=true
+            image = "missing.png"
 
-        for property_, val in PROPERTY_MAPPINGS.items():
+        for property_, val in property_mappings.items():
             if property_ in wave_entry_data:
                 if type(val) is dict:
-                    extra_info += f" {val[wave_entry_data[property_]]}"
+                    mapped_prop = val[wave_entry_data[property_]]
+                    if mapped_prop:
+                        extra_info += f" {mapped_prop}"
                 else:
-                    if wave_entry_data[property_] == "1":
+                    if wave_entry_data[property_] == "1" and val:
                         extra_info += f" {val}"
 
         for multiplier, char in MULTIPLIER_MAPPINGS.items():
@@ -374,7 +321,7 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
                 extra_info += f" {char} {percent_text}％"
         
         if "extra_thinkspeed" in wave_entry_data:
-            percent = (1.0 / float(wave_entry_data["extra_thinkspeed"])) * 100.0 # use extra_thinkspeed since attackspeed=1.0 is assumed
+            percent = (1.0 / float(wave_entry_data["extra_thinkspeed"])) * 100.0
             percent_text = f"{percent:.2f}"
             if float(percent_text).is_integer():
                 percent_text = int(percent)
@@ -393,12 +340,11 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
             "img": image if image else "",
             "prefix": npc_name_prefix,
             "display_name": npc_name,
-            "plugin_name": wave_entry_data["plugin"], # used in npc preview html template?
+            "plugin_name": wave_entry_data["plugin"],
             "extra_info": extra_info + desc + music,
-            # waves.sp line 4165 if(data.Is_Boss < 2 && (support || data.ignore_max_cap || data.Is_Static || data.Team == TFTeam_Red))
             "css_class": npc_css_class,
         }
-        npc_hash = util.id_from_str(json.dumps(npc_output)) # same NPC data will output same hash
+        npc_hash = util.id_from_str(json.dumps(npc_output))
         npc_output["count"] = count
         npc_output["delay"] = float(wave_entry) # Budget in betting wars
         if npc_hash not in output_hashes:
@@ -413,7 +359,7 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
     if (not has_cash_entry) and len(DEFAULT_CASH_BY_WAVE)>=wave_idx and auto_wave_cash:
         output.append({
             "type": "info",
-            "text": f"Wave cash: <span class=\"money\">{DEFAULT_CASH_BY_WAVE[wave_idx-1]}</span>"
+            "text": util.ui("WAVE_CASH", cash=f"<span class=\"money\">{DEFAULT_CASH_BY_WAVE[wave_idx-1]}</span>")
         })
 
     if return_obtainables:
@@ -428,6 +374,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
         return waveset_cache[file]
 
     wd = defaultdict(str,data)
+    complete_item_display = util.get_key(wd["complete_item"], silent=True) if wd["complete_item"] else ""
     output: dict[str,Any] = {
         "waves": {},
         "music": {}, # base waveset music, not the per wave one
@@ -437,7 +384,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
             "raid": wd["author_raid"]
         },
         "desc": desc,
-        "item_on_win": wd["complete_item"],
+        "item_on_win": complete_item_display,
         "fakemaxwaves": wd["fakemaxwaves"],
         "character_hired_by": wd["character_hired_by"] or DEFAULT_MISSION_CLIENT
     }
@@ -458,7 +405,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
         except ValueError:
             continue
         max_waves=max(int(wave),max_waves)
-        if len(wave_data)==0 or sum([int(util.is_float(entry)) for entry in wave_data]) == 0: # second condition checks for npc amount
+        if len(wave_data)==0 or sum([int(util.is_float(entry)) for entry in wave_data]) == 0:
             continue
         max_waves_idx += 1
     assert max_waves!=0
@@ -473,41 +420,43 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
                     output["music"][wave] = modal
             continue
 
-        if len(wave_data)==0 or sum([int(util.is_float(entry)) for entry in wave_data]) == 0: # second condition checks for npc amount
+        if len(wave_data)==0 or sum([int(util.is_float(entry)) for entry in wave_data]) == 0:
             continue
         wave_idx += 1
         output["waves"][wave_idx], obtainables = parse_wave(wave_idx, wave_data, bool(util.cfgtoint(wd["auto_wave_cash"])), return_obtainables=True)
-        if not (abslink.startswith("zr_bossrush") or abslink.startswith("zr_summercamp")): # does bossrush give items for bosses?
+        if not (abslink.startswith("zr_bossrush") or abslink.startswith("zr_summercamp")):
             for obt in obtainables:
+                match_key = abslink + obt["npc_raw_name"]
                 if obt["item"] not in COMPLETE_ITEM_MAP:
                     COMPLETE_ITEM_MAP[obt["item"]] = {
                         "name": f"{util.abslink_to_display(abslink,name)}|{obt["npc_name"]}",
                         "file": f"{abslink}.json&wv={wave_idx}",
                         "context": {
-                            "match": abslink+obt["npc_name"],
+                            "match": match_key,
                             "wave_idx": wave_idx
                         }
                     }
                 else:
-                    item_context = COMPLETE_ITEM_MAP[obt["item"]]["context"] # may error if prior item is given for completing a waveset instead of beating a boss
-                    if item_context["match"]==(abslink+obt["npc_name"]) and item_context["wave_idx"] < wave_idx:
+                    item_context = COMPLETE_ITEM_MAP[obt["item"]].get("context")
+                    if item_context and item_context["match"]==match_key and item_context["wave_idx"] < wave_idx:
                         COMPLETE_ITEM_MAP[obt["item"]] = {
                             "name": f"{util.abslink_to_display(abslink,name)}|{obt["npc_name"]}",
                             "file": f"{abslink}.json&wv={wave_idx}",
                             "context": {
-                                "match": abslink+obt["npc_name"],
+                                "match": match_key,
                                 "wave_idx": wave_idx
                             }
                         }
                     else:
-                        util.log(f"Duplicate {obt["item"]} in w:{abslink}|wv:{wave_idx}|npc:{obt["npc_name"]}", "WARNING")
+                        if util.CURRENT_LANG == "en":
+                            util.log(f"Duplicate {obt["item"]} in w:{abslink}|wv:{wave_idx}|npc:{obt["npc_raw_name"]}", "WARNING")
 
     waveset_cache[file] = output
     return output
 
 
 # Core ================================
-def parse_waveset_list_cfg(filename: str, html_mapsets: str, html_otherset: dict[str, str], filename_md: str | None = None) -> tuple[str, dict[str, str]]:
+def parse_waveset_list_cfg(filename: str, html_mapsets: str, html_otherset: dict[str, str], filename_md: str | None = None, display_title: str | None = None) -> tuple[str, dict[str, str]]:
     if (filename not in util.WAVESETS_FILESCOPE) and len(util.WAVESETS_FILESCOPE)>0:
         util.log(f"{filename} not in FILESCOPE", "OKBLUE")
         return html_mapsets, html_otherset
@@ -515,26 +464,12 @@ def parse_waveset_list_cfg(filename: str, html_mapsets: str, html_otherset: dict
     WAVESETLIST_DATA: dict[str,Any] = vdf.loads(WAVESETLIST_RAW) # type:ignore[w]
     WAVESETLIST_TYPE = list(WAVESETLIST_DATA.keys())[0]
 
-    if (WAVESETLIST_TYPE not in util.WAVESETS_TYPESCOPE) or (filename.endswith("_.cfg") and filename != "maps/vsh_.cfg"): # Unsupported waveset cfg (Bunker, etc.)
-        util.log(f"Unsupported waveset cfg {filename}!","WARNING")
+    if (WAVESETLIST_TYPE not in util.WAVESETS_TYPESCOPE) or (filename.endswith("_.cfg") and filename != "maps/vsh_.cfg"):
+        if util.CURRENT_LANG == "en":
+            util.log(f"Unsupported waveset cfg {filename}!","WARNING")
         return html_mapsets, html_otherset
 
     util.log(f"Parsing waveset list cfg: {filename}")
-
-    """
-    maps/zr_bunker_old_fish.cfg - currently disabled in zr? and has missing files
-    maps/zr_beastrooms.cfg - empty
-    maps/zr_holdout.cfg - scrapped
-
-    maps/zr_construction.cfg - const1
-    maps/zr_const2_headquarters.cfg - const2 (codename dungeon)
-
-    maps/zr_bettingwars.cfg - betting: delay defines budget/describes how powerful the NPCs are
-
-    maps/zr_integratedstrategies.cfg - rogue1
-    maps/zr_deepforest.cfg - rogue2
-    maps/zr_rift_between_fates.cfg - rogue3
-    """
 
     if WAVESETLIST_TYPE in ["Setup", "Custom"]:
         html_waveset, html_mapsets = parse_common(WAVESETLIST_DATA, filename, html_mapsets)
@@ -551,14 +486,14 @@ def parse_waveset_list_cfg(filename: str, html_mapsets: str, html_otherset: dict
             util.log(f"UNSUPPORTED WAVESETLIST_TYPE: {WAVESETLIST_TYPE}", "FAIL")
             exit()
 
+    out = util.out_dir()
     if not filename_md:
         if "maps" in filename:
-            filename_md = f"gh-pages/{filename.split("/")[-1].replace(".cfg","")}.html"
+            filename_md = f"{out}/{filename.split("/")[-1].replace(".cfg","")}.html"
         else:
-            raise NotImplemented("UNTESTED")
-            filename_md = f"gh-pages/wavesets_{filename}.html".replace("/","_")
-    name = filename_md.split("/")[-1].replace(".html","")
-    if "maps" not in filename:
+            raise NotImplementedError("UNTESTED")
+    name = display_title or filename_md.split("/")[-1].replace(".html","")
+    if not display_title and "maps" not in filename:
         name=name.title()
     util.write(filename_md, util.fill_template(html_waveset,{"wavesetlistname":name}))
     return html_mapsets, html_otherset
@@ -568,7 +503,7 @@ def parse_waveset_list_cfg(filename: str, html_mapsets: str, html_otherset: dict
 def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
     map_mode = "maps" in filename # Is map specific config?
     waveset_list: dict[str,Any] = cfg[list(cfg.keys())[0]] # data of cfg file
-    [(waveset_list := waveset_list["Setup"]) for _ in range(2) if "Setup" in waveset_list] # map-specific configs start with custom instead of setup, requiring an extra step to get to waveset/wave< data
+    [(waveset_list := waveset_list["Setup"]) for _ in range(2) if "Setup" in waveset_list]
 
     wavesetlist_html = ""
     wavesets_json: dict[str,dict[str,Any]] = {}
@@ -578,8 +513,9 @@ def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
         # Outline
         wavesetlist_html += "<ul>\n"
         for waveset_name in wavesets:
+            display_wname = util.get_key(waveset_name, silent=True)
             link = f"{util.absolute_link(filename,waveset_name)}.json"
-            wavesetlist_html += f"<li><a href=\"waveset_viewer.html?w={link}\">{waveset_name}</a></li>\n"
+            wavesetlist_html += f"<li><a href=\"waveset_viewer.html?w={link}\">{display_wname}</a></li>\n"
         wavesetlist_html += "</ul>\n"
         if map_mode:
             n = filename.split("/")[-1].replace(".cfg","")
@@ -587,25 +523,24 @@ def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
 
         # Modifier outline
         if "Modifiers" in waveset_list:
-            wavesetlist_html += "<h2>Modifiers</h2>\n"
+            wavesetlist_html += f"<h2>{util.ui('MODIFIERS')}</h2>\n"
             for modifier in waveset_list["Modifiers"]:
                 data = waveset_list["Modifiers"][modifier]
                 desc = util.get_key(data["desc"]).replace("\\n","\n")
-                # no idea what the levels here mean
-                lvl = round(float(data["level"])*1000) # waves.sp line 1018: vote.Level = RoundFloat(kv.GetFloat("level", 1.0) * 1000.0);
+                lvl = round(float(data["level"])*1000)
                 context = {
-                    "name": modifier,
-                    "data_modifier": f"<div>Level: {lvl}</div>\n{util.divfornewline(desc)}\n"
+                    "name": util.get_key(modifier, silent=True),
+                    "data_modifier": f"<div>{util.ui('LEVEL_VAL', lvl=lvl)}</div>\n{util.divfornewline(desc)}\n"
                 }
-                wavesetlist_html += util.fill_template(util.read("templates/waveset/modifier_preview.html"), context)
+                wavesetlist_html += util.render_template("templates/waveset/modifier_preview.html", context)
 
         # Data
         for waveset_name in wavesets:
             waveset_file = wavesets[waveset_name]["file"]
-            util.log(f"    {waveset_name}{" "*(35-len(waveset_name))}| {waveset_file}")
+            display_wname = util.get_key(waveset_name, silent=True)
+            util.log(f"    {waveset_name}{" "*(max(1, 35-len(waveset_name)))}| {waveset_file}")
             wave_cfg = util.read(f"./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/{waveset_file}.cfg")
 
-            # Waveset-specific typo fixes (or just removing lines that break the parser)
             wave_cfg = unique_enemy_delays(wave_cfg)
 
             WAVESET_DATA: dict[str,Any] = vdf.loads(wave_cfg)["Waves"]
@@ -614,25 +549,26 @@ def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
                 waveset_desc_key = wavesets[waveset_name]["desc"]
                 desc = util.get_key(waveset_desc_key).replace("\\n","  \n")
                 if desc == "":
-                    desc = waveset_desc_key.replace("\\n","  \n") # Blame Artvin PR #895 for not translating a desc
+                    desc = waveset_desc_key.replace("\\n","  \n")
             else:
                 desc = ""
             util.debug(f"Adding waveset {waveset_name} to {filename}","wavesets","OKCYAN")
-            mn = parse_waveset(waveset_file, WAVESET_DATA, util.absolute_link(filename,waveset_name), waveset_name, desc)
-            mn["name"] = waveset_name
+            mn = parse_waveset(waveset_file, WAVESET_DATA, util.absolute_link(filename,waveset_name), display_wname, desc)
+            mn["name"] = display_wname
             wavesets_json[waveset_name] = mn
     else:
         util.log(f"{filename} - No 'Waves' key found!","FAIL")
         raise Exception
 
+    out = util.out_dir()
     for f_waveset, f_data in wavesets_json.items():
-        util.write(f"gh-pages/wavesets/{util.absolute_link(filename,f_waveset)}.json", json.dumps(f_data,indent=2))
+        util.write(f"{out}/wavesets/{util.absolute_link(filename,f_waveset)}.json", json.dumps(f_data,indent=2))
 
     context = { # startcash, wavesetlistdata
         "startcash": waveset_list["cash"],
         "wavesetlistdata": wavesetlist_html
     }
-    HTML_WAVESET_LIST = util.fill_template(util.read(f"templates/waveset/{"mapset_overview" if map_mode else "waveset_list"}.html"),context)
+    HTML_WAVESET_LIST = util.render_template(f"templates/waveset/{"mapset_overview" if map_mode else "waveset_list"}.html", context)
     return HTML_WAVESET_LIST, html_mapsets
 
 
@@ -641,84 +577,78 @@ def parse_betting(name: str, data_raw: str, html_mapsets:str) -> tuple[str, str]
     data: dict[str,Any] = vdf.loads(unique_enemy_delays(data_raw))
 
     # Generate a table out of data
-    bettingdata = "<table>\n<tr>\n<th>Budget</th>\n<th>Count</th>\n<th>NPC</th>\n</tr>\n"
+    bettingdata = f"<table>\n<tr>\n<th>{util.ui('BETTING_BUDGET')}</th>\n<th>{util.ui('BETTING_COUNT')}</th>\n<th>{util.ui('BETTING_NPC')}</th>\n</tr>\n"
     output = parse_wave(0, data["Betting"]["Waves"]["Freeplay"], False)
     for entry in output:
         if entry["type"] == "npc":
             context = {
-                "npc_name": f"{util.html_img(entry["img"])} {entry["prefix"]} {entry["display_name"]}",
+                "npc_icon": util.html_img(entry["img"]),
+                "npc_name": f"{entry['prefix']}{entry['display_name']}",
                 "plugin_name": "",
                 "flags": "",
                 "desc": entry["extra_info"],
+                "music": "",
                 "li": "div"
             }
-            npcdata = util.fill_template(util.read("templates/npc/npc_preview.html"),context)
+            npcdata = util.render_template("templates/npc/npc_preview.html", context)
             bettingdata += f"<tr>\n<td>{entry["delay"]}</td>\n<td>{entry["count"]}</td>\n<td>{npcdata}</td>\n</tr>\n"
     bettingdata += "</table>"
 
     n = name.split("/")[-1].replace(".cfg","")
-    util.write(f"gh-pages/wavesets/{n}.json",json.dumps(output,indent=2))
+    util.write(f"{util.out_dir()}/wavesets/{n}.json",json.dumps(output,indent=2))
     html_mapsets += f"<li><a href=\"{n}.html\">{n}</a></li>"
 
     mm = util.music_modal(data["Betting"]["BetWars"]["music_background"])
     assert mm is not None
     MUSIC_BY_TITLE[mm["musictitle"]]=mm
     betting_music = util.musicmodal_to_html(mm)
-    desc = '<div style="margin-bottom: 1em;margin-top:1em;">Higher budget means more powerful NPC group</div>\n'
+    desc = f'<div style="margin-bottom: 1em;margin-top:1em;">{util.ui("BETTING_DESC")}</div>\n'
     context = {
         "wavesetlistdata": betting_music + desc + bettingdata,
     }
-    return util.fill_template(util.read("templates/betting/bettingdata.html"),context), html_mapsets
+    return util.render_template("templates/betting/bettingdata.html", context), html_mapsets
 
 
 #### ZR: Rogue ####
 def parse_rogue(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str, str]:
     data=data["Rogue"]
     wd = defaultdict(str,data)
-    """
-    if(RogueTheme == BlueParadox || RogueTheme == ReilaRift)
-	    s_MissionClient = "{black}Izan";
-    # Rogue 1 overview
-    - Artifacts
-    - Curses
-    - Floors
-        - i. one
-            a -> encounter, no enemies. preparsed tooltip
-            b -> link to rogue/waveset viewer with floor_encounter.json as data
-            c -> encounter, absolutely no info. just text
-        - ii. two
-            d
-            e
-            f
-
-    """
     info_html: str = ""
 
-    info_html += "<h2>Starting artifacts</h2>\n"
+    info_html += f"<h2>{util.ui('STARTING_ARTIFACTS')}</h2>\n"
     for artifact in data["Setup"]["Starting"].keys():
         info_html += rogue_item_modal(artifact)
 
     # All Artifacts
     rogue_num = int(data["Rogue"]["roguestyle"])+1
-    info_html += "<h2>Artifacts</h2>\n"
+    rogue_key = f"Rogue {rogue_num}"
+    rogue_label = f"{util.ui('NAV_ROGUE').replace('ZR: ', '')} {rogue_num}" if util.CURRENT_LANG != "en" else rogue_key
+    info_html += f"<h2>{util.ui('ARTIFACTS')}</h2>\n"
     for artifact, a_data in data["Rogue"]["Artifacts"].items():
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact, a_data, f"Rogue {rogue_num}"))
+        ARTIFACTS.append(artifact_json(artifact, a_data, rogue_key, rogue_label))
 
     # Curses
-    info_html += "<h2>Curses</h2>\n"
+    info_html += f"<h2>{util.ui('CURSES')}</h2>\n"
     for curse in data["Rogue"]["Curses"].keys():
         info_html += rogue_item_modal(curse)
 
     # Floors
-    info_html += "<h2>Floors</h2>\n"
+    info_html += f"<h2>{util.ui('FLOORS')}</h2>\n"
     for idx, (floor_name, floor_data) in enumerate(data["Rogue"]["Floors"].items()):
         rooms = floor_data["rooms"]
         dd = defaultdict(str, floor_data)
-        key_text = f"<div>Only with{"out"*int(dd["keyinverse"]=="1")} key: {dd["key"]}</div>\n" if "key" in floor_data else ""
-        info_html += f"<h3>{idx+1}. {floor_name}</h3>\n{key_text}<div>{rooms} room{"s"*int(int(rooms)>1)}</div>\n"
+        display_floor = util.get_key(floor_name, silent=True)
+        if "key" in floor_data:
+            key_display = util.get_key(dd["key"], silent=True)
+            key_ui = "ONLY_WITHOUT_KEY" if dd["keyinverse"]=="1" else "ONLY_WITH_KEY"
+            key_text = f"<div>{util.ui(key_ui, key=key_display)}</div>\n"
+        else:
+            key_text = ""
+        rooms_ui = "ROOMS_PLURAL" if int(rooms) > 1 else "ROOMS_SINGLE"
+        info_html += f"<h3>{idx+1}. {display_floor}</h3>\n{key_text}<div>{util.ui(rooms_ui, rooms=rooms)}</div>\n"
 
         for entry, val in floor_data.items():
             if "music" in entry:
@@ -729,15 +659,15 @@ def parse_rogue(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str
 
         info_html += "<ul>\n"
         for sname, sdata in floor_data["Stages"].items():
-            info_html = parse_rogue_stage(info_html,sname,sdata,name,floor_name,rogue_num)
-        info_html += "</ul>\n<h4>Final</h4>\n<ul>\n"
+            info_html = parse_rogue_stage(info_html,sname,sdata,name,floor_name,display_floor,rogue_num,rogue_label)
+        info_html += f"</ul>\n<h4>{util.ui('FINAL')}</h4>\n<ul>\n"
         for sname, sdata in floor_data["Final"].items():
-            info_html = parse_rogue_stage(info_html,sname,sdata,name,floor_name,rogue_num)
+            info_html = parse_rogue_stage(info_html,sname,sdata,name,floor_name,display_floor,rogue_num,rogue_label)
         info_html += "</ul>\n"
 
     # List in rogue.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - Rogue {rogue_num}</a></li>"
+    html_link = f"<li><a href=\"{n}.html\">{n} - {rogue_label}</a></li>"
     if rogue_num == 1:
         html_mapsets = html_link + html_mapsets
     else:
@@ -746,55 +676,60 @@ def parse_rogue(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str
 
     context = { # startcash, wavesetlistdata
         "startcash": wd["Setup"]["cash"],
-        "wavesetlistname": f"Rogue {rogue_num}",
+        "wavesetlistname": rogue_label,
         "wavesetlistdata": info_html,
         "character_hired_by": f"{util.apply_morecolors(DEFAULT_MISSION_CLIENT) if rogue_num == 1 else util.apply_morecolors("{black}Izan")}"
     }
-    HTML_WAVESET_LIST = util.fill_template(util.read("templates/rogue/roguedata.html"),context)
-    # HTML_WAVESET_LIST -> what will be linked to on the ZR: rogue page
-    # html_mapsets ->
+    HTML_WAVESET_LIST = util.render_template("templates/rogue/roguedata.html", context)
     return HTML_WAVESET_LIST, html_mapsets
 
 def rogue_item_modal(name: str, obj: dict[str, str] | str | None = None):
     desc = util.divfornewline(util.apply_morecolors(util.get_key(f"{name} Desc")))
     if type(obj) is str: # keyonwin in const
-        desc += f"\n<div>{obj}</div>\n"
+        desc += f"\n<div>{util.get_key(obj, silent=True)}</div>\n"
     elif obj is None:
         obj = {}
     context = {
         "shopcost": f"△ {obj["shopcost"]}" if "shopcost" in obj else "",
-        "dropchance": f"dropchance {obj["dropchance"]}" if "dropchance" in obj else "",
+        "dropchance": util.ui("DROPCHANCE", chance=obj["dropchance"]) if "dropchance" in obj else "",
         "name": util.get_key(name),
         "desc": desc
     }
-    return util.fill_template(util.read("templates/rogue/rogue_item.html"),context)
+    return util.render_template("templates/rogue/rogue_item.html", context)
 
-def artifact_json(name: str, obj: dict[str,str], a_from: str):
+def artifact_json(name: str, obj: dict[str,str], a_from_key: str, a_from_display: str):
     return obj | {
-        "name": util.get_key(name), 
-        "description": util.get_key(f"{name} Desc"), 
-        "from": a_from,
-        "id": util.id_from_str(name+a_from)
+        "name": util.get_key(name),
+        "raw_name": util.get_key(name, lang="en"),
+        "description": util.get_key(f"{name} Desc"),
+        "from": a_from_display,
+        "from_key": a_from_key,
+        "id": util.id_from_str(name + a_from_key)
     }
 
-def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name: str, floor_name: str, rogue_num: str) -> str:
+def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name: str, floor_name_raw: str, floor_name_display: str, rogue_num: int, rogue_label: str) -> str:
     sdesc=util.get_key(snameraw + " Desc",empty_on_fail=True,silent=True)
     if len(sdesc)>0:
         sdesc=f"<div>{sdesc}</div>"
     sname=util.get_key(snameraw)
     sd = defaultdict(str, sdata)
-    util.log(f"    {sname}{" "*(35-len(sname))}| {sd["wave"] if "wave" in sdata else "-"}")
-    key_text = f"<div>Only with{"out"*int(sd["keyinverse"]=="1")} key: {sd["key"]}</div>\n" if "key" in sdata else ""
+    util.log(f"    {snameraw}{" "*(max(1, 35-len(snameraw)))}| {sd["wave"] if "wave" in sdata else "-"}")
+    if "key" in sdata:
+        key_display = util.get_key(sd["key"], silent=True)
+        key_ui = "ONLY_WITHOUT_KEY" if sd["keyinverse"]=="1" else "ONLY_WITH_KEY"
+        key_text = f"<div>{util.ui(key_ui, key=key_display)}</div>\n"
+    else:
+        key_text = ""
     if "wave" in sdata:
         # waveset viewer link
         wave_cfg = util.read(f"./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/{sdata["wave"]}.cfg")
         wave_cfg = unique_enemy_delays(wave_cfg)
         WAVESET_DATA: dict[str,Any] = vdf.loads(wave_cfg)["Waves"]
-        absl = util.absolute_link(name,floor_name+snameraw)
-        fullname = f"Rogue {rogue_num} - {floor_name} - {sname}"
+        absl = util.absolute_link(name,floor_name_raw+snameraw)
+        fullname = f"{rogue_label} - {floor_name_display} - {sname}"
         output = parse_waveset(sdata["wave"], WAVESET_DATA, absl, fullname, "")
         output["name"]=fullname
-        util.write(f"gh-pages/wavesets/{absl}.json",json.dumps(output,indent=2))
+        util.write(f"{util.out_dir()}/wavesets/{absl}.json",json.dumps(output,indent=2))
         context = {
             "name": f'<a href="waveset_viewer.html?w={absl}.json">{sname}</a>',
             "desc": f'{key_text}\n{sdesc}'
@@ -807,9 +742,9 @@ def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name
         }
 
     if len(context["desc"])>1:
-        info_html += util.fill_template(util.read("templates/rogue/rogue_encounter.html"),context)
+        info_html += util.render_template("templates/rogue/rogue_encounter.html", context)
     else:
-        info_html += util.fill_template(util.read("templates/rogue/rogue_encounter_nodesc.html"),context)
+        info_html += util.render_template("templates/rogue/rogue_encounter_nodesc.html", context)
 
     return info_html
 
@@ -822,49 +757,31 @@ def parse_const(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str
         return parse_const1(name,data,html_mapsets)
     raise NotImplementedError
 
-def parse_const_stage(info_html: str, cfgfile: str, keyonwin: str, attacknum: str, constnum: int) -> str:
-    util.log(f"    Attack {attacknum}{" "*(35-len(f"Attack {attacknum}"))}| {cfgfile}")
+def parse_const_stage(info_html: str, cfgfile: str, keyonwin: str, attacknum: str, constnum: int, const_label: str) -> str:
+    util.log(f"    Attack {attacknum}{" "*(max(1, 35-len(f"Attack {attacknum}")))}| {cfgfile}")
 
-    key_text = f"<div>Key on win: {keyonwin}</div>\n" if keyonwin!="" else ""
+    key_text = f"<div>{util.ui('KEY_ON_WIN', key=util.get_key(keyonwin, silent=True))}</div>\n" if keyonwin!="" else ""
 
     # waveset viewer link
     wave_cfg = util.read(f"./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/{cfgfile}.cfg")
     wave_cfg = unique_enemy_delays(wave_cfg)
     WAVESET_DATA: dict[str,Any] = vdf.loads(wave_cfg)["Waves"]
     absl = util.absolute_link(f"const{constnum}",attacknum+cfgfile)
-    fullname = f"Construction {constnum} - Attack {cfgfile.replace("construction/","").replace("construction_rift/","")}" # first part of cfgfile name is attack num itself
+    stage_short = cfgfile.replace("construction/","").replace("construction_rift/","")
+    fullname = f"{const_label} - {util.ui('ATTACK_NUM', num=stage_short)}"
     output = parse_waveset(cfgfile, WAVESET_DATA, absl, fullname, "")
     output["name"]=fullname
-    util.write(f"gh-pages/wavesets/{absl}.json",json.dumps(output,indent=2))
+    util.write(f"{util.out_dir()}/wavesets/{absl}.json",json.dumps(output,indent=2))
     context = {
-        "name": f'<a href="waveset_viewer.html?w={absl}.json">{cfgfile.replace("construction/","").replace("construction_rift/","")}</a>',
+        "name": f'<a href="waveset_viewer.html?w={absl}.json">{stage_short}</a>',
         "desc": f'{key_text}'
     }
 
-    info_html += util.fill_template(util.read(f"templates/rogue/rogue_encounter{"_nodesc"*int(len(key_text)==0)}.html"),context)
+    info_html += util.render_template(f"templates/rogue/rogue_encounter{"_nodesc"*int(len(key_text)==0)}.html", context)
 
     return info_html
 
 def parse_random_music(obj: dict[str, Any]):
-    """
-    "0"
-    {
-        "file"		"#zombiesurvival/construct/wilderness_1.mp3" [1]
-        "time"		"183"
-        "download"	"1"
-        "name"		"The Wilderness"
-        "author"	"Kenneth Young & Mat Clark"
-
-        "interactive" (NOTE show as e.g. 'ByRandom: The Wilderness - Kenneth Young & Mat Clark') [2]
-        {
-            "#zombiesurvival/construct/wilderness_2.mp3"	"InterMusic_ConstructIntencity"
-            "#zombiesurvival/construct/wilderness_3.mp3"	"InterMusic_ConstructBase"
-            "#zombiesurvival/construct/wilderness_4.mp3"	"InterMusic_ByRandom"
-            "#zombiesurvival/construct/wilderness_5.mp3"	"InterMusic_ConstructRisk"
-            "#zombiesurvival/construct/wilderness_6.mp3"	"InterMusic_ByAlone"
-        }
-    }
-    """
     out = ""
 
     # Base music [1]
@@ -878,6 +795,7 @@ def parse_random_music(obj: dict[str, Any]):
             objc=obj.copy()
             objc["file"] = file
             modal = util.music_modal(objc)
+            assert modal is not None
             out += f'<div style="margin:1em;"><span class="secondary">{case.split("_")[1]}:</span> {util.musicmodal_to_html(modal)}</div>'
 
     return out
@@ -885,84 +803,27 @@ def parse_random_music(obj: dict[str, Any]):
 
 ### CONST 1 ###
 def parse_const1(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str, str]:
-    """
-    # Const1 Structure
-    Construction
-        Setup
-            cash [int] ✓
-            Starting [rogue_item_modal arr] ✓
-                Pickaxes and a Map => name+desc keys
-        Construction
-            Artifacts [rogue_item_modal arr] ✓
-            Research [parse_const_research arr]
-                "Tranquilizer Turret"
-                {
-                    "key"	"Base Level I"
-                    "time"	"40.0"
-
-                    "cost"
-                    {
-                        "water"	"40"
-                        "wizuh"	"10"
-                    }
-                }
-            Attacks ✓ same as rogue
-                "0"	// Wave ~1
-                {
-                    "construction/0_1"	""
-                    "construction/0_2"	""
-                    "construction/0_3"	""
-                }
-            FinalAttack ✓ same as rogue
-                "construction/ending1_final"	"Expidonsa Tech Chip Install" (possibly the item you get on win?)
-            resourcecount	"50"	// Max amount of resources ✓
-            Resources [parse_const_resource arr]	// Randomly Spawning Resources ✓
-                "npc_material_wood"
-                {
-                    "distance"	"500.0"	// Min distance away from base
-                    "common"	"1"		// How more likely compared to other resources
-                    "health"	"3000"	// Base health (gets scaled with players and risk)
-                    "defense"	"-100"	// Min damage needed (does not get scaled)
-                }
-            AttackDrops	// Loot from Attacks (too much to document?) ✗
-            RandomMusic ✓
-                "0"
-                {
-                    "file"		"#zombiesurvival/construct/wilderness_1.mp3"
-                    "time"		"183"
-                    "download"	"1"
-                    "name"		"The Wilderness"
-                    "author"	"Kenneth Young & Mat Clark"
-
-                    "interactive" (NOTE show as e.g. 'ByRandom: The Wilderness - Kenneth Young & Mat Clark')
-                    {
-                        "#zombiesurvival/construct/wilderness_2.mp3"	"InterMusic_ConstructIntencity"
-                        "#zombiesurvival/construct/wilderness_3.mp3"	"InterMusic_ConstructBase"
-                        "#zombiesurvival/construct/wilderness_4.mp3"	"InterMusic_ByRandom"
-                        "#zombiesurvival/construct/wilderness_5.mp3"	"InterMusic_ConstructRisk"
-                        "#zombiesurvival/construct/wilderness_6.mp3"	"InterMusic_ByAlone"
-                    }
-                }
-    """
     info_html = ""
+    const_key = "Construction 1"
+    const_label = f"{util.ui('NAV_CONSTRUCTION').replace('ZR: ', '')} 1" if util.CURRENT_LANG != "en" else const_key
 
     # Starting Artifacts
-    info_html += "<h2>Starting Artifacts</h2>\n"
+    info_html += f"<h2>{util.ui('STARTING_ARTIFACTS')}</h2>\n"
     for artifact in data["Setup"]["Starting"].keys():
         info_html += rogue_item_modal(artifact)
 
     # All Artifacts
-    info_html += "<h2>Artifacts</h2>\n"
+    info_html += f"<h2>{util.ui('ARTIFACTS')}</h2>\n"
     info_html += "<ul>\n"
     for artifact, a_data in data["Construction"]["Artifacts"].items():
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact,a_data, "Construction 1"))
+        ARTIFACTS.append(artifact_json(artifact,a_data, const_key, const_label))
     info_html += "</ul>\n"
 
     # All Research
-    info_html += "<h2>Research</h2>\n"
+    info_html += f"<h2>{util.ui('RESEARCH')}</h2>\n"
     info_html += "<ul>\n"
     for research in data["Construction"]["Research"]:
         if defaultdict(str, data["Construction"]["Research"][research])["hidden"]=="1":
@@ -971,40 +832,40 @@ def parse_const1(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
     info_html += "</ul>\n"
 
     # All Resources
-    info_html += f"<h2>Resources</h2>\n<div>Max resources: {data["Construction"]["resourcecount"]}"
+    info_html += f"<h2>{util.ui('RESOURCES')}</h2>\n<div>{util.ui('MAX_RESOURCES', count=data['Construction']['resourcecount'])}</div>"
     info_html += "<ul>\n"
     for resource in data["Construction"]["Resources"]:
         info_html += parse_const_resource(resource,data["Construction"]["Resources"][resource])
     info_html += "</ul>\n"
 
     # Random music
-    info_html += "<h2>Music</h2>\n<div>Different cases have different parts of a song.</div>\n"
+    info_html += f"<h2>{util.ui('MUSIC_HEADING')}</h2>\n<div>{util.ui('MUSIC_INTERACTIVE_NOTE')}</div>\n"
     info_html += "<ul>\n"
     for music in data["Construction"]["RandomMusic"]:
         info_html += parse_random_music(data["Construction"]["RandomMusic"][music])
     info_html += "</ul>\n"
 
     # Attacks
-    info_html += "<h2>Attacks</h2>\n"
+    info_html += f"<h2>{util.ui('ATTACKS')}</h2>\n"
     attacknum = "?"
     for attacknum, waves in data["Construction"]["Attacks"].items():
-        info_html += f"<h3>Attack {attacknum}</h3>\n"
+        info_html += f"<h3>{util.ui('ATTACK_NUM', num=attacknum)}</h3>\n"
 
         info_html += "<ul>\n"
         for file,keyonwin in waves.items():
-            info_html = parse_const_stage(info_html,file,keyonwin,attacknum,1)
+            info_html = parse_const_stage(info_html,file,keyonwin,attacknum,1,const_label)
         info_html += "</ul>\n"
 
-    info_html += "<h2>Final Attack</h2>\n"
+    info_html += f"<h2>{util.ui('FINAL_ATTACK')}</h2>\n"
     info_html += "<ul>\n"
     for file, keyonwin in data["Construction"]["FinalAttack"].items():
-        info_html = parse_const_stage(info_html, file, keyonwin, attacknum, 1)
+        info_html = parse_const_stage(info_html, file, keyonwin, attacknum, 1, const_label)
     info_html += "</ul>\n"
 
     # List in construction.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - Construction 1</a></li>"
-    if "Construction 2" not in html_mapsets:
+    html_link = f"<li><a href=\"{n}.html\">{n} - {const_label}</a></li>"
+    if "zr_const2_headquarters" not in html_mapsets:
         html_mapsets += html_link
     else:
         html_mapsets = html_link + html_mapsets
@@ -1013,177 +874,67 @@ def parse_const1(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
     wd = defaultdict(str,data)
     context = { # startcash, wavesetlistdata
         "startcash": wd["Setup"]["cash"],
-        "wavesetlistname": "Construction 1",
+        "wavesetlistname": const_label,
         "wavesetlistdata": info_html,
         "character_hired_by": util.apply_morecolors(DEFAULT_MISSION_CLIENT)
     }
-    HTML_WAVESET_LIST = util.fill_template(util.read("templates/rogue/roguedata.html"),context)
-    # HTML_WAVESET_LIST -> what will be linked to on the ZR: const page
-    # html_mapsets -> link list
+    HTML_WAVESET_LIST = util.render_template("templates/rogue/roguedata.html", context)
     return HTML_WAVESET_LIST, html_mapsets
 
 def parse_const_research(name: str, obj: dict[str, Any]):
     dd=defaultdict(str,obj)
-    key_text = f"<div>Required research: {dd["key"]}</div>\n" if dd["key"]!="" else ""
+    key_text = f"<div>{util.ui('REQUIRED_RESEARCH', key=util.get_key(dd['key'], silent=True))}</div>\n" if dd["key"]!="" else ""
     fulldesc = key_text + util.get_key(f"{name} Desc")
 
     cost_text = ""
     for item,amt in obj["cost"].items():
-        cost_text += f"<div>{amt} {util.html_img(modules.shared.get_npc_icon(f"material_{item}"))} {item.title()}</div>"
+        mat_name = util.get_key(item.title(), silent=True)
+        cost_text += f"<div>{amt} {util.html_img(modules.shared.get_npc_icon(f"material_{item}"))} {mat_name}</div>"
     context = {
         "cost": cost_text,
         "name": util.get_key(name),
         "desc": util.divfornewline(util.apply_morecolors(fulldesc))
     }
-    return util.fill_template(util.read("templates/const/const_item.html"),context)
+    return util.render_template("templates/const/const_item.html", context)
 
 def parse_const_resource(name: str, obj: dict[str, str]):
-    """
-    "npc_material_wood"
-    {
-        "distance"	"500.0"	// Min distance away from base
-        "common"	"1"		// How more likely compared to other resources
-        "health"	"3000"	// Base health (gets scaled with players and risk)
-        "defense"	"-100"	// Min damage needed (does not get scaled)
-    }
-    """
-    # materials have no description, npc data only used for icons
     npcinfo = NPCS_BY_FILENAME[name]
+    raw_res_name = npcinfo.raw_name or npcinfo.name
     context = {
-        "name": util.html_img(modules.shared.get_npc_icon(npcinfo.icon)) + util.get_key(npcinfo.name),
+        "name": util.html_img(modules.shared.get_npc_icon(npcinfo.icon)) + util.get_key(raw_res_name),
         "cost": "",
-        "desc": f"""<div>Min. distance away from base: {obj["distance"]}hu</div>
-                <div>Appearance rate: {obj["common"]}</div>
-                <div>Health: {obj["health"]}HP (scaling)</div>
-                <div>Min. damage required: {obj["defense"]}HP (no scaling)</div>
+        "desc": f"""<div>{util.ui('RES_MIN_DIST', dist=obj["distance"])}</div>
+                <div>{util.ui('RES_RATE', rate=obj["common"])}</div>
+                <div>{util.ui('RES_HEALTH', hp=obj["health"])}</div>
+                <div>{util.ui('RES_MIN_DMG', dmg=obj["defense"])}</div>
                 """
     }
-    return util.fill_template(util.read("templates/const/const_item.html"),context)
+    return util.render_template("templates/const/const_item.html", context)
 
 
 ### CONST 2 ###
 def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str, str]:
-    """
-    # Const 2 Structure
-    Construction
-        Setup
-            cash ✓
-            Starting [rogue_item_modal arr] ✓
-                level                item on win
-                "Dungeon Level 3"	"Foreign Expidonsan Chip"
-        Dungeon
-            music_setup
-            Artifacts (same as rogue) ✓
-            Raids (same as rogue) ✓
-                "4"
-                {
-                    "dungeon/final_expidonsa"	""
-                    "dungeon/final_space"		"Expidonsa Space Beacon"
-                }
-            Bases
-                "Normal Base 1"
-                {
-                    "common"		"4"				// How common is this room
-                    "victory"		"2"				// How many loot upon winning
-                    "wavechance"	"0.5"			// Chance of gaining a loot after passing a wave
-                    "waveamount"	"1"				// Max loot rolls per wave pass
-                    "lootscale"		"0.0"			// Battle wave scaling increase per loot obtained
-                    "spawn"			"enemy_base_main"	// Player spawn
-                    "cooldown"		"0.0"		// Room cooldown from appearing in vote
-                    "minwave"		"0"			// Min wave scaling to appear in vote
-                    "maxwave"		"999"		// Max wave scaling to appear in vote
-                    "minattack"		"0"			// Min raid attacks to appear in vote
-                    "maxattack"		"0"			// Max raid attacks to appear in vote
-                    "key"			""			// Required artifact/function call
-                    "func_start"	""
-
-                    "Fights"
-                    {
-                        // Rated by wave number scaling
-                        "dungeon/base_1_1"	"10"
-                    }
-                    "Loots"
-                    {
-                        // Rated by how common
-                        "Wooden Crate"			"120"
-                        "Jalan Crate"			"19"
-                        "Wizuh Crate"			"19"
-                        "Ossunia Crate"			"19"
-                        "Sealed Jalan Crate"	"1"
-                        "Sealed Wizuh Crate"	"1"
-                        "Sealed Ossunia Crate"	"1"
-                    }
-                }
-            Rooms (dungeon rooms?)
-                "Common Dungeon 1"
-                {
-                    "common"		"4"
-                    "victory"		"2"
-                    "wavechance"	"1.0"
-                    "waveamount"	"2"
-                    "lootscale"		"0.31"
-                    "spawn"			"dungeon_1_start"
-
-                    "Fights"
-                    {
-                        "dungeon/spawners/difficulty_1/fight_1/dungeon_1_1"	"15"
-                        "dungeon/spawners/difficulty_3/fight_1/dungeon_1_1"	"30"
-                    }
-                    "Loots"
-                    {
-                        "Wooden Crate"			"120"
-                        "Jalan Crate"			"19"
-                        "Wizuh Crate"			"19"
-                        "Ossunia Crate"			"19"
-                        "Sealed Jalan Crate"	"1"
-                        "Sealed Wizuh Crate"	"1"
-                        "Sealed Ossunia Crate"	"1"
-                    }
-                }
-                "Shop"
-                {
-                    "common"		"2"
-                    "spawn"			"dungeon_3_start"
-                    "cooldown"		"300.0"
-                    "key"			""
-                    "func_start"	"Dungeon_Encounter_Shop"
-                }
-            Loots
-                "Wooden Pack"
-                {
-                    "count"	"1"	// Items gained
-                    "bonus"	"0.0"	// Chance for a bonus item
-                    "color"	"255 255 255 255"	// Entity color
-
-                    "Items"
-                    {
-                        // Rated by how common
-                        "Dungeon_Crate_Ammo"	"1"
-                        "Dungeon_Crate_Wood"	"3"
-                    }
-                }
-            RandomMusic w/o interactive ✓
-    """
     info_html = ""
-
+    const_key = "Construction 2"
+    const_label = f"{util.ui('NAV_CONSTRUCTION').replace('ZR: ', '')} 2" if util.CURRENT_LANG != "en" else const_key
 
     # Starting Artifacts
-    info_html += "<h2>Starting Artifacts</h2>\n"
+    info_html += f"<h2>{util.ui('STARTING_ARTIFACTS')}</h2>\n"
     for artifact,keyonwin in data["Setup"]["Starting"].items():
         info_html += rogue_item_modal(artifact,keyonwin)
 
     # All Artifacts
-    info_html += "<h2>Artifacts</h2>\n"
+    info_html += f"<h2>{util.ui('ARTIFACTS')}</h2>\n"
     info_html += "<ul>\n"
     for artifact, a_data in data["Dungeon"]["Artifacts"].items():
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact, a_data, "Construction 2"))
+        ARTIFACTS.append(artifact_json(artifact, a_data, const_key, const_label))
     info_html += "</ul>\n"
 
     # Random music
-    info_html += "<h2>Music</h2>\n"
+    info_html += f"<h2>{util.ui('MUSIC_HEADING')}</h2>\n"
     info_html += "<ul>\n"
     # Setup Music
     modal = util.music_modal(data["Dungeon"]["music_setup"])
@@ -1195,24 +946,24 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
     info_html += "</ul>\n"
 
     # Raids
-    info_html += "<h2>Raids</h2>\n"
+    info_html += f"<h2>{util.ui('RAIDS')}</h2>\n"
     for attacknum, waves in data["Dungeon"]["Raids"].items():
         try:
             int(attacknum)
         except ValueError:
             continue
 
-        info_html += f"<h3>Attack {attacknum}</h3>\n"
+        info_html += f"<h3>{util.ui('ATTACK_NUM', num=attacknum)}</h3>\n"
 
         info_html += "<ul>\n"
         for file,keyonwin in waves.items():
-            info_html = parse_const_stage(info_html,file,keyonwin,attacknum,2)
+            info_html = parse_const_stage(info_html,file,keyonwin,attacknum,2,const_label)
         info_html += "</ul>\n"
 
     # List in construction.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - Construction 2</a></li>"
-    if "Construction 1" in html_mapsets:
+    html_link = f"<li><a href=\"{n}.html\">{n} - {const_label}</a></li>"
+    if "zr_construction.html" in html_mapsets:
         html_mapsets += html_link
     else:
         html_mapsets = html_link + html_mapsets
@@ -1220,61 +971,81 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
     wd = defaultdict(str,data)
     context = {
         "startcash": wd["Setup"]["cash"],
-        "wavesetlistname": "Construction 2 (incomplete info)",
+        "wavesetlistname": util.ui("CONST2_INCOMPLETE"),
         "wavesetlistdata": info_html,
         "character_hired_by": util.apply_morecolors("{white}Bob the First") # Hardcoding :D
     }
-    HTML_WAVESET_LIST = util.fill_template(util.read("templates/rogue/roguedata.html"),context)
+    HTML_WAVESET_LIST = util.render_template("templates/rogue/roguedata.html", context)
 
     return HTML_WAVESET_LIST,html_mapsets
 
 
-PATH_NPC = "./TF2-Zombie-Riot/addons/sourcemod/scripting/zombie_riot/npc/"
+def build():
+    global waveset_cache, NPCS_BY_FILENAME, NPCS_BY_CATEGORY
+    global DEFAULT_CASH_BY_WAVE, DEFAULT_MISSION_CLIENT
+    global MUSIC_BY_TITLE, ARTIFACTS, COMPLETE_ITEM_MAP
 
-util.log("Fetching base data...")
-NPCS_BY_FILENAME, NPCS_BY_CATEGORY = parse_all_npcs()
-DEFAULT_CASH_BY_WAVE = parse_default_cash()
-DEFAULT_MISSION_CLIENT = parse_default_mission_client()
-MUSIC_BY_TITLE = {}
-ARTIFACTS = []
-COMPLETE_ITEM_MAP = {}
+    out = util.out_dir()
+    waveset_cache = {}
+    MUSIC_BY_TITLE = {}
+    ARTIFACTS = []
+    COMPLETE_ITEM_MAP = {}
 
-cfg_files = {
-    "classic.cfg": "gh-pages/survival.html",
-    "fastmode.cfg": "gh-pages/raidrush.html",
-}
-for file in sorted(os.listdir("./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/maps/")):
-    if ".cfg" in file:
-        cfg_files[f"maps/{file}"] = None
+    util.log(f"[{util.CURRENT_LANG}] Fetching base data...")
+    NPCS_BY_FILENAME, NPCS_BY_CATEGORY = parse_all_npcs()
+    if not DEFAULT_CASH_BY_WAVE:
+        DEFAULT_CASH_BY_WAVE = parse_default_cash()
+    if not DEFAULT_MISSION_CLIENT:
+        DEFAULT_MISSION_CLIENT = parse_default_mission_client()
 
-html_specialmaps = ""
-html_otherset = {}
-for f,n in cfg_files.items():
-    html_specialmaps, html_otherset = parse_waveset_list_cfg(f, html_specialmaps, html_otherset, filename_md=n)
-
-util.write("gh-pages/data/npcs_by_category.json", json.dumps(NPCS_BY_CATEGORY,indent=2))
-util.write("gh-pages/data/music_by_title.json", json.dumps(MUSIC_BY_TITLE,indent=2))
-util.write("gh-pages/data/artifacts.json", json.dumps(ARTIFACTS,indent=2))
-util.write("gh-pages/data/complete_item_map.json", json.dumps(COMPLETE_ITEM_MAP,indent=2))
-
-# Get current commit SHA for TF2-Zombie-Riot
-COMMIT_SHA = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd="TF2-Zombie-Riot").strip().decode("utf-8")
-COMMIT_SHA_SHORT = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd="TF2-Zombie-Riot").strip().decode("utf-8")
-
-context = {
-    "wavesetlistdata": html_specialmaps, # list of mapset_overview templates
-    "wavesetlistname": "Special Maps"
-}
-util.write("gh-pages/special.html", util.fill_template(util.read("templates/waveset/mapset_list.html"), context))
-
-for name, html in html_otherset.items():
-    context = {
-        "wavesetlistdata": html,
-        "wavesetlistname": name
+    cfg_files: dict[str, tuple[str | None, str | None]] = {
+        "classic.cfg": (f"{out}/survival.html", util.ui("NAV_SURVIVAL").replace("ZR: ", "")),
+        "fastmode.cfg": (f"{out}/raidrush.html", util.ui("NAV_RAIDRUSH").replace("ZR: ", "")),
     }
-    util.write(f"gh-pages/{name.lower()}.html", util.fill_template(util.read("templates/waveset/mapset_list.html"),context))
+    for file in sorted(os.listdir("./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/maps/")):
+        if ".cfg" in file:
+            cfg_files[f"maps/{file}"] = (None, None)
 
-context = {
-    "parse_run": f"\n<sub>Code parsed at {datetime.now().strftime('%H:%M:%S %d.%m.%Y')} H:M:S D.M.Y {time.tzname[time.daylight]}</sub><br><sub>Source repository commit <a href=\"https://github.com/foolishservers/TF2-Zombie-Riot/commit/{COMMIT_SHA}\">foolishservers/TF2-Zombie-Riot@{COMMIT_SHA_SHORT}</a></sub>",
-}
-util.write("gh-pages/index.html", util.fill_template(util.read("templates/index.html"),context))
+    html_specialmaps = ""
+    html_otherset: dict[str, str] = {}
+    for f, (target_html, title_override) in cfg_files.items():
+        html_specialmaps, html_otherset = parse_waveset_list_cfg(
+            f, html_specialmaps, html_otherset, filename_md=target_html, display_title=title_override
+        )
+
+    util.write(f"{out}/data/npcs_by_category.json", json.dumps(NPCS_BY_CATEGORY,indent=2))
+    util.write(f"{out}/data/music_by_title.json", json.dumps(MUSIC_BY_TITLE,indent=2))
+    util.write(f"{out}/data/artifacts.json", json.dumps(ARTIFACTS,indent=2))
+    util.write(f"{out}/data/complete_item_map.json", json.dumps(COMPLETE_ITEM_MAP,indent=2))
+
+    # Get current commit SHA for TF2-Zombie-Riot
+    COMMIT_SHA = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd="TF2-Zombie-Riot").strip().decode("utf-8")
+    COMMIT_SHA_SHORT = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd="TF2-Zombie-Riot").strip().decode("utf-8")
+
+    context = {
+        "wavesetlistdata": html_specialmaps,
+        "wavesetlistname": util.ui("SPECIAL_MAPS_TITLE")
+    }
+    util.write(f"{out}/special.html", util.render_template("templates/waveset/mapset_list.html", context))
+
+    otherset_titles = {
+        "Rogue": util.ui("NAV_ROGUE").replace("ZR: ", ""),
+        "Construction": util.ui("NAV_CONSTRUCTION").replace("ZR: ", ""),
+    }
+    for name, html in html_otherset.items():
+        context = {
+            "wavesetlistdata": html,
+            "wavesetlistname": otherset_titles.get(name, name)
+        }
+        util.write(f"{out}/{name.lower()}.html", util.render_template("templates/waveset/mapset_list.html", context))
+
+    parsed_time_str = util.ui(
+        "PARSE_RUN_TIME",
+        time=datetime.now().strftime('%H:%M:%S %d.%m.%Y'),
+        tz=time.tzname[time.daylight]
+    )
+    commit_label = util.ui("PARSE_RUN_COMMIT")
+    context = {
+        "parse_run": f"\n<sub>{parsed_time_str}</sub><br><sub>{commit_label} <a href=\"https://github.com/foolishservers/TF2-Zombie-Riot/commit/{COMMIT_SHA}\">foolishservers/TF2-Zombie-Riot@{COMMIT_SHA_SHORT}</a></sub>",
+    }
+    util.write(f"{out}/index.html", util.render_template("templates/index.html", context))

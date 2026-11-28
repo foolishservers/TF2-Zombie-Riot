@@ -11,6 +11,10 @@ let reset_cam = true;
 let swr_item = {};
 let swr_highlight = {"id": -1, "time":0};
 
+const SWR_FONT_BODY = '16px "Noto Sans", "Noto Sans KR", sans-serif';
+const SWR_FONT_ITALIC = 'italic 16px "Noto Sans", "Noto Sans KR", sans-serif';
+const SWR_FONT_HEADING = '1.5em "Oswald", "Noto Sans KR", sans-serif';
+
 // MOUSE FUNCTIONS ===================================================
 var mousedown = false;
 let mouseclick = [false,false,false];
@@ -87,7 +91,7 @@ function draw() {
     particles.push({
       "pos": [(ctx.canvas.width/2), 32],
       "start": Date.now(),
-      "text": "Subweapon not found!",
+      "text": t("subweapon_not_found"),
       "bgcolor": [200, 50, 22],
       "maxtime": 2000,
       "aftertime": 2000*0.9,
@@ -158,9 +162,9 @@ function parse_main(data,px,py,angle,sw_id) {
           "textAlign": "center",
           "text": data.name,
           "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
-          "font": "1.5em Oswald"
+          "font": SWR_FONT_HEADING
         });
-        let size = calc_text_size("1.5em Oswald", data.name);
+        let size = calc_text_size(SWR_FONT_HEADING, data.name);
         totalHeight += size.height + 5;
         maxWidth = Math.max(maxWidth, size.width)
 
@@ -176,8 +180,8 @@ function parse_main(data,px,py,angle,sw_id) {
             secondary_text.push(line);
           });
         };
-        if (data.faction!=="") { secondary_text.push(`Faction: ${data.faction}`) };
-        if (data.archetype!=="") { secondary_text.push(`Archetype: ${data.archetype}`) };
+        if (data.faction!=="") { secondary_text.push(t("faction", {val: data.faction})) };
+        if (data.archetype!=="") { secondary_text.push(t("archetype", {val: data.archetype})) };
 
 
         secondary_text.forEach(line => {
@@ -187,9 +191,9 @@ function parse_main(data,px,py,angle,sw_id) {
             "textAlign": "center",
             "text": line,
             "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
-            "font": "italic 16px Noto Sans"
+            "font": SWR_FONT_ITALIC
           });
-          size = calc_text_size("italic 16px Noto Sans", line);
+          size = calc_text_size(SWR_FONT_ITALIC, line);
           totalHeight += size.height + 10;
           maxWidth = Math.max(maxWidth, size.width)
         });
@@ -203,15 +207,14 @@ function parse_main(data,px,py,angle,sw_id) {
             "textAlign": "center",
             "text": line,
             "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
-            "font": "16px Noto Sans"
+            "font": SWR_FONT_BODY
           });
-          size = calc_text_size("16px Noto Sans", line);
+          size = calc_text_size(SWR_FONT_BODY, line);
           totalHeight += size.height + 5;
           maxWidth = Math.max(maxWidth, size.width)
         });
 
         // Draw weapon attributes
-        // holy nesting hell
         let attr_box_height = 0;
         let attr_box_y;
         if (Object.keys(data["attributes"]).length>0) {
@@ -228,9 +231,9 @@ function parse_main(data,px,py,angle,sw_id) {
                           "textAlign": "center",
                           "text": line,
                           "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
-                          "font": "16px Noto Sans"
+                          "font": SWR_FONT_BODY
                         });
-                        size = calc_text_size("16px Noto Sans", line);
+                        size = calc_text_size(SWR_FONT_BODY, line);
                         totalHeight += size.height + 5;
                         attr_box_height += size.height + 5;
                         maxWidth = Math.max(maxWidth, size.width)
@@ -269,7 +272,7 @@ function parse_main(data,px,py,angle,sw_id) {
         particles.push({
           "pos": [mousepos[0]-campos[0], mousepos[1]-32-campos[1]],
           "start": Date.now(),
-          "text": "Link copied!",
+          "text": t("link_copied"),
           "bgcolor": [83, 123, 22],
           "maxtime": 1000,
           "aftertime": 0,
@@ -283,12 +286,12 @@ function parse_main(data,px,py,angle,sw_id) {
     "type": "image",
     "pos": [x+7, y+7],
     "size": [64,64],
-    "path": data.icon.length>0 ? data.icon : "static/img/missing_item_gray.svg"
+    "path": data.icon.length>0 ? data.icon : `${ASSET_PREFIX}static/img/missing_item_gray.svg`
   })
 
   // Weapon Cost
   if (!(swr_item.type==="weaponkit" && sw_id.length===2)) {
-    let size = calc_text_size("16px Noto Sans", data.cost);
+    let size = calc_text_size(SWR_FONT_BODY, data.cost);
     const top = (y+74)-size.height-5;
     postrun.push({ // bg
       "type": "roundrect",
@@ -302,7 +305,7 @@ function parse_main(data,px,py,angle,sw_id) {
       "textAlign": "left",
       "text": data.cost,
       "pos": [x,top+size.height+2.5],
-      "font": "16px Noto Sans"
+      "font": SWR_FONT_BODY
     });
   };
 
@@ -310,7 +313,7 @@ function parse_main(data,px,py,angle,sw_id) {
   if (swr_highlight.id===sw_id) {
     swr_highlight.valid = true;
     let alpha = Math.abs(Math.sin(Date.now()/400))*30;
-    if ( (swr_highlight.time>Date.now()) || (swr_highlight.time!==0 && alpha>1) ) { // second condition is to smoothly fade out instead of vanishing
+    if ( (swr_highlight.time>Date.now()) || (swr_highlight.time!==0 && alpha>1) ) {
       postrun.push({
         "type": "roundrect",
         "fillStyle": `rgba(255, 255, 255, ${alpha}%)`,
@@ -366,8 +369,8 @@ function particles_tick() {
         opacity = (total-(lifetime-particle.aftertime))/total;
       }
       // render
-      let size = calc_text_size("16px Noto Sans", particle.text);
-      if (!particle.fixed) { // undefined -> true
+      let size = calc_text_size(SWR_FONT_BODY, particle.text);
+      if (!particle.fixed) {
         particle.pos[0] += campos[0];
         particle.pos[1] += campos[1];
       }
@@ -383,7 +386,7 @@ function particles_tick() {
         "textAlign": "left",
         "text": particle.text,
         "pos": [particle.pos[0]-(size.width/2), particle.pos[1]+size.height-1],
-        "font": "16px Noto Sans"
+        "font": SWR_FONT_BODY
       });
       if (!particle.fixed) {
         particle.pos[0] -= campos[0];
@@ -401,7 +404,7 @@ function render(arr) {
   arr.forEach(function(element) {
     if (element.type === "text") {
       ctx.save()
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.textAlign=element.textAlign;
       ctx.font = element.font;
       ctx.fillText(element.text, ...element.pos);
@@ -409,8 +412,8 @@ function render(arr) {
     } else if (element.type === "line") {
       ctx.save();
       ctx.beginPath();
-      ctx.strokeStyle=element.strokeStyle; // Text color
-      ctx.lineWidth=element.lineWidth; // Text color
+      ctx.strokeStyle=element.strokeStyle;
+      ctx.lineWidth=element.lineWidth;
       ctx.moveTo(...element.from);
       ctx.lineTo(...element.to);
       ctx.stroke();
@@ -437,7 +440,7 @@ function render(arr) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(...element.pos,...element.size);
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.fill();
       if (element.strokeStyle !== undefined) {
         ctx.lineWidth = element.lineWidth;
@@ -449,7 +452,7 @@ function render(arr) {
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(...element.pos,...element.size,5);
-      ctx.fillStyle=element.fillStyle; // Text color
+      ctx.fillStyle=element.fillStyle;
       ctx.fill();
       if (element.strokeStyle !== undefined) {
         ctx.lineWidth = element.lineWidth;

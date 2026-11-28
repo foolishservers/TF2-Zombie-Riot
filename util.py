@@ -7,6 +7,7 @@ from collections import defaultdict
 from re import sub
 #from bs4 import BeautifulSoup
 #from bs4.formatter import Formatter
+from typing import Any
 from ruamel.yaml import YAML
 type TypeSourceObject = list[list[int] | str | int ]
 
@@ -24,10 +25,26 @@ JSONEncoder.default = wrapped_default # type: ignore[all]
 DEBUG = [x.lower() for x in os.environ["DEBUG"].split(",")] if "DEBUG" in os.environ else []
 WAVESETS_FILESCOPE = [x.lower() for x in os.environ["FILESCOPE"].split(",")] if "FILESCOPE" in os.environ else []
 WAVESETS_TYPESCOPE = [x.title() for x in os.environ["TYPESCOPE"].split(",")] if "TYPESCOPE" in os.environ else ["Setup", "Custom", "Rogue", "Betting", "Construction"]
+SUPPORTED_LANGUAGES = ["en", "ko"]
+LANGUAGES = [x.lower().strip() for x in os.environ["LANGS"].split(",") if x.lower().strip() in SUPPORTED_LANGUAGES] if "LANGS" in os.environ else SUPPORTED_LANGUAGES.copy()
+CURRENT_LANG = "en"
 
 print("DEBUG",DEBUG)
 print("wavesets:FILESCOPE",WAVESETS_FILESCOPE)
 print("wavesets:TYPESCOPE",WAVESETS_TYPESCOPE)
+print("LANGUAGES",LANGUAGES)
+
+def set_lang(lang: str):
+    global CURRENT_LANG
+    CURRENT_LANG = lang
+
+def out_dir(lang: str | None = None) -> str:
+    target = lang or CURRENT_LANG
+    return "gh-pages" if target == "en" else f"gh-pages/{target}"
+
+def asset_prefix(lang: str | None = None) -> str:
+    target = lang or CURRENT_LANG
+    return "" if target == "en" else "../"
 
 # --------------------------- UTILITY ---------------------------
 
@@ -76,7 +93,7 @@ def musicmodal_to_html(modal: dict[str,str]) -> str:
     file_exists = context.pop("file_exists")
     context["musictitle"] = apply_morecolors(context["musictitle"]).replace("|","") # remove pipes (only the case for red sun songs)
     context["musicartist"] = apply_morecolors(context["musicartist"])
-    return fill_template(read(f"templates/music/music_modal{"_missing"*int(not file_exists)}.html"),context)
+    return render_template(f"templates/music/music_modal{"_missing"*int(not file_exists)}.html", context)
 
 def cfgtoint(val: str, default: int=0) -> int:
     """
@@ -129,8 +146,9 @@ def vtftoimg(vtf_path: str, png_path: str) -> str:
     -> <img src="{url}" alt="{alt}"/>
     """
     if not os.path.isfile("gh-pages/"+png_path): # if file already made
+        os.makedirs(os.path.dirname("gh-pages/"+png_path), exist_ok=True)
         vtf2img.Parser(vtf_path).get_image().save("gh-pages/"+png_path) 
-    return f"./{png_path}"
+    return f"{asset_prefix() or './'}{png_path}"
 
 
 def normalize_whitespace(string: str) -> str:
@@ -225,15 +243,15 @@ def fill_template(template: str, context: dict[str,str]) -> str:
 
 def abslink_to_display(abslink: str, name: str) -> str:
     if abslink.startswith("classic_"):
-        return f"ZR: Survival|{name}"
+        return f"{ui('NAV_SURVIVAL')}|{name}"
     if abslink.startswith("fastmode_"):
-        return f"ZR: Raidrush|{name}"
+        return f"{ui('NAV_RAIDRUSH')}|{name}"
     if not (abslink.startswith("zr_deepforest") \
             or abslink.startswith("zr_integratedstrategies") \
             or abslink.startswith("zr_rift_between_fates") \
             or abslink.startswith("zr_holdout") \
             or abslink.startswith("zr_const")): # const 1&2
-        return f"ZR: Special Maps|{name}"
+        return f"{ui('NAV_SPECIAL_MAPS')}|{name}"
     return name
 
 # --------------------------- LOGGING ---------------------------
@@ -284,62 +302,93 @@ def log(message:str, color:str="OKGREEN"):
 
 # --------------------------- CORE ---------------------------
 def read(filename:str) -> str:
-    """Read ./filename"""
-    # Windows-specific fix to: https://stackoverflow.com/questions/9233027/unicodedecodeerror-charmap-codec-cant-decode-byte-x-in-position-y-character
-    # no idea if applying encoding="utf-8" everywhere changes anything, better be safe
-    if os.name == 'nt':
-        with open(filename, 'r', encoding="utf-8") as f:
-            return f.read()
-    else:
-        with open(filename, 'r') as f:
-            return f.read()
+    """Read ./filename (handles UTF-8 with or without BOM)"""
+    with open(filename, 'r', encoding="utf-8-sig") as f:
+        return f.read()
 
 def readlines(filename:str) -> str:
     """Read ./filename (readlines method)"""
-    # Windows-specific fix to: https://stackoverflow.com/questions/9233027/unicodedecodeerror-charmap-codec-cant-decode-byte-x-in-position-y-character
-    # no idea if applying encoding="utf-8" everywhere changes anything, better be safe
-    if os.name == 'nt':
-        with open(filename, 'r', encoding="utf-8") as f:
-            return "".join(f.readlines())
-    else:
-        with open(filename, 'r') as f:
-            return "".join(f.readlines())
+    with open(filename, 'r', encoding="utf-8-sig") as f:
+        return "".join(f.readlines())
 
 
 def write(filename:str, val:str):
     """Write val to ./filename"""
-    """
-    # for debugging (increases generation time)
-    if filename.endswith(".html"):
-        soup=BeautifulSoup(val,features="html.parser")
-        val=soup.prettify(formatter=Formatter("html5",indent=4))
-    """
-    with open(filename, 'w+') as f:
+    os.makedirs(os.path.dirname(filename) or ".", exist_ok=True)
+    with open(filename, 'w+', encoding="utf-8") as f:
         f.write(val)
     
 yaml=YAML(typ='safe')
-def load_yaml(filename: str) -> dict[Any] | list[Any]:
-    with open(filename, 'r') as file:
+def load_yaml(filename: str) -> dict[Any, Any] | list[Any]:
+    with open(filename, 'r', encoding="utf-8") as file:
         return yaml.load(file)
 
-# --------------------------- PHRASES ---------------------------
+# --------------------------- PHRASES & UI I18N ---------------------------
 
-RAW_PHRASE: dict[str,str] = {}
-PHRASES: list[dict[str,str]] = []
+RAW_PHRASE: dict[str,list[str]] = {}
+PHRASES: list[Any] = []
 
 PHRASES_FILES = load_yaml("./config/phrases.yml")
+UI_PHRASES: dict[str, dict[str, str]] = load_yaml("./config/ui.yml") # type: ignore[assignment]
 
-def get_key(key:str,silent:bool=False,empty_on_fail:bool=False) -> str:
+LANG_SWITCHER_HTML = (
+    '<div class="lang_switcher">'
+    '<a href="#" data-lang-switch="en" class="lang_btn">EN</a>'
+    '<span class="lang_sep">|</span>'
+    '<a href="#" data-lang-switch="ko" class="lang_btn">한국어</a>'
+    '</div>'
+)
+
+def ui(ui_key: str, /, _lang: str | None = None, **kwargs: Any) -> str:
+    """Look up site UI string in CURRENT_LANG with fallback to English."""
+    target = _lang or CURRENT_LANG
+    entry = UI_PHRASES.get(ui_key)
+    if entry is None:
+        return ui_key
+    val = entry.get(target) or entry.get("en") or ui_key
+    if kwargs:
+        return val.format(**kwargs)
+    return val
+
+def render_template(template_path: str, context: dict[str, str] | None = None) -> str:
+    """Render HTML template with language tokens, UI strings, and context values."""
+    tpl = read(template_path)
+    tpl = tpl.replace("__LANG__", CURRENT_LANG)
+    tpl = tpl.replace("__ASSET_PREFIX__", asset_prefix())
+    tpl = tpl.replace("__LANG_SWITCHER__", LANG_SWITCHER_HTML)
+    for ui_key in UI_PHRASES.keys():
+        token = f"__UI_{ui_key}__"
+        if token in tpl:
+            tpl = tpl.replace(token, ui(ui_key))
+    if context:
+        tpl = fill_template(tpl, context)
+    return tpl
+
+def get_key(key: str, silent: bool = False, empty_on_fail: bool = False, lang: str | None = None) -> str:
     """
     Find specified key in any loaded phrase file. (phrase.py)
-    silent: warn of missing keys
+    Falls back to 'en' when target language translation is missing.
+    silent: suppress warning of missing keys
     empty_on_fail: return empty string if key not found, else return key itself 
     """
+    if key == "":
+        return ""
+    target_lang = lang or CURRENT_LANG
     silent = silent or "decompile" in DEBUG
+    # First try requested language across all phrase files
     for phrase in PHRASES:
         if key in phrase:
-            return phrase[key]["en"]
-    if not silent:
+            entry = phrase[key]
+            if target_lang in entry and entry[target_lang] != "":
+                return entry[target_lang]
+    # Fallback to English if requested language was not found
+    if target_lang != "en":
+        for phrase in PHRASES:
+            if key in phrase:
+                entry = phrase[key]
+                if "en" in entry and entry["en"] != "":
+                    return entry["en"]
+    if not silent and target_lang == "en":
         log(f"'{key}' has no english translation!", "WARNING")
     if empty_on_fail:
         return ""
@@ -348,7 +397,8 @@ def get_key(key:str,silent:bool=False,empty_on_fail:bool=False) -> str:
 
 # --------------------------- MORECOLORS SUPPORT ---------------------------
 
-MORECOLORS_JSON = json.loads(read("gh-pages/static/data/morecolors.json"))
+_mc_path = "gh-pages/static/data/morecolors.json" if os.path.isfile("gh-pages/static/data/morecolors.json") else "docs/static/data/morecolors.json"
+MORECOLORS_JSON = json.loads(read(_mc_path))
 
 def apply_morecolors(string:str):
     """

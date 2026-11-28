@@ -3,7 +3,7 @@ let max_waves = 40;
 let waveset = "";
 let waveset_file = null;
 let waveset_data = null;
-const MUSIC_ICON = create_element("img", {"src": "static/img/music.svg"});
+const MUSIC_ICON = create_element("img", {"src": `${ASSET_PREFIX}static/img/music.svg`});
 
 function cycle_wave(val) {
     let prev_wave = wave;
@@ -37,7 +37,6 @@ async function parse_waveset(file) {
 
     max_waves = Number(Object.keys(waveset_data["waves"]).reduce((a, b) => Number(a) > Number(b) ? a : b));
 
-    
     // wait until morecolors.js loads
     let iters = 0;
     while(!MORECOLORS_LOADED) {
@@ -53,11 +52,11 @@ async function parse_waveset(file) {
 
     const waveset_info_container = document.getElementById("waveset_info");
     const wd_template = {
-        "authors.npc": "NPCs by: %s",
-        "authors.format": "Format by: %s",
-        "authors.raid": "Raidboss by: %s",
-        "item_on_win": "Item on win: %s",
-        "character_hired_by": "Hired by: %m", // Not usually shown in chat but rather in revive messages
+        "authors.npc": t("npcs_by"),
+        "authors.format": t("format_by"),
+        "authors.raid": t("raidboss_by"),
+        "item_on_win": t("item_on_win"),
+        "character_hired_by": t("hired_by"),
         "desc": "%s"
     }
     for (const [key, entry] of Object.entries(wd_template)) {
@@ -69,7 +68,7 @@ async function parse_waveset(file) {
 
     for (const [key, entry] of Object.entries(waveset_data["music"])) {
         let m_pre = key.split("_")[1];
-        let m_title =  apply_morecolors(entry["musictitle"].replace("|",""));
+        let m_title = apply_morecolors(entry["musictitle"].replace("|",""));
         let m_artist = apply_morecolors(entry["musicartist"]);
         let m_content = `${m_pre}: ${m_title} - ${m_artist}`;
         let modal = create_element("div", {"class": "audio"});
@@ -107,14 +106,21 @@ function wavebar_setprogress(e) {
 }
 
 function update_wave_display() {
-    window.history.replaceState('', '', updateURLParameter(window.location.href, "wv", String(wave)));
+    const newUrl = updateURLParameter(window.location.href, "wv", String(wave));
+    window.history.replaceState('', '', newUrl);
+    // Keep language switcher links synced with current wave query param
+    document.querySelectorAll("[data-lang-switch]").forEach((el) => {
+        const targetLang = el.getAttribute("data-lang-switch");
+        el.setAttribute("href", get_lang_url(targetLang));
+    });
+
     const wave_text = document.getElementById("wave_progress_text").getElementsByTagName("input")[0];
     const max_wave_text = document.getElementById("wave_progress_text").getElementsByTagName("span")[0];
     const wave_bar = document.getElementById("wave_progress_bar").getElementsByTagName("div")[0];
     const waveset_name_inner = document.getElementById("wavesetname");
     wave_text.value = wave;
     if (waveset_data["fakemaxwaves"] !== "") {
-        max_wave_text.innerHTML = `${max_waves} (${waveset_data["fakemaxwaves"]})`; // set fake max waves but not internally
+        max_wave_text.innerHTML = `${max_waves} (${waveset_data["fakemaxwaves"]})`;
     } else {
         max_wave_text.innerHTML = max_waves;
     }
@@ -126,7 +132,7 @@ function update_wave_display() {
         wave_bar.style["border-radius"] = "5px 0px 0px 5px";
     }
 
-    document.title = `ZR Encyclopedia - ${waveset_data["name"]}`;
+    document.title = `${t("site_title_prefix")}${waveset_data["name"]}`;
     waveset_name_inner.innerHTML = waveset_data["name"];
 
     const npc_container = document.getElementById("npc_container");
@@ -141,7 +147,7 @@ function update_wave_display() {
     // entry types: npc, music, info
     waveset_data["waves"][String(wave)].forEach(function (entry, _) {
         if (entry["type"] === "npc") {
-            let npc_modal = create_element("div", {"class": `wave_npc ${entry.css_class}`, "tabIndex": "0"}); // tabIndex neeeded such that one can click on the npc and pick a song from it (css :focus property)
+            let npc_modal = create_element("div", {"class": `wave_npc ${entry.css_class}`, "tabIndex": "0"});
             npc_modal.appendChild(create_element("img", {"src": entry.img}));
             npc_modal.appendChild(create_element("div", {"class": "wave_npc_count", "innerHTML": entry.count}));
 
@@ -153,14 +159,12 @@ function update_wave_display() {
                 if (event.target.classList.contains("wave_npc")) {
                     let tooltip_container = event.target.getElementsByClassName("tooltip")[0];
 
-                    /* do not switch sides every time */
                     tooltip_container.classList.remove("tooltip_toright");
                     tooltip_container.classList.remove("tooltip_toleft");
                     tooltip_container.offsetHeight;
 
                     tooltip_bbox = tooltip_container.getBoundingClientRect();
 
-                    // absolute jank
                     if (tooltip_bbox.left < 0) {
                         tooltip_container.classList.add("notr-right");tooltip_container.offsetHeight;tooltip_container.classList.remove("notr-right");
                         tooltip_container.classList.add("tooltip_toright");
@@ -185,7 +189,7 @@ function update_wave_display() {
                 npc_container.appendChild(npc_modal);
             }
         } else if (entry["type"]=="music") {
-            let m_title =  apply_morecolors(entry["musictitle"].replace("|",""));
+            let m_title = apply_morecolors(entry["musictitle"].replace("|",""));
             let m_artist = apply_morecolors(entry["musicartist"]);
             let m_content = `${m_title} - ${m_artist}`;
             let music_modal = create_element("div", {"class": "audio"});
@@ -214,7 +218,7 @@ function update_wave_display() {
             support_npc_container.appendChild(npc_modal);
         });
         support_npc_container.appendChild(create_element("div",{"class": "flex_break"}));
-        support_npc_container.appendChild(create_element("h2",{"innerHTML": "SUPPORT"}));
+        support_npc_container.appendChild(create_element("h2",{"innerHTML": t("support")}));
 
         npc_container.appendChild(create_element("div",{"class": "divider"}));
         npc_container.appendChild(support_npc_container);
@@ -227,7 +231,6 @@ function fill_template(temp, cont) {
     }
     return temp
 }
-
 
 // http://stackoverflow.com/a/10997390/11236
 function updateURLParameter(url, param, paramVal){
@@ -260,9 +263,7 @@ async function check_url_params() {
     }
 }
 
-
 // lib
-// TODO unified lib js
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }

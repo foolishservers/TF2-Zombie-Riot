@@ -1,17 +1,49 @@
 import requests
 import vdf
+import util
 from collections import defaultdict
+from requests.structures import CaseInsensitiveDict
 from typing import Any
 
 # https://github.com/dixon2004/python-tf2-utilities/
-def fetch_game_file(file: str) -> dict[Any,Any]:
-    response = requests.get(f'https://raw.githubusercontent.com/SteamDatabase/GameTracking-TF2/master/{file}', timeout=10)
+def fetch_game_file(file: str) -> dict[Any, Any]:
+    response = requests.get(f'https://raw.githubusercontent.com/SteamDatabase/GameTracking-TF2/master/{file}', timeout=15)
     if response.status_code == 200:
-        return vdf.loads(response.text.replace('\x00', ''))
+        raw_bytes = response.content
+        if raw_bytes.startswith(b'\xff\xfe') or raw_bytes.startswith(b'\xfe\xff'):
+            text = raw_bytes.decode('utf-16')
+        else:
+            text = raw_bytes.decode('utf-8-sig', errors='replace').replace('\x00', '')
+        return vdf.loads(text.lstrip('\ufeff'))
     else:
         raise Exception(f"Failed to get {file}.")
-items_game=fetch_game_file("tf/scripts/items/items_game.txt")["items_game"]
-strings_english=fetch_game_file("tf/resource/tf_english.txt")["lang"]["Tokens"]
+
+def _extract_tokens(vdf_data: dict[Any, Any]) -> CaseInsensitiveDict:
+    ci = CaseInsensitiveDict(vdf_data)
+    lang_block = CaseInsensitiveDict(ci.get("lang", {}))
+    return CaseInsensitiveDict(lang_block.get("Tokens", {}))
+
+items_game = fetch_game_file("tf/scripts/items/items_game.txt")["items_game"]
+strings_english = _extract_tokens(fetch_game_file("tf/resource/tf_english.txt"))
+try:
+    strings_korean = _extract_tokens(fetch_game_file("tf/resource/tf_korean.txt"))
+except Exception as e:
+    util.log(f"Could not load tf_korean.txt, falling back to tf_english.txt ({e})", "WARNING")
+    strings_korean = CaseInsensitiveDict()
+
+STRINGS_BY_LANG: dict[str, CaseInsensitiveDict] = {
+    "en": strings_english,
+    "ko": strings_korean,
+}
+
+def get_tf_token(token: str, lang: str | None = None) -> str | None:
+    target = lang or util.CURRENT_LANG
+    lang_tokens = STRINGS_BY_LANG.get(target)
+    if lang_tokens and token in lang_tokens and lang_tokens[token] != "":
+        return lang_tokens[token]
+    if token in strings_english:
+        return strings_english[token]
+    return None
 
 modelmapping: dict[str,str] = {}
 for key, data in items_game["items"].items():

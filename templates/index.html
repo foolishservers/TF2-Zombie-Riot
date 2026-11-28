@@ -1,34 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="static/css/style.css">
-        <link rel="icon" href="favicon.ico"/>
-        <title>ZR Encyclopedia - Home</title>
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/style.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <title>__UI_SITE_TITLE_HOME__</title>
     </head>
     <body>
-        <h1>TF2 Zombie Riot Wiki</h1>
-        <h2>General</h2>
+        <div class="top_bar">
+            <span></span>
+            __LANG_SWITCHER__
+        </div>
+        <h1>__UI_HOME_HEADING__</h1>
+        <h2>__UI_NAV_GENERAL__</h2>
         <ul>
-            <li><a href="items.html">Items</a></li>
-            <li><a href="npcs.html">NPC Encyclopedia</a></li>
-            <li><a href="music_list.html">Music list</a></li>
-            <li><a href="skilltree.html">Skilltree</a></li>
-            <li><a href="status_effects.html">Status Effects</a></li>
-            <li><a href="artifacts.html">Artifacts</a></li>
+            <li><a href="items.html">__UI_NAV_ITEMS__</a></li>
+            <li><a href="npcs.html">__UI_NAV_NPCS__</a></li>
+            <li><a href="music_list.html">__UI_NAV_MUSIC__</a></li>
+            <li><a href="skilltree.html">__UI_NAV_SKILLTREE__</a></li>
+            <li><a href="status_effects.html">__UI_NAV_STATUS_EFFECTS__</a></li>
+            <li><a href="artifacts.html">__UI_NAV_ARTIFACTS__</a></li>
             <!--<li><a href="manual.html">Manual</a></li>-->
         </ul>
 
-        <h2>Gamemodes</h2>
+        <h2>__UI_NAV_GAMEMODES__</h2>
         <ul>
-            <li><a href="survival.html">ZR: Survival</a></li>
-            <li><a href="raidrush.html">ZR: Raidrush</a></li>
-            <li><a href="special.html">ZR: Special Maps</a></li>
-            <li><a href="rogue.html">ZR: Rogue</a></li>
-            <li><a href="construction.html">ZR: Construction</a></li>
+            <li><a href="survival.html">__UI_NAV_SURVIVAL__</a></li>
+            <li><a href="raidrush.html">__UI_NAV_RAIDRUSH__</a></li>
+            <li><a href="special.html">__UI_NAV_SPECIAL_MAPS__</a></li>
+            <li><a href="rogue.html">__UI_NAV_ROGUE__</a></li>
+            <li><a href="construction.html">__UI_NAV_CONSTRUCTION__</a></li>
         </ul>
-        <a href="multipliers.html"><sub class="secondary">What do the icons mean?</sub></a>
+        <a href="multipliers.html"><sub class="secondary">__UI_HOME_MULTIPLIERS_LINK__</sub></a>
         <br><br>
         parse_run
     </body>

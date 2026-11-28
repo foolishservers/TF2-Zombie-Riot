@@ -2,17 +2,16 @@ let artifact_data = [];
 let artifact_by_contents = {};
 let filter_from = null;
 const source_types = [
-    "All",
-    "Rogue 1",
-    "Rogue 2",
-    "Rogue 3",
-    "Construction 1",
-    "Construction 2",
+    { key: "All", label: t("all") },
+    { key: "Rogue 1", label: t("src_rogue_1") },
+    { key: "Rogue 2", label: t("src_rogue_2") },
+    { key: "Rogue 3", label: t("src_rogue_3") },
+    { key: "Construction 1", label: t("src_const_1") },
+    { key: "Construction 2", label: t("src_const_2") },
 ]
 /* NOTE if an item is hidden by filter it can still be searched for (same goes for items.js etc.) */
 
 async function parse_items(goto = true) {
-    // wait until morecolors.js loads
     let iters = 0;
     while(!MORECOLORS_LOADED) {
         await sleep(100);
@@ -26,7 +25,8 @@ async function parse_items(goto = true) {
     }
     let atfxlist = document.body.appendChild(create_element("ul", "fx_container"));
     artifact_data.forEach(artifact => {
-        if (artifact.from === filter_from || filter_from===null) {
+        const srcKey = artifact.from_key || artifact.from;
+        if (srcKey === filter_from || filter_from===null) {
             atfxobject(atfxlist, artifact, true)
         }
     })
@@ -38,12 +38,12 @@ function atfxobject(parent_element, artifact, root) {
     atfxitem.tabIndex = "0";
     atfxitem.appendChild(create_element_adv("span", {"innerHTML": artifact.name, "class": "atfx_name"}));
     let atfxtooltip = atfxitem.appendChild(create_element("div", "item_tooltip"));
-    atfxtooltip.appendChild(create_element("div", "secondary", `From ${artifact.from}`));
+    atfxtooltip.appendChild(create_element("div", "secondary", t("from_source", {src: artifact.from})));
     if ("shopcost" in artifact) {
-        atfxtooltip.appendChild(create_element("div", "secondary", `Cost △ ${artifact.shopcost}`));
+        atfxtooltip.appendChild(create_element("div", "secondary", t("cost_triangle", {cost: artifact.shopcost})));
     }
     if ("dropchance" in artifact) {
-        atfxtooltip.appendChild(create_element("div", "secondary", `Dropchance ${artifact.dropchance}`));
+        atfxtooltip.appendChild(create_element("div", "secondary", t("dropchance", {chance: artifact.dropchance})));
     }
     artifact.description.split("\n").forEach(line => {
         atfxtooltip.appendChild(create_element_adv("div", {"innerHTML": apply_morecolors(line)}))
@@ -53,6 +53,7 @@ function atfxobject(parent_element, artifact, root) {
     if (root) {
         contents = [
             artifact.name,
+            artifact.raw_name || "",
             artifact.description
         ]
         artifact_by_contents[contents.join(" ")] = artifact
@@ -60,10 +61,10 @@ function atfxobject(parent_element, artifact, root) {
         /* Weapon selector clipboard shortcut */
         atfxitem.addEventListener("contextmenu", (event) => {
             event.preventDefault();
-            let source_url = window.location.href.split('?')[0]; // get url w/o params
+            let source_url = window.location.href.split('?')[0];
             navigator.clipboard.writeText(`${source_url}?id=${event.target.dataset.id}`);
 
-            let notification = create_element("div","notify_copied","Link copied!");
+            let notification = create_element("div","notify_copied",t("link_copied"));
             notification.style.setProperty("--top",`${event.clientY + window.scrollY - 32}px`);
             notification = document.body.appendChild(notification);
             notification.style["left"] = `${event.clientX - (notification.getBoundingClientRect().width/2)}px`;
@@ -74,19 +75,16 @@ function atfxobject(parent_element, artifact, root) {
     }
 
     /* Prevent tooltips from going outside of viewport */
-    /* TODO unified lib */
     atfxitem.addEventListener("mouseover", event => {
         if (event.target.classList.contains("item_instance")) {
             let item_tooltip = event.target.getElementsByClassName("item_tooltip")[0];
 
-            /* do not switch sides every time */
             item_tooltip.classList.remove("item_tooltip_toright");
             item_tooltip.classList.remove("item_tooltip_toleft");
             item_tooltip.offsetHeight;
 
             tooltip_bbox = item_tooltip.getBoundingClientRect();
 
-            // absolute jank
             if (tooltip_bbox.left < 0) {
                 item_tooltip.classList.add("notr-right");item_tooltip.offsetHeight;item_tooltip.classList.remove("notr-right");
                 item_tooltip.classList.add("item_tooltip_toright");
@@ -107,17 +105,16 @@ function atfxobject(parent_element, artifact, root) {
 // INTERFACE ===================================================
 async function update_items() {
     document.body.getElementsByClassName("fx_container")[0].remove();
-    let artifacts_by_contents = {};
+    artifact_by_contents = {};
     await parse_items(false);
 }
 
 async function interface_goto(wid) {
-    if (wid===null) {return}; // no params given
+    if (wid===null) {return};
     console.log("goto",wid)
     const query = `[data-id='${wid}']`;
     const search = document.querySelectorAll(query)
     if (search.length===1) {
-        // remove all existing highlights first & clear their timeouts
         let highlights = document.body.getElementsByClassName("highlight_bg");
         while (highlights.length) {
             clearTimeout(highlights[0].dataset.timeout_id);
@@ -132,26 +129,25 @@ async function interface_goto(wid) {
         }, 3000, welement);
     } else if (search.length>1) {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Found multiple artifact matches!"));
-        notification.style.padding = "4px"; // no red dot before load
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("multi_artifacts")));
+        notification.style.padding = "4px";
         setTimeout(function(notification){
             notification.remove();
         }, 2000, notif_container)
         console.warn("[interface_goto] Found multiple matches for id!");
     } else {
         notif_container = document.body.appendChild(create_element("div","notify_container"));
-        notification = notif_container.appendChild(create_element("div","notify_notfound","Artifact not found!"));
-        notification.style.padding = "4px"; // no red dot before load
+        notification = notif_container.appendChild(create_element("div","notify_notfound",t("artifact_not_found")));
+        notification.style.padding = "4px";
         setTimeout(function(notification){
             notification.remove();
         }, 2000, notif_container);
     }
 }
 
-// reference: https://unixpapa.com/js/key.html
 document.addEventListener("keydown", (event) => {
     if (event.code==="KeyK" && event.ctrlKey) {
-        event.preventDefault();  // Prevent Ctrl+K browser search keybind
+        event.preventDefault();
         search_modal = document.getElementById("search_modal");
         if (search_modal === null) {
             open_search();
@@ -168,7 +164,7 @@ document.addEventListener("keydown", (event) => {
         if ((search_results = document.getElementById("search_results")) !== null) {
             if (search_results.innerHTML.length > 0) {
                 document.getElementById("search_modal").remove();
-                interface_goto(search_results.getElementsByClassName("item_instance")[0].dataset.id,null) // get first item (best match) and go to it
+                interface_goto(search_results.getElementsByClassName("item_instance")[0].dataset.id,null)
             }
         }
     }
@@ -193,7 +189,6 @@ async function open_search() {
 }
 
 async function search(event) {
-    // get results container and create if not present
     let results_container = document.getElementById("search_results");
     if (results_container===null) {
         results_container = create_element("div","search_modal_results");
@@ -203,34 +198,24 @@ async function search(event) {
         results_container = event.target.parentElement.appendChild(results_container);
     }
     results_container.innerHTML="";
-    // From the uFuzzy example: https://github.com/leeoniya/uFuzzy
     let haystack = Object.keys(artifact_by_contents);
     let needle = event.target.value;
-    let opts = {};
+    let opts = typeof UFUZZY_OPTS !== "undefined" ? UFUZZY_OPTS : {};
     let uf = new uFuzzy(opts);
 
-    // pre-filter
     let idxs = uf.filter(haystack, needle);
 
-    // idxs can be null when the needle is non-searchable (has no alpha-numeric chars)
     if (idxs != null && idxs.length > 0) {
         let info = uf.info(idxs, haystack, needle);
-
-        // order is a double-indirection array (a re-order of the passed-in idxs)
-        // this allows corresponding info to be grabbed directly by idx, if needed
         let order = uf.sort(info, haystack, needle).slice(0,30);
 
-        // render post-filtered & ordered matches
         order.forEach((element, element_index) => {
-            // using info.idx here instead of idxs because uf.info() may have
-            // further reduced the initial idxs based on prefix/suffix rules
             let idx = info.idx[element];
             let item = artifact_by_contents[haystack[idx]];
             const item_el = atfxobject(results_container, item, false);
-            // tooltip text
             item_el.style["cursor"] = "pointer";
             const item_tooltip = item_el.getElementsByClassName("item_tooltip")[0]
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", `Click to go to artifact`));
+            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_artifact")));
             item_el.addEventListener("click", (event) => {
                 document.getElementById("search_modal").remove();
                 interface_goto(event.target.dataset.id);
@@ -296,7 +281,7 @@ src_dropdown.addEventListener("change", event => {
     update_items();
 })
 source_types.forEach(src => {
-    src_dropdown.appendChild(create_element_adv("option", {"value": src, "innerHTML": src}));
+    src_dropdown.appendChild(create_element_adv("option", {"value": src.key, "innerHTML": src.label}));
 })
 
 fetch_atfx();

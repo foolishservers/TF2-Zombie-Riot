@@ -1,8 +1,9 @@
 let MORECOLORS_JSON = {}
 let MORECOLORS_LOADED = false;
 async function init_morecolors() {
+    const prefix = typeof ASSET_PREFIX !== "undefined" ? ASSET_PREFIX : "";
     try {
-        const response = await fetch("static/data/morecolors.json");
+        const response = await fetch(`${prefix}static/data/morecolors.json`);
         if (!response.ok) {
             throw new Error(`[init_morecolors] Response status: ${response.status}`);
         }
