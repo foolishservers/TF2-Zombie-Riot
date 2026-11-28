@@ -1,6 +1,9 @@
 import requests
 import vdf
-import util
+try:
+    import util
+except ImportError:
+    util = None
 from collections import defaultdict
 from requests.structures import CaseInsensitiveDict
 from typing import Any
@@ -28,7 +31,11 @@ strings_english = _extract_tokens(fetch_game_file("tf/resource/tf_english.txt"))
 try:
     strings_korean = _extract_tokens(fetch_game_file("tf/resource/tf_korean.txt"))
 except Exception as e:
-    util.log(f"Could not load tf_korean.txt, falling back to tf_english.txt ({e})", "WARNING")
+    msg = f"Could not load tf_korean.txt, falling back to tf_english.txt ({e})"
+    if util is not None:
+        util.log(msg, "WARNING")
+    else:
+        print(f"[WARNING] {msg}")
     strings_korean = CaseInsensitiveDict()
 
 STRINGS_BY_LANG: dict[str, CaseInsensitiveDict] = {
@@ -37,7 +44,7 @@ STRINGS_BY_LANG: dict[str, CaseInsensitiveDict] = {
 }
 
 def get_tf_token(token: str, lang: str | None = None) -> str | None:
-    target = lang or util.CURRENT_LANG
+    target = lang or (util.CURRENT_LANG if util is not None else "en")
     lang_tokens = STRINGS_BY_LANG.get(target)
     if lang_tokens and token in lang_tokens and lang_tokens[token] != "":
         return lang_tokens[token]
