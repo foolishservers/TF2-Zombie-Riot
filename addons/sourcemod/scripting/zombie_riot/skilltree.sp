@@ -372,7 +372,7 @@ void SkillTree_OpenMenu(int client)
 
 bool SkillTree_PlayerRunCmd(int client, int &buttons, float vel[3])
 {
-	if(!InMenu[client] && !InSubMenu[client])
+	if(!InMenu[client])
 		return false;
 	
 	if(InSubMenu[client])
@@ -552,7 +552,7 @@ static int ResetSkillH(Menu menu, MenuAction action, int client, int choice)
 // For Music
 bool SkillTree_InMenu(int client)
 {
-	return InMenu[client] || InSubMenu[client];
+	return InMenu[client];
 }
 
 // 해당 노드 또는 그 하위 노드 중 1점 이상 투자된 노드가 있는지 재귀 확인
@@ -1100,7 +1100,8 @@ static void RefundConfirmMenu(int client)
 	FormatEx(buffer, sizeof(buffer), "%t", "No");
 	menu.AddItem("no", buffer);
 	
-	InSubMenu[client] = menu.Display(client, MENU_TIME_FOREVER);
+	InMenu[client] = menu.Display(client, MENU_TIME_FOREVER);
+	InSubMenu[client] = InMenu[client];
 }
 
 static int RefundConfirmMenuH(Menu menu, MenuAction action, int client, int choice)
@@ -1109,10 +1110,12 @@ static int RefundConfirmMenuH(Menu menu, MenuAction action, int client, int choi
 	{
 		case MenuAction_End:
 		{
+			InSubMenu[client] = false;
 			delete menu;
 		}
 		case MenuAction_Cancel:
 		{
+			InSubMenu[client] = false;
 			if(choice == MenuCancel_Exit)
 			{
 				TreeMenu(client, true);
@@ -1131,6 +1134,7 @@ static int RefundConfirmMenuH(Menu menu, MenuAction action, int client, int choi
 		}
 		case MenuAction_Select:
 		{
+			InSubMenu[client] = false;
 			if(choice == 0) // Yes
 			{
 				EmitSoundToClient(client, "ui/hitsound_space.wav", client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 0.6, GetRandomInt(40,45));
