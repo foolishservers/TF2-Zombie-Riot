@@ -119,6 +119,9 @@ WEAPON_ENHANCEMENTS:
 KIT_ITEMS:
   en: "Kit Items"
   ko: "키트 구성품"
+UNLOCKED_AT_PAP:
+  en: "Unlocked at enhancement #{tier}."
+  ko: "{tier}번째 강화 시 해금됩니다."
 KOSHI_GOODS_DESC:
   en: "Only available in the Freeplay gamemode."
   ko: "움브랄 인커션(Freeplay) 모드에서만 사용할 수 있습니다."

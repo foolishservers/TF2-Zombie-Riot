@@ -221,6 +221,15 @@ def _translate_label(raw: str) -> str:
         return ""
     return util.get_key(raw, silent=True)
 
+def _find_first_unlocked_pap(weapon_data: WeaponData) -> int | None:
+    tiers: list[int] = []
+    for key in weapon_data.keys():
+        if key.startswith("pap_") and (key.endswith("_index") or key.endswith("_classname")):
+            parts = key.split("_")
+            if len(parts) >= 3 and parts[1].isdigit():
+                tiers.append(int(parts[1]))
+    return min(tiers) if tiers else None
+
 # MAIN ========================================================================
 g_tags:list[str] = []
 class Weapon:
@@ -240,6 +249,17 @@ class Weapon:
         self.cost:str = util.ui("FREE") if raw_cost=="0" else f"${raw_cost}"
 
         self.description:str = util.get_key(weapon_data["desc"]).replace("\\n","\n").replace("\n-","\n - ") if "desc" in weapon_data else ""
+
+        first_unlock = _find_first_unlocked_pap(weapon_data)
+        self.is_locked:bool = (
+            first_unlock is not None
+            and "index" not in weapon_data
+            and "classname" not in weapon_data
+            and "weaponkit" not in weapon_data
+        )
+        if self.is_locked and first_unlock is not None:
+            unlock_msg = util.ui("UNLOCKED_AT_PAP", tier=first_unlock)
+            self.description = f"{self.description}\n{unlock_msg}" if self.description else unlock_msg
 
         self.lvl:str = weapon_data["level"] if "level" in weapon_data else ""
 
@@ -298,6 +318,7 @@ class Weapon:
             "cost": self.cost,
             "rawcost": self._WEAPON_DATA.get("cost", "0"),
             "is_hidden": self.IS_HIDDEN,
+            "is_locked": self.is_locked,
             "icon": self.icon,
             "faction": self.faction,
             "archetype": self.archetype,
@@ -328,6 +349,17 @@ class WeaponPap:
             self.NAME:str = util.get_key(raw_pap_name, silent=True)
 
             self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n") if key_desc in weapon_data else ""
+
+            first_unlock = _find_first_unlocked_pap(weapon_data)
+            has_weapon_entity = (f"{pap_key}index" in weapon_data) or (f"{pap_key}classname" in weapon_data)
+            self.is_locked:bool = (
+                not has_weapon_entity
+                and first_unlock is not None
+                and idx < first_unlock
+            )
+            if self.is_locked and first_unlock is not None:
+                unlock_msg = util.ui("UNLOCKED_AT_PAP", tier=first_unlock)
+                self.description = f"{self.description}\n{unlock_msg}" if self.description else unlock_msg
 
             self.attributes: WeaponAttributes = shared_parse_weapon_attrs(weapon_data, pap_key)
 
@@ -360,6 +392,7 @@ class WeaponPap:
             "description": self.description,
             "cost": self.cost,
             "rawcost": self.rawcost,
+            "is_locked": self.is_locked,
             "icon": self.icon,
             "faction": self.faction,
             "archetype": self.archetype,

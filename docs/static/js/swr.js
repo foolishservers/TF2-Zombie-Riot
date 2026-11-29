@@ -7,6 +7,7 @@ let ctx;
 let last_mousepos = [0,0];
 let campos = [0,0];
 let reset_cam = true;
+let zoom = 1;
 
 let swr_item = {};
 let swr_highlight = {"id": -1, "time":0};
@@ -48,6 +49,15 @@ function swr_setup() {
     return false;
   }
   swr_canvas.addEventListener("mouseup", setPrimaryButtonState);
+  swr_canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    const prevzoom = zoom;
+    const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    zoom = Math.min(3, Math.max(0.25, zoom * factor));
+    const ratio = zoom / prevzoom;
+    campos[0] = mousepos[0] - (mousepos[0] - campos[0]) * ratio;
+    campos[1] = mousepos[1] - (mousepos[1] - campos[1]) * ratio;
+  }, { passive: false });
 }
 
 
@@ -63,6 +73,7 @@ function draw() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   if (reset_cam) {
     campos = [ctx.canvas.width/2,ctx.canvas.height/2];
+    zoom = 1;
     reset_cam=false;
   }
 
@@ -82,8 +93,8 @@ function draw() {
   ctx.fillStyle=`rgba(255,0,0,50%)`;
 
   ctx.canvas.style.cursor = "grab";
-  const root_x = campos[0] - 38;
-  const root_y = campos[1] - 38;
+  const root_x = campos[0] - 38 * zoom;
+  const root_y = campos[1] - 38 * zoom;
   parse_main(swr_item, root_x, root_y, root_x, root_y, "a");
   if (swr_highlight.valid===false) {
     swr_highlight = {
@@ -128,16 +139,19 @@ function sw_id_token(idx) {
   return idx < SW_ID_ALPHABET.length ? SW_ID_ALPHABET[idx] : `_${idx}_`;
 }
 function calc_subtree_height(node) {
+  const y_step = NODE_Y_STEP * zoom;
   if (!node || !node.subweapons || !Array.isArray(node.subweapons.items) || node.subweapons.items.length === 0) {
-    return NODE_Y_STEP;
+    return y_step;
   }
   let total = 0;
   for (const child of node.subweapons.items) {
     total += calc_subtree_height(child);
   }
-  return Math.max(NODE_Y_STEP, total);
+  return Math.max(y_step, total);
 }
 function parse_main(data, x, y, px, py, sw_id) {
+  const node_size = 76 * zoom;
+  const node_half = 38 * zoom;
   const xoff = x - campos[0];
   const yoff = y - campos[1];
 
@@ -145,22 +159,23 @@ function parse_main(data, x, y, px, py, sw_id) {
     // Draw line from parent to own
     prerun.push({
       "type": "line",
-      "lineWidth": 5,
+      "lineWidth": 5 * zoom,
       "strokeStyle": "#cbc7c0",
-      "from": [px+38, py+38],
-      "to": [x+38, y+38]
+      "from": [px + node_half, py + node_half],
+      "to": [x + node_half, y + node_half]
     });
   };
 
   // Draw rect
+  const is_locked = Boolean(data.is_locked);
   run.push({
     "type": "button",
-    "fillStyle": "#282828",
-    "strokeStyle": "#ccc8c1",
+    "fillStyle": is_locked ? "#1e1e1e" : "#282828",
+    "strokeStyle": is_locked ? "#777570" : "#ccc8c1",
     "pos": [x,y],
-    "size": [76,76],
+    "size": [node_size, node_size],
     "onhover": {
-      "fillStyle": "#333333",
+      "fillStyle": is_locked ? "#2a2a2a" : "#333333",
       "func": function(data) {
         let totalHeight = 70;
         let maxWidth = 0;
@@ -294,31 +309,43 @@ function parse_main(data, x, y, px, py, sw_id) {
     }
   })
 
-  // Weapon Icon
-  postrun.push({
-    "type": "image",
-    "pos": [x+7, y+7],
-    "size": [64,64],
-    "path": data.icon.length>0 ? data.icon : `${ASSET_PREFIX}static/img/missing_item_gray.svg`
-  })
+  // Weapon Icon (or locked X mark)
+  if (is_locked) {
+    postrun.push({
+      "type": "locked_x",
+      "pos": [x, y],
+      "size": [node_size, node_size],
+      "lineWidth": 4 * zoom,
+      "strokeStyle": "#b55a5a"
+    });
+  } else {
+    postrun.push({
+      "type": "image",
+      "pos": [x + 7 * zoom, y + 7 * zoom],
+      "size": [64 * zoom, 64 * zoom],
+      "path": data.icon.length>0 ? data.icon : `${ASSET_PREFIX}static/img/missing_item_gray.svg`
+    });
+  }
 
   // Weapon Cost
   if (!(swr_item.type==="weaponkit" && sw_id.length===2) && data.cost) {
-    let size = calc_text_size(SWR_FONT_BODY, data.cost);
-    const top = (y+74)-size.height-5;
+    const cost_font = `${Math.max(8, 16 * zoom)}px "Noto Sans", "Noto Sans KR", sans-serif`;
+    let size = calc_text_size(cost_font, data.cost);
+    const pad_y = 6 * zoom;
+    const top = (y + node_size - 2 * zoom) - size.height - 5 * zoom;
     postrun.push({ // bg
       "type": "roundrect",
       "fillStyle": "rgba(83, 123, 22, 50%)",
-      "pos": [x,top],
-      "size": [size.width,size.height+6]
+      "pos": [x, top],
+      "size": [size.width, size.height + pad_y]
     });
     postrun.push({ // text
       "type": "text",
       "fillStyle": "#ffffff",
       "textAlign": "left",
       "text": data.cost,
-      "pos": [x,top+size.height+2.5],
-      "font": SWR_FONT_BODY
+      "pos": [x, top + size.height + 2.5 * zoom],
+      "font": cost_font
     });
   };
 
@@ -331,13 +358,13 @@ function parse_main(data, x, y, px, py, sw_id) {
         "type": "roundrect",
         "fillStyle": `rgba(255, 255, 255, ${alpha}%)`,
         "pos": [x,y],
-        "size": [76, 76]
+        "size": [node_size, node_size]
       });
 
       // pan camera to item, cancel if user drags
       if (swr_highlight.panstate===undefined) {
-        swr_highlight.posx = (campos[0]-xoff-36);
-        swr_highlight.posy = (campos[1]-yoff-36);
+        swr_highlight.posx = (campos[0] - xoff - node_half);
+        swr_highlight.posy = (campos[1] - yoff - node_half);
         swr_highlight.panstate = false;
       } else if (swr_highlight.panstate===false) {
         campos[0]+=(swr_highlight.posx - campos[0])/6;
@@ -361,7 +388,7 @@ function parse_main(data, x, y, px, py, sw_id) {
     let cur_y = y - total_height / 2;
     children.forEach(function(val, idx){
       const ch_h = child_heights[idx];
-      const child_x = x + NODE_X_STEP;
+      const child_x = x + NODE_X_STEP * zoom;
       const child_y = cur_y + ch_h / 2;
       cur_y += ch_h;
       const new_sw_id = sw_id + sw_id_token(idx);
@@ -447,7 +474,7 @@ function render(arr) {
       }
       ctx.fill();
       if (element.strokeStyle !== undefined) {
-        ctx.lineWidth = 2;
+        ctx.lineWidth = Math.max(1, 2 * zoom);
         ctx.strokeStyle = element.strokeStyle;
         ctx.stroke();
       }
@@ -476,6 +503,23 @@ function render(arr) {
         ctx.stroke();
       }
       ctx.restore();
+    } else if (element.type === "locked_x") {
+      ctx.save();
+      const pad = element.size[0] * 0.26;
+      const x1 = element.pos[0] + pad;
+      const y1 = element.pos[1] + pad;
+      const x2 = element.pos[0] + element.size[0] - pad;
+      const y2 = element.pos[1] + element.size[1] - pad;
+      ctx.beginPath();
+      ctx.strokeStyle = element.strokeStyle;
+      ctx.lineWidth = element.lineWidth;
+      ctx.lineCap = "round";
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.moveTo(x2, y1);
+      ctx.lineTo(x1, y2);
+      ctx.stroke();
+      ctx.restore();
     } else if (element.type === "image") {
       if (IMG_CACHE[element.path]===undefined) {
         IMG_CACHE[element.path] = new Image();
@@ -492,7 +536,7 @@ function render(arr) {
 
 // UTIL ===================================================
 function UiRect(ctx,x,y,w,h,onhover) {
-  ctx.roundRect(x,y,w,h,5);
+  ctx.roundRect(x,y,w,h,5 * zoom);
   if (mousepos[0]>=x && mousepos[0]<=x+w && mousepos[1]>=y && mousepos[1]<=y+h && ctx.canvas.matches(":hover")) {
     onhover.func(...onhover.args);
     events = ["hover"];
