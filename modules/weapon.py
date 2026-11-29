@@ -236,7 +236,8 @@ class Weapon:
 
         self.author:str = util.ui("BY_AUTHOR", author=weapon_data["author"]) if "author" in weapon_data else ""
 
-        self.cost:str = util.ui("FREE") if weapon_data["cost"]=="0" else f"${weapon_data["cost"]}"
+        raw_cost = weapon_data.get("cost", "0")
+        self.cost:str = util.ui("FREE") if raw_cost=="0" else f"${raw_cost}"
 
         self.description:str = util.get_key(weapon_data["desc"]).replace("\\n","\n").replace("\n-","\n - ") if "desc" in weapon_data else ""
 
@@ -295,7 +296,7 @@ class Weapon:
             "author": self.author,
             "lvl": self.lvl,
             "cost": self.cost,
-            "rawcost": self._WEAPON_DATA["cost"],
+            "rawcost": self._WEAPON_DATA.get("cost", "0"),
             "is_hidden": self.IS_HIDDEN,
             "icon": self.icon,
             "faction": self.faction,
@@ -311,17 +312,22 @@ class WeaponPap:
 
         pap_key = f"pap_{idx}_"
         key_desc = pap_key+"desc"
+        has_pap_data = any(
+            f"{pap_key}{field}" in weapon_data
+            for field in ("desc", "cost", "custom_name", "classname")
+        )
         util.debug(f"Parsing {weapon_name} {pap_key}","weaponpap")
-        if key_desc in weapon_data:
+        if has_pap_data:
             self.tags:str = "" if pap_key+"tags" not in weapon_data else " ".join(f"#{tag}" for tag in weapon_data[pap_key+"tags"].split(";") if tag != "")
-            self.cost:str = f"${weapon_data[f"{pap_key}cost"]}"
-            self.rawcost:str = weapon_data[f"{pap_key}cost"]
+            raw_cost = weapon_data.get(f"{pap_key}cost", "")
+            self.cost:str = f"${raw_cost}" if raw_cost != "" else ""
+            self.rawcost:str = raw_cost
 
             raw_pap_name = weapon_name if pap_key + "custom_name" not in weapon_data else weapon_data[pap_key + "custom_name"]
             self.RAW_NAME:str = raw_pap_name
             self.NAME:str = util.get_key(raw_pap_name, silent=True)
 
-            self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n")
+            self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n") if key_desc in weapon_data else ""
 
             self.attributes: WeaponAttributes = shared_parse_weapon_attrs(weapon_data, pap_key)
 
@@ -343,7 +349,7 @@ class WeaponPap:
 
             self.subweapons: SubweaponList = {}
 
-        self.valid:bool = key_desc in weapon_data
+        self.valid:bool = has_pap_data
 
     def __json__(self) -> dict[str,Any]:
         return {
@@ -421,9 +427,9 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                 kit.subweapons["name"] = util.ui("KIT_ITEMS")
                 kit.subweapons["items"] = []
 
-                # kit items (has pap)
+                # kit items (has pap or delayed unlock without base index/desc)
                 for k,v in item_data.items():
-                    if GenericItem(v).is_weapon:
+                    if isinstance(v, dict) and (GenericItem(v).is_weapon or any(sk.startswith("pap_") for sk in v)):
                         kit.subweapons["items"].append(Weapon(k,v))
 
                 output["$items"].append(kit)

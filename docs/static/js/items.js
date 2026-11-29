@@ -244,6 +244,11 @@ function iter_item(parent_element, item, sw_opt) {
                     mousepos[1] = event.clientY-bounds.top;
                 });
 
+                function _swid_token(idx) {
+                    const alphabet = "abcdefghijklmnopqrstuvwxyz";
+                    return idx < alphabet.length ? alphabet[idx] : `_${idx}_`;
+                }
+
                 function _swexplore(parentsubwep,swpath) {
                     if (parentsubwep.name !== item.name || parentsubwep.raw_name !== item.raw_name) { // no "duplicates" as in you can just search for the main wep and check paps
                         contents = [
@@ -258,12 +263,12 @@ function iter_item(parent_element, item, sw_opt) {
                     }
                     let arr = parentsubwep.subweapons.items || [];
                     arr.forEach((childsubwep, idx) => {
-                        _swexplore(childsubwep, swpath + "abcd".slice(idx,idx+1));
+                        _swexplore(childsubwep, swpath + _swid_token(idx));
                     });
                 }
 
                 item.subweapons.items.forEach((subwep, idx) => {
-                    _swexplore(subwep,"a"+"abcd".slice(idx,idx+1));
+                    _swexplore(subwep, "a" + _swid_token(idx));
                 });
             }
         }

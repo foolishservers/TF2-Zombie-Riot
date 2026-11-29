@@ -82,7 +82,9 @@ function draw() {
   ctx.fillStyle=`rgba(255,0,0,50%)`;
 
   ctx.canvas.style.cursor = "grab";
-  parse_main(swr_item, campos[0]-(subweapon_dist+38), campos[1]-38, 0, "a");
+  const root_x = campos[0] - 38;
+  const root_y = campos[1] - 38;
+  parse_main(swr_item, root_x, root_y, root_x, root_y, "a");
   if (swr_highlight.valid===false) {
     swr_highlight = {
       "id": -1,
@@ -119,16 +121,25 @@ prerun = []
 run = []
 postrun = []
 particles = []
-const subweapon_dist = 76 + 50;
-function parse_main(data,px,py,angle,sw_id) {
-  // calculate tri_x and tri_y given length and angle
-  const tri_y = subweapon_dist * Math.sin(angle);
-  const tri_x = Math.sqrt(subweapon_dist**2 - tri_y**2);
-
-  const xoff = (px-campos[0])+tri_x;
-  const yoff = (py-campos[1])+tri_y;
-  const x = xoff+campos[0];
-  const y = yoff+campos[1];
+const NODE_X_STEP = 76 + 64;
+const NODE_Y_STEP = 76 + 24;
+const SW_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+function sw_id_token(idx) {
+  return idx < SW_ID_ALPHABET.length ? SW_ID_ALPHABET[idx] : `_${idx}_`;
+}
+function calc_subtree_height(node) {
+  if (!node || !node.subweapons || !Array.isArray(node.subweapons.items) || node.subweapons.items.length === 0) {
+    return NODE_Y_STEP;
+  }
+  let total = 0;
+  for (const child of node.subweapons.items) {
+    total += calc_subtree_height(child);
+  }
+  return Math.max(NODE_Y_STEP, total);
+}
+function parse_main(data, x, y, px, py, sw_id) {
+  const xoff = x - campos[0];
+  const yoff = y - campos[1];
 
   if (sw_id.length!==1) {
     // Draw line from parent to own
@@ -136,8 +147,8 @@ function parse_main(data,px,py,angle,sw_id) {
       "type": "line",
       "lineWidth": 5,
       "strokeStyle": "#cbc7c0",
-      "from": [px+32+6, py+32+6],
-      "to": [x+32+6,y+32+6]
+      "from": [px+38, py+38],
+      "to": [x+38, y+38]
     });
   };
 
@@ -199,20 +210,22 @@ function parse_main(data,px,py,angle,sw_id) {
         });
 
         // Draw weapon desc
-        data.description.split("\n").forEach(line => {
-          line=remove_morecolors(line); // TODO morecolors renderer
-          element_queue.push({
-            "type": "text",
-            "fillStyle": "#ccc8c1",
-            "textAlign": "center",
-            "text": line,
-            "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
-            "font": SWR_FONT_BODY
+        if (data.description) {
+          data.description.split("\n").forEach(line => {
+            line=remove_morecolors(line); // TODO morecolors renderer
+            element_queue.push({
+              "type": "text",
+              "fillStyle": "#ccc8c1",
+              "textAlign": "center",
+              "text": line,
+              "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
+              "font": SWR_FONT_BODY
+            });
+            size = calc_text_size(SWR_FONT_BODY, line);
+            totalHeight += size.height + 5;
+            maxWidth = Math.max(maxWidth, size.width)
           });
-          size = calc_text_size(SWR_FONT_BODY, line);
-          totalHeight += size.height + 5;
-          maxWidth = Math.max(maxWidth, size.width)
-        });
+        }
 
         // Draw weapon attributes
         let attr_box_height = 0;
@@ -290,7 +303,7 @@ function parse_main(data,px,py,angle,sw_id) {
   })
 
   // Weapon Cost
-  if (!(swr_item.type==="weaponkit" && sw_id.length===2)) {
+  if (!(swr_item.type==="weaponkit" && sw_id.length===2) && data.cost) {
     let size = calc_text_size(SWR_FONT_BODY, data.cost);
     const top = (y+74)-size.height-5;
     postrun.push({ // bg
@@ -341,15 +354,18 @@ function parse_main(data,px,py,angle,sw_id) {
     }
   }
 
-  if (data.subweapons!==undefined && data.subweapons.items !== undefined) {
-    let part = 2*Math.PI / (data.subweapons.items.length+1);
-    data.subweapons.items.forEach(function(val,idx){
-      let new_angle = part*idx;
-      let new_sw_id = sw_id + "abcd".slice(idx,idx+1);
-      if (part !== Math.PI) {
-        new_angle -= part * 0.5 * (data.subweapons.items.length-1);
-      }
-      parse_main(val,x,y, new_angle, new_sw_id);
+  if (data.subweapons!==undefined && data.subweapons.items !== undefined && data.subweapons.items.length > 0) {
+    const children = data.subweapons.items;
+    const child_heights = children.map(calc_subtree_height);
+    const total_height = child_heights.reduce((sum, h) => sum + h, 0);
+    let cur_y = y - total_height / 2;
+    children.forEach(function(val, idx){
+      const ch_h = child_heights[idx];
+      const child_x = x + NODE_X_STEP;
+      const child_y = cur_y + ch_h / 2;
+      cur_y += ch_h;
+      const new_sw_id = sw_id + sw_id_token(idx);
+      parse_main(val, child_x, child_y, x, y, new_sw_id);
     });
   };
 }
