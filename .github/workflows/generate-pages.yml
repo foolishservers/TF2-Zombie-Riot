@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   decompile:
@@ -44,16 +44,12 @@ jobs:
           key: decompiled-${{ github.sha }}
           enableCrossOsArchive: true
 
-  build_deploy:
+  build:
     needs: decompile
     name: generate-pages
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      pages: write
-      id-token: write
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
@@ -93,6 +89,18 @@ jobs:
         with:
           path: gh-pages/
 
+  deploy:
+    needs: build
+    name: deploy-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
