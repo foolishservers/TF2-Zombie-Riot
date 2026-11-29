@@ -6,6 +6,7 @@ import pathlib
 import json
 import time
 import modules.shared
+import modules.encounters
 import vdf
 from collections import defaultdict
 from datetime import datetime
@@ -720,6 +721,9 @@ def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name
         key_text = f"<div>{util.ui(key_ui, key=key_display)}</div>\n"
     else:
         key_text = ""
+    enc_func = sd["func_start"].strip()
+    enc_id = modules.encounters.ENCOUNTER_ID_MAP.get((f"Rogue {rogue_num}", enc_func)) if enc_func else None
+
     if "wave" in sdata:
         # waveset viewer link
         wave_cfg = util.read(f"./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/{sdata["wave"]}.cfg")
@@ -730,8 +734,14 @@ def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name
         output = parse_waveset(sdata["wave"], WAVESET_DATA, absl, fullname, "")
         output["name"]=fullname
         util.write(f"{util.out_dir()}/wavesets/{absl}.json",json.dumps(output,indent=2))
+        enc_suffix = f' <a class="secondary" href="encounters.html?id={enc_id}">[{util.ui("ENC_VIEW_ENCOUNTER")}]</a>' if enc_id else ""
         context = {
-            "name": f'<a href="waveset_viewer.html?w={absl}.json">{sname}</a>',
+            "name": f'<a href="waveset_viewer.html?w={absl}.json">{sname}</a>{enc_suffix}',
+            "desc": f'{key_text}\n{sdesc}'
+        }
+    elif enc_id:
+        context = {
+            "name": f'<a href="encounters.html?id={enc_id}">{sname}</a>',
             "desc": f'{key_text}\n{sdesc}'
         }
     else:
@@ -959,6 +969,26 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
         for file,keyonwin in waves.items():
             info_html = parse_const_stage(info_html,file,keyonwin,attacknum,2,const_label)
         info_html += "</ul>\n"
+
+    # Dungeon Encounters
+    dungeon_rooms = data["Dungeon"].get("Rooms", {})
+    enc_items_html = ""
+    for room_raw, rdata in dungeon_rooms.items():
+        if not isinstance(rdata, dict):
+            continue
+        efunc = rdata.get("func_start", "").strip()
+        eid = modules.encounters.ENCOUNTER_ID_MAP.get((const_key, efunc)) if efunc else None
+        if eid:
+            rname = util.get_key(room_raw, silent=True)
+            rdesc = util.get_key(f"{room_raw} Desc", empty_on_fail=True, silent=True)
+            rkey = rdata.get("key", "").strip()
+            key_text = f"<div>{util.ui('ONLY_WITH_KEY', key=util.get_key(rkey, silent=True))}</div>\n" if rkey else ""
+            desc_html = f"{key_text}<div>{rdesc}</div>" if rdesc else key_text
+            ctx = {"name": f'<a href="encounters.html?id={eid}">{rname}</a>', "desc": desc_html}
+            tpl = "templates/rogue/rogue_encounter.html" if len(desc_html) > 1 else "templates/rogue/rogue_encounter_nodesc.html"
+            enc_items_html += util.render_template(tpl, ctx)
+    if enc_items_html:
+        info_html += f"<h2>{util.ui('NAV_ENCOUNTERS')}</h2>\n<ul>\n{enc_items_html}</ul>\n"
 
     # List in construction.html
     n = name.split("/")[-1].replace(".cfg","")

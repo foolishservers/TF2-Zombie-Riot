@@ -8,6 +8,9 @@ SITE_TITLE_ITEMS:
 SITE_TITLE_ARTIFACTS:
   en: "ZR Encyclopedia - Artifacts"
   ko: "ZR 백과사전 - 유물"
+SITE_TITLE_ENCOUNTERS:
+  en: "ZR Encyclopedia - Encounters"
+  ko: "ZR 백과사전 - 인카운터"
 SITE_TITLE_MULTIPLIERS:
   en: "ZR Encyclopedia - Multipliers"
   ko: "ZR 백과사전 - 배율 아이콘"
@@ -55,6 +58,9 @@ NAV_STATUS_EFFECTS:
 NAV_ARTIFACTS:
   en: "Artifacts"
   ko: "유물"
+NAV_ENCOUNTERS:
+  en: "Encounters"
+  ko: "인카운터"
 NAV_GAMEMODES:
   en: "Gamemodes"
   ko: "게임모드"
@@ -498,3 +504,167 @@ CAT_PDA:
 CAT_Magic:
   en: "Magic"
   ko: "마법"
+
+# Encounters page
+ENC_CLICK_HINT:
+  en: "Click a choice to reveal its outcome"
+  ko: "선택지를 클릭하면 결과를 확인할 수 있습니다"
+ENC_VIEW_ENCOUNTER:
+  en: "Encounter"
+  ko: "인카운터"
+ENC_DUNGEON_ROOM:
+  en: "Dungeon Room"
+  ko: "던전 방"
+ENC_COND_HAS_ARTIFACT:
+  en: "Requires artifact: {artifact}"
+  ko: "필요 유물: {artifact}"
+ENC_COND_NO_ARTIFACT:
+  en: "Without artifact: {artifact}"
+  ko: "유물 미보유: {artifact}"
+ENC_COND_HAS_ITEM:
+  en: "Requires item: {item}"
+  ko: "필요 아이템: {item}"
+ENC_COND_CHAOS:
+  en: "Chaos Level {op} {val}"
+  ko: "혼돈 레벨 {op} {val}"
+ENC_COND_UMBRAL:
+  en: "Umbral {op} {val}"
+  ko: "움브랄 {op} {val}"
+ENC_COND_INGOTS:
+  en: "Ingots {op} {val}"
+  ko: "주괴 {op} {val}"
+ENC_COND_FLOOR:
+  en: "Floor {op} {val}"
+  ko: "층 {op} {val}"
+ENC_COND_PLAYERS:
+  en: "Players {op} {val}"
+  ko: "플레이어 수 {op} {val}"
+ENC_COND_CHANCE:
+  en: "{pct}% chance"
+  ko: "{pct}% 확률"
+ENC_COND_OTHERWISE:
+  en: "Otherwise"
+  ko: "그 외의 경우"
+ENC_DYN_SHOP_ITEM:
+  en: "Shop Artifact (Dynamic)"
+  ko: "상점 유물 (동적 목록)"
+ENC_DYN_SHOP_DESC:
+  en: "Displays available artifacts for purchase with Australium Ingots / Crystals."
+  ko: "오스트레일륨 주괴 / 수정으로 구매할 수 있는 유물 목록이 표시됩니다."
+ENC_DYN_OWNED_ARTIFACT:
+  en: "Owned Artifact (Dynamic)"
+  ko: "보유 중인 유물 (동적 목록)"
+ENC_DYN_PRINTER_DESC:
+  en: "Choose one of your eligible owned artifacts to duplicate or process."
+  ko: "조건에 맞는 보유 유물 중 하나를 선택합니다."
+ENC_DYN_RIFT_CONSUME_DESC:
+  en: "Choose an owned artifact to consume."
+  ko: "소모할 보유 유물을 선택합니다."
+ENC_DYN_RANDOM_ARTIFACT:
+  en: "Random Artifact (Dynamic)"
+  ko: "무작위 유물 (동적 목록)"
+ENC_DYN_RANDOM_ARTIFACT_DESC:
+  en: "Displays randomly rolled artifacts to choose from."
+  ko: "무작위로 선정된 유물 목록 중 하나를 선택합니다."
+ENC_EFF_GIVE_ARTIFACT:
+  en: "Gain artifact: {name}"
+  ko: "유물 획득: {name}"
+ENC_EFF_GIVE_CURSE:
+  en: "Gain curse: {name}"
+  ko: "저주 획득: {name}"
+ENC_EFF_REMOVE_ARTIFACT:
+  en: "Lose artifact: {name}"
+  ko: "유물 제거: {name}"
+ENC_EFF_RANDOM_ARTIFACT:
+  en: "Gain a random artifact"
+  ko: "무작위 유물 획득"
+ENC_EFF_RANDOM_ARTIFACT_COST:
+  en: "Gain a random artifact (cost △{cost})"
+  ko: "무작위 유물 획득 (가격 △{cost})"
+ENC_SHOP_TIER_PRICE:
+  en: "Shop Tier △{cost} ({count} items)"
+  ko: "상점 등급 △{cost} ({count}종)"
+ENC_SHOP_TIER_DROP:
+  en: "Random Drop Pool ({count} items)"
+  ko: "드롭 풀 무작위 ({count}종)"
+ENC_SHOP_TIER_SPECIAL:
+  en: "Special Shop Item"
+  ko: "특수 상점 아이템"
+ENC_DISPATCH_TEAM_CASH:
+  en: "Gain $(Floor × 2,000 + 1,000) Cash"
+  ko: "현금 $(층 × 2,000 + 1,000) 획득"
+ENC_DISPATCH_BOB_RETURN:
+  en: "Next floor: Gain $(Floor × 2,000 + 1,000) Cash & △5 Australium Ingots"
+  ko: "다음 층 도달 시: 현금 $(층 × 2,000 + 1,000) 및 오스트레일륨 주괴 △5 획득"
+ENC_DISPATCH_PLAYER_EFFECT:
+  en: "Dispatches 1 player (or 2 players with 7+ / 10+ / 13+ players) until the next floor"
+  ko: "다음 층까지 플레이어 1명(인원 7+/10+/13+명일 때 2명)을 파견하여 전투에서 제외"
+ENC_DISPATCH_PLAYER_RETURN:
+  en: "Next floor: Dispatched player(s) return with $(Floor × 2,000 + 1,000) team Cash & $(Floor × 2,000 + 2,000) personal Cash each"
+  ko: "다음 층 도달 시: 파견된 플레이어 복귀, 팀 현금 $(층 × 2,000 + 1,000) 및 파견자 개인 현금 $(층 × 2,000 + 2,000) 지급"
+ENC_EFF_RANDOM_POOL:
+  en: "Gain 1 random artifact from pool ({count} items)"
+  ko: "지정 풀({count}종) 중 무작위 유물 1개 획득"
+ENC_EFF_PICK_ARTIFACT:
+  en: "Gain the selected artifact"
+  ko: "선택한 유물 획득"
+ENC_EFF_GAIN_INGOTS:
+  en: "Gain △{val} Australium Ingots"
+  ko: "오스트레일륨 주괴 △{val} 획득"
+ENC_EFF_SPEND_INGOTS:
+  en: "Spend △{val} Australium Ingots"
+  ko: "오스트레일륨 주괴 △{val} 소모"
+ENC_EFF_MOD_INGOTS:
+  en: "Modify Australium Ingots ({expr})"
+  ko: "오스트레일륨 주괴 변경 ({expr})"
+ENC_EFF_GAIN_CASH:
+  en: "Gain ${val} Cash"
+  ko: "현금 ${val} 획득"
+ENC_EFF_GAIN_CREDITS:
+  en: "All players gain {val} Credits"
+  ko: "모든 플레이어 크레딧 {val} 획득"
+ENC_EFF_ADD_CHAOS:
+  en: "Chaos +{val}"
+  ko: "혼돈 +{val}"
+ENC_EFF_REMOVE_CHAOS:
+  en: "Chaos -{val}"
+  ko: "혼돈 -{val}"
+ENC_EFF_ADD_UMBRAL:
+  en: "Umbral +{val}"
+  ko: "움브랄 +{val}"
+ENC_EFF_REMOVE_UMBRAL:
+  en: "Umbral -{val}"
+  ko: "움브랄 -{val}"
+ENC_EFF_GAIN_AMMO:
+  en: "Ready Ammo +{val}"
+  ko: "준비 탄약 +{val}"
+ENC_EFF_LOSE_AMMO:
+  en: "Ready Ammo -{val}"
+  ko: "준비 탄약 -{val}"
+ENC_EFF_START_BATTLE:
+  en: "Start special battle"
+  ko: "특수 전투 시작"
+ENC_EFF_START_BATTLE_INGOTS:
+  en: "Start special battle (Reward: △{val} Ingots)"
+  ko: "특수 전투 시작 (보상: 주괴 △{val})"
+ENC_EFF_RANDOMIZE_STORE:
+  en: "Randomize / refresh NPC store"
+  ko: "NPC 상점 목록 새로고침"
+ENC_EFF_EXTRA_STAGE:
+  en: "Add an extra stage to this floor"
+  ko: "현재 층에 추가 스테이지 생성"
+ENC_EFF_RESPAWN:
+  en: "Respawn dead players"
+  ko: "사망한 플레이어 부활"
+ENC_EFF_LEAVE:
+  en: "Leave encounter"
+  ko: "인카운터를 떠남"
+ENC_EFF_REPEAT_VOTE:
+  en: "Repeats this encounter choice"
+  ko: "이 인카운터 선택지를 다시 진행"
+ENC_STORY_TITLE:
+  en: "Story / Dialogue"
+  ko: "스토리 / 대화"
+ENC_STORY_VARIANT:
+  en: "Dialogue {n}"
+  ko: "대화 {n}"

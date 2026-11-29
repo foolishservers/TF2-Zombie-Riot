@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="__ASSET_PREFIX__static/css/encounters.css">
+        <link rel="icon" href="__ASSET_PREFIX__favicon.ico"/>
+        <script src="__ASSET_PREFIX__static/js/i18n.js"></script>
+        <script src="__ASSET_PREFIX__static/js/morecolors.js"></script>
+        <script src="__ASSET_PREFIX__static/js/lib/uFuzzy.iife.min.js"></script>
+        <script src="__ASSET_PREFIX__static/js/encounters.js" defer></script>
+        <title>__UI_SITE_TITLE_ENCOUNTERS__</title>
+    </head>
+    <body>
+        <div class="header">
+            <i><a href="index.html">__UI_BACK_HOME__</a></i>
+            <div class="secondary">
+                __UI_ENC_CLICK_HINT__
+            </div>
+            <div class="header_actions">
+                <div id="search" onclick="open_search()">
+                    <img src="__ASSET_PREFIX__static/img/search.svg">
+                    <span class="secondary">Ctrl+K</span>
+                </div>
+                __LANG_SWITCHER__
+            </div>
+        </div>
+        <div id="gtags" class="header fx_header"></div>
+        <div class="enc_toolbar">
+            <input id="enc_filter_input" type="search" autocomplete="off" />
+            <span id="enc_count" class="secondary"></span>
+        </div>
+        <main id="enc_list" class="enc_list"></main>
+    </body>
+</html>

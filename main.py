@@ -8,9 +8,17 @@ import util
 MODULES: dict[str, dict[str, str | list[str]]] = {
     "static": {"file": "modules.static"},
     "phrase": {"file": "modules.phrase"},
+    "encounters": {
+        "file": "modules.encounters",
+        "dependencies": [
+            "static",
+            "phrase"
+        ],
+        "lang_paths": ["data"]
+    },
     "wavesets": {
         "file": "modules.wavesets",
-        "dependencies": ["static", "phrase"],
+        "dependencies": ["static", "phrase", "encounters"],
         "shared_paths": ["gh-pages/repo_img"],
         "lang_paths": ["wavesets", "data"]
     },

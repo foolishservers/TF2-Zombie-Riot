@@ -52,7 +52,21 @@ const I18N_STRINGS = {
         src_rogue_2: "Rogue 2",
         src_rogue_3: "Rogue 3",
         src_const_1: "Construction 1",
-        src_const_2: "Construction 2"
+        src_const_2: "Construction 2",
+        enc_search_placeholder: "Filter encounters, choices, artifacts...",
+        enc_floor: "Floor {num}",
+        enc_final: "Final",
+        enc_waveset: "Waveset",
+        enc_outcome: "Outcome",
+        enc_sub_choices: "Follow-up Choices",
+        enc_no_outcome: "No additional scripted outcome.",
+        enc_not_found: "Encounter not found!",
+        enc_copy_link: "Copy link",
+        enc_only_with_key: "Requires: {key}",
+        enc_only_without_key: "Without: {key}",
+        enc_count: "{shown} / {total} encounters",
+        enc_choices_count: "{n} choices",
+        enc_story_lines: "{n} lines"
     },
     ko: {
         faction: "진영: {val}",
@@ -92,7 +106,21 @@ const I18N_STRINGS = {
         src_rogue_2: "로그 2",
         src_rogue_3: "로그 3",
         src_const_1: "컨스트럭션 1",
-        src_const_2: "컨스트럭션 2"
+        src_const_2: "컨스트럭션 2",
+        enc_search_placeholder: "인카운터, 선택지, 유물 검색...",
+        enc_floor: "{num}층",
+        enc_final: "최종",
+        enc_waveset: "웨이브셋",
+        enc_outcome: "결과",
+        enc_sub_choices: "후속 선택지",
+        enc_no_outcome: "추가로 기록된 결과가 없습니다.",
+        enc_not_found: "인카운터를 찾을 수 없습니다!",
+        enc_copy_link: "링크 복사",
+        enc_only_with_key: "필요: {key}",
+        enc_only_without_key: "미보유 시: {key}",
+        enc_count: "{shown} / {total}개 인카운터",
+        enc_choices_count: "선택지 {n}개",
+        enc_story_lines: "{n}줄"
     }
 };
 

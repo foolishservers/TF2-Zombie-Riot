@@ -1,0 +1,50 @@
+# Translations for hardcoded vote.Append texts in roguelike encounter scripts (en / ko)
+# Keys match the stripped vote.Append text (without surrounding spaces or parentheses).
+# Leave empty ("") or omit a language to keep the original text as-is.
+
+# Rogue 1 (encounter_items.sp)
+Win against Bladedance:
+  en: ""
+  ko: "칼춤을 상대로 승리"
+
+# Rogue 2 (paradox_encounters.sp)
+No Compass and Map:
+  en: ""
+  ko: "시작 유물로 나침반과 지도를 선택하지 않음"
+Win Ending 1 and Defeat Stella & Karlas:
+  en: ""
+  ko: "엔딩 1 해금, 스텔라 & 카를라스 임무를 완수"
+Win Ending 2 and Defeat Kahmlstein:
+  en: ""
+  ko: "엔딩 2 해금, 인테리투스 연합 임무를 완수"
+Win Ending 3 and Defeat Unspeakable and Twirl:
+  en: ""
+  ko: "엔딩 3 해금, 형용할 수 없는 자와 트윌 임무를 완수"
+Bob The Second:
+  en: ""
+  ko: "밥 2세"
+
+# Rogue 3 (rift_encounters.sp, rift_main.sp)
+Need ''Cold Water'':
+  en: ""
+  ko: "''차가운 물'' 유물 보유"
+Rift Level 2:
+  en: ""
+  ko: "균열 레벨 2 이상"
+Win Ending 1:
+  en: ""
+  ko: "레일라로부터 승리 후 엔딩 1 해금"
+Win Ending 2:
+  en: ""
+  ko: "제이케이로부터 승리 후 엔딩 2 해금"
+Too Difficult This Chapter:
+  en: ""
+  ko: "1, 2, 3층이 아니어야 함"
+Hard Fight:
+  en: ""
+  ko: "4층인 경우에는 선택은 가능"
+
+# Construction 2 (dungeon_encounters.sp)
+Dungeon Level 2:
+  en: ""
+  ko: "던전 레벨 2 이상"
