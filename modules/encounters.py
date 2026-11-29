@@ -440,6 +440,7 @@ def _extract_effects_from_block(
             local_env,
             battle_ingots=battle_ingots,
             depth=depth + 1,
+            prefer_file=prefer_file,
         )
         scan_block = block[:sub_m.start()]
 
@@ -494,12 +495,18 @@ def _extract_effects_from_block(
         arg = m.group(1).strip()
         resolved = _resolve_str_expr(arg, local_env)
         if resolved:
-            art = _get_artifact_info(resolved, source_key, artifact_map)
-            effects.append({
-                "type": "remove_artifact",
-                "text": util.ui("ENC_EFF_REMOVE_ARTIFACT", name=art["name"]),
-                "artifact": art,
-            })
+            if resolved.startswith("$"):
+                effects.append({
+                    "type": "remove_artifact",
+                    "text": util.ui("ENC_EFF_REMOVE_ARTIFACT", name=util.ui("ENC_DYN_OWNED_ARTIFACT")),
+                })
+            else:
+                art = _get_artifact_info(resolved, source_key, artifact_map)
+                effects.append({
+                    "type": "remove_artifact",
+                    "text": util.ui("ENC_EFF_REMOVE_ARTIFACT", name=art["name"]),
+                    "artifact": art,
+                })
 
     # Random artifact
     for m in re.finditer(r'Rogue_GetRandomArtifact\s*\(([^)]*)\)', scan_block):
@@ -578,6 +585,10 @@ def _extract_effects_from_block(
     # Respawn players
     if re.search(r'TF2_RespawnPlayer\s*\(', scan_block):
         effects.append({"type": "respawn", "text": util.ui("ENC_EFF_RESPAWN")})
+
+    # Delegated RiftConsume call (e.g. Pool of Clarity Option 1)
+    if re.search(r'Rogue_Encounter_RiftConsume\s*\(', scan_block):
+        effects.append({"type": "remove_artifact", "text": util.ui("ENC_DYN_RIFT_CONSUME_DESC")})
 
     return {
         "lore": lore,
@@ -945,6 +956,29 @@ def _extract_conditional_vote_branches(body: str) -> list[tuple[str, str]] | Non
     return branches if len(branches) >= 2 else None
 
 
+def _select_cfg0_branch(cb_body: str, has_cfg: bool) -> str:
+    """If cb_body has a top-level if(vote.Config[0]) { A } else { B }, return A if has_cfg else B."""
+    m = re.match(r'\s*if\s*\(\s*vote\d*\.Config\s*\[\s*0\s*\]\s*\)\s*\{', cb_body)
+    if not m:
+        return cb_body
+    if_open = m.end() - 1
+    if_close = _find_matching_brace(cb_body, if_open)
+    if_body = cb_body[if_open + 1:if_close]
+
+    after = if_close + 1
+    while after < len(cb_body) and cb_body[after].isspace():
+        after += 1
+    if cb_body[after:].startswith("else"):
+        ae = after + 4
+        while ae < len(cb_body) and cb_body[ae].isspace():
+            ae += 1
+        if ae < len(cb_body) and cb_body[ae] == "{":
+            el_close = _find_matching_brace(cb_body, ae)
+            el_body = cb_body[ae + 1:el_close]
+            return if_body if has_cfg else el_body
+    return if_body if has_cfg else ""
+
+
 def _parse_vote_body(
     body: str,
     cb_name: str,
@@ -987,15 +1021,15 @@ def _parse_vote_body(
         s = stmt.strip()
         if not s:
             return
-        if re.match(r'vote\.Locked\s*=\s*true$', s):
+        if re.match(r'vote\d*\.Locked\s*=\s*true$', s):
             locked_in_cur_block = True
             return
-        if re.match(r'vote\.Locked\s*=\s*false$', s):
+        if re.match(r'vote\d*\.Locked\s*=\s*false$', s):
             locked_in_cur_block = False
             cur_vote["locked_hint"] = ""
             return
         # strcopy(vote.Field, sizeof(...), expr)
-        m = re.match(r'strcopy\s*\(\s*vote\.(Name|Desc|Config|Append)\s*,\s*[^,]+,\s*(.+)\)$', s, re.S)
+        m = re.match(r'strcopy\s*\(\s*vote\d*\.(Name|Desc|Config|Append)\s*,\s*[^,]+,\s*(.+)\)$', s, re.S)
         if m:
             field = m.group(1).lower()
             expr = m.group(2).strip()
@@ -1009,7 +1043,7 @@ def _parse_vote_body(
                 cur_vote[field] = resolved
             return
         # Format / FormatEx(vote.Field, sizeof(...), "fmt", ...)
-        m = re.match(r'Format(?:Ex)?\s*\(\s*vote\.(Name|Desc|Config|Append)\s*,\s*[^,]+,\s*"([^"]+)"(.*)\)$', s, re.S)
+        m = re.match(r'Format(?:Ex)?\s*\(\s*vote\d*\.(Name|Desc|Config|Append)\s*,\s*[^,]+,\s*"([^"]+)"(.*)\)$', s, re.S)
         if m:
             field = m.group(1).lower()
             fmt = m.group(2)
@@ -1021,19 +1055,19 @@ def _parse_vote_body(
                 cur_vote[field] = fmt
             return
         # vote.Field[0] = 0 or 1
-        m = re.match(r'vote\.(Name|Desc|Config|Append)\s*\[\s*0\s*\]\s*=\s*(\d+)$', s)
+        m = re.match(r'vote\d*\.(Name|Desc|Config|Append)\s*\[\s*0\s*\]\s*=\s*(\d+)$', s)
         if m:
             field = m.group(1).lower()
             val = m.group(2)
             cur_vote[field] = "" if val == "0" else val
             return
         # IntToString(val, vote.Config, ...)
-        m = re.match(r'IntToString\s*\(\s*([^,]+)\s*,\s*vote\.(Name|Desc|Config|Append)', s)
+        m = re.match(r'IntToString\s*\(\s*([^,]+)\s*,\s*vote\d*\.(Name|Desc|Config|Append)', s)
         if m:
             cur_vote[m.group(2).lower()] = m.group(1).strip()
             return
         # list.PushArray(vote)
-        if re.search(r'\.PushArray\s*\(\s*vote\s*\)', s):
+        if re.search(r'\.PushArray\s*\(\s*vote\d*\s*\)', s):
             in_loop = any(kind == "for" for kind, _ in block_stack)
             conds = [c for kind, c in block_stack if kind == "if" and c]
             if cur_vote["locked_hint"]:
@@ -1158,7 +1192,7 @@ def _parse_vote_body(
             elif "Printer" in cb_name or "Printer" in title_raw:
                 disp_name = util.ui("ENC_DYN_OWNED_ARTIFACT")
                 disp_desc = util.ui("ENC_DYN_PRINTER_DESC")
-            elif "Rift" in cb_name:
+            elif "Rift" in cb_name or "PoolOfClarity" in cb_name:
                 disp_name = util.ui("ENC_DYN_OWNED_ARTIFACT")
                 disp_desc = util.ui("ENC_DYN_RIFT_CONSUME_DESC")
             else:
@@ -1187,6 +1221,16 @@ def _parse_vote_body(
             "votee.Config": cfg,
         }
         outcome: dict[str, Any] = {"lore": [], "effects": [], "stories": [], "branches": [], "sub_vote": None}
+
+        # Select top-level if(vote.Config[0]) branch if present (e.g. Rogue_Vote_LostVillager)
+        eff_cb_body = _select_cfg0_branch(cb_body, bool(cfg))
+        eff_index_is_config = bool(re.search(r'\bindex\s*=\s*StringToInt\s*\(\s*vote\.Config\s*\)', eff_cb_body))
+        eff_index_cases = {} if eff_index_is_config else _extract_switch_cases(eff_cb_body, r'index')
+        eff_config_cases = (
+            _extract_switch_cases(eff_cb_body, r'index')
+            if eff_index_is_config
+            else _extract_switch_cases(eff_cb_body, r'StringToInt\s*\(\s*vote\.Config\s*\)')
+        )
 
         if cb_name == "Rogue_Crystalized_Warped_Subjects_Vote" and idx == 1:
             rep_info = _lookup_func("Rogue_Crystalized_Warped_Subjects_Repeat", prefer_file=prefer_file)
@@ -1316,25 +1360,25 @@ def _parse_vote_body(
                     "text": util.ui("ENC_EFF_GIVE_ARTIFACT", name=art["name"]),
                     "artifact": art,
                 })
-        elif index_cases:
-            case_block = index_cases.get(str(idx)) or index_cases.get("default", "")
+        elif eff_index_cases:
+            case_block = eff_index_cases.get(str(idx)) or eff_index_cases.get("default", "")
             if case_block:
                 outcome = _parse_outcome_branches(
                     case_block, choice_ctx, source_key, artifact_map, battle_ingots, depth, prefer_file
                 )
-        elif config_cases:
-            case_block = config_cases.get(cfg) or config_cases.get("default", "")
+        elif eff_config_cases:
+            case_block = eff_config_cases.get(cfg) or eff_config_cases.get("default", "")
             if case_block:
                 outcome = _parse_outcome_branches(
                     case_block, choice_ctx, source_key, artifact_map, battle_ingots, depth, prefer_file
                 )
-        elif cb_body:
+        elif eff_cb_body:
             # Handle simple if(StrEqual(vote.Config, ...)) or single-branch callbacks
             if cfg == "-1" or raw_desc == "Leave this encounter":
                 outcome["effects"].append({"type": "leave", "text": util.ui("ENC_EFF_LEAVE")})
-            elif not is_dynamic:
+            else:
                 outcome = _parse_outcome_branches(
-                    cb_body, choice_ctx, source_key, artifact_map, battle_ingots, depth, prefer_file
+                    eff_cb_body, choice_ctx, source_key, artifact_map, battle_ingots, depth, prefer_file
                 )
 
         # Attach shop item pools to dynamic shop choices
