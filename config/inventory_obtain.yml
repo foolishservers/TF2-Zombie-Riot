@@ -1,0 +1,80 @@
+# Detailed obtain methods for Inventory items (en / ko)
+# Keys must match the item's raw name in weapons.cfg (or its English name / textstore).
+# Leave empty ("") or omit an item to hide the custom obtain note.
+# Multi-line text is supported (use \n or YAML block scalar |).
+
+# Module
+Slug Shell Pouch:
+  en: ""
+  ko: ""
+12g Dragon Breath Shell Pouch:
+  en: ""
+  ko: ""
+12g Mini Shell Pouch:
+  en: ""
+  ko: ""
+Grigori's Personal 12g Ammo:
+  en: ""
+  ko: ""
+Rose of SelfHarm:
+  en: ""
+  ko: ""
+Inv Grigori's Special Atropine:
+  en: ""
+  ko: ""
+Barricade Stabilizer:
+  en: ""
+  ko: ""
+Super Focus Lens:
+  en: ""
+  ko: ""
+Experimental Reactor:
+  en: ""
+  ko: ""
+Sticky Full Burst:
+  en: ""
+  ko: ""
+Compressed Explosive:
+  en: ""
+  ko: ""
+Modern Defense:
+  en: ""
+  ko: ""
+Mortar Support:
+  en: ""
+  ko: ""
+Barracks Mastery:
+  en: ""
+  ko: ""
+Inv Crusader 9000:
+  en: ""
+  ko: ""
+Inv Iron Skin Injection:
+  en: ""
+  ko: ""
+Inv UberSaw Armor Booster:
+  en: ""
+  ko: ""
+Inv UberSaw Uber Charger:
+  en: ""
+  ko: ""
+
+# Challenge
+Glass Coil:
+  en: ""
+  ko: ""
+Special Sandvich Recipe:
+  en: ""
+  ko: ""
+
+# Challenge Completed
+Chaos Coil:
+  en: ""
+  ko: |
+    인테리투스 연합 임무를 유리 코일을 착용한 채로 40웨이브까지 완수하면 획득.
+    해당 임무의 최종보스인 카멜슈타인 레이드 전까지만 착용하면 됨.
+Little Sandvich SafeHouse:
+  en: ""
+  ko: |
+    상인 키트를 착용하고 1웨이브 시작 전에 맵에 '그릴'을 설치한 뒤, 센살 임무를 40웨이브까지 완수하면 획득.
+    웨이브 진행 도중 그릴이 파괴되면 실패 판정.

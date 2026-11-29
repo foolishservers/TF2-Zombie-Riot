@@ -471,6 +471,18 @@ CAT_Weapon Kits:
 CAT_Trophies:
   en: "Trophies"
   ko: "트로피"
+CAT_Inventory:
+  en: "Inventory"
+  ko: "인벤토리"
+CAT_Module:
+  en: "Module"
+  ko: "모듈"
+CAT_Challenge:
+  en: "Challenge"
+  ko: "챌린지"
+CAT_Challenge Completed:
+  en: "Challenge Completed"
+  ko: "완료된 챌린지"
 CAT_Primary:
   en: "Primary"
   ko: "주무기"

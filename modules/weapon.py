@@ -170,6 +170,11 @@ CFG_WEAPONS: dict[str,Any] = vdf.loads(util.read("./TF2-Zombie-Riot/addons/sourc
 COMPLETE_ITEM_MAP: dict[str,dict[str,str]] = {}
 # Item blacklist for hidden items that aren't indicated as hidden
 ITEM_BLACKLIST = util.load_yaml("./config/item_blacklist.yml")
+INVENTORY_OBTAIN: dict[str, Any] = (
+    (util.load_yaml("./config/inventory_obtain.yml") or {})
+    if os.path.isfile("./config/inventory_obtain.yml")
+    else {}
+) # type: ignore[assignment]
 FACTION_MAPPINGS = {
     "1": "Expidonsa",
     "2": "Grunwald",
@@ -221,6 +226,26 @@ def _translate_label(raw: str) -> str:
         return ""
     return util.get_key(raw, silent=True)
 
+def _get_inventory_obtain_desc(raw_name: str, en_name: str, textstore: str = "") -> str:
+    for candidate in (raw_name, en_name, textstore):
+        if candidate and candidate in INVENTORY_OBTAIN:
+            entry = INVENTORY_OBTAIN[candidate]
+            if isinstance(entry, dict):
+                val = entry.get(util.CURRENT_LANG) or entry.get("en") or ""
+            elif isinstance(entry, str):
+                val = entry
+            else:
+                val = ""
+            if val and val.strip():
+                return val.strip().replace("\\n", "\n")
+    return ""
+
+def _find_to_obtain(raw_name: str, en_name: str, textstore: str = "") -> dict[str, Any] | None:
+    for candidate in (raw_name, en_name, textstore):
+        if candidate and candidate in COMPLETE_ITEM_MAP:
+            return COMPLETE_ITEM_MAP[candidate]
+    return None
+
 def _find_first_unlocked_pap(weapon_data: WeaponData) -> int | None:
     tiers: list[int] = []
     for key in weapon_data.keys():
@@ -249,6 +274,13 @@ class Weapon:
         self.cost:str = util.ui("FREE") if raw_cost=="0" else f"${raw_cost}"
 
         self.description:str = util.get_key(weapon_data["desc"]).replace("\\n","\n").replace("\n-","\n - ") if "desc" in weapon_data else ""
+        if "extra_desc" in weapon_data:
+            extra_desc = util.get_key(weapon_data["extra_desc"]).replace("\\n","\n").replace("\n-","\n - ")
+            if extra_desc:
+                self.description = f"{self.description}\n{extra_desc}" if self.description else extra_desc
+
+        self.obtain_desc:str = ""
+        self.to_obtain:dict[str,Any] | None = None
 
         first_unlock = _find_first_unlocked_pap(weapon_data)
         self.is_locked:bool = (
@@ -306,7 +338,7 @@ class Weapon:
                 g_tags.append(tag)
 
     def __json__(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "type": getattr(self,"type","weapon"),
             "tags": self.tags.split(),
             "name": self.NAME,
@@ -325,6 +357,11 @@ class Weapon:
             "attributes": self.attributes,
             "subweapons": getattr(self, "subweapons", {}) # kit weps, enhancements
         }
+        if self.obtain_desc:
+            data["obtain_desc"] = self.obtain_desc
+        if self.to_obtain:
+            data["to_obtain"] = self.to_obtain
+        return data
 
 class WeaponPap:
     def __init__(self, weapon_name:str, weapon_data: WeaponData, idx: int):
@@ -450,6 +487,11 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                         wep.type=override_keys[0] # type:ignore[w]
                     if "nohide" in override_keys:
                         wep.IS_HIDDEN=False
+                if getattr(wep, "type", "weapon") == "inventory":
+                    en_name = util.get_key(item, silent=True, lang="en")
+                    textstore = item_data.get("textstore", "")
+                    wep.obtain_desc = _get_inventory_obtain_desc(item, en_name, textstore)
+                    wep.to_obtain = _find_to_obtain(item, en_name, textstore)
                 wep.add_global_tags()
                 output["$items"].append(wep)
             elif itm.is_weapon_kit:
@@ -482,8 +524,14 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
             elif "Trophies" == item:
                 display_cat = _translate_category(item)
                 output[display_cat] = item_block(item, item_data, defaultdict(list), "")
+            elif "Inventory" == item:
+                display_cat = _translate_category(item)
+                output[display_cat] = item_block(item, item_data, defaultdict(list), "inventory")
+            elif type_override == "inventory" and isinstance(item_data, dict) and not itm.is_text:
+                display_cat = _translate_category(item)
+                output[display_cat] = item_block(item, item_data, defaultdict(list), type_override)
             elif itm.is_text: # Text shown in menu
-                output["$description"].append(util.get_key(item, silent=True))
+                output["$description"].append(util.get_key(item, silent=True).replace("\\n", "<br>"))
     return output
 
 def build():

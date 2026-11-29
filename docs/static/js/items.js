@@ -5,6 +5,7 @@ weaponpap
 weaponkit
 upgrade
 trophy
+inventory
 perk
 barrack
 */
@@ -30,11 +31,11 @@ async function parse_items(goto = true) {
         let hide_parent_block = true;
         for (const [category, data] of Object.entries(parent_data)) {
             if (!category.startsWith("$")) { // nest
-                block = document.createElement("div");
+                let block = document.createElement("div");
                 block.classList.add("block");
                 block.innerHTML = `<h1>${category}</h1>`
                 let new_block = parent_element.appendChild(block)
-                hide = await item_block(new_block, data);
+                let hide = await item_block(new_block, data);
                 if (hide) {
                     new_block.classList.add("hidden");
                 } else {
@@ -43,7 +44,7 @@ async function parse_items(goto = true) {
             }
 
             if (category==="$items") {
-                hide = await parse_item_list(parent_element, data);
+                let hide = await parse_item_list(parent_element, data);
                 if (hide) {
                     parent_element.classList.add("hidden");
                 } else {
@@ -52,9 +53,9 @@ async function parse_items(goto = true) {
             }
 
             if (category==="$description") {
-                container = block.appendChild(create_element("div","block-desc_container"))
+                let container = parent_element.appendChild(create_element("div","block-desc_container"))
                 data.forEach(element => {
-                    desc_el = document.createElement("div");desc_el.innerHTML=element;
+                    let desc_el = document.createElement("div");desc_el.innerHTML=element;
                     desc_el.classList.add("block-desc");
                     container.appendChild(desc_el);
                 });
@@ -132,6 +133,9 @@ function iter_item(parent_element, item, sw_opt) {
             case "trophy":
                 icon_path = `${ASSET_PREFIX}static/img/award.svg`;
                 break;
+            case "inventory":
+                icon_path = `${ASSET_PREFIX}static/img/package.svg`;
+                break;
             case "barrack":
                 icon_path = `${ASSET_PREFIX}static/img/users.svg`;
                 break;
@@ -208,6 +212,14 @@ function iter_item(parent_element, item, sw_opt) {
             });
         };
     };
+
+    /* Detailed obtain method */
+    if (Boolean(item["obtain_desc"])) {
+        item_tooltip.appendChild(create_element("div", "secondary item_notice", t("how_to_obtain")));
+        item["obtain_desc"].split("\n").forEach(line => {
+            item_tooltip.appendChild(create_element("div", "secondary", line));
+        });
+    }
 
     /* Subweapon viewing functionality */
     /* Map item to an id (Viewing subweapons, Weapon selectors) */
