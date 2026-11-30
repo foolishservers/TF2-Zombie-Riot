@@ -404,12 +404,12 @@ public void Weapon_SniperRifle_DMR_M1(int client, int weapon, bool crit, int slo
 	, weapon);
 }
 
-stock void CalcCorrectCWeaponDMG(int target = 0, int inflictor = 0, int attacker = 0, float damage = 0.0,
+stock float CalcCorrectCWeaponDMG(int target = 0, int inflictor = 0, int attacker = 0, float damage = 0.0,
 int damageType=DMG_GENERIC, int weapon=-1,const float damageForce[3]=NULL_VECTOR,
-const float damagePosition[3]=NULL_VECTOR, int ZRCustom_DMGType = 0, bool headshot, int crit)
+const float damagePosition[3]=NULL_VECTOR, int ZRCustom_DMGType = 0, bool headshot, int crit, bool OutPutDMG = false)
 {
 	if(!IsValidClient(attacker)||!IsValidEntity(target))
-		return;
+		return 0.0;
 	if(!IsValidEntity(inflictor))
 		inflictor=attacker;
 	bool DoCalcReduceHeadshotFalloff = false;
@@ -443,8 +443,7 @@ const float damagePosition[3]=NULL_VECTOR, int ZRCustom_DMGType = 0, bool headsh
 		damage *= 0.75;
 	if(AlreadyValidEntity)
 	{
-		float GetFallOff=Custom_Inventory_Falloff(attacker, weapon);
-		if(i_WeaponDamageFalloff[weapon] != 1.0 || GetFallOff != 1.0)
+		if(i_WeaponDamageFalloff[weapon] != 1.0)
 		{
 			if(b_ProximityAmmo[attacker])
 				damage *= 1.15;
@@ -478,6 +477,7 @@ const float damagePosition[3]=NULL_VECTOR, int ZRCustom_DMGType = 0, bool headsh
 	if(crit)
 		DisplayCritAboveNpc(target, attacker, (crit>=2));
 
-	SDKHooks_TakeDamage(target, inflictor, attacker, damage, damageType, weapon, damageForce, damagePosition, false, ZRCustom_DMGType);
-	return;
+	if(!OutPutDMG)
+		SDKHooks_TakeDamage(target, inflictor, attacker, damage, damageType, weapon, damageForce, damagePosition, false, ZRCustom_DMGType);
+	return damage;
 }

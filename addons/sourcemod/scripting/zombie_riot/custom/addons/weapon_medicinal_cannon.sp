@@ -58,7 +58,7 @@ static Action Timer_Management_Medicinal_Cannon(Handle timer, DataPack pack)
 
 public void Weapon_Medicinal_Cannon_M1(int client, int weapon, bool crit, int slot)
 {
-	float RocketDMG=125.0;
+	float RocketDMG=62.5;
 	float RocketSpeed=800.0;
 	float RocketRadius=EXPLOSION_RADIUS;
 	
@@ -69,13 +69,14 @@ public void Weapon_Medicinal_Cannon_M1(int client, int weapon, bool crit, int sl
 	float vecAngles[3], fVel[3];
 	GetClientEyeAngles(client, vecAngles);
 	
-	vecAngles[0] -= 40.0;
+	vecAngles[0] -= 15.0;
 	if(vecAngles[0] < -89.0)
 		vecAngles[0] = -89.0;
-	int Projectile=Wand_Projectile_Spawn(client, RocketSpeed, 5000.0/RocketSpeed, RocketDMG, 0, weapon, "rockettrail_RocketJumper");
+	int Projectile=Wand_Projectile_Spawn(client, RocketSpeed, 5000.0/RocketSpeed, RocketDMG, 0, weapon, "healshot_trail_red");
 	GetAngleVectors(vecAngles, fVel, NULL_VECTOR, NULL_VECTOR);
 	ScaleVector(fVel, RocketSpeed);
 	TeleportEntity(Projectile, NULL_VECTOR, NULL_VECTOR, fVel);
+	SetEntityCollisionGroup(Projectile, 0);
 	
 	Better_Gravity_Rocket(Projectile, 55.0);
 	WandProjectile_ApplyFunctionToEntity(Projectile, MedicinalBombTouch);
@@ -149,7 +150,9 @@ static void MedicinalBombTouch(int entity, int target)
 			{
 				static float TotalHeal;
 				TotalHeal = f_WandDamage[entity];
-				TotalHeal *= 0.5;
+				TotalHeal *= 0.8;
+				if(f_TimeUntillNormalHeal[LowHPTarget] - 2.0 > GetGameTime())
+					TotalHeal *= 0.5;
 				TotalHeal *= damage_reduction;
 				
 				HealEntityGlobal(owner, LowHPTarget, TotalHeal, 1.0, 0.0, .AddUberCharge = fl_Dead_Ringer_Invis[entity]);	

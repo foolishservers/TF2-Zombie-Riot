@@ -896,6 +896,12 @@
 		"ko"		"아머 팩"
 	}
 	
+	"Composite Medicinal Cannon"
+	{
+		"en"		"Composite Medicinal Cannon"
+		"ko"		"복합 약물 대포"
+	}
+	
 	//무기 설명
 	"Chaos Infected Launcher desc"
 	{
@@ -1433,8 +1439,8 @@
 	
 	"Custom Medikit: IFAK Pap 1 Desc"
 	{
-		"en"		"When Used, Stops bleeding and Grants Temporary Immune to Slowness Effects\nReduced Cooldown\nIncreased Healing and Overhealing"
-		"ko"		"사용시, 출혈을 막고, 잠시동안 모든 둔화 효과에 면역이 됩니다\n쿨다운 소폭 감소\n치료량및 과치료량 증가"
+		"en"		"When Used, Stops bleeding and Grants Temporary Immune to Slowness Effects\nReduces the duration of the Burn.\nReduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"사용시, 출혈을 막고, 잠시동안 모든 둔화 효과에 면역이 됩니다\n치료 대상의 화상 지속시간을 감소시켜줍니다.\n쿨다운 소폭 감소\n치료량및 과치료량 증가"
 	}
 	"Custom Medikit: Stim Packs Pap 1 Desc"
 	{
@@ -1449,8 +1455,8 @@
 	
 	"Custom Medikit: Mana Injector Pap 1 Desc"
 	{
-		"en"		"Transfers a portion of your mana to the target being healed.\nIncrease Max Mana \nIncrease Cooldown and Healing\nM2 Disactivate"
-		"ko"		"자신의 마나 일부를 치료 대상에게 넘겨줍니다.\n최대 마나량 증가\n쿨다운 및 치료량 증가\nM2 비활성화"
+		"en"		"Transfers a portion of your mana to the target being healed.\nIncrease Max Mana \nIncrease Cooldown and Healing\nM2: Causes the enemy to Mana Overflow"
+		"ko"		"자신의 마나 일부를 치료 대상에게 넘겨줍니다.\n최대 마나량 증가\n쿨다운 및 치료량 증가\nM2: 적에게 마나 오버플로우 을 유발합니다"
 	}
 	"Custom Medikit: Mana Injector Pap 2 Desc"
 	{
@@ -1468,6 +1474,12 @@
 	{
 		"en"		"Reduced Cooldown\nIncreased Healing and Overhealing"
 		"ko"		"쿨다운 감소\n치료량및 과치료량 증가"
+	}
+	
+	"Composite Medicinal Cannon Desc"
+	{
+		"en"		"WIP"
+		"ko"		"WIP"
 	}
 	
 	//추가 장비 이름

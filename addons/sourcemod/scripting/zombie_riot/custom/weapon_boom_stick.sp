@@ -15,7 +15,7 @@ public void Weapon_Boom_Stick(int client, int weapon, bool crit, int slot)
 	float Ratio = BoomstickAdjustDamageAndAmmoCount(weapon, 4);
 	
 	if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
-		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.15*Ratio);
+		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.25*Ratio);
 
 	if(!TF2_IsPlayerInCondition(client, TFCond_RuneHaste))
 	{

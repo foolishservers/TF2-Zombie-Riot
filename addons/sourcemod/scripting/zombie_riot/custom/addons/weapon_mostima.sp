@@ -157,7 +157,7 @@ public void LockDown_Wand_Primary_Attack(int client, int weapon, bool crit, int 
 
 	if(KeyofOrdered_duration[client] >= GetGameTime())
 	{
-		mana_cost = RoundToCeil((400.0*Mana_Regen_Level[client])*0.75);
+		mana_cost = RoundToCeil(max_mana[client]*0.75);
 		if(mana_cost <= Current_Mana[client])
 		{
 			float Range = 1250.0;

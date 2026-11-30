@@ -59,6 +59,9 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 	
 	healing += float(maxHealth)*0.025;
 	
+	if(f_TimeUntillNormalHeal[target] - 2.0 > GetGameTime())
+		healing *= 0.5;
+	
 	int Health_To_Max;
 	if(target <= MaxClients && dieingstate[target] > 0)
 	{
@@ -80,7 +83,7 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 				savelive = 1;
 			dieingstate[target] = savelive;
 		}
-		Health_To_Max=80;
+		Health_To_Max = 80;
 	}
 	else
 	{
@@ -91,6 +94,8 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 	if(Health_To_Max > 0)
 	{
 		healing=float(Health_To_Max/2);
+		if(f_TimeUntillNormalHeal[client] - 2.0 > GetGameTime())
+			healing *= 0.5;
 		HealEntityGlobal(client, client, healing, 1.0, 0.5);
 	}
 	
@@ -281,6 +286,9 @@ public void Weapon_Medikit_M2(int client, int weapon, bool crit, int slot)
 	
 	healing += float(maxHealth)*0.025;
 	
+	if(f_TimeUntillNormalHeal[client] - 2.0 > GetGameTime())
+		healing *= 0.5;
+	
 	int Health_To_Max;
 	if(dieingstate[client] > 0)
 	{
@@ -302,6 +310,7 @@ public void Weapon_Medikit_M2(int client, int weapon, bool crit, int slot)
 				savelive = 1;
 			dieingstate[client] = savelive;
 		}
+		Health_To_Max = 80;
 	}
 	else
 	{
@@ -381,6 +390,89 @@ public void Weapon_Medikit_M2(int client, int weapon, bool crit, int slot)
 	if(PapNumber==6 && dieingstate[client] > 0)
 		cooldown=300.0;
 	Ability_Apply_Cooldown(client, slot, cooldown, weapon, true);
+}
+
+public void Weapon_Medikit_ManaInjector_M2(int client, int weapon, bool crit, int slot)
+{
+	bool MaxPap = (RoundToCeil(Attributes_Get(weapon, Attrib_PapNumber, 1.0))==7);
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0));
+	if(Current_Mana[client] > mana_cost)
+	{
+		StartPlayerOnlyLagComp(client, true);
+		float pos[3];
+		int target = GetClientPointVisiblePlayersNPCs(client, 120.0, pos, true);
+		EndPlayerOnlyLagComp(client);
+		if(IsValidEntity(target) && IsValidEnemy(client, target, true))
+		{
+			Force_ExplainBuffToClient(client, "Mana Overflow");
+			
+			float duration;
+			if(b_thisNpcIsARaid[target] || b_thisNpcIsABoss[target])
+				duration = 1.5;
+			else
+				duration = 2.0;
+			if(MaxPap)
+				duration *= 2.0;
+			ApplyStatusEffect(client,target,"Elemental Amplification",duration * 2.0);
+			ApplyStatusEffect(client,target,"Silenced",duration * 2.0);
+			ApplyStatusEffect(client,target,"Paralysis",duration);
+			
+			WorldSpaceCenter(target, pos);
+			pos[2]-=25.0;	
+
+			int icolor[4] = {34, 177, 76, 100};
+			TE_SetupBeamRingPoint(pos, (EXPLOSION_RADIUS*1.2)*2.0, 0.0, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, 6.0, 0.75, icolor, 1, 0);
+			Send_Te_Client_ZR(client);
+			icolor = {34, 177, 76, 255};
+			TE_SetupBeamRingPoint(pos, (EXPLOSION_RADIUS*1.2)*2.0, (EXPLOSION_RADIUS*1.2)*2.0+0.5, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, 6.0, 0.1, icolor, 1, 0);
+			Send_Te_Client_ZR(client);
+
+			EmitSoundToClient(client, RUINA_ION_CANNON_SOUND_SPAWN, client, SNDCHAN_STATIC, SNDLEVEL_NORMAL, _, 1.0);
+			if(LastMann)
+				Ruina_IonSoundInvoke(pos);
+			else
+			{
+				EmitSoundToClient(client, RUINA_ION_CANNON_SOUND_SPAWN, 0, SNDCHAN_AUTO, SNDLEVEL_NORMAL, SND_NOFLAGS, 1.0, SNDPITCH_NORMAL, -1, pos);
+				EmitSoundToClient(client, RUINA_ION_CANNON_SOUND_SPAWN, 0, SNDCHAN_AUTO, SNDLEVEL_NORMAL, SND_NOFLAGS, 1.0, SNDPITCH_NORMAL, -1, pos);
+			}
+			Current_Mana[client] -= mana_cost;
+			duration = float(mana_cost);
+			if(b_thisNpcIsARaid[target] || b_thisNpcIsABoss[target])
+				duration *= 1.5;
+			duration *= Attributes_Get(weapon, 410, 1.0);
+			
+			DataPack pack;
+			CreateDataTimer(2.5, Sigil_Blade_Manaflow_Ion, pack, TIMER_FLAG_NO_MAPCHANGE);
+			pack.WriteCell(EntIndexToEntRef(client));
+			pack.WriteCell(EntIndexToEntRef(weapon));
+			pack.WriteFloatArray(pos, sizeof(pos));
+			pack.WriteFloat((EXPLOSION_RADIUS*1.2));
+			pack.WriteFloat(duration);
+			
+			SDKHooks_TakeDamage(target, client, client, duration*0.5, DMG_CLUB, weapon, _, pos);
+			
+			SDKhooks_SetManaRegenDelayTime(client, 6.0);
+			
+			duration = 15.0 * Attributes_Get(weapon, 41, 1.0);
+			
+			if(b_thisNpcIsARaid[target] || b_thisNpcIsABoss[target])
+				duration *= 0.8;
+			Ability_Apply_Cooldown(client, slot, duration, weapon);
+			if(Ability_Check_Cooldown(client, 1) < duration)
+				Ability_Apply_Cooldown(client, 1, duration, weapon, true);
+			if(AtEdictLimit(EDICT_NPC))
+				return;
+
+			float Sky_Loc[3]; Sky_Loc = pos; Sky_Loc[2]+=500.0; pos[2]-=100.0;
+
+			int laser;
+			laser = ConnectWithBeam(-1, -1, icolor[0], icolor[1], icolor[2], 4.0, 4.0, 5.0, BEAM_COMBINE_BLACK, pos, Sky_Loc);
+
+			CreateTimer(0.5, Timer_RemoveEntity, EntIndexToEntRef(laser), TIMER_FLAG_NO_MAPCHANGE);
+			return;
+		}
+	}
+	ClientCommand(client, "playgamesound items/medshotno1.wav");
 }
 
 static bool MedikitTrace_ClientOrNPCAlly(int entity, int mask, any data)
