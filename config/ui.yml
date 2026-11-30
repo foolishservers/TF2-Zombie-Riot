@@ -545,6 +545,9 @@ ENC_COND_CHANCE:
 ENC_COND_OTHERWISE:
   en: "Otherwise"
   ko: "그 외의 경우"
+ENC_COND_SELECT_ARTIFACT:
+  en: "Selected artifact: {artifact}"
+  ko: "선택한 유물: {artifact}"
 ENC_DYN_SHOP_ITEM:
   en: "Shop Artifact (Dynamic)"
   ko: "상점 유물 (동적 목록)"
@@ -554,12 +557,18 @@ ENC_DYN_SHOP_DESC:
 ENC_DYN_OWNED_ARTIFACT:
   en: "Owned Artifact (Dynamic)"
   ko: "보유 중인 유물 (동적 목록)"
-ENC_DYN_PRINTER_DESC:
-  en: "Choose one of your eligible owned artifacts to duplicate or process."
+ENC_DYN_OWNED_ARTIFACT_DESC:
+  en: "Choose from your eligible owned artifacts."
   ko: "조건에 맞는 보유 유물 중 하나를 선택합니다."
+ENC_DYN_PRINTER_DESC:
+  en: "Choose from up to 3 randomly selected owned artifacts (excludes one-time on-collect artifacts and non-removable artifacts)."
+  ko: "보유 중인 유물 중 무작위 최대 3개에서 선택합니다. (획득 시 즉시 발동하는 1회성 유물 및 제거 불가 유물 제외)"
 ENC_DYN_RIFT_CONSUME_DESC:
   en: "Choose an owned artifact to consume."
   ko: "소모할 보유 유물을 선택합니다."
+ENC_DYN_TRADE_DESC:
+  en: "Choose from up to 3 randomly selected owned artifacts to trade (excludes one-time on-collect artifacts and non-removable artifacts)."
+  ko: "보유 중인 유물 중 무작위 최대 3개에서 교환할 유물을 선택합니다. (획득 시 즉시 발동하는 1회성 유물 및 제거 불가 유물 제외)"
 ENC_DYN_RANDOM_ARTIFACT:
   en: "Random Artifact (Dynamic)"
   ko: "무작위 유물 (동적 목록)"
@@ -662,6 +671,9 @@ ENC_EFF_LEAVE:
 ENC_EFF_REPEAT_VOTE:
   en: "Repeats this encounter choice"
   ko: "이 인카운터 선택지를 다시 진행"
+ENC_EFF_FORCE_LOSS:
+  en: "Instant defeat (mission failed)"
+  ko: "즉시 패배 (미션 실패)"
 ENC_STORY_TITLE:
   en: "Story / Dialogue"
   ko: "스토리 / 대화"

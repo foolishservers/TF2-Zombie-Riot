@@ -259,6 +259,12 @@ def _format_condition(cond_expr: str) -> str | None:
         item_disp = util.get_key(m.group(1), silent=True)
         parts.append(util.ui("ENC_COND_HAS_ITEM", item=item_disp))
 
+    # StrEqual(vote.Config, "X") (selected artifact/option in callback)
+    for m in re.finditer(r'(?<!\!)\bStrEqual\s*\(\s*vote\d*\.Config\s*,\s*([^)]+)\s*\)', c):
+        art_raw = _resolve_str_expr(m.group(1)) or m.group(1).strip().strip('"')
+        art_disp = util.get_key(art_raw, silent=True)
+        parts.append(util.ui("ENC_COND_SELECT_ARTIFACT", artifact=art_disp))
+
     # Rogue_GetChaosLevel() > / >= / < / <= / == N
     for m in re.finditer(r'Rogue_GetChaosLevel\s*\(\s*\)\s*(>=|<=|>|<|==|!=)\s*(\d+)', c):
         parts.append(util.ui("ENC_COND_CHAOS", op=m.group(1), val=m.group(2)))
@@ -585,6 +591,10 @@ def _extract_effects_from_block(
     # Respawn players
     if re.search(r'TF2_RespawnPlayer\s*\(', scan_block):
         effects.append({"type": "respawn", "text": util.ui("ENC_EFF_RESPAWN")})
+
+    # Force player loss
+    if re.search(r'ForcePlayerLoss\s*\(', scan_block):
+        effects.append({"type": "force_loss", "text": util.ui("ENC_EFF_FORCE_LOSS")})
 
     # Delegated RiftConsume call (e.g. Pool of Clarity Option 1)
     if re.search(r'Rogue_Encounter_RiftConsume\s*\(', scan_block):
@@ -957,26 +967,89 @@ def _extract_conditional_vote_branches(body: str) -> list[tuple[str, str]] | Non
 
 
 def _select_cfg0_branch(cb_body: str, has_cfg: bool) -> str:
-    """If cb_body has a top-level if(vote.Config[0]) { A } else { B }, return A if has_cfg else B."""
-    m = re.match(r'\s*if\s*\(\s*vote\d*\.Config\s*\[\s*0\s*\]\s*\)\s*\{', cb_body)
+    """Resolve top-level if/else-if/else chains that branch on vote.Config[0].
+
+    Handles both:
+    - if(vote.Config[0]) { A } else { B }
+    - if(StrEqual(vote.Config, "X")) { A } else if(vote.Config[0]) { B } else { C }
+    """
+    m = re.match(r'\s*if\s*\(', cb_body)
     if not m:
         return cb_body
-    if_open = m.end() - 1
-    if_close = _find_matching_brace(cb_body, if_open)
-    if_body = cb_body[if_open + 1:if_close]
 
-    after = if_close + 1
+    # Parse the top-level if / else if / else chain
+    branches: list[tuple[str | None, str]] = []  # (cond_or_None_for_else, body)
+    p_open = m.end() - 1
+    p_close = _find_matching_paren(cb_body, p_open)
+    cond = cb_body[p_open + 1:p_close].strip()
+    after = p_close + 1
     while after < len(cb_body) and cb_body[after].isspace():
         after += 1
-    if cb_body[after:].startswith("else"):
-        ae = after + 4
+    if after >= len(cb_body) or cb_body[after] != "{":
+        return cb_body
+    b_close = _find_matching_brace(cb_body, after)
+    branches.append((cond, cb_body[after + 1:b_close]))
+
+    scan = b_close + 1
+    while True:
+        ws = scan
+        while ws < len(cb_body) and cb_body[ws].isspace():
+            ws += 1
+        if not cb_body[ws:].startswith("else"):
+            break
+        ae = ws + 4
+        if ae < len(cb_body) and (cb_body[ae].isalnum() or cb_body[ae] == "_"):
+            break
         while ae < len(cb_body) and cb_body[ae].isspace():
             ae += 1
-        if ae < len(cb_body) and cb_body[ae] == "{":
-            el_close = _find_matching_brace(cb_body, ae)
-            el_body = cb_body[ae + 1:el_close]
-            return if_body if has_cfg else el_body
-    return if_body if has_cfg else ""
+        if cb_body[ae:].startswith("if") and (ae + 2 >= len(cb_body) or not (cb_body[ae + 2].isalnum() or cb_body[ae + 2] == "_")):
+            po = cb_body.find("(", ae)
+            if po == -1:
+                break
+            pc = _find_matching_paren(cb_body, po)
+            ec = cb_body[po + 1:pc].strip()
+            bs = pc + 1
+            while bs < len(cb_body) and cb_body[bs].isspace():
+                bs += 1
+            if bs >= len(cb_body) or cb_body[bs] != "{":
+                break
+            be = _find_matching_brace(cb_body, bs)
+            branches.append((ec, cb_body[bs + 1:be]))
+            scan = be + 1
+        else:
+            if ae < len(cb_body) and cb_body[ae] == "{":
+                be = _find_matching_brace(cb_body, ae)
+                branches.append((None, cb_body[ae + 1:be]))
+                scan = be + 1
+            break
+
+    cfg0_idx = next(
+        (i for i, (c, _) in enumerate(branches) if c is not None and re.fullmatch(r'vote\d*\.Config\s*\[\s*0\s*\]', c)),
+        None,
+    )
+    if cfg0_idx is None:
+        return cb_body
+
+    else_body = next((b for c, b in branches if c is None), "")
+
+    if cfg0_idx == 0:
+        return branches[0][1] if has_cfg else else_body
+
+    # Earlier branches before `else if (vote.Config[0])` must require a non-empty vote.Config (e.g. StrEqual)
+    if not all(c is not None and re.search(r'\bStrEqual\s*\(\s*vote\d*\.Config\s*,', c) for c, _ in branches[:cfg0_idx]):
+        return cb_body
+
+    if not has_cfg:
+        return else_body
+
+    # When has_cfg is True, vote.Config[0] is guaranteed truthy, so the chain ends at cfg0_idx (as `else`)
+    rebuilt: list[str] = []
+    for i in range(cfg0_idx):
+        c, b = branches[i]
+        kw = "if" if i == 0 else "else if"
+        rebuilt.append(f"{kw} ({c}) {{{b}}}")
+    rebuilt.append(f"else {{{branches[cfg0_idx][1]}}}")
+    return "\n".join(rebuilt)
 
 
 def _parse_vote_body(
@@ -1175,6 +1248,7 @@ def _parse_vote_body(
         else _extract_switch_cases(cb_body, r'StringToInt\s*\(\s*vote\.Config\s*\)')
     )
 
+    uses_collection = "Rogue_GetCurrentCollection" in vote_section
     parsed_choices: list[dict[str, Any]] = []
     for idx, ch_data in enumerate(choices):
         raw_name = ch_data["raw_name"]
@@ -1195,6 +1269,12 @@ def _parse_vote_body(
             elif "Rift" in cb_name or "PoolOfClarity" in cb_name:
                 disp_name = util.ui("ENC_DYN_OWNED_ARTIFACT")
                 disp_desc = util.ui("ENC_DYN_RIFT_CONSUME_DESC")
+            elif "FortituousOpportunity" in cb_name:
+                disp_name = util.ui("ENC_DYN_OWNED_ARTIFACT")
+                disp_desc = util.ui("ENC_DYN_TRADE_DESC")
+            elif uses_collection:
+                disp_name = util.ui("ENC_DYN_OWNED_ARTIFACT")
+                disp_desc = util.ui("ENC_DYN_OWNED_ARTIFACT_DESC")
             else:
                 disp_name = util.ui("ENC_DYN_RANDOM_ARTIFACT")
                 disp_desc = util.ui("ENC_DYN_RANDOM_ARTIFACT_DESC")

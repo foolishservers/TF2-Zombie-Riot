@@ -318,7 +318,8 @@
 .enc_effect_give_curse,
 .enc_effect_remove_artifact,
 .enc_effect_chaos_up,
-.enc_effect_ingots_loss {
+.enc_effect_ingots_loss,
+.enc_effect_force_loss {
     border-left-color: #eb4d4b;
 }
 
