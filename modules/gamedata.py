@@ -52,8 +52,38 @@ def get_tf_token(token: str, lang: str | None = None) -> str | None:
         return strings_english[token]
     return None
 
+def _resolve_item_model(data: dict[str, Any], visited: set[str] | None = None) -> str:
+    if not isinstance(data, dict):
+        return ""
+    if data.get("model_player"):
+        return str(data["model_player"])
+    if data.get("model_world"):
+        return str(data["model_world"])
+    per_class = data.get("model_player_per_class")
+    if isinstance(per_class, dict) and per_class:
+        for mdl in per_class.values():
+            if mdl:
+                return str(mdl)
+    prefab_str = data.get("prefab", "")
+    if prefab_str:
+        if visited is None:
+            visited = set()
+        prefabs = items_game.get("prefabs", {})
+        for prefab_name in str(prefab_str).split():
+            if prefab_name in visited or prefab_name not in prefabs:
+                continue
+            visited.add(prefab_name)
+            resolved = _resolve_item_model(prefabs[prefab_name], visited)
+            if resolved:
+                return resolved
+    return ""
+
 modelmapping: dict[str,str] = {}
+indexmapping: dict[str,str] = {}
 for key, data in items_game["items"].items():
+    resolved_model = _resolve_item_model(data)
+    if resolved_model:
+        indexmapping[str(key)] = resolved_model
     data=defaultdict(str,data)
     if len(data["model_player"])>0:
         modelmapping[data["item_class"]] = data["model_player"]

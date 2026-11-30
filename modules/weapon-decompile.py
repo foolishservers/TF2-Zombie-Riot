@@ -3,7 +3,7 @@ import vdf
 import os
 import subprocess
 import json
-from gamedata import modelmapping
+from gamedata import modelmapping, indexmapping
 from typing import Any
 type WeaponData = dict[str,str]
 
@@ -94,7 +94,9 @@ class Weapon:
             decompile_model("models/weapons/c_models/c_wrench/c_wrench.mdl")
         elif "model_weapon_override" in weapon_data:
             decompile_model(weapon_data["model_weapon_override"])
-        elif "classname" in weapon_data:
+        elif "index" in weapon_data and weapon_data["index"] in indexmapping:
+            decompile_model(indexmapping[weapon_data["index"]])
+        elif "classname" in weapon_data and weapon_data["classname"] in modelmapping:
             decompile_model(modelmapping[weapon_data["classname"]])
 
         # Flat traversal since structure isn't needed in the decompilation process
@@ -109,7 +111,9 @@ class Weapon:
             else:
                 if f"{pap_key}model_weapon_override" in weapon_data:
                     decompile_model(weapon_data[f"{pap_key}model_weapon_override"])
-                elif f"{pap_key}classname" in weapon_data:
+                elif f"{pap_key}index" in weapon_data and weapon_data[f"{pap_key}index"] in indexmapping:
+                    decompile_model(indexmapping[weapon_data[f"{pap_key}index"]])
+                elif f"{pap_key}classname" in weapon_data and weapon_data[f"{pap_key}classname"] in modelmapping:
                     decompile_model(modelmapping[weapon_data[f"{pap_key}classname"]])
                 pap_idx += 1
 

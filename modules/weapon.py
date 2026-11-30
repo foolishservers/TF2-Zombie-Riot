@@ -3,7 +3,7 @@ import util
 import vdf
 import os
 import json
-from modules.gamedata import items_game, modelmapping, get_tf_token
+from modules.gamedata import items_game, modelmapping, indexmapping, get_tf_token
 from collections import defaultdict
 from typing import Any
 type WeaponAttributes = dict[str,list[str]]
@@ -64,6 +64,69 @@ except Exception as _f3d_err:
     eng = None # type: ignore[assignment]
     util.log(f"[Weapon] f3d unavailable ({_f3d_err}); pre-generated icons will still be used.", "WARNING")
 
+def _convert_smd_to_obj(smd_path: str, obj_path: str) -> bool:
+    if pyassimp is not None:
+        try:
+            with pyassimp.load(smd_path) as assimp_scene:
+                pyassimp.export(assimp_scene, obj_path, "obj")
+            return True
+        except AssimpError as e:
+            print(f"[WARN] pyassimp failed to load SMD '{smd_path}' (exists={os.path.exists(smd_path)}) -> {e}")
+            return False
+
+    if not os.path.isfile(smd_path):
+        return False
+
+    vertices: list[tuple[str, str, str]] = []
+    normals: list[tuple[str, str, str]] = []
+    faces: list[tuple[int, int, int]] = []
+    in_triangles = False
+    tri_verts: list[int] = []
+
+    with open(smd_path, "r", encoding="utf-8", errors="replace") as f:
+        for raw_line in f:
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line == "triangles":
+                in_triangles = True
+                tri_verts.clear()
+                continue
+            if not in_triangles:
+                continue
+            if line == "end":
+                break
+            parts = line.split()
+            if len(parts) >= 7:
+                try:
+                    float(parts[1]); float(parts[2]); float(parts[3])
+                    float(parts[4]); float(parts[5]); float(parts[6])
+                except ValueError:
+                    tri_verts.clear()
+                    continue
+                idx = len(vertices) + 1
+                vertices.append((parts[1], parts[2], parts[3]))
+                normals.append((parts[4], parts[5], parts[6]))
+                tri_verts.append(idx)
+                if len(tri_verts) == 3:
+                    faces.append((tri_verts[0], tri_verts[1], tri_verts[2]))
+                    tri_verts.clear()
+            else:
+                # Material line starts a new triangle
+                tri_verts.clear()
+
+    if not faces:
+        return False
+
+    with open(obj_path, "w", encoding="utf-8") as out:
+        for vx, vy, vz in vertices:
+            out.write(f"v {vx} {vy} {vz}\n")
+        for nx, ny, nz in normals:
+            out.write(f"vn {nx} {ny} {nz}\n")
+        for a, b, c in faces:
+            out.write(f"f {a}//{a} {b}//{b} {c}//{c}\n")
+    return True
+
 BODYGROUP_MAPPINGS={} # file cache to prevent multiple reads
 def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename:str, prefix:str="", bodygroup_prefix:str="")->str:
     util.debug(f"[weaponicon] {weapon_name}, {pure_filename}, {prefix if prefix else "noprefix"}","weaponicon","OKBLUE")
@@ -75,7 +138,7 @@ def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename
         util.debug(f"[weaponicon]     {rel_icon_path} is cached!","weaponicon","OKCYAN")
         return f"{util.asset_prefix()}{rel_icon_path}"
 
-    if pyassimp is None or eng is None:
+    if eng is None:
         return ""
 
     # Get SMD file
@@ -84,7 +147,10 @@ def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename
         return ""
     if bodygroupmap_path not in BODYGROUP_MAPPINGS:
         BODYGROUP_MAPPINGS[bodygroupmap_path] = json.loads(util.read(bodygroupmap_path))
-    smd_path = f"{prefix}decompiled/{BODYGROUP_MAPPINGS[bodygroupmap_path][mdl_bodygroup]}"
+    smd_file = BODYGROUP_MAPPINGS[bodygroupmap_path].get(mdl_bodygroup)
+    if not smd_file:
+        return ""
+    smd_path = f"{prefix}decompiled/{smd_file}"
 
     # NOTE pyassimp crashes if a triangle has more than 1 material!
     if smd_path == "decompiled/w_crossbow_reference.smd" and os.path.isfile(smd_path):
@@ -93,18 +159,15 @@ def generate_weapon_icon(weapon_data: WeaponData, weapon_name:str, pure_filename
     util.debug(f"[weaponicon] {"✓" if os.path.isfile(smd_path) else "✗"} {smd_path} : {mdl_bodygroup}","weaponicon","OKBLUE")
 
     # Convert SMD => OBJ
-    try:
-        with pyassimp.load(smd_path) as assimp_scene:
-            pyassimp.export(assimp_scene, f"{prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj", "obj")
-    except AssimpError as e:
-        print(f"[WARN] Failed to load SMD for '{weapon_name}': {smd_path} (exists={os.path.exists(smd_path)}) -> {e}")
+    obj_path = f"{prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj"
+    if not _convert_smd_to_obj(smd_path, obj_path):
         return ""
 
     # Generate thumbnail using F3D
     os.makedirs(f"./gh-pages/{prefix}icons", exist_ok=True)
-    util.log(f"Generating thumbnail of {prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj")
+    util.log(f"Generating thumbnail of {obj_path}")
     eng.scene.clear()
-    eng.scene.add(f"{prefix}decompiled/{pure_filename}_{mdl_bodygroup}.obj")
+    eng.scene.add(obj_path)
     eng.interactor.trigger_command("set_camera isometric")
     eng.window.render_to_image(no_background=True).save(f"./gh-pages/{rel_icon_path}")
     return f"{util.asset_prefix()}{rel_icon_path}"
@@ -159,10 +222,15 @@ def shared_parse_weapon_icon(weapon_data: WeaponData, weapon_name:str, pap_key:s
             else:
                 if util.CURRENT_LANG == "en":
                     util.log(f"[Weapon] Skipping thumbnail generation: bodygroup mappings missing for {pure_filename}","WARNING")
-    elif f"{pap_key}classname" in weapon_data:
-        path = modelmapping[weapon_data[f"{pap_key}classname"]]
-        pure_filename = path.split("/")[-1].split(".")[0]
-        icon = generate_weapon_icon(weapon_data,weapon_name,pure_filename,prefix="tf_",bodygroup_prefix=pap_key)
+    else:
+        if f"{pap_key}index" in weapon_data and weapon_data[f"{pap_key}index"] in indexmapping:
+            path = indexmapping[weapon_data[f"{pap_key}index"]]
+            pure_filename = path.split("/")[-1].split(".")[0]
+            icon = generate_weapon_icon(weapon_data,weapon_name,pure_filename,prefix="tf_",bodygroup_prefix=pap_key)
+        if not icon and f"{pap_key}classname" in weapon_data and weapon_data[f"{pap_key}classname"] in modelmapping:
+            path = modelmapping[weapon_data[f"{pap_key}classname"]]
+            pure_filename = path.split("/")[-1].split(".")[0]
+            icon = generate_weapon_icon(weapon_data,weapon_name,pure_filename,prefix="tf_",bodygroup_prefix=pap_key)
     return icon
 
 # CONFIG ========================================================================
@@ -258,10 +326,11 @@ def _find_first_unlocked_pap(weapon_data: WeaponData) -> int | None:
 # MAIN ========================================================================
 g_tags:list[str] = []
 class Weapon:
-    def __init__(self, weapon_name: str, weapon_data: WeaponData):
+    def __init__(self, weapon_name: str, weapon_data: WeaponData, allow_icon: bool = True):
         self.RAW_NAME:str = weapon_name
         self.NAME:str = util.get_key(weapon_name, silent=True)
         self._WEAPON_DATA:WeaponData=weapon_data
+        self._ALLOW_ICON:bool = allow_icon
         self.WEAPON_ID:str = util.id_from_str(weapon_name, 3) # override hexdigest because Ancestor Launcher and The Ritualist had same ids
         self.IS_HIDDEN:bool = weapon_data["hidden"]=="1" if "hidden" in weapon_data else False
 
@@ -302,7 +371,7 @@ class Weapon:
 
         self.attributes: WeaponAttributes = shared_parse_weapon_attrs(weapon_data)
 
-        self.icon:str = shared_parse_weapon_icon(weapon_data, weapon_name)
+        self.icon:str = shared_parse_weapon_icon(weapon_data, weapon_name) if self._ALLOW_ICON else ""
 
         self.parse_enhancements()
 
@@ -320,7 +389,7 @@ class Weapon:
         def item_block(parent_pap: WeaponPap | WeaponPap_Dummy, idx:int, output: SubweaponList) -> dict[str,Any]:
             for _ in range(int(parent_pap.pappaths)):
                 idx += 1
-                pd = WeaponPap(self.RAW_NAME,self._WEAPON_DATA,idx)
+                pd = WeaponPap(self.RAW_NAME,self._WEAPON_DATA,idx,allow_icon=self._ALLOW_ICON)
                 if pd.valid:
                     if pd.pappaths!="0":
                         pd.subweapons = item_block(pd, idx+int(pd.papskip), defaultdict(list))
@@ -364,7 +433,7 @@ class Weapon:
         return data
 
 class WeaponPap:
-    def __init__(self, weapon_name:str, weapon_data: WeaponData, idx: int):
+    def __init__(self, weapon_name:str, weapon_data: WeaponData, idx: int, allow_icon: bool = True):
         self._WEAPON_DATA:WeaponData=weapon_data
         self._WEAPON_DATA_DF:WeaponData=defaultdict(str,weapon_data)
 
@@ -410,7 +479,7 @@ class WeaponPap:
             else:
                 self.archetype = _translate_label(str(raw_arch)) if raw_arch else ""
 
-            self.icon:str = shared_parse_weapon_icon(weapon_data, weapon_name, pap_key)
+            self.icon:str = shared_parse_weapon_icon(weapon_data, weapon_name, pap_key) if allow_icon else ""
 
             self.papskip:str = self._WEAPON_DATA_DF[f"{pap_key}papskip"] or "0"
             self.pappaths:str = self._WEAPON_DATA_DF[f"{pap_key}pappaths"] or "1"
@@ -481,12 +550,13 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                     trophy["to_obtain"] = COMPLETE_ITEM_MAP[en_name]
                 output["$items"].append(trophy)
             elif itm.is_weapon:
-                wep = Weapon(item,item_data)
-                if (override_keys := type_override.split(",")):
-                    if len(override_keys[0])>0:
-                        wep.type=override_keys[0] # type:ignore[w]
-                    if "nohide" in override_keys:
-                        wep.IS_HIDDEN=False
+                override_keys = type_override.split(",") if type_override else []
+                item_type = override_keys[0] if override_keys and len(override_keys[0]) > 0 else "weapon"
+                wep = Weapon(item, item_data, allow_icon=(item_type == "weapon"))
+                if item_type != "weapon":
+                    wep.type = item_type # type:ignore[w]
+                if "nohide" in override_keys:
+                    wep.IS_HIDDEN = False
                 if getattr(wep, "type", "weapon") == "inventory":
                     en_name = util.get_key(item, silent=True, lang="en")
                     textstore = item_data.get("textstore", "")
@@ -495,7 +565,7 @@ def item_block(key:str, data:dict[str,Any], output:dict[str,Any], type_override:
                 wep.add_global_tags()
                 output["$items"].append(wep)
             elif itm.is_weapon_kit:
-                kit = Weapon(item,item_data)
+                kit = Weapon(item, item_data, allow_icon=False)
                 if (override_keys := type_override.split(",")):
                     kit.type = override_keys[0]
                 kit.add_global_tags()
