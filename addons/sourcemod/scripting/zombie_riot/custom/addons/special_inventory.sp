@@ -120,7 +120,7 @@ stock bool Custom_Inventory_Enable(int client, int entity, int Attribute)
 
 public void Custom_Inventory_Attribute(int client, int weapon)
 {
-	if(i_WeaponArchetype[weapon] == Archetype_Charger && Custom_Inventory_IsShotgun(weapon, client))
+	if(Custom_Inventory_IsShotgun(weapon, client))
 	{
 		if(Inv_Slug_Shell_Pouch[client])
 		{
@@ -137,26 +137,26 @@ public void Custom_Inventory_Attribute(int client, int weapon)
 				bool CompleteFailure;
 				switch(i_CustomWeaponEquipLogic[weapon])
 				{
-					case WEAPON_BOOMSTICK, WEAPON_IS_SHOTGUN, WEAPON_ANGELIC_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:
+					case WEAPON_BOOMSTICK:
 					{
 						if(ExtraPellets)
 						{
 							Attributes_Set(weapon, 45, 0.1);
-							Attributes_SetMulti(weapon, 2, float(Pellets));
-							if(i_WeaponDamageFalloff[weapon]==1.0)
-								i_WeaponDamageFalloff[weapon]=0.99;
-							else
-								i_WeaponDamageFalloff[weapon]-=0.01;
+							Attributes_SetMulti(weapon, 2, float(Pellets)*0.8);
+						}
+					}
+					case WEAPON_IS_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:
+					{
+						if(ExtraPellets)
+						{
+							Attributes_Set(weapon, 45, 0.1);
+							Attributes_SetMulti(weapon, 2, float(Pellets)*0.9);
 						}
 					}
 					case WEAPON_NAILGUN_SHOTGUN:
 					{
 						Attributes_Set(weapon, 45, 0.1);
-						Inv_Nailgun_Slug_Ammo[client]=float(Pellets);
-						if(i_WeaponDamageFalloff[weapon]==1.0)
-							i_WeaponDamageFalloff[weapon]=0.99;
-						else
-							i_WeaponDamageFalloff[weapon]-=0.01;
+						Inv_Nailgun_Slug_Ammo[client]=float(Pellets)*0.9;
 					}
 					case WEAPON_RIOT_SHIELD:
 					{
@@ -164,11 +164,7 @@ public void Custom_Inventory_Attribute(int client, int weapon)
 						{
 							Attributes_Set(weapon, 45, 0.25);
 							Pellets=RoundToCeil(4.0*ExtraPellets);
-							Attributes_SetMulti(weapon, 2, float(Pellets));
-							if(i_WeaponDamageFalloff[weapon]==1.0)
-								i_WeaponDamageFalloff[weapon]=0.99;
-							else
-								i_WeaponDamageFalloff[weapon]-=0.01;
+							Attributes_SetMulti(weapon, 2, float(Pellets)*0.9);
 						}
 					}
 					default: CompleteFailure=true;
@@ -181,22 +177,14 @@ public void Custom_Inventory_Attribute(int client, int weapon)
 						{
 							Attributes_Set(weapon, 45, 0.1);
 							Attributes_SetMulti(weapon, 2, float(Pellets));
-							if(i_WeaponDamageFalloff[weapon]==1.0)
-								i_WeaponDamageFalloff[weapon]=0.99;
-							else
-								i_WeaponDamageFalloff[weapon]-=0.01;
 						}
 					}
 				}
+				Attributes_SetMulti(weapon, 97, 1.05);
 			}
 		}
-		/*else if(Inv_Dragon_Breath_Shell[client])
-		{
-			if(Attributes_Has(weapon, 71))
-				Attributes_SetMulti(weapon, 71, 0.5);
-			else
-				Attributes_Set(weapon, 71, 0.5);
-		}*/
+		else if(Inv_Dragon_Breath_Shell[client])
+			Attributes_SetMulti(weapon, 2, 0.75);
 		else if(Inv_Mini_Shell[client])
 		{
 			if(!Attributes_Has(weapon, 45))
@@ -220,11 +208,6 @@ public void Custom_Inventory_Attribute(int client, int weapon)
 			Attributes_SetMulti(weapon, 97, 0.95);
 			if(Inv_ReconstructiveShotgun_Enable(client))
 				Attributes_SetMulti(weapon, 5, 0.8);
-			
-			if(i_WeaponDamageFalloff[weapon]==1.0)
-				i_WeaponDamageFalloff[weapon]=0.99;
-			else
-				i_WeaponDamageFalloff[weapon]-=0.01;
 		}
 		if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
 		{
@@ -238,9 +221,9 @@ public void Custom_Inventory_Attribute(int client, int weapon)
 				case WEAPON_BOOMSTICK:
 					Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.0);
 				case WEAPON_IS_AUTOSHOTGUN:
-					Attributes_SetMulti(weapon, Attrib_ArmorOnHitMax, 0.025);
+					Attributes_SetMulti(weapon, Attrib_ArmorOnHitMax, 0.05);
 				default:
-					Attributes_SetMulti(weapon, Attrib_ArmorOnHitMax, 0.1);
+					Attributes_SetMulti(weapon, Attrib_ArmorOnHitMax, 0.2);
 			}
 		}
 	}
@@ -470,29 +453,31 @@ float Custom_Inventory_Falloff(int attacker, int weapon)
 	{
 		switch(i_CustomWeaponEquipLogic[weapon])
 		{
-			case WEAPON_BOOMSTICK, WEAPON_IS_SHOTGUN, WEAPON_NAILGUN_SHOTGUN, WEAPON_ANGELIC_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:return 0.77;
+			case WEAPON_BOOMSTICK:return 0.95;
+			case WEAPON_IS_SHOTGUN, WEAPON_NAILGUN_SHOTGUN, WEAPON_ANGELIC_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:return 0.986;
 			case WEAPON_RIOT_SHIELD:
 			{
 				if(Attributes_Has(weapon, 45))
-					return 0.77;
+					return 0.986;
 			}
 		}
 		if(Inv_ReconstructiveShotgun_Enable(attacker))
-			return 0.77;
+			return 0.986;
 	}
 	if(IsValidEntity(weapon) && Inv_Mini_Shell[attacker] && i_WeaponArchetype[weapon] == Archetype_Charger)
 	{
 		switch(i_CustomWeaponEquipLogic[weapon])
 		{
-			case WEAPON_BOOMSTICK, WEAPON_IS_SHOTGUN, WEAPON_NAILGUN_SHOTGUN, WEAPON_ANGELIC_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:return 0.83;
+			case WEAPON_BOOMSTICK:return 0.92;
+			case WEAPON_IS_SHOTGUN, WEAPON_NAILGUN_SHOTGUN, WEAPON_ANGELIC_SHOTGUN, WEAPON_IS_AUTOSHOTGUN:return 0.99;
 			case WEAPON_RIOT_SHIELD:
 			{
 				if(Attributes_Has(weapon, 45))
-					return 0.83;
+					return 0.99;
 			}
 		}
 		if(Inv_ReconstructiveShotgun_Enable(attacker))
-			return 0.83;
+			return 0.99;
 	}
 	return 1.0;
 }

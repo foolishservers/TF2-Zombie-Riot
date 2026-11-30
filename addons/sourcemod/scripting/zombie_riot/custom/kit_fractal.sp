@@ -1870,7 +1870,7 @@ enum struct Player_Laser_Logic
 		FinishLagCompensation_Base_boss(.client = this.client);
 	}
 
-	void Detect_Targets(Function Attack_Function, TraceEntityFilter Func_Trace = INVALID_FUNCTION)
+	void Detect_Targets(Function Attack_Function = INVALID_FUNCTION, TraceEntityFilter Func_Trace = INVALID_FUNCTION)
 	{
 		if(Func_Trace==INVALID_FUNCTION)
 			Func_Trace = Player_Laser_BEAM_TraceUsers;
