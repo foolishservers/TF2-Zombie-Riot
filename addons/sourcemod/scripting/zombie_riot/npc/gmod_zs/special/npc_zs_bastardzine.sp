@@ -60,8 +60,8 @@ public void Bastardzine_OnMapStart_NPC()
 	strcopy(data.Plugin, sizeof(data.Plugin), "npc_zs_bastardzine");
 	strcopy(data.Icon, sizeof(data.Icon), "gmod_zs_bastardzine");
 	data.IconCustom = true;
-	data.Flags = 0;
-	data.Category = Type_GmodZS|MVM_CLASS_FLAG_MINIBOSS;
+	data.Flags = MVM_CLASS_FLAG_MINIBOSS;
+	data.Category = Type_GmodZS;
 	data.Precache = ClotPrecache;
 	data.Func = ClotSummon;
 	NPC_Add(data);

@@ -1134,8 +1134,8 @@
 	
 	"Survivalist Kit Desc"
 	{
-		"en"		"Two is one, One is none.\n-Provides an fast-reload carbine, high-damage knife"
-		"ko"		"둘은 하나고, 하나는 없는 것과 다름 없다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
+		"en"		"One gun and one knife. That should be enough to survive.\n-Provides an fast-reload carbine, high-damage knife"
+		"ko"		"총 한 자루와 칼 하나. 살아남기엔 충분할 겁니다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
 	}
 	"Survivalist Kit Pap 1 Desc"
 	{
@@ -1361,28 +1361,28 @@
 
 	"Fractal Isomer Lance Pap 1"
 	{
-		"en"		"Increased damage, range, and Mana cost. Decreased attack speed.\nNew Ability: Press R to consume 10 Crystals and gain a shield that restores Mana when hit."
-		"ko"		"피해량, 사거리, 마나 소모량 증가, 공격 속도 감소\n새 능력: R키로 수정 10개를 소모해서 피격 시 마나를 충전하는 보호막을 얻을 수 있음."
+		"en"		"-Increased damage, range, and Mana cost. Decreased attack speed.\nNew Ability: Press R to consume 10 Crystals and gain a shield that restores Mana when hit."
+		"ko"		"-피해량, 사거리, 마나 소모량 증가, 공격 속도 감소\n새 능력: R키로 수정 10개를 소모해서 피격 시 마나를 충전하는 보호막을 얻을 수 있음."
 	}
 	"Fractal Isomer Lance Pap 2"
 	{
-		"en"		"Increased damage and Mana cost. Decreased attack speed.\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
-		"ko"		"피해량, 마나 소모량 증가, 공격 속도 감소\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
+		"en"		"-Increased damage and Mana cost. Decreased attack speed.\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
+		"ko"		"-피해량, 마나 소모량 증가, 공격 속도 감소\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
 	}
 	"Fractal Isomer Lance Pap 3"
 	{
-		"en"		"Increased damage, range, and Mana cost"
-		"ko"		"피해량, 사거리, 마나 소모량 증가"
+		"en"		"-Increased damage, range, and Mana cost"
+		"ko"		"-피해량, 사거리, 마나 소모량 증가"
 	}
 	"Fractal Isomer Lance Pap Shared"	// 4, 6, 7
 	{
-		"en"		"Increased damage and Mana cost"
-		"ko"		"피해량, 마나 소모량 증가"
+		"en"		"-Increased damage and Mana cost"
+		"ko"		"-피해량, 마나 소모량 증가"
 	}
 	"Fractal Isomer Lance Pap 5"
 	{
-		"en"		"Increased damage, range, attack speed, and Mana cost"
-		"ko"		"피해량, 사거리, 공격 속도, 마나 소모량 증가"
+		"en"		"-Increased damage, range, attack speed, and Mana cost"
+		"ko"		"-피해량, 사거리, 공격 속도, 마나 소모량 증가"
 	}
 	
 	"Fractal Isomer Cannon Pap Shared"
