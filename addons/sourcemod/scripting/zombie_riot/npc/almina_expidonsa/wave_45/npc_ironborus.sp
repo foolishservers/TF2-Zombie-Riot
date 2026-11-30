@@ -251,6 +251,28 @@ public Action AlminanIronborus_OnTakeDamage(int victim, int &attacker, int &infl
 		npc.m_flHeadshotCooldown = GetGameTime(npc.index) + DEFAULT_HURTDELAY;
 		npc.m_blPlayHurtAnimation = true;
 	}
+
+	if(npc.m_flArmorCount > 0.0 && npc.m_fbRangedSpecialOn)
+	{
+		float percentageArmorLeft = npc.m_flArmorCount / npc.m_flArmorCountMax;
+
+		if(percentageArmorLeft <= 0.0)
+		{
+			if(IsValidEntity(npc.m_iWearable6))
+				RemoveEntity(npc.m_iWearable6);
+			if(IsValidEntity(npc.m_iWearable1))
+				RemoveEntity(npc.m_iWearable1);
+			npc.m_iWearable6 = npc.EquipItem("head", "models/workshop/player/items/scout/fall17_transparent_trousers/fall17_transparent_trousers.mdl");
+			SetVariantString("1.0");
+			AcceptEntityInput(npc.m_iWearable6, "SetModelScale");
+			SetEntProp(npc.m_iWearable6, Prop_Send, "m_nSkin", 1);
+			npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_bat.mdl");
+			SetVariantString("1.2");
+			AcceptEntityInput(npc.m_iWearable1, "SetModelScale");
+			npc.Anger = false;
+			npc.m_flSpeed = 250.0;
+		}
+	}
 	
 	return Plugin_Changed;
 }

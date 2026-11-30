@@ -348,7 +348,7 @@ static void VestanSignaller_ClotThink(int iNPC)
 			float vecAlly[3]; WorldSpaceCenter(entity, vecAlly);
 			float VecSelf[3]; WorldSpaceCenter(npc.index, VecSelf);
 			float flDistanceToBuffTarget = GetVectorDistance(vecAlly, VecSelf, true);
-			if(GetTeam(entity) == team && distance < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED*10.0)
+			if(GetTeam(entity) == team && distance < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED*20.0)
 			{
 				ApplyStatusEffect(npc.index, entity, "Call To Vesta", 4.0);
 			}
