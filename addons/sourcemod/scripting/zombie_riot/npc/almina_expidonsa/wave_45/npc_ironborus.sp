@@ -27,6 +27,15 @@ static const char g_IdleAlertedSounds[][] = {
 	"vo/scout_battlecry05.mp3",
 };
 
+static const char g_QuantumBreakSounds[][] = {
+	"vo/scout_sf12_badmagic01.mp3",
+	"vo/scout_sf12_badmagic02.mp3",
+	"vo/scout_sf12_badmagic03.mp3",
+	"vo/scout_sf12_badmagic04.mp3",
+	"vo/scout_sf12_badmagic05.mp3",
+	"vo/scout_sf12_badmagic09.mp3"
+};
+
 static const char g_MeleeHitSounds[][] = {
 	"weapons/batsaber_hit_flesh1.wav",
 	"weapons/batsaber_hit_flesh2.wav",
@@ -48,6 +57,7 @@ void AlminanIronborus_OnMapStart_NPC()
 	for (int i = 0; i < (sizeof(g_HurtSounds));		i++) { PrecacheSound(g_HurtSounds[i]);		}
 	for (int i = 0; i < (sizeof(g_IdleAlertedSounds)); i++) { PrecacheSound(g_IdleAlertedSounds[i]); }
 	for (int i = 0; i < (sizeof(g_MeleeAttackSounds)); i++) { PrecacheSound(g_MeleeAttackSounds[i]); }
+	for (int i = 0; i < (sizeof(g_QuantumBreakSounds)); i++) { PrecacheSound(g_QuantumBreakSounds[i]); }
 	for (int i = 0; i < (sizeof(g_MeleeHitSounds)); i++) { PrecacheSound(g_MeleeHitSounds[i]); }
 	for (int i = 0; i < (sizeof(g_suitup)); i++) { PrecacheSound(g_suitup[i]); }
 	PrecacheModel("models/player/scout.mdl");
@@ -92,6 +102,11 @@ methodmap AlminanIronBorus < CClotBody
 	public void PlayDeathSound() 
 	{
 		EmitSoundToAll(g_DeathSounds[GetRandomInt(0, sizeof(g_DeathSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+	}
+
+	public void PlayQuantumBreakSound() 
+	{
+		EmitSoundToAll(g_QuantumBreakSounds[GetRandomInt(0, sizeof(g_QuantumBreakSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
 	public void PlayMeleeSound()
@@ -258,6 +273,9 @@ public Action AlminanIronborus_OnTakeDamage(int victim, int &attacker, int &infl
 
 		if(percentageArmorLeft <= 0.0)
 		{
+			npc.m_iBleedType = BLEEDTYPE_NORMAL;
+			npc.m_iStepNoiseType = STEPSOUND_NORMAL;	
+			npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
 			if(IsValidEntity(npc.m_iWearable6))
 				RemoveEntity(npc.m_iWearable6);
 			if(IsValidEntity(npc.m_iWearable1))
@@ -390,5 +408,8 @@ void IronborusQuantum(AlminanIronBorus npc)
 		AcceptEntityInput(npc.m_iWearable1, "SetModelScale");
 		SetEntProp(npc.m_iWearable1, Prop_Send, "m_nSkin", 1);
 		npc.m_flSpeed = 300.0;
+		npc.m_iBleedType = BLEEDTYPE_METAL;
+		npc.m_iStepNoiseType = STEPSOUND_GIANT;	
+		npc.m_iNpcStepVariation = STEPTYPE_PANZER;
 	}
 }
