@@ -1,0 +1,4 @@
+# Model paths (exact file path or directory prefix) to skip during decompilation.
+# Example:
+# - models/weapons/w_models/w_example.mdl
+# - models/some_folder/

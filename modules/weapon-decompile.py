@@ -24,33 +24,69 @@ def write(filename:str, val:str):
 
 CFG_WEAPONS: dict[str,Any] = vdf.loads(read("./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/weapons.cfg"))["Weapons"]
 
-DECOMPILED_MDLS:list[str]=[]
+def load_model_blacklist(filename: str = "./config/model_blacklist.yml") -> list[str]:
+    if not os.path.isfile(filename):
+        return []
+    entries: list[str] = []
+    for raw_line in read(filename).splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if line.startswith("-"):
+            entry = line[1:].strip().strip("\"'")
+            if entry:
+                entries.append(entry.replace("\\", "/"))
+    return entries
+
+MODEL_BLACKLIST: list[str] = load_model_blacklist()
+
+def is_blacklisted(path: str) -> bool:
+    normalized = path.replace("\\", "/")
+    return any(
+        normalized == entry or normalized.startswith(entry.rstrip("/") + "/")
+        for entry in MODEL_BLACKLIST
+    )
+
+DECOMPILED_MDLS: set[str] = set()
+DECOMPILED_OUTPUTS: set[tuple[str, str]] = set()
 def decompile_model(path:str):
+    if path in DECOMPILED_MDLS:
+        return
+    DECOMPILED_MDLS.add(path)
+
+    if is_blacklisted(path):
+        print(f"[Decompile] Skipping blacklisted model: {path}")
+        return
+
     pure_filename = path.split("/")[-1].split(".")[0]
-    if (path not in DECOMPILED_MDLS):
-        # Decompile model
-        DECOMPILED_MDLS.append(path)
-        prefix = ""
-        if "zombie_riot" in path:
-            path = f"TF2-Zombie-Riot/{path}"
-        elif os.path.isdir("models"): # NOTE: https://tf2content.loadout.tf/
-            path = f"models/{path}"
-            prefix = "tf_"
-        else:
-            return
+    prefix = ""
+    if os.path.isfile(f"TF2-Zombie-Riot/{path}"):
+        mdl_path = f"TF2-Zombie-Riot/{path}"
+    elif os.path.isdir("models") and os.path.isfile(f"models/{path}"): # NOTE: https://tf2content.loadout.tf/
+        mdl_path = f"models/{path}"
+        prefix = "tf_"
+    else:
+        return
 
-        os.environ["WINEDEBUG"] = "-all" # Cleaner logs when decompiling on linux
-        subprocess.run(["./CrowbarDecompiler(1.1).exe",path,f"{prefix}decompiled/"])
+    output_key = (prefix, pure_filename)
+    if output_key in DECOMPILED_OUTPUTS:
+        return
+    DECOMPILED_OUTPUTS.add(output_key)
 
-        # Generate bodygroup mappings for model
-        qcdata = read(f"{prefix}decompiled/{pure_filename}.qc")
-        bodygroup_idx = 1
-        bodygroup_map = {}
-        for line in qcdata.splitlines():
-            if line.strip().startswith("studio"):
-                bodygroup_map[2**(bodygroup_idx-1)]=line.split(" ")[-1].strip('"')
-                bodygroup_idx += 1
-        write(f"{prefix}decompiled/{pure_filename}.json", json.dumps(bodygroup_map,indent=2))
+    os.environ["WINEDEBUG"] = "-all" # Cleaner logs when decompiling on linux
+    subprocess.run(["./CrowbarDecompiler(1.1).exe",mdl_path,f"{prefix}decompiled/"])
+
+    # Generate bodygroup mappings for model
+    qc_path = f"{prefix}decompiled/{pure_filename}.qc"
+    if not os.path.isfile(qc_path):
+        print(f"[WARN] Decompile produced no QC file for {mdl_path} (expected {qc_path})")
+        return
+    qcdata = read(qc_path)
+    bodygroup_idx = 1
+    bodygroup_map = {}
+    for line in qcdata.splitlines():
+        if line.strip().startswith("studio"):
+            bodygroup_map[2**(bodygroup_idx-1)]=line.split(" ")[-1].strip('"')
+            bodygroup_idx += 1
+    write(f"{prefix}decompiled/{pure_filename}.json", json.dumps(bodygroup_map,indent=2))
 
 class Weapon:
     def __init__(self, weapon_name: str, weapon_data: WeaponData):
