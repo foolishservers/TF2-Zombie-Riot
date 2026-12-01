@@ -45,6 +45,14 @@ static const char g_MeleeAttackSounds[][] = {
 	"weapons/batsaber_swing2.wav",
 	"weapons/batsaber_swing3.wav",
 };
+
+static const char g_MeleeBatHitSounds[][] = {
+	"weapons/bat_hit.wav",
+};
+static const char g_MeleeBatAttackSounds[][] = {
+	"weapons/bat_draw_swoosh1.wav",
+	"weapons/bat_draw_swoosh2.wav"
+};
 static const char g_suitup[][] = {
 	"mvm/mvm_tank_start.wav",
 };
@@ -59,6 +67,8 @@ void AlminanIronborus_OnMapStart_NPC()
 	for (int i = 0; i < (sizeof(g_MeleeAttackSounds)); i++) { PrecacheSound(g_MeleeAttackSounds[i]); }
 	for (int i = 0; i < (sizeof(g_QuantumBreakSounds)); i++) { PrecacheSound(g_QuantumBreakSounds[i]); }
 	for (int i = 0; i < (sizeof(g_MeleeHitSounds)); i++) { PrecacheSound(g_MeleeHitSounds[i]); }
+	for (int i = 0; i < (sizeof(g_MeleeBatHitSounds)); i++) { PrecacheSound(g_MeleeBatHitSounds[i]); }
+	for (int i = 0; i < (sizeof(g_MeleeBatAttackSounds)); i++) { PrecacheSound(g_MeleeBatAttackSounds[i]); }
 	for (int i = 0; i < (sizeof(g_suitup)); i++) { PrecacheSound(g_suitup[i]); }
 	PrecacheModel("models/player/scout.mdl");
 	NPCData data;
@@ -116,6 +126,15 @@ methodmap AlminanIronBorus < CClotBody
 	public void PlayMeleeHitSound() 
 	{
 		EmitSoundToAll(g_MeleeHitSounds[GetRandomInt(0, sizeof(g_MeleeHitSounds) - 1)], this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+
+	}
+	public void PlayBatMeleeSound()
+	{
+		EmitSoundToAll(g_MeleeBatAttackSounds[GetRandomInt(0, sizeof(g_MeleeBatAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+	}
+	public void PlayBatMeleeHitSound() 
+	{
+		EmitSoundToAll(g_MeleeBatHitSounds[GetRandomInt(0, sizeof(g_MeleeBatHitSounds) - 1)], this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 
 	}
 	public void PlaySuitUpSound() 
@@ -273,6 +292,7 @@ public Action AlminanIronborus_OnTakeDamage(int victim, int &attacker, int &infl
 
 		if(percentageArmorLeft <= 0.0)
 		{
+			npc.PlayQuantumBreakSound();
 			npc.m_iBleedType = BLEEDTYPE_NORMAL;
 			npc.m_iStepNoiseType = STEPSOUND_NORMAL;	
 			npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
@@ -348,7 +368,15 @@ void AlminanIronborusSelfDefense(AlminanIronBorus npc, float gameTime, int targe
 						damageDealt *= 1.5;
 						
 					if(npc.Anger)
+					{
+						npc.PlayMeleeHitSound();
 						damageDealt *= 2.0;
+					}
+					else
+					{
+						npc.PlayBatMeleeHitSound();
+					}
+						
 						
 					if(NpcStats_AlminaIsEnemyMarked(target))
 						damageDealt *= 1.5;
@@ -357,7 +385,8 @@ void AlminanIronborusSelfDefense(AlminanIronBorus npc, float gameTime, int targe
 					SDKHooks_TakeDamage(target, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
 
 					// Hit sound
-					npc.PlayMeleeHitSound();
+					
+					
 				} 
 			}
 			delete swingTrace;
@@ -376,7 +405,15 @@ void AlminanIronborusSelfDefense(AlminanIronBorus npc, float gameTime, int targe
 			if(IsValidEnemy(npc.index, Enemy_I_See))
 			{
 				npc.m_iTarget = Enemy_I_See;
-				npc.PlayMeleeSound();
+				if(npc.Anger)
+				{
+					npc.PlayMeleeSound();
+				}
+				else
+				{
+					npc.PlayBatMeleeSound();
+				}
+				
 				npc.AddGesture("ACT_MP_ATTACK_STAND_MELEE_ALLCLASS");
 						
 				npc.m_flAttackHappens = gameTime + 0.25;
