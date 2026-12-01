@@ -328,33 +328,9 @@ static void VestanSignaller_ClotThink(int iNPC)
 		npc.PlayHornSound();
 		npc.m_flNextMeleeAttack = gameTime + 7.50;
 	}
-
-	int team = GetTeam(npc.index);
-	if(team == 2)
-	{
-		for(int client = 1; client <= MaxClients; client++)
-		{
-			if(IsClientInGame(client) && IsEntityAlive(client))
-			{
-				ApplyStatusEffect(npc.index, client, "Call To Vesta", 2.0);
-			}
-		}
-	}
-	for(int i; i < i_MaxcountNpcTotal; i++)
-	{
-		int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
-		if(entity != npc.index && entity != INVALID_ENT_REFERENCE && IsEntityAlive(entity))
-		{
-			float vecAlly[3]; WorldSpaceCenter(entity, vecAlly);
-			float VecSelf[3]; WorldSpaceCenter(npc.index, VecSelf);
-			float flDistanceToBuffTarget = GetVectorDistance(vecAlly, VecSelf, true);
-			if(GetTeam(entity) == team && flDistanceToBuffTarget < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED*30.0)
-			{
-				ApplyStatusEffect(npc.index, entity, "Call To Vesta", 4.0);
-			}
-		}
-	}
 	
+	float vecTarget[3], VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
+	int team = GetTeam(npc.index);
 	if(npc.IsRobot)
 	{
 		npc.StopPathing();
@@ -365,69 +341,94 @@ static void VestanSignaller_ClotThink(int iNPC)
 		for(int i; i < i_MaxcountNpcTotal; i++)
 		{
 			int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
-			if(entity != npc.index && entity != INVALID_ENT_REFERENCE && IsEntityAlive(entity))
+			if(entity != npc.index && entity != INVALID_ENT_REFERENCE && IsValidAlly(npc.index, entity))
+				ApplyStatusEffect(npc.index, entity, "Call To Vesta", 0.5);
+		}
+		if(team == 2 || Arena_Mode())
+		{
+			for(int client = 1; client <= MaxClients; client++)
 			{
-				if(GetTeam(entity) == team)
-				{
-					ApplyStatusEffect(npc.index, entity, "Call To Vesta", 0.5);
-				}
+				if(IsClientInGame(client) && IsValidAlly(npc.index, entity))
+					ApplyStatusEffect(npc.index, client, "Call To Vesta", 2.0);
 			}
 		}
 	}
-	else if(npc.m_iTargetAlly > 0)
+	else
 	{
-		float vecTarget[3]; WorldSpaceCenter(npc.m_iTargetAlly, vecTarget);
-		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
-		float flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
-		switch(VestanSignaller_Work(npc, gameTime, flDistanceToTarget))
+		for(int i; i < i_MaxcountNpcTotal; i++)
 		{
-			case 0:
+			int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
+			if(entity != npc.index && entity != INVALID_ENT_REFERENCE && IsValidAlly(npc.index, entity))
 			{
-				if(npc.m_iChanged_WalkCycle != 0)
-				{
-					npc.StartPathing();
-					npc.m_bisWalking = true;
-					npc.m_bAllowBackWalking = false;
-					npc.m_flSpeed = 200.0;
-					npc.m_iChanged_WalkCycle = 0;
-				}
-				if(flDistanceToTarget < npc.GetLeadRadius())
-				{
-					float vPredictedPos[3]; PredictSubjectPosition(npc, npc.m_iTargetAlly,_,_, vPredictedPos);
-					npc.SetGoalVector(vPredictedPos);
-				}
-				else
-					npc.SetGoalEntity(npc.m_iTargetAlly);
+				WorldSpaceCenter(entity, vecTarget);
+				if(GetVectorDistance(vecTarget, VecSelfNpc, true) < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED*30.0)
+					ApplyStatusEffect(npc.index, entity, "Call To Vesta", 4.0);
 			}
-			case 1:
+		}
+		if(team == 2 || Arena_Mode())
+		{
+			for(int client = 1; client <= MaxClients; client++)
 			{
-				if(npc.m_iChanged_WalkCycle != 1)
-				{
-					npc.StopPathing();
-					npc.m_bisWalking = false;
-					npc.m_bAllowBackWalking = false;
-					npc.m_flSpeed = 0.0;
-					npc.m_iChanged_WalkCycle = 1;
-				}
+				WorldSpaceCenter(client, vecTarget);
+				if(IsClientInGame(client) && IsValidAlly(npc.index, client)
+				 && GetVectorDistance(vecTarget, VecSelfNpc, true) < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED*30.0)
+					ApplyStatusEffect(npc.index, client, "Call To Vesta", 4.0);
 			}
-			case 2:
+		}
+		if(npc.m_iTargetAlly > 0)
+		{
+			WorldSpaceCenter(npc.m_iTargetAlly, vecTarget);
+			float flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
+			switch(VestanSignaller_Work(npc, gameTime, flDistanceToTarget))
 			{
-				if(npc.m_iChanged_WalkCycle != 2)
+				case 0:
 				{
-					npc.StartPathing();
-					npc.m_bisWalking = true;
-					npc.m_bAllowBackWalking = true;
-					npc.m_flSpeed = 200.0;
-					npc.m_iChanged_WalkCycle = 2;
+					if(npc.m_iChanged_WalkCycle != 0)
+					{
+						npc.StartPathing();
+						npc.m_bisWalking = true;
+						npc.m_bAllowBackWalking = false;
+						npc.m_flSpeed = 200.0;
+						npc.m_iChanged_WalkCycle = 0;
+					}
+					if(flDistanceToTarget < npc.GetLeadRadius())
+					{
+						float vPredictedPos[3]; PredictSubjectPosition(npc, npc.m_iTargetAlly,_,_, vPredictedPos);
+						npc.SetGoalVector(vPredictedPos);
+					}
+					else
+						npc.SetGoalEntity(npc.m_iTargetAlly);
 				}
-				if(flDistanceToTarget < npc.GetLeadRadius())
+				case 1:
 				{
-					float vPredictedPos[3];
-					npc.LoadTreePos(vPredictedPos);
-					npc.SetGoalVector(vPredictedPos);
+					if(npc.m_iChanged_WalkCycle != 1)
+					{
+						npc.StopPathing();
+						npc.m_bisWalking = false;
+						npc.m_bAllowBackWalking = false;
+						npc.m_flSpeed = 0.0;
+						npc.m_iChanged_WalkCycle = 1;
+					}
 				}
-				else
-					npc.SetGoalEntity(npc.m_iTargetAlly);
+				case 2:
+				{
+					if(npc.m_iChanged_WalkCycle != 2)
+					{
+						npc.StartPathing();
+						npc.m_bisWalking = true;
+						npc.m_bAllowBackWalking = true;
+						npc.m_flSpeed = 200.0;
+						npc.m_iChanged_WalkCycle = 2;
+					}
+					if(flDistanceToTarget < npc.GetLeadRadius())
+					{
+						float vPredictedPos[3];
+						npc.LoadTreePos(vPredictedPos);
+						npc.SetGoalVector(vPredictedPos);
+					}
+					else
+						npc.SetGoalEntity(npc.m_iTargetAlly);
+				}
 			}
 		}
 	}
