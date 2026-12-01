@@ -354,6 +354,8 @@ public void Weapon_SpecterSurvive(int client, int weapon, bool &result, int slot
 
 bool SpecterCheckIfAutoRevive(int client)
 {
+	if(HasSpecificBuff(client, "Defibrillator"))
+		return true;
 	if(SpecterCharge[client] >= SpecterMaxCharge(client))
 	{
 		if(f_SpecterDeadDamage[client] == 0.0)
@@ -382,7 +384,7 @@ public void SpecterAlter_Cooldown_Logic(int client, int weapon)
 		{
 			SpecterCharge[client] = 0;
 		}
-		if(dieingstate[client] > 159 || (dieingstate[client] > 0 && !b_LeftForDead[client]))
+		if((dieingstate[client] > 159 && !HasSpecificBuff(client, "Defibrillator")) || (dieingstate[client] > 0 && !b_LeftForDead[client] && !HasSpecificBuff(client, "Defibrillator")))
 		{
 			if(SpecterCharge[client] >= SpecterMaxCharge(client))
 			{
@@ -401,7 +403,7 @@ public void SpecterAlter_Cooldown_Logic(int client, int weapon)
 				SpecterCharge[client] -= SpecterMaxCharge(client);
 				i_SpecterExtraHitsNeeded[client] += 30;
 
-				PrintHintText(client, "Specter Revive Activated");
+				PrintHintText(client, "스펙터 부활 발동됨");
 				f_SpecterDyingTime[client] = GetGameTime() + 6.0;
 			}
 		}
@@ -456,7 +458,7 @@ public void SpecterAlter_Cooldown_Logic(int client, int weapon)
 		int weapon_holding = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
 		if(weapon_holding == weapon) //Only show if the weapon is actually in your hand right now.
 		{
-			PrintHintText(client, "Specter Revive [%d / %i]", SpecterCharge[client], SpecterMaxCharge(client));
+			PrintHintText(client, "스펙터 부활 [%d / %i]", SpecterCharge[client], SpecterMaxCharge(client));
 			
 		}
 	}

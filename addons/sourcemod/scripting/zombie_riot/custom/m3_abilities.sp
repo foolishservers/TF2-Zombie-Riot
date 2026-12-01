@@ -1,6 +1,8 @@
 #pragma semicolon 1
 #pragma newdecls required
 
+#include "addons/m3_base.sp"
+
 static float ability_cooldown[MAXPLAYERS+1]={0.0, ...};
 static float ability_cooldown_2[MAXPLAYERS+1]={0.0, ...};
 static int Attack3AbilitySlotArray[MAXPLAYERS+1]={0, ...};
@@ -56,6 +58,26 @@ int MaxRevivesAllowed()
 
 	return ReviveAllowMax;
 }
+
+float M3_Ability_Cooldown(int client, float AddTime=0.0)
+{
+	if(AddTime!=0.0)
+		ability_cooldown[client]=AddTime;
+	return ability_cooldown[client];
+}
+float M3_Ability_Duration(int entity, float AddTime=0.0)
+{
+	if(AddTime!=0.0)
+		f_Duration[entity]=AddTime;
+	return f_Duration[entity];
+}
+float M3_Ability_Delay(int entity, float AddTime=0.0)
+{
+	if(AddTime!=0.0)
+		f_HealDelay[entity]=AddTime;
+	return f_HealDelay[entity];
+}
+
 static const char g_ReinforceReadySounds[] = "mvm/mvm_bought_in.wav";
 
 static char gExplosive1;
@@ -100,6 +122,7 @@ public void M3_Abilities_Precache()
 	PrecacheSound("weapons/air_burster_explode3.wav");
 	HookEntityOutput("func_movelinear", "OnFullyOpen", OnBombDrop);
 	PrecacheSound("weapons/slam/throw.wav");
+	Addon_M3_Precache();
 }
 public void M3_ClearAll()
 {
@@ -111,6 +134,7 @@ public void M3_ClearAll()
 	Zero(f_ReinforceTillMax);
 	Zero(MorphineCharge);
 	Zero(b_ReinforceReady_soundonly);
+	Addon_M3_ClearAll();
 }
 
 public Action CommandAdminReinforce(int client, int args)
@@ -161,6 +185,7 @@ public void M3_Abilities(int client)
 		{
 			MorphineShot(client);
 		}
+		default: Addon_M3_Abilities(client, Attack3AbilitySlotArray[client]);
 	}
 }
 
@@ -173,6 +198,7 @@ void M3_AbilitiesWaveEnd()
 	{
 		RemoveSpecificBuff(target, "Vuntulum Bomb EMP Death");
 	}
+	Addon_M3_WaveEnd();
 }
 
 #define MAX_MORPHINE_USES 9999
@@ -781,8 +807,8 @@ public void ReconstructiveTeleporter(int client)
 			{
 				char npc_classname[60];
 				NPC_GetPluginById(i_NpcInternalId[ally], npc_classname, sizeof(npc_classname));
-				if(BarrackOwner[ally] == GetClientUserId(client) && !(StrEqual(npc_classname, "npc_barrack_building"))
-				&& !(StrEqual(npc_classname, "npc_barrack_villager")))
+				if((EntRefToEntIndex(i_NpcOverrideAttacker[ally]) == client) || (BarrackOwner[ally] == GetClientUserId(client) && !(StrEqual(npc_classname, "npc_barrack_building"))
+				&& !(StrEqual(npc_classname, "npc_barrack_villager"))))
 				{
 					IsLiveBarrackUnits=true;
 					WorldSpaceCenter(ally, WorldSpaceVec);
@@ -925,7 +951,7 @@ void HealPointToReinforce(int client, int healthvalue, float autoscale = 0.0)
 		if(!b_ReinforceReady_soundonly[client])
 		{
 			EmitSoundToClient(client, g_ReinforceSounds[GetRandomInt(0, sizeof(g_ReinforceSounds) - 1)], _, _, _, _, 0.5, _, _, _, _, false);
-			CPrintToChat(client, "{green}You can now call in reinforcements.");
+			CPrintToChat(client, "{green}이제 증원 요청을 사용할 수 있습니다.");
 			b_ReinforceReady_soundonly[client]=true;
 		}
 	}
@@ -1010,7 +1036,7 @@ public void Reinforce(int client, bool NoCD)
 
 		
 		i_MaxRevivesAWave++;
-		CPrintToChatAll("{green}%N is calling for additonal Mercs for temporary assistance...",client);
+		CPrintToChatAll("{green}%N 이(가) 추가 지원을 위해 증원을 요청하고 있습니다...",client);
 		float position[3];
 		GetEntPropVector(client, Prop_Send, "m_vecOrigin", position);
 
@@ -1108,7 +1134,7 @@ public Action M3_Ability_Is_Back(Handle cut_timer, int ref)
 		ClientCommand(client, "playgamesound items/gunpickup2.wav");
 		SetHudTextParams(-1.0, 0.45, 3.01, 34, 139, 34, 255);
 		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "M3 Ability Is Back");
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability Is Back");
 	}
 	return Plugin_Handled;
 }
@@ -2092,6 +2118,7 @@ public Action OnBombDrop(const char [] output, int caller, int activator, float 
 {
 	char name[64];
 	GetEntPropString(caller, Prop_Data, "m_iName", name, sizeof(name));
+	Addon_OnBombDrop(caller, name);
 	if(StrContains(name, "ZR_ReinforcePOD_", false) != -1)
 	{
 		int HELLDIVER = GetEntPropEnt(caller, Prop_Data, "m_hOwnerEntity");

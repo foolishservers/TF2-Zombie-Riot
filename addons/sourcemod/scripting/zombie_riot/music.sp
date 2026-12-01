@@ -580,13 +580,18 @@ void Music_EndLastmann(bool Reinforce=false)
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/heatbroken_lastman.mp3", 2.0);
 					case 16:
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/red_mist_lastman.mp3", 2.0);
-					case 17:
-						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3", 2.0);
+				//	case 17:
+				//		StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3", 2.0);
 					case 18:
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/gunsaw_lastman.mp3", 2.0);
 					case 19:
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/prescript_lastman.mp3", 2.0);
 
+
+
+
+					default:
+						Weapon_AddonsStopCustomSoundForLastMan(client, Yakuza_Lastman());
 				}
 				SetMusicTimer(client, 0);
 				MusicLastmann.StopMusic(client);
@@ -1073,11 +1078,11 @@ void Music_Update(int client)
 					EmitCustomToClient(client, "#zombiesurvival/red_mist_lastman.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.3);//1.3 is volume, after that is pitch
 					SetMusicTimer(client, GetTime() + 91);
 				}
-				case 17:
-				{
-					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
-					SetMusicTimer(client, GetTime() + 189);
-				}
+			//	case 17:
+			//	{
+			//		EmitCustomToClient(client, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
+			//		SetMusicTimer(client, GetTime() + 189);
+			//	}
 				case 18:
 				{
 					EmitCustomToClient(client, "#zombiesurvival/gunsaw_lastman.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.3);
@@ -1089,11 +1094,14 @@ void Music_Update(int client)
 					SetMusicTimer(client, GetTime() + 92);
 				}
 				default:
-				{	
-					if(!MusicLastmann.PlayMusic(client))
+				{
+					if(Weapon_AddonsStartCustomSoundForLastMan(client, Yakuza_Lastman()))
 					{
-						EmitCustomToClient(client, "#zombiesurvival/lasthuman.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.0);
-						SetMusicTimer(client, GetTime() + 120);	
+						if(!MusicLastmann.PlayMusic(client))
+						{
+							EmitCustomToClient(client, "#zombiesurvival/lasthuman.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.0);
+							SetMusicTimer(client, GetTime() + 120);	
+						}
 					}
 				}
 			}

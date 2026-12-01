@@ -125,13 +125,16 @@ bool RandomPickup_SpawnPickup(float VectorGoal[3], bool singleUse = false, float
 		i_WandIdNumber[prop] = singleUse ? 999 : 1000;
 		if(Arena_Mode())
 			lifetime *= 0.65;
+		
 		CreateTimer(lifetime, Timer_RemoveEntity, EntIndexToEntRef(prop), TIMER_FLAG_NO_MAPCHANGE);
+		
 		for(int clients = 1; clients <= MaxClients; clients++)
 			CanUseBuilding[prop][clients] = true;
 		SDKHook(prop, SDKHook_SetTransmit, SetTransmit_RandomPickup);
-
-	}	
-	return true;
+		
+		return prop;
+	}
+	return -1;
 }
 
 public Action SetTransmit_RandomPickup(int entity, int client)

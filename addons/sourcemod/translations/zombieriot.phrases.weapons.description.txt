@@ -1847,7 +1847,7 @@
 	"Precision Potion Desc"
 	{
 		"en"	"-Gain 40％ Faster Mage Projectile Speed\n-Gain 20％ Mana Regen and Max Mana"
-		"ko"	"-마법 투사체 비행 속도 +40％\n-최대 마나와 마나 재생량 +30％"
+		"ko"	"-마법 투사체 비행 속도 +40％\n-최대 마나와 마나 재생량 +20％"
 	}
 	
 	"The Bombinomicon Desc"
@@ -1893,6 +1893,7 @@
 		"fr"	"Armure reçu et armure maximalle améliorées. +50 santé.\nDonne une résistance passive qui s'améliore avec vos améliorations pour armure, si votre armure est brisée."
 		"it"	"Aumento della quantità di armatura ottenuta per uso e tetto massimo.+50HP\nFornisce resistenza passiva in caso di rottura dell'armatura e aumenta con i potenziamenti dell'armatura."
 		"ko"	"-최대 아머 증가\n-최대 체력 +50\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
+		//"ko"	"-최대 아머 +150\n-최대 체력 +50\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
 	}
 	
 	"Kevlar Desc"
@@ -1901,6 +1902,7 @@
 		"fr"	"Armure reçu et armure maximalle améliorées. +100 santé.\nDonne une résistance passive qui s'améliore avec vos améliorations pour armure, si votre armure est brisée."
 		"it"	"Aumento della quantità di armatura ottenuta per uso e tetto massimo. +100HP\nFornisce resistenza passiva in caso di rottura dell'armatura e aumenta con i potenziamenti dell'armatura."
 		"ko"	"-최대 아머 증가\n-최대 체력 +100\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
+		//"ko"	"-최대 아머 +150\n-최대 체력 +100\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
 	}
 	
 	"Heavy Vest Desc"
@@ -1909,6 +1911,7 @@
 		"fr"	"Armure reçu et armure maximalle améliorées. +150 santé.\nDonne une résistance passive qui s'améliore avec vos améliorations pour armure, si votre armure est brisée."
 		"it"	"Aumento della quantità di armatura per uso e tetto massimo. +150 HP\nFornisce una resistenza passiva in caso di rottura dell'armatura e aumenta con i potenziamenti dell'armatura."
 		"ko"	"-최대 아머 증가\n-최대 체력 +150\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
+		//"ko"	"-최대 아머 2배\n-최대 체력 +150\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
 	}
 	
 	"Grigori's Blessing Desc"
@@ -1923,6 +1926,7 @@
 		"fr"	"Armure reçu et armure maximalle améliorées. +200 santé.\nDonne une résistance passive qui s'améliore avec vos améliorations pour armure, si votre armure est brisée."
 		"it"	"Aumento della quantità di armatura per uso e tetto massimo. +200 HP\nFornisce una resistenza passiva in caso di rottura dell'armatura e aumenta con i potenziamenti dell'armatura."
 		"ko"	"-최대 아머 증가\n-최대 체력 +200\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
+		//"ko"	"-최대 아머 2배\n-최대 체력 +150\n-아머가 없으면 추가 저항력 증가(생존 개선에 따라 증가함)"
 	}
 	"E.G.O. Mimicry Shell"
 	{
@@ -2059,14 +2063,20 @@
 
 	"Heavy Caliber Desc"
 	{
-		"en"	"-Gain 15％ more Weapon damage\n-15％ less attack speed and reload speed"
-		"ko"	"-무기 피해량 +15％\n-공격 속도 -15％\n-재장전 속도 -15％"
+		"en"	"-Gain 15％ more Weapon damage\n-15％ less firerate"
+		"fr"	"+15％ dégats, -15％ cadence de tir"
+		///"ru"	"На 15％ больше урон от оружия, но на 15％ меньше скорострельность"
+		"chi"   "武器伤害提高15％，但射速降低15％"
+		"it"	"15％ in più di danno da arma, ma 15％ in meno di potenza di fuoco"
+		"ko"	"-무기 피해량 +15％\n-공격 속도 -15％"
 	}
 	
 	"Army Belt Desc"
 	{
-		"en"	"-Gain 15％ Faster reload\n-Lose 15% attack speed\n-1.45x Slower weapon switch speed."
-		"ko"	"-재장전 속도 +15％\n-공격 속도 -15％\n-무기 전환 속도 -1.45배"
+		"en"	"-Gain 10％ Faster reload\n-1.45x Slower weapon switch speed."
+		"fr"	"+10％ vitesse de rechargement, 1.45x vitesse de changement d'arme plus lente"
+		"it"	"10％ Ricarica più veloce ma interruttore dell'arma più lungo di 1,45x"
+		"ko"	"-재장전 속도 +10％\n-무기 전환 속도 -1.45배"
 	}
 	
 	"Headshot Affinity Desc"
@@ -2085,12 +2095,8 @@
 	
 	"Mage Fragility Desc"
 	{
-		"en"	"-Gain 25％ more max mana and mana regen\n-Lose -100 HP"
-		"fr"	"+25％ Mana maximum et regénération de Mana, -100 santé"
-		///"ru"	"На 25％ больше максимальной маны и регенерации маны, но у вас на 100 меньше ед. здоровья"
-		"chi"   "增加25％的最大法力值和法力回复，生命值-100 "
-		"it"	"25％ più mana massimo e rigenerazione del mana, ma avrai 100 HP in meno"
-		"ko"	"-최대 마나, 마나 재생량 +25％\n-최대 체력 -100"
+		"en"	"-Gain 20％ more max mana and mana regen\n-Lose HP by 20％"
+		"ko"	"-최대 마나, 마나 재생량 +20％\n-최대 체력 20％ 감소"
 	}
 	"Mystical Overcharge Desc"
 	{
@@ -2561,7 +2567,7 @@
 		"fr" 	"Soigne les alliés proches et améliore leur dégats par 10％.\nAttaquez pour soigner directement vos alliés.\nAppuyez sur M2 pour améliorer les dégats de tous vos alliés par 25％, pour 15 secondes.\nCet arme s'améliore avec les améliorations Medigun."
 		"chi"	"缓慢治疗你附近的队友，提供+10％伤害buff。\n随着医疗枪升级。\nM1提供更多治疗，M2提供15秒的+25％伤害buff。"
 		"it"	"Cura lentamente gli alleati intorno a te e dà loro un buff di 10％ dmg.\nScala con i potenziamenti della medigun.\nM1 Lancia una guarigione extra sugli alleati.\nM2 Applica un buff più forte di 25％ dmg a tutti gli alleati per 15 sec."
-		"ko"	"-주변 아군을 서서히 치유하며 10％ 피해 증가를 부여\n-메디건 업그레이드로 효과가 향상\n-M1은 추가 치유 발동\n-우클릭 능력은 15초 동안 주위의 모든 아군에게 25％ 피해 증가 버프를 적용"
+		"ko"	"-주변 아군을 서서히 치유하며 10％ 피해량 증가를 부여 및 들고 있는 무기의 능력 쿨타임 감소\n-메디건 업그레이드로 효과가 향상\n-M1은 추가 치유를 발동하며 능력 쿨타임을 더 많이 감소\n-우클릭 능력은 15초 동안 주위의 모든 아군에게 25％ 피해량 증가 버프를 적용"
 	}
 	"Song Of The Ocean Desc 2"
 	{
@@ -2834,7 +2840,7 @@
 		///"ru"		"Ику Нагаэ, но человек. Полумобильен и использует стационарную устойчивую КОШМАРНУЮ ПУШКУ!!!"
 		"chi"		"Iku Nagae 但人类。是半移动的，使用固定的、抗性的噩梦炮！！！"
 		"it"		"Iku Nagae ma umana. È semimobile e usa un cannone stazionario e resistente, il CANNONE DA INCUBO!!!"
-		"ko"		"나가에 이쿠의 인간 버전입니다. 공격 중에도 반쯤 이동이 가능하며, 고정형이고 저항력이 높은 나이트메어 캐논을 사용합니다."
+		"ko"		"나가에 이쿠의 인간 버전입니다. 공격 중에도 반쯤 이동이 가능하며, 고정형이고 저항력이 높은 악몽포를 사용합니다."
 	}
 	"Barracks Holy Knight Desc"
 	{
@@ -3827,7 +3833,7 @@
 		"it"	"Aumenta i danni, la dimensione dei colpi e la velocità d'attacco.\nLa percentuale di danni reali è ora del 15％"
 		"ko"	"피해량, 장탄수, 공격 속도 증가\n-트루 대미지 전환량이 15％로 증가."
 	}
-
+	
 	"Riot Gun Desc"
 	{
 		"en"	"-if Armor, resistance from front attacks.\n-15％ Res\n-R stuns targets in front of you and increases attack speed\n-slower with shield on\n-Shield Break: gain speed with a cooldown\n-M2 shoves enemies, gain armor on hit\n-on hurt, you + ally CD Reduced"
@@ -4502,6 +4508,11 @@
 		"it"	"''Piede sul pedale, SONO TRASH METAL!''\nSblocca altri due proiettili e migliora ulteriormente le statistiche di base.\nUn oggetto di indicibile pericolo si nasconde in questo bidone della spazzatura..."
 		"ko"	"-새로운 투사체 종류 2개 추가\n-피해량, 재장전 속도 증가\n-이 통에는 말로 표현할 수 없을만큼 위험한 것이 숨겨져있습니다..."
 	}
+	"Dim Desc"
+	{
+		"en"	"''A forbidden weapon that somehow made it back to this relm.''\nCharge up meter by hitting enemies with M1.\n-M2: Summon your trustworthy minions.\nWARNING. THIS WEAPON IS NOT RELATED TO LORE.\n''Don't let Bladedance figure out this weapon'' -???-"
+		"ko"	"''이 세상에 다시 돌아온 추방된 무기.'' \nM1으로 투사체를 날려 미터를 충전 \n이후 M2로 충직한 하수인들을 소환. \n''절대 칼춤이 이걸 찾게 두지 마'' -???-"
+	}
 	"Telekinesis Desc"
 	{
 		"en"	"''A single dosage of an experimental drug, designed to grant psychic powers.''\nFires a shotgun blast of projectiles, which home in on the target you were aiming at.\n-M2: Grab and hold a zombie, rapidly draining your mana.\-nPress M2 again to throw the zombie."
@@ -4639,6 +4650,11 @@
 		"it"	"Aumento dei danni e della cadenza di fuoco"
 		"ko"	"-피해량, 공격 속도 증가"
 	}
+	"Dim desc"
+	{
+		"en"	"Forbidden weapon known to mankind. \nBuild up charges by hitting enemies with projectiles \nM2 to summon your ally npcs \n Enhancing this weapon in different route will summon different set of npcs!"
+		"ko"	"인류에게 대대로 전해진 금지된 무기입니다. \n투사체를 적중해 에너지를 쌓고 M2를 눌러 소환수를 스폰. \n무기 강화루트에 따라 다른 그룹의 npc들이 등장"
+	}
 	"CastleBreaker Desc"
 	{
 		"en"	"A Spear that Vesta's trained vanguards use.\n-This weapon has long reach but short width.\n-Can gain cost per kill\n-Deals extra damage to building enemies"
@@ -4771,6 +4787,7 @@
 		"en"	"Drone connection Required!"
 		"ko"	"드론 연결 필요!"
 	}
+
 	"Zealot Dash Denie Spam"
 	{
 		"en" 		"You cant dash, you must hit someone with your rapier at least once!"
@@ -5089,9 +5106,8 @@
 	}
 	"Reconstructive Teleporter Desc"
 	{
-		"en"	"Teleports barrack units to you\n-Teleport Heals barracks units\n-Gives resistance on use to units for 1 second"
-		"ko"	"배럭 유닛을 자신에게 텔레포트 시킵니다.\n-배럭 유닛들을 과치료하고 1초동안 높은 저항력을 제공합니다."
-		"it"	"Teletrasporta le unità della caserma verso di te, garantendo sovracura e alta resistenza per 1 secondo."
+		"en"	"Teleports Most Allied units to you that belong to you\n-Teleport Heals units\n-Gives resistance on use to units for 1 second"
+		"ko"	"대부분의 아군 유닛을 자신에게 텔레포트시킵니다.\n-텔레포트 시 아군 유닛을 과치료하고, 1초 동안 높은 저항력을 제공합니다."
 	}
 	"Bubble Wand Desc"
 	{
@@ -5971,9 +5987,8 @@
 	}
 	"Opera of the Mute Desc"
 	{
-
-		"ko"	"-마나가 30％와 70％ 사이라면, 피해량이 40％ 증가합니다.\n-마나를 소모하거나 회복하면, 최대 마나의 50％까지 보호막을 획득합니다.\n-적중 시, 적에게 쇠약 원소 피해를 부여합니다.\n-5번째 공격마다 증가된 쇠약 원소 피해와 함께 12번의 피해를 한 번에 가합니다.\n-마나 시스템 변화\n-전투 상태가 오래 지속될 시 보호막 획득량 감소"
 		"en"	"-Being between 30％ and 70％ mana gives 40％ more damage\n-Consuming or gaining mana gives shield upto 50％ of your max mana\n-attacking enemies gives necrosis\n-every 5th hit deals 12 hits at once with increased necrosis damage\n-Alters mana logic\n-halved shield gain in battle too long"
+		"ko"	"-마나가 30％와 70％ 사이라면, 피해량이 40％ 증가합니다.\n-마나를 소모하거나 회복하면, 최대 마나의 50％까지 보호막을 획득합니다.\n-적중 시, 적에게 쇠약 원소 피해를 부여합니다.\n-5번째 공격마다 증가된 쇠약 원소 피해와 함께 12번의 피해를 한 번에 가합니다.\n-마나 시스템 변화\n-전투 상태가 오래 지속될 시 보호막 획득량 감소"
 	}
 	"Opera of the Mute Desc 2"
 	{

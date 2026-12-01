@@ -122,6 +122,7 @@ enum struct ItemInfo
 	Function Func_CustomTraceMelee;
 	Function Func_OnInteractAlly;
 	Function Func_OnEntityBuild;
+	Function Func_MeleeDamageCalc;
 
 	Function FuncOnPap;
 
@@ -434,13 +435,15 @@ enum struct ItemInfo
 		{
 			Call_StartFunction(null, this.Func_MapStart);
 			Call_Finish();
-
 		}
-
 
 		Format(buffer, sizeof(buffer), "%sfunc_onpap", prefix);
 		kv.GetString(buffer, buffer, sizeof(buffer));
 		this.FuncOnPap = GetFunctionByName(null, buffer);
+		
+		Format(buffer, sizeof(buffer), "%sfunc_meleedamagecalc", prefix);
+		kv.GetString(buffer, buffer, sizeof(buffer));
+		this.Func_MeleeDamageCalc = GetFunctionByName(null, buffer);
 		
 		Format(buffer, sizeof(buffer), "%sint_ability_onequip", prefix);
 		this.CustomWeaponOnEquip 		= kv.GetNum(buffer);
@@ -663,7 +666,7 @@ static int NPCOnly[MAXPLAYERS];
 static int NPCCash[MAXPLAYERS];
 //static int NPCTarget[MAXPLAYERS];
 static bool InLoadoutMenu[MAXPLAYERS];
-//static KeyValues StoreBalanceLog;
+static KeyValues StoreBalanceLog;
 static ArrayList StoreTags;
 static ArrayList ChoosenTags[MAXPLAYERS];
 static bool UsingChoosenTags[MAXPLAYERS];
@@ -674,6 +677,7 @@ static Item LastBoughtWeapon[MAXPLAYERS];
 
 static bool HasMultiInSlot[MAXPLAYERS][6];
 static Function HolsterFunc[MAXPLAYERS] = {INVALID_FUNCTION, ...};
+static bool HasBlacklistOrWhitelist;
 
 bool IsInLoadoutMenu(int client)
 {
@@ -709,6 +713,12 @@ void Store_OnCached(int client)
 		
 		if(Items_HasNamedItem(client, "ZR Contest 2024 Artist"))
 			amount += 50;
+			
+		if(Items_HasNamedItem(client, "Sardis Gold"))
+			amount += 20;
+			
+		if(Items_HasNamedItem(client, "Originium"))
+			amount += 30;
 		
 		amount += SkillTree_GetByName(client, "Cash Up 1") * 2;
 		amount += SkillTree_GetByName(client, "Cash Up 1 Infinite") / 5;
@@ -841,6 +851,10 @@ stock float CooldownReductionAmount(int client)
 	if(HasSpecificBuff(client, "Ultra Rapid Fire"))
 	{
 		Cooldown *= 0.6;
+	}
+	if(HasSpecificBuff(client, "Skill Aura"))
+	{
+		Cooldown *= 0.94;
 	}
 	if(Arena_Mode())
 	{
@@ -1164,7 +1178,7 @@ void Store_ConfigSetup()
 		delete StoreItems;
 	}
 	
-//	delete StoreBalanceLog;
+	delete StoreBalanceLog;
 	StoreItems = new ArrayList(sizeof(Item));
 
 	VScript_SetupStoreTable();
@@ -1195,9 +1209,9 @@ void Store_ConfigSetup()
 
 	delete kv;
 
-//	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
-//	StoreBalanceLog = new KeyValues("UsageLog");
-//	StoreBalanceLog.ImportFromFile(buffer);
+	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
+	StoreBalanceLog = new KeyValues("UsageLog");
+	StoreBalanceLog.ImportFromFile(buffer);
 
 	AutoSaveTimer = CreateTimer(10.0, AutoSaveTime, 1);
 
@@ -1224,6 +1238,8 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	bool isItem = cost >= 0;
 	
 	char buffer[128], buffers[12][32];
+	
+	HasBlacklistOrWhitelist = false;
 
 	Item item;
 	item.Section = section;
@@ -1274,6 +1290,8 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 				}
 			}
 		}
+		
+		HasBlacklistOrWhitelist = true;
 	}
 
 	item.Starter = view_as<bool>(kv.GetNum("starter"));
@@ -1737,25 +1755,32 @@ void PrintPapDescription(int client, Item item, ItemInfo info, int type = PAP_DE
 	
 	SPrintToChat(client, "%s", bufferHeader);
 	
-	char bufferSizeSplit[512];
+	char descriptionBuffer[1024];
+	
 	char DescDo[256];
-	Format(DescDo, sizeof(DescDo), "%s", info.Desc);
+	FormatEx(DescDo, sizeof(DescDo), "%s", info.Desc);
 	char DescDo2[256];
-	Format(DescDo2, sizeof(DescDo2), "%s", info.Rogue_Desc);
-	TranslateItemName(client, DescDo, DescDo2, bufferSizeSplit, sizeof(bufferSizeSplit));
-	char Display1[240];
-	char Display2[240];
-	Format(Display1, sizeof(Display1), "%s", bufferSizeSplit);
-	if(strlen(bufferSizeSplit) > 240) //If 240 exists, split.
+	FormatEx(DescDo2, sizeof(DescDo2), "%s", info.Rogue_Desc);
+	
+	TranslateItemName(client, DescDo, DescDo2, descriptionBuffer, sizeof(descriptionBuffer));
+	ReplaceString(descriptionBuffer, sizeof(descriptionBuffer), "/n", ";");
+	ReplaceString(descriptionBuffer, sizeof(descriptionBuffer), "\n", ";");
+	
+	if(StrContains(descriptionBuffer, ";") != -1)
 	{
-		Format(Display2, sizeof(Display2), "%s", bufferSizeSplit[239]);
-		CPrintToChat(client, "%s%s-", STORE_COLOR ,Display1);
+		char lines[12][240];
+		int count = ExplodeString(descriptionBuffer, ";", lines, sizeof(lines), sizeof(lines[]));
+		
+		for(int i = 0; i < count; i++)
+		{
+			if(lines[i][0])
+				PrintChatChunked(client, lines[i], 240, STORE_COLOR);
+		}
 	}
 	else
-		CPrintToChat(client, "%s%s", STORE_COLOR ,Display1);
-
-	if(Display2[0])
-		CPrintToChat(client, "%s%s", STORE_COLOR ,Display2);
+	{
+		PrintChatChunked(client, descriptionBuffer, 240, STORE_COLOR);
+	}
 }
 
 void Store_RogueEndFightReset()
@@ -1815,12 +1840,12 @@ void Store_Reset()
 		CashSpentGivePostSetup[c] = 0;
 		CashSpentGivePostSetupWarning[c] = false;
 	}
-//	if(StoreBalanceLog)
-//	{
-//		char buffer[PLATFORM_MAX_PATH];
-//		BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
-//		StoreBalanceLog.ExportToFile(buffer);
-//	}
+	if(StoreBalanceLog)
+	{
+		char buffer[PLATFORM_MAX_PATH];
+		BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
+		StoreBalanceLog.ExportToFile(buffer);
+	}
 }
 
 /*bool Store_HasAnyItem(int client)
@@ -1951,6 +1976,10 @@ void Store_BuyNamedItem(int client, const char name[64], bool free)
 				int base = info.Cost;
 				ItemCost(client, item, info.Cost);
 
+				// Don't try to buy an item we already own
+				if (item.Owned[client] > 0)
+					return;
+				
 				if(info.Cost > 0 && free)
 					return;
 				
@@ -1998,8 +2027,8 @@ void Store_BuyNamedItem(int client, const char name[64], bool free)
 					if(!item.BoughtBefore[client])
 					{
 						item.BoughtBefore[client] = true;
-					//	StoreBalanceLog.Rewind();
-					//	StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
+						StoreBalanceLog.Rewind();
+						StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
 					}
 					StoreItems.SetArray(a, item);
 					return;
@@ -2145,7 +2174,8 @@ void Store_ResetClient(int client)
 		StarterCashMode[client] = false;
 	}
 	static Item item;
-	int length = StoreItems.Length;
+	// Clients can connect before the store configuration has been loaded.
+	int length = StoreItems ? StoreItems.Length : 0;
 	for(int i; i<length; i++)
 	{
 		StoreItems.GetArray(i, item);
@@ -3107,16 +3137,16 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 		if(i_SpecialGrigoriReplace == 0)
 		{
 			if(addItem == 0)
-				CPrintToChatAll("{green}Father Grigori{default}: My child, I'm offering new wares!");
+				CPrintToChatAll("%t", "Store_Grigori_Regular_Discount");
 			else
-				CPrintToChatAll("{green}Father Grigori{default}: My child, I'm offering extra for a limited time!");
+				CPrintToChatAll("%t", "Store_Grigori_Special_Discount");
 		}
 		else
 		{
 			if(addItem == 0)
-				CPrintToChatAll("{purple}The World Machine{default}: Come here! I managed to get some items!");
+				CPrintToChatAll("%t", "Store_World_Machine_Regular_Discount");
 			else
-				CPrintToChatAll("{purple}The World Machine{default}: Come here! I managed to get some items, but they vanish fast!");
+				CPrintToChatAll("%t", "Store_World_Machine_Special_Discount");
 		}
 		bool OneSuperSale = (override < 0.0 && !rogue);
 		SortIntegers(indexes, amount, Sort_Random);
@@ -3142,20 +3172,29 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 			item.NPCSeller_Discount = ApplySale;
 			if(addItem != 0 && item.NPCSeller_WaveStart <= 0)
 			{
-				CPrintToChatAll("{green}%s [$$]",item.Name);
+				if (TranslationPhraseExists(item.Name))
+					CPrintToChatAll("{green}%t [$$]", item.Name);
+				else
+					CPrintToChatAll("{green}%s [$$]", item.Name);
 				item.NPCSeller_WaveStart = 3;
 				if(item.NPCSeller_Discount == 0.8)
 					item.NPCSeller_Discount = 0.7;
 			}
 			else if(OneSuperSale)
 			{
-				CPrintToChatAll("{green}%s [$$]",item.Name);
+				if (TranslationPhraseExists(item.Name))
+					CPrintToChatAll("{green}%t [$$]", item.Name);
+				else
+					CPrintToChatAll("{green}%s [$$]", item.Name);
 				OneSuperSale = false;
 				item.NPCSeller_Discount = 0.7;
 			}
 			else if(item.NPCSeller_WaveStart <= 0)
 			{
-				CPrintToChatAll("{palegreen}%s%s",item.Name, item.NPCSeller_Discount < 1.0 ? " [$]" : "");
+				if (TranslationPhraseExists(item.Name))
+					CPrintToChatAll("{palegreen}%t%s", item.Name, item.NPCSeller_Discount < 1.0 ? " [$]" : "");
+				else
+					CPrintToChatAll("{palegreen}%s%s", item.Name, item.NPCSeller_Discount < 1.0 ? " [$]" : "");
 			}
 			item.NPCSeller = true;
 			StoreItems.SetArray(indexes[i], item);
@@ -3195,23 +3234,23 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 		int SellsMax = addItem;
 		if(SellsMax > 0 && amount > 0)
 		{
-			char buffer[256];
 			if(override < 0.0 || override > 0.95)
 			{
-				strcopy(buffer, sizeof(buffer), "{green}Recovered Items:{palegreen}");
+				CPrintToChatAll("%t", "Store_Recovered_Item");
 			}
 			else
 			{
-				Format(buffer, sizeof(buffer), "{green}Recovered at -%d％ off:{palegreen}", RoundFloat((1.0 - override) * 100.0));
+				CPrintToChatAll("%t", "Store_Recovered_Item_With_Discount", RoundFloat((1.0 - override) * 100.0));
 			}
-
-			for(int i; i<SellsMax && i<amount; i++) //amount of items to sell
+			
+			ArrayList soldItemKeys = new ArrayList(ByteCountToCells(64));
+			
+			for(int i; i < SellsMax && i < amount; i++)
 			{
 				StoreItems.GetArray(indexes[i], item);
 
 				if(amount > SellsMax)
 				{
-					// Skip some items to increase the rate of other sections
 					if(sections.FindValue(item.Section) != -1)
 					{
 						SellsMax++;
@@ -3219,22 +3258,46 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 					}
 				}
 
-				// Blah: Item
-				// Blash, Item
-				Format(buffer, sizeof(buffer), "%s%s %s", buffer, i ? "," : "", item.Name);
+				soldItemKeys.PushString(item.Name); // item.Name == 번역 phrase 키
 
 				item.NPCSeller = true;
 				float ApplySale = 1.0;
-
 				if(override >= 0.0)
 					ApplySale = override;
-					
+
 				item.NPCSeller_Discount = ApplySale;
 				StoreItems.SetArray(indexes[i], item);
 				sections.Push(item.Section);
 			}
+			
+			char nameKey[64];
+			char translatedName[128];
+			char buffer[256];
 
-			CPrintToChatAll(buffer);
+			for(int client = 1; client <= MaxClients; client++)
+			{
+				if(!IsClientInGame(client) || IsFakeClient(client))
+					continue;
+				
+				buffer[0] = '\0';
+				
+				for(int i = 0; i < soldItemKeys.Length; i++)
+				{
+					soldItemKeys.GetString(i, nameKey, sizeof(nameKey));
+
+					// Translation.
+					if (TranslationPhraseExists(nameKey))
+						FormatEx(translatedName, sizeof(translatedName), "%T", nameKey, client);
+					else
+						strcopy(translatedName, sizeof(translatedName), nameKey);
+					
+					Format(buffer, sizeof(buffer), "%s%s%s", buffer, i ? ", " : "", translatedName);
+				}
+				
+				CPrintToChat(client, "%s%s", "{palegreen}", buffer);
+			}
+
+			delete soldItemKeys;
 		}
 
 		delete sections;
@@ -3478,12 +3541,9 @@ static void MenuPage(int client, int section)
 			else
 			{
 				Format(buffer, sizeof(buffer), "%T\n \n%s\n%T\n%s ", "TF2: Zombie Riot", client, buf, "Store Discount", client, info.Custom_Name);
-			}				
+			}
 			
-			Config_CreateDescription(ItemArchetype[info.WeaponArchetype], info.Classname, info.Attrib, info.Value, info.Attribs, buffer, sizeof(buffer));
-			
-			TranslateItemName(client, info.Desc, info.Rogue_Desc, info.Rogue_Desc, sizeof(info.Rogue_Desc));
-			menu.SetTitle("%s\n%s\n ", buffer, info.Rogue_Desc);
+			menu.SetTitle("%s\n ", buffer);
 			
 			if(NPCOnly[client] == 2 || NPCOnly[client] == 3)
 			{
@@ -3689,6 +3749,24 @@ static void MenuPage(int client, int section)
 						}
 						Format(buffer, sizeof(buffer), "%T", tinker ? "View Modifiers" : (info.ExtraDesc[0] ? "Extra Description" : "Tags & Author"), client);
 
+						menu.AddItem(buffer2, buffer);
+					}
+					// if(info.Desc[0])
+					{
+						for(int Repeatuntill; Repeatuntill < 10; Repeatuntill++)
+						{
+							if(Repeat_Filler < 6)
+							{
+								Repeat_Filler++;
+								menu.AddItem(buffer2, "-", ITEMDRAW_DISABLED);
+							}
+							else
+							{
+								Repeat_Filler ++;
+								break;
+							}
+						}
+						Format(buffer, sizeof(buffer), "%T", "Item Description", client);
 						menu.AddItem(buffer2, buffer);
 					}
 				}
@@ -5120,6 +5198,11 @@ public int Store_MenuItemInt(Menu menu, MenuAction action, int client, int choic
 					Blacksmith_ExtraDesc(client, index);
 					GemCrafter_ExtraDesc(client, index);
 				}
+				case 6:	// Item Description
+				{
+					Store_ItemDescriptionMenu(client, index);
+					return 0;
+				}
 			}
 			MenuPage(client, index);
 		}
@@ -5177,8 +5260,8 @@ int Store_TryToBuyItem(int client, int index, bool autoLoadout)
 			if(!item.BoughtBefore[client])
 			{
 				item.BoughtBefore[client] = true;
-			//	StoreBalanceLog.Rewind();
-			//	StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
+				StoreBalanceLog.Rewind();
+				StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
 				
 				ClientCommand(client, "playgamesound \"mvm/mvm_bought_upgrade.wav\"");
 			}
@@ -5230,8 +5313,8 @@ int Store_TryToBuyItem(int client, int index, bool autoLoadout)
 			if(!item.BoughtBefore[client])
 			{
 				item.BoughtBefore[client] = true;
-			//	StoreBalanceLog.Rewind();
-			//	StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
+				StoreBalanceLog.Rewind();
+				StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
 			}
 			
 			if (!autoLoadout && AutoLoadouts_IsClientUsing(client))
@@ -5288,8 +5371,8 @@ int Store_TryToBuyItem(int client, int index, bool autoLoadout)
 		if(!item.BoughtBefore[client])
 		{
 			item.BoughtBefore[client] = true;
-		//	StoreBalanceLog.Rewind();
-		//	StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
+			StoreBalanceLog.Rewind();
+			StoreBalanceLog.SetNum(item.Name, StoreBalanceLog.GetNum(item.Name) + 1);
 		}
 		
 		item.AutoBought[client] = autoLoadout;
@@ -5314,7 +5397,7 @@ static void LoadoutPage(int client, bool last = false)
 	
 	char buffer[64];
 	
-	if(!CvarDisableAutoLoadouts.BoolValue)
+	if(AutoLoadouts_IsEnabled())
 	{
 		Format(buffer, sizeof(buffer), "[%T]", "Autoloadout Page", client);
 		menu.AddItem("-123", buffer, ITEMDRAW_DEFAULT);
@@ -5490,14 +5573,13 @@ public int Store_LoadoutItem(Menu menu, MenuAction action, int client, int choic
 				}
 				case 4:
 				{
-					int index = Loadouts[client].FindString(buffer);
-					if(index != -1)
+					// 여기서 더 이상 로컬 리스트를 먼저 지우지 않는다.
+					// DB DELETE가 실제로 성공했을 때만 Database_DeleteLoadoutSuccess 콜백에서
+					// Loadouts[client]를 지우고 메뉴를 다시 그린다 (database.sp 참고).
+					if(Loadouts[client].FindString(buffer) != -1)
 					{
-						Loadouts[client].Erase(index);
 						Database_DeleteLoadout(client, buffer);
 					}
-					
-					LoadoutPage(client);
 				}
 			}
 		}
@@ -5523,14 +5605,7 @@ public bool Store_SayCommand(int client)
 	int length = 33;
 	if(Database_Escape(buffer, sizeof(buffer), length) && length < 31)
 	{
-
 		Database_SaveLoadout(client, buffer);
-		
-		if(!Loadouts[client])
-			Loadouts[client] = new ArrayList(ByteCountToCells(32));
-		
-		Loadouts[client].PushString(buffer);
-		LoadoutPage(client, true);
 	}
 	else
 	{
@@ -5789,7 +5864,7 @@ void Store_ApplyAttribs(int client)
 							{
 								map.SetValue(buffer1, info.Value[a]);
 							}
-							else if(info.Attrib[a] < 0 || info.Attrib[a]==26 || (Attribute_IntAttribute(info.Attrib[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib[a], "description_format", buffer2, sizeof(buffer2)) && StrContains(buffer2, "additive")!=-1)))
+							else if(info.Attrib[a] != Attrib_ReduceMetalCost && (info.Attrib[a] < 0 || info.Attrib[a]==26 || (Attribute_IntAttribute(info.Attrib[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib[a], "description_format", buffer2, sizeof(buffer2)) && StrContains(buffer2, "additive")!=-1))))
 							{
 								map.SetValue(buffer1, value + info.Value[a]);
 							}
@@ -5809,7 +5884,7 @@ void Store_ApplyAttribs(int client)
 							{
 								map.SetValue(buffer1, info.Value2[a]);
 							}
-							else if(info.Attrib2[a] < 0 || info.Attrib2[a]==26 || (Attribute_IntAttribute(info.Attrib2[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib2[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1)))
+							else if(info.Attrib2[a] != Attrib_ReduceMetalCost && (info.Attrib2[a] < 0 || info.Attrib2[a]==26 || (Attribute_IntAttribute(info.Attrib2[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib2[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1))))
 							{
 								map.SetValue(buffer1, value + info.Value2[a]);
 							}
@@ -5839,9 +5914,11 @@ void Store_ApplyAttribs(int client)
 	i_SoftShoes[client] = 0;
 
 	SkillTree_ApplyAttribs(client, map);
+	Attributes_ApplyHealthModifier(map);
 	Rogue_ApplyAttribs(client, map);
 	Waves_ApplyAttribs(client, map);
 	FullMoonDoubleHp(client, map);
+	NecroStaffHp(client, map);
 
 	StringMapSnapshot snapshot = map.Snapshot();
 //	entity = client;
@@ -6026,6 +6103,7 @@ void Store_GiveAllInternal(int client, int health, bool removeWeapons = false, b
 	b_ArmorVisualiser[client] = false;
 	b_CanSeeBuildingValues_Force[client] = false;
 	b_Reinforce[client] = false;
+	Custom_Inventory_Reset(client);
 	i_MaxSupportBuildingsLimit[client] = 0;
 	b_PlayerWasAirbornKnockbackReduction[client] = 0;
 	BannerOnEntityCreated(client);
@@ -6429,6 +6507,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 					EntityOnAllyInteract[entity]  		= info.Func_OnInteractAlly;
 					EntityCustomTraceMelee[entity] = info.Func_CustomTraceMelee;
 					EntityOnBuildObject[entity] = info.Func_OnEntityBuild;
+					EntityMeleeDamageCalc[entity] = info.Func_MeleeDamageCalc;
 					
 					b_Do_Not_Compensate[entity] 				= info.NoLagComp;
 					b_Only_Compensate_CollisionBox[entity] 		= info.OnlyLagCompCollision;
@@ -6623,6 +6702,12 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 					{
 						b_CanSeeBuildingValues_Force[client] = true;
 					}
+					
+					if(Custom_Inventory_Enable(client, entity, info.SpecialAdditionViaNonAttribute))
+					{
+					
+					
+					}
 
 					int CostDo;
 
@@ -6633,9 +6718,9 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 						
 						if(apply)
 						{
+							bool ignore_rest = false;
 							for(int a; a<info.Attribs; a++)
 							{
-								bool ignore_rest = false;
 								if(!Attributes_Has(entity, info.Attrib[a]))
 								{
 									if(info.SpecialAttribRules == 1)
@@ -6650,7 +6735,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 											Attributes_Set(entity, info.Attrib[a], info.Value[a]);
 									}
 								}
-								else if(!ignore_rest && (Attribute_IntAttribute(info.Attrib[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1)))
+								else if(!ignore_rest && info.Attrib[a] != Attrib_ReduceMetalCost && (Attribute_IntAttribute(info.Attrib[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1)))
 								{
 									Attributes_SetAdd(entity, info.Attrib[a], info.Value[a]);
 								}
@@ -6665,9 +6750,9 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 						
 						if(apply)
 						{
+							bool ignore_rest = false;
 							for(int a; a<info.Attribs2; a++)
 							{
-								bool ignore_rest = false;
 								if(!Attributes_Has(entity, info.Attrib2[a]))
 								{
 									if(info.SpecialAttribRules_2 == 1)
@@ -6682,7 +6767,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 											Attributes_Set(entity, info.Attrib2[a], info.Value2[a]);
 									}
 								}
-								else if(!ignore_rest && (Attribute_IntAttribute(info.Attrib2[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib2[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1)))
+								else if(!ignore_rest && info.Attrib2[a] != Attrib_ReduceMetalCost && (Attribute_IntAttribute(info.Attrib2[a]) || (TF2Econ_GetAttributeDefinitionString(info.Attrib2[a], "description_format", info.Classname, sizeof(info.Classname)) && StrContains(info.Classname, "additive")!=-1)))
 								{
 									Attributes_SetAdd(entity, info.Attrib2[a], info.Value2[a]);
 								}
@@ -6700,6 +6785,8 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 
 	if(EntityIsAWeapon)
 	{
+		Custom_Inventory_Attribute(client, entity);
+		
 		if(i_CurrentEquippedPerk[client] & PERK_HASTY_HOPS)
 		{
 			//dont give it if it doesnt have it.
@@ -6787,6 +6874,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 		Enable_Management_Banner_1(client, entity);		//Buffbanner PAP
 		Enable_Management_Banner_2(client, entity); 	//Battilons
 		Enable_Management_Banner_3(client, entity); 	//Ancient Banner
+		Weapon_AddonsCustom_Enable(client, entity);
 		
 		Enable_StarShooter(client, entity);
 		Enable_Passanger(client, entity);
@@ -6857,7 +6945,6 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 		Yakuza_Enable(client, entity);
 		Enable_SkadiWeapon(client, entity);
 		Enable_Hunting_Rifle(client, entity);
-		Weapon_Anti_Material_Rifle_Deploy(client, entity);
 		Walter_Enable(client, entity);
 		Enable_CastleBreakerWeapon(client, entity);
 		Purnell_Enable(client, entity);
@@ -7534,6 +7621,39 @@ void Clip_GiveWeaponClipBack(int client, int weapon)
 	SetEntData(weapon, iAmmoTable, item.CurrentClipSaved[client]);
 
 	SetEntProp(weapon, Prop_Send, "m_iClip1", item.CurrentClipSaved[client]); // weapon clip amount bullets
+}
+
+void Clip_GiveWeaponClipFullUp(int client, int weapon)
+{
+	if(StoreWeapon[weapon] < 1)
+		return;
+
+	if(client < 1)
+		return;
+	
+	static Item item;
+	StoreItems.GetArray(StoreWeapon[weapon], item);
+	
+	if(!item.Owned[client])
+		return;
+
+	ItemInfo info;
+	if(item.GetItemInfo(item.Owned[client]-1, info))
+	{
+		if(info.HasNoClip)
+		{
+			return;
+		}
+		if(info.NoSafeClip)
+		{
+			return;
+		}
+	}
+	int clip = Config_GetClipOfEntity(weapon);
+	int iAmmoTable = FindSendPropInfo("CBaseCombatWeapon", "m_iClip1");
+	item.CurrentClipSaved[client]=clip;
+	SetEntData(weapon, iAmmoTable, clip);
+	SetEntProp(weapon, Prop_Send, "m_iClip1", clip);
 }
 
 void Store_TryRefreshMenu(int client)
@@ -8214,6 +8334,56 @@ void Store_HandleAutoPurchases()
 	}
 }
 
+static void Store_ItemDescriptionMenu(int client, int section)
+{
+	if(!IsValidClient(client))
+		return;
+	
+	static Item item;
+	static ItemInfo info;
+	StoreItems.GetArray(section, item);
+	
+	int level = item.Owned[client] - 1;
+	if(item.ParentKit || level < 0 || NPCOnly[client] == 2 || NPCOnly[client] == 3)
+		level = 0;
+	
+	item.GetItemInfo(level, info);
+	// 원활한 한국어 지원을 위해 무기 설명은 따로 빼냄.
+	char buffer[256], buffer2[512];
+	Config_CreateDescription(ItemArchetype[info.WeaponArchetype], info.Classname, info.Attrib, info.Value, info.Attribs, buffer, sizeof(buffer));
+	
+	if (info.Desc[0])
+		TranslateItemName(client, info.Desc, info.Rogue_Desc, buffer2, sizeof(buffer2));
+	
+	Menu menu = new Menu(Store_MenuItemDescription);
+	CancelClientMenu(client);
+	SetStoreMenuLogic(client, false);
+	
+	menu.SetTitle("%s\n%s\n ", buffer, buffer2);
+	menu.AddItem("0", "-", ITEMDRAW_NOTEXT);
+	menu.ExitBackButton = true;
+	menu.Display(client, MENU_TIME_FOREVER);
+}
+
+public int Store_MenuItemDescription(Menu menu, MenuAction action, int client, int choice)
+{
+	switch(action)
+	{
+		case MenuAction_End:
+		{
+			delete menu;
+		}
+		case MenuAction_Cancel:
+		{
+			if(choice == MenuCancel_ExitBack)
+			{
+				MenuPage(client, CurrentMenuItem[client]);
+			}
+		}
+	}
+	return 0;
+}
+
 int Store_GetItemIndexByName(const char[] name)
 {
 	return StoreItems.FindString(name, Item::Name);
@@ -8316,4 +8486,55 @@ int Store_GetClientWeaponEntityFromStoreIndex(int client, int index)
 	}
 	
 	return -1;
+}
+
+void LoadoutPage_SaveSuccess(int client, const char[] name)
+{
+	if(!Loadouts[client])
+		Loadouts[client] = new ArrayList(ByteCountToCells(32));
+	
+	if(Loadouts[client].FindString(name) == -1)
+		Loadouts[client].PushString(name);
+	
+	if(InLoadoutMenu[client])
+		LoadoutPage(client, true);
+}
+
+void LoadoutPage_DeleteSuccess(int client, const char[] name)
+{
+	if(Loadouts[client])
+	{
+		int index = Loadouts[client].FindString(name);
+		if(index != -1)
+			Loadouts[client].Erase(index);
+	}
+	
+	if(InLoadoutMenu[client])
+		LoadoutPage(client);
+}
+
+void LoadoutPage_ResyncSuccess(int client, DBResultSet result)
+{
+	// 기존 로컬 리스트(유령 항목 포함 가능)를 통째로 버리고 DB 결과로 새로 채운다.
+	delete Loadouts[client];
+	Loadouts[client] = new ArrayList(ByteCountToCells(512));
+	
+	char buffer[512];
+	while(result.MoreRows)
+	{
+		if(result.FetchRow())
+		{
+			result.FetchString(0, buffer, sizeof(buffer));
+			if(Loadouts[client].FindString(buffer) == -1)
+				Loadouts[client].PushString(buffer);
+		}
+	}
+	
+	if(InLoadoutMenu[client])
+		LoadoutPage(client, true);
+}
+
+bool Store_HasBlacklistOrWhitelist()
+{
+	return HasBlacklistOrWhitelist;
 }

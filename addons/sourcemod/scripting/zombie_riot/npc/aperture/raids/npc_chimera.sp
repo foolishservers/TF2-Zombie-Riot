@@ -418,7 +418,7 @@ methodmap CHIMERA < CClotBody
 		music.Volume = 0.7;
 		music.Custom = true;
 		strcopy(music.Name, sizeof(music.Name), "Citadel's End");
-		strcopy(music.Artist, sizeof(music.Artist), "Serious Sam : siberian Mayhem");
+		strcopy(music.Artist, sizeof(music.Artist), "Serious Sam : Siberian Mayhem");
 		Music_SetRaidMusic(music);
 		
 		npc.m_flNextMeleeAttack = 0.0;
@@ -835,7 +835,7 @@ bool CHIMERA_timeBased(int iNPC)
 		npc.SetActivity("ACT_DIEVIOLENT");
 		npc.SetPlaybackRate(0.35);
 
-		CPrintToChatAll("{crimson}C.H.I.M.E.R.A.'s Expidonsan blade detects unauthorised usage and self-destructs.");
+		CPrintToChatAll("{crimson}C.H.I.M.E.R.A. 의 엑스피돈사 검이 비허가 사용을 감지하고 자폭했습니다.");
 		float flPos[3];
 		float flAng[3];
 		int Particle_1;

@@ -1375,6 +1375,7 @@ public void Kit_Fractal_Primary_Cannon(int client, int weapon, bool &result, int
 		ShowSyncHudText(client,  SyncHud_Notifaction, "The Laser Cannon is Recharging [%.1fs]", fl_animation_cooldown[client]-GetGameTime());
 		return;
 	}
+	
 	int mana_cost;
 	mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0));
 
@@ -1559,15 +1560,15 @@ static void Hud(int client, int weapon)
 		{
 			if(b_cannon_animation_active[client])
 			{
-				Format(HUDText, sizeof(HUDText), "ĄHyper CannonČ Active Ę[M1] to DissableĖ");
+				Format(HUDText, sizeof(HUDText), "Ą하이퍼 캐논Č 작동중 Ę[M1] 로 비활성화Ė");
 
 				if(b_overdrive_active[client])
 				{
-					Format(HUDText, sizeof(HUDText), "%s\nĄOverDriveČ Active!",HUDText);
+					Format(HUDText, sizeof(HUDText), "%s\nĄ과충전Č 발동중!",HUDText);
 				}
 				else
 				{
-					Format(HUDText, sizeof(HUDText), "%s\nPress [M2] To Activate ĄOverDriveČ [Cost:%.0f/s]",HUDText, FRACTAL_KIT_PASSIVE_OVERDRIVE_COST*10.0);
+					Format(HUDText, sizeof(HUDText), "%s\n[M2] 로 Ą과충전 발동Č [비용:%.0f/s]",HUDText, FRACTAL_KIT_PASSIVE_OVERDRIVE_COST*10.0);
 				}
 				
 			}
@@ -1575,11 +1576,11 @@ static void Hud(int client, int weapon)
 			{
 				if(fl_animation_cooldown[client] > GameTime)
 				{	
-					Format(HUDText, sizeof(HUDText), "ĄHyper CannonČ Offline ĘCooling [%.1fs]Ė", fl_animation_cooldown[client] - GameTime);
+					Format(HUDText, sizeof(HUDText), "Ą하이퍼 캐논Č 비활성화 Ę냉각중 [%.1fs]Ė", fl_animation_cooldown[client] - GameTime);
 				}
 				else
 				{
-					Format(HUDText, sizeof(HUDText), "ĄHyper CannonČ Ready Ę[M1] to ActivateĖ");
+					Format(HUDText, sizeof(HUDText), "Ą하이퍼 캐논Č 준비됨 Ę[M1] 로 사용Ė");
 				}
 			}
 		}
@@ -1593,22 +1594,22 @@ static void Hud(int client, int weapon)
 			{
 				if(struct_Harvester_Data[client].Lockout > GameTime)
 				{
-					Format(HUDText, sizeof(HUDText), "ĄMana HarvesterČ Recharging [%.1f]", struct_Harvester_Data[client].Lockout - GameTime);
+					Format(HUDText, sizeof(HUDText), "Ą마나 수확자Č 발동중 [%.1f]", struct_Harvester_Data[client].Lockout - GameTime);
 				}
 				else
 				{
 					if(struct_Harvester_Data[client].Active)
-						Format(HUDText, sizeof(HUDText), "ĄMana HarvesterČ Active!");
+						Format(HUDText, sizeof(HUDText), "Ą마나 수확자Č 발동중!");
 					else
-						Format(HUDText, sizeof(HUDText), "Hold [M1] To Cast ĄMana HarvesterČ");
+						Format(HUDText, sizeof(HUDText), "[M1] 를 꾹 눌러 발동 - Ą마나 수확자Č");
 				}
 
 				if(fl_starfall_CD[client] > GameTime)
-					Format(HUDText, sizeof(HUDText), "%s\nĄStarFallČ Recharging [%.1f] | [Cost:%.0f]",HUDText, fl_starfall_CD[client] - GameTime, FRACTAL_KIT_STARFALL_COST);
+					Format(HUDText, sizeof(HUDText), "%s\nĄ별똥별Č 충전중 [%.1f] | [비용:%.0f]",HUDText, fl_starfall_CD[client] - GameTime, FRACTAL_KIT_STARFALL_COST);
 				else if(fl_current_crystal_amt[client] >= FRACTAL_KIT_STARFALL_COST)
-					Format(HUDText, sizeof(HUDText), "%s\nPress [M2] To Cast ĄStarFallČ [Cost:%.0f]",HUDText, FRACTAL_KIT_STARFALL_COST);
+					Format(HUDText, sizeof(HUDText), "%s\n[M2] 를 눌러 Ą별똥별Č 발동 [비용:%.0f]",HUDText, FRACTAL_KIT_STARFALL_COST);
 				else
-					Format(HUDText, sizeof(HUDText), "%s\nNot Enough Crystals To Cast ĄStarFallČ [%.0f/%.0f]",HUDText, fl_current_crystal_amt[client], FRACTAL_KIT_STARFALL_COST);
+					Format(HUDText, sizeof(HUDText), "%s\nĄ별똥별Č 사용울 위한 수정이 부족. [%.0f/%.0f]",HUDText, fl_current_crystal_amt[client], FRACTAL_KIT_STARFALL_COST);
 
 				
 				//m1: mana harvester.
@@ -1625,7 +1626,7 @@ static void Hud(int client, int weapon)
 			}
 			else
 			{
-				Format(HUDText, sizeof(HUDText), "Press [M1] To Cast ĄFantasiaČ [Cost:%.0f]", FRACTAL_KIT_FANTASIA_COST);
+				Format(HUDText, sizeof(HUDText), "[M1] 를 눌러 Ą환술Č 발동 [비용:%.0f]", FRACTAL_KIT_FANTASIA_COST);
 				//m1: fantasia
 			}
 
@@ -1633,7 +1634,7 @@ static void Hud(int client, int weapon)
 		}
 	}
 
-	Format(HUDText, sizeof(HUDText), "%s\nĄCrystals:Ę%.0f/%.0fĖČ",HUDText, fl_current_crystal_amt[client], fl_max_crystal_amt[client]);
+	Format(HUDText, sizeof(HUDText), "%s\nĄ수정:Ę%.0f/%.0fĖČ",HUDText, fl_current_crystal_amt[client], fl_max_crystal_amt[client]);
 
 	Format_Fancy_Hud(HUDText);
 
@@ -1740,7 +1741,6 @@ void Fractal_Kit_MapStart()
 	Zero(fl_hud_timer);
 	Zero(b_cannon_animation_active);
 	Zero(fl_animation_cooldown);
-	Zero(f_AniSoundSpam);
 	Zero(fl_current_crystal_amt);
 	PrecacheSound(FRACTAL_KIT_SHIELDSOUND1, true);
 	PrecacheSound(FRACTAL_KIT_SHIELDSOUND2, true);
@@ -1752,7 +1752,6 @@ void Fractal_Kit_MapStart()
 void Kit_Fractal_ResetRound()
 {	
 	Zero(fl_max_crystal_amt);
-	Zero(f_AniSoundSpam);
 	Zero(fl_fractal_laser_trace_throttle);
 	Zero(fl_hud_timer);
 	Zero(fl_animation_cooldown);
@@ -1871,8 +1870,11 @@ enum struct Player_Laser_Logic
 		FinishLagCompensation_Base_boss(.client = this.client);
 	}
 
-	void Detect_Targets(Function Attack_Function)
+	void Detect_Targets(Function Attack_Function = INVALID_FUNCTION, TraceEntityFilter Func_Trace = INVALID_FUNCTION)
 	{
+		if(Func_Trace==INVALID_FUNCTION)
+			Func_Trace = Player_Laser_BEAM_TraceUsers;
+	
 		if(this.max_targets)
 			i_maxtargets_hit = this.max_targets;
 		else
@@ -1885,7 +1887,7 @@ enum struct Player_Laser_Logic
 
 		b_LagCompNPC_No_Layers = true;
 		StartLagCompensation_Base_Boss(this.client);
-		Handle trace = TR_TraceHullFilterEx(this.Start_Point, this.End_Point, hullMin, hullMax, 1073741824, Player_Laser_BEAM_TraceUsers, this.client);	// 1073741824 is CONTENTS_LADDER?
+		Handle trace = TR_TraceHullFilterEx(this.Start_Point, this.End_Point, hullMin, hullMax, 1073741824, Func_Trace, this.client);	// 1073741824 is CONTENTS_LADDER?
 		delete trace;
 		FinishLagCompensation_Base_boss(.client = this.client);
 
@@ -2081,6 +2083,30 @@ public bool RayCastTraceEnemies(int entity, int contentsMask, int client)
 	}
 	return !entity;
 }
+
+public bool RayCastTraceAllys(int entity, int contentsMask, int client)
+{
+	if(IsValidEntity(entity))
+	{
+		if(IsValidAlly(client, entity) && entity != client)
+		{
+			for(int i=0 ; i < i_maxtargets_hit ; i++)
+			{
+				//don't retrace the same entity!
+				if(i_Ruina_Laser_BEAM_HitDetected[i] == entity)
+					break;
+
+				if(!i_Ruina_Laser_BEAM_HitDetected[i])
+				{
+					i_Ruina_Laser_BEAM_HitDetected[i] = entity;
+					break;
+				}
+			}
+		}
+	}
+	return !entity;
+}
+
 public bool RayCastTraceEverything(int entity, int contentsMask, int client)
 {
 	if (IsValidEntity(entity))

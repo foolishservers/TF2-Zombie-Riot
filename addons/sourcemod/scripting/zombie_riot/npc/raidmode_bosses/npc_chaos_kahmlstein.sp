@@ -1356,7 +1356,10 @@ public Action ChaosKahmlstein_OnTakeDamage(int victim, int &attacker, int &infli
 			damage = 0.0;
 			RaidModeTime += 60.0;
 			f_TalkDelayCheck = GetGameTime() + 0.0;
-			ReviveAll(true);
+			
+			// never do ReviveAll within a damage hook
+			ReviveAll_Delayed(true);
+			
 			NPCTalkMessage(npc.index, "Ughhh... My head");
 			Music_SetRaidMusicSimple("vo/null.mp3", 60, false, 0.5);
 			return Plugin_Handled;
@@ -2190,7 +2193,7 @@ int ChaosKahmlsteinTalk(int iNPC)
 					if(IsValidClient(client) && GetClientTeam(client) == 2 && TeutonType[client] != TEUTON_WAITING && PlayerPoints[client] > 500)
 					{
 						Items_GiveNamedItem(client, "Kahml's Contained Chaos");
-						CPrintToChat(client,"{default}You get: {red}''Kahml's Contained Chaos''{default}!");
+						CPrintToChat(client,"{default}당신이 얻은 것은... : {red}''격리된 카멜슈타인의 혼돈''{default}!");
 					}
 				}
 			}

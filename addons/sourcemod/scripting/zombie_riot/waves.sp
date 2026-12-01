@@ -93,7 +93,7 @@ enum struct Round
 
 enum struct Vote
 {
-	char Name[64];
+	char Name[128];
 	char Config[256];
 	int Level;
 	char Desc[256];
@@ -101,6 +101,7 @@ enum struct Vote
 	char Unlock1[64];
 	char Unlock2[64];
 	bool Locked;
+	char DisplayFormat[128];
 }
 
 
@@ -217,6 +218,9 @@ bool Waves_InSetup()
 	
 	if(Rogue_Mode())
 		return Rogue_InSetup();
+	
+	if(Holdout_Mode())
+		return Holdout_InSetup();
 	
 	return (InSetup || !Waves_Started());
 }
@@ -537,6 +541,10 @@ public Action Waves_RevoteCmd(int client, int args)
 	{
 		Rogue_RevoteCmd(client);
 	}
+	else if(CyberVote)
+	{
+		RaidMode_RevoteCmd(client);
+	}
 	else if(Voting)
 	{
 		VotedFor[client] = 0;
@@ -557,6 +565,8 @@ bool Waves_CallVote(int client, int force = 0)
 	
 	if(Rogue_Mode() || Construction_Mode() || Dungeon_Mode() || Arena_Mode())
 		return Rogue_CallVote(client);
+	else if(CyberVote)
+		return RaidMode_CallVote(client);
 	
 	if((Voting || VotingMods) && (force || !VotedFor[client]))
 	{
@@ -589,25 +599,49 @@ bool Waves_CallVote(int client, int force = 0)
 				//There must be atleast 4 selections for the cooldown to work.
 				if(length >= 4 && vote.Level > 0 && LastWaveWas[0] && StrEqual(vote.Config, LastWaveWas))
 				{
-					Format(vote.Name, sizeof(vote.Name), "%s (Cooldown)", vote.Name);
-					if(AprilFoolsIconOverride() == STEAM_HAPPY)
-						Format(vote.Name, sizeof(vote.Name), "Steam Happy (Cooldown)");
+					if (AprilFoolsIconOverride() == STEAM_HAPPY)
+					{
+						Format(vote.Name, sizeof(vote.Name), "%t (%t)", "Steam Happy", "Vote Cooldown");
+					}
+					else if (TranslationPhraseExists(vote.Name))
+					{
+						Format(vote.Name, sizeof(vote.Name), "%t (%t)", vote.Name, "Vote Cooldown");
+					}
+					else
+					{
+						Format(vote.Name, sizeof(vote.Name), "%s (%t)", vote.Name, "Vote Cooldown");
+					}
 					menu.AddItem(vote.Config, vote.Name, ITEMDRAW_DISABLED);
 				}
 				// Unlocks (atleast one player needs it)
 				else if(vote.Unlock1[0] && (!Items_HasNamedItem(client, vote.Unlock1) || (vote.Unlock2[0] && !Items_HasNamedItem(client, vote.Unlock2))))
 				{
-					Format(vote.Name, sizeof(vote.Name), "%s (%s)", vote.Name, vote.Append);
-					if(AprilFoolsIconOverride() == STEAM_HAPPY)
-						Format(vote.Name, sizeof(vote.Name), "Steam Happy (%s)", vote.Append);
+					if (AprilFoolsIconOverride() == STEAM_HAPPY)
+					{
+						Format(vote.Name, sizeof(vote.Name), "%t (%t)", "Steam Happy", "Vote Cooldown");
+					}
+					else
+					{
+						int show = 0;
+						if (TranslationPhraseExists(vote.Name))
+							show |= (1 << 0);
 						
+						if (TranslationPhraseExists(vote.Append))
+							show |= (1 << 1);
+						
+						char voteName[64];
+						FormatEx(voteName, sizeof(voteName), "%s %s", (show & 1) ? "%t" : "%s", (show & 2) ? "(%t)" : "(%s)");
+						
+						Format(vote.Name, sizeof(vote.Name), voteName, vote.Name, vote.Append);
+					}
+					
 					menu.AddItem(vote.Config, vote.Name, (Items_HasNamedItem(0, vote.Unlock1) && (!vote.Unlock2[0] || Items_HasNamedItem(0, vote.Unlock2))) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED);
 				}
 				else
 				{
 					if(levels)
-						Format(vote.Name, sizeof(vote.Name), "%s (Lv %d)", vote.Name, vote.Level);
-
+						Format(vote.Name, sizeof(vote.Name), TranslationPhraseExists(vote.Name) ? "%t (Lv %d)" : "%s (Lv %d)", vote.Name, vote.Level);
+					
 					int MenuDo = ITEMDRAW_DISABLED;
 					if(!vote.Level || i == 0)
 						MenuDo = ITEMDRAW_DEFAULT;
@@ -621,11 +655,11 @@ bool Waves_CallVote(int client, int force = 0)
 		{
 			if(levels)
 			{
-				Format(vote.Name, sizeof(vote.Name), "Standard (Lv %d)", WaveLevel);
+				Format(vote.Name, sizeof(vote.Name), "%t (Lv %d)", "Standard", WaveLevel);
 			}
 			else
 			{
-				strcopy(vote.Name, sizeof(vote.Name), "Standard");
+				Format(vote.Name, sizeof(vote.Name), "%t", "Standard");
 			}
 			
 			menu.AddItem(NULL_STRING, vote.Name);
@@ -646,7 +680,7 @@ bool Waves_CallVote(int client, int force = 0)
 					
 					level = WaveLevel + RoundFloat(level * multi);
 
-					Format(vote.Name, sizeof(vote.Name), "%s (Lv %d)", vote.Name, level);
+					Format(vote.Name, sizeof(vote.Name), TranslationPhraseExists(vote.Name) ? "%t (Lv %d)" : "%s (Lv %d)", vote.Name, level);
 				}
 				int MenuDo = ITEMDRAW_DISABLED;
 				if(Level[client] >= 1)
@@ -924,6 +958,17 @@ void Waves_SetupVote(KeyValues map, bool modifierOnly = false)
 		
 		return;
 	}
+	
+	if(map && kv.GetNum("holdout"))
+	{
+		if(!modifierOnly)
+			Holdout_SetupVote(kv);
+		
+		if(kv != map)
+			delete kv;
+		
+		return;
+	}
 
 	if(!modifierOnly)
 	{
@@ -997,7 +1042,8 @@ void Waves_SetupVote(KeyValues map, bool modifierOnly = false)
 
 			if(!autoSelect && !FileNetwork_Enabled())
 			{
-				for(int i; i < limit; i++)
+				// The configured cap can exceed the number of available wavesets.
+				for(int i; i < Voting.Length; i++)
 				{
 					Voting.GetArray(i, vote);
 					
@@ -1260,24 +1306,35 @@ bool Waves_GetMiniBoss(MiniBoss boss)
 	if(!length)
 		return false;
 	
-	int level;
-	for(int client = 1; client <= MaxClients; client++)
-	{
-		if(TeutonType[client] != TEUTON_WAITING && IsClientInGame(client) && GetClientTeam(client) == 2)
+	int count = -1;
+	if (CyberGrind_InternalDifficulty > 2) {
+		count = GetRandomInt(0, 8);
+		switch (count)
 		{
-			if(Level[client] > level)
-				level = Level[client];
+			case 3: count = 9;
+			case 8: count = 10;
 		}
 	}
+	else {
+		int level;
+		for(int client = 1; client <= MaxClients; client++)
+		{
+			if(TeutonType[client] != TEUTON_WAITING && IsClientInGame(client) && GetClientTeam(client) == 2)
+			{
+				if(Level[client] > level)
+					level = Level[client];
+			}
+		}
+		
+		level /= 3;
+		if(level < 1)
+			return false;
 
-	level /= 3;
-	if(level < 1)
-		return false;
-
-	if(length > level)
-		length = level;
+		if(length > level)
+			length = level;
+	}
 	
-	MiniBosses.GetArray(GetURandomInt() % length, boss);
+	MiniBosses.GetArray(count > -1 ? count : GetURandomInt() % length, boss);
 	return true;
 }
 
@@ -1757,7 +1814,7 @@ void Waves_RoundStart(bool event = false)
 
 	Kit_Fractal_ResetRound();
 	
-	if(Construction_Mode() || Rogue_Mode() || BetWar_Mode() || Dungeon_Mode() || Arena_Mode())
+	if(Construction_Mode() || Rogue_Mode() || BetWar_Mode() || Dungeon_Mode() || Arena_Mode() || Holdout_Mode())
 	{
 		
 	}
@@ -1853,6 +1910,10 @@ void Waves_RoundStart(bool event = false)
 	{
 		Rogue_StartSetup();
 	}
+	else if(Holdout_Mode())
+	{
+		Holdout_StartSetup();
+	}
 
 	Waves_UpdateMvMStats();
 	
@@ -1903,7 +1964,7 @@ public Action Waves_RoundStartTimer(Handle timer)
 public Action Waves_AllowVoting(Handle timer)
 {
 	Waves_SetReadyStatus(1);
-	SPrintToChatAll("You may now ready up.");
+	CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_Setup_Allow_Ready");
 	return Plugin_Continue;
 }
 
@@ -1976,8 +2037,8 @@ public Action Waves_EndVote(Handle timer, int WhatWasMyCancel)
 					VoteEndTime = GetGameTime() + 30.0;
 					MostRecentVoteCancel++;
 					CreateTimer(30.0, Waves_EndVote, MostRecentVoteCancel, TIMER_FLAG_NO_MAPCHANGE);
-					PrintHintTextToAll("Vote for the top %d options!", list.Length);
-					SPrintToChatAll("Vote for the top %d options!", list.Length);
+					PrintHintTextToAll("%t", "Wave_Vote_TieBreaker", list.Length);
+					CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_Vote_TieBreaker", list.Length);
 					Waves_SetReadyStatus(2);
 					return Plugin_Continue;
 				}
@@ -2059,8 +2120,8 @@ public Action Waves_EndVote(Handle timer, int WhatWasMyCancel)
 					MostRecentVoteCancel++;
 					CreateTimer(duration, Waves_EndVote, MostRecentVoteCancel, TIMER_FLAG_NO_MAPCHANGE);
 
-					PrintHintTextToAll("Vote for the wave modifier!");
-					SPrintToChatAll("Vote for the wave modifier!");
+					PrintHintTextToAll("%t", "Wave_Vote_Modifier");
+					CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_Vote_Modifier");
 				}
 				else
 				{
@@ -2180,7 +2241,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 	int length = Rounds[WaveWhich].Length-1;
 	bool panzer_spawn = false;
 	bool panzer_sound = false;
-	bool subgame = (Rogue_Mode() || Construction_Mode() || Dungeon_Mode() || Arena_Mode());
+	bool subgame = (Rogue_Mode() || Construction_Mode() || Dungeon_Mode() || Arena_Mode() || Holdout_Mode());
 	static int panzer_chance;
 	bool GiveAmmoSupplies = !Dungeon_Mode();
 
@@ -2214,9 +2275,9 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 			if(WaveWhich == Rounds_Default)
 			{
 				float WaitingTimeGive = wave.EnemyData.WaitingTimeGive;
-				if(!LastMann && WaitingTimeGive > 0.0)
+				if((!LastMann || Is_a_boss == 2) && WaitingTimeGive > 0.0)
 				{
-					SPrintToChatAll("You were given extra %.1f seconds to prepare.",WaitingTimeGive);
+					CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime", WaitingTimeGive);
 					GiveProgressDelay(WaitingTimeGive);
 					f_DelaySpawnsForVariousReasons = GetGameTime() + WaitingTimeGive;
 					SpawnTimer(WaitingTimeGive);
@@ -2228,14 +2289,14 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 					{
 						if(LastMann && !b_IsAloneOnServer)
 						{
-							SPrintToChatAll("You were given extra 45 seconds to prepare for the raidboss... Get ready.");
+							CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_RaidBoss_LastMann");
 							GiveProgressDelay(45.0);
 							f_DelaySpawnsForVariousReasons = GetGameTime() + 45.0;
 							SpawnTimer(45.0);
 						}
 						else if(WaitingTimeGive <= 0.0)
 						{
-							SPrintToChatAll("You were given extra 30 seconds to prepare for the raidboss... Get ready.");
+							CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_RaidBoss");
 							GiveProgressDelay(30.0);
 							f_DelaySpawnsForVariousReasons = GetGameTime() + 30.0;
 							SpawnTimer(30.0);
@@ -2727,8 +2788,12 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 			}
 			if(round.AmmoBoxExtra)
 			{
-				Ammo_Count_Ready += round.AmmoBoxExtra;	
+				Ammo_Count_Ready += round.AmmoBoxExtra;
 			}
+			
+			// 16명 초과 인원에 따른 동적 탄약 보급
+            Ammo_Count_Ready += GetExtraAmmoForPlayerCount(); // 동적 추가 보급
+			
 			if(round.Custom_Refresh_Npc_Store)
 			{
 				refreshNPCStore = true;
@@ -2956,6 +3021,10 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 						{
 							Rogue_BattleVictory();
 						}
+						else if(Holdout_Mode())
+						{
+							Holdout_BattleVictory();
+						}
 					}
 
 					Citizen_SetupStart();
@@ -2984,7 +3053,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 						{
 							Waves_SetReadyStatus(2);
 							//wait a minimum of 30 seconds when theres too many players.
-							SPrintToChatAll("You cannot ready up for 30 seconds.");
+							CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_Setup_Disallow_Ready");
 							CreateTimer(30.0, Waves_AllowVoting, _, TIMER_FLAG_NO_MAPCHANGE);
 						}
 						else
@@ -3007,13 +3076,12 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 					zr_tagblacklist.GetString(buffer, sizeof(buffer));
 					if(StrContains(buffer, "fools26", false) != -1)
 					{
-
 						Cooldown = GetGameTime() + 5.0;
 
 						SpawnTimer(5.0);
 						CreateTimer(5.0, Waves_RoundStartTimer, _, TIMER_FLAG_NO_MAPCHANGE);
 
-						SPrintToChatAll("You were given extra 5 seconds to prepare...");
+						CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_LastMann_AprilFools26");
 					}
 					else
 					{
@@ -3022,9 +3090,8 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 						SpawnTimer(45.0);
 						CreateTimer(45.0, Waves_RoundStartTimer, _, TIMER_FLAG_NO_MAPCHANGE);
 
-						SPrintToChatAll("You were given extra 45 seconds to prepare...");
+						CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_LastMann");
 					}
-					
 				}
 				else if(GiveBreakForPlayers && !Rogue_Mode() && round.Waves.Length)
 				{					
@@ -3038,7 +3105,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 						SpawnTimer(5.0);
 						CreateTimer(5.0, Waves_RoundStartTimer, _, TIMER_FLAG_NO_MAPCHANGE);
 
-						SPrintToChatAll("You were given extra 5 seconds to prepare, as most of your team died......");
+						CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_BreakTime_AprilFools26");
 					}
 					else
 					{
@@ -3047,8 +3114,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 						SpawnTimer(30.0);
 						CreateTimer(30.0, Waves_RoundStartTimer, _, TIMER_FLAG_NO_MAPCHANGE);
 						
-						SPrintToChatAll("You were given extra 30 seconds to prepare, as most of your team died......");
-						
+						CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_BreakTime");
 					}
 				}
 				else
@@ -3077,7 +3143,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 	}
 	else if(subgame)
 	{
-		SPrintToChatAll("FREEPLAY OCCURED, BAD CFG, REPORT BUG");
+		SPrintToChatAll("프리플레이 발생, 나쁜 CFG 파일, 버그 제보할 것");
 		CurrentRound[WaveWhich] = 0;
 		RelayCurrentRound = 0;
 		CurrentWave[WaveWhich] = -1;
@@ -3091,7 +3157,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 //		else if(i_WaveHasFreeplay == 1)
 //			//EarlyReturn = Waves_NextSpecialWave();
 		else
-			SPrintToChatAll("wave somehow failed, report this.");
+			SPrintToChatAll("웨이브가 알 수 없는 이유로 고장남. 빨리 리포트할 것.");
 
 		if(EarlyReturn)
 		{
@@ -3403,6 +3469,9 @@ bool Waves_Started()
 	if(Rogue_Mode())
 		return Rogue_Started();
 	
+	if(Holdout_Mode())
+		return Holdout_Started();
+	
 	return (CurrentRound[Rounds_Default] || CurrentWave[Rounds_Default] != -1);
 }
 
@@ -3416,6 +3485,9 @@ int Waves_GetRoundScale()
 	
 	if(Rogue_Mode())
 		return Rogue_GetRound();
+	
+	if(Holdout_Mode())
+		return Holdout_GetRound();
 	
 	if(BetWar_Mode())
 		return 1;
@@ -3509,6 +3581,7 @@ void WaveEndLogicExtra()
 	{
 		if(IsValidClient(client))
 		{
+			Custom_Inventory_WaveEnd(client);
 			b_BobsCuringHand_Revived[client] += GetRandomInt(1,2);
 			if(Rogue_Theme() == ReilaRift)
 			{
@@ -3522,6 +3595,7 @@ void WaveEndLogicExtra()
 
 void ResetAbilitiesWaveEnd()
 {
+	Weapon_AddonsCustom_WaveEnd();
 	M3_AbilitiesWaveEnd();
 	Specter_AbilitiesWaveEnd();	
 	Rapier_CashWaveEnd();
@@ -3560,7 +3634,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 1;
-				CPrintToChatAll("{crimson}Enemies grow restless...");
+				CPrintToChatAll("{crimson}적들이 불안해하고 있습니다...");
 			}
 		}
 		case 1:
@@ -3568,7 +3642,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp + (Arena_Mode() ? 5.0 : 15.0) < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 2;
-				CPrintToChatAll("{crimson}Enemies grow annoyed and go faster...");
+				CPrintToChatAll("{crimson}적들이 점점 짜증내며 속도를 올리고 있습니다...");
 			}
 		}
 		case 2:
@@ -3576,7 +3650,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp + (Arena_Mode() ? 10.0 : 35.0) < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 3;
-				CPrintToChatAll("{crimson}Enemies grow furious and become even faster...");
+				CPrintToChatAll("{crimson}적들이 화를 내고 있어, 이동 속도가 더욱 증가하고 있습니다...");
 			}
 		}
 		case 3:
@@ -3584,7 +3658,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp + (Arena_Mode() ? 15.0 : 55.0) < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 4;
-				CPrintToChatAll("{crimson}Enemies become pissed off and gain super speed...");
+				CPrintToChatAll("{crimson}적들이 분노하여 이동 속도가 매우 빨라졌습니다...");
 			}
 		}
 		case 4:
@@ -3592,7 +3666,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp + (Arena_Mode() ? 20.0 : 75.0) < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 5;
-				CPrintToChatAll("{crimson}Enemies become infuriated and will reach you...");
+				CPrintToChatAll("{crimson}적들이 완전히 격노하여 대상을 순식간에 쫒아갑니다...");
 			}
 		}
 		case 5:
@@ -3600,7 +3674,7 @@ void Zombie_Delay_Warning()
 			if(f_ZombieAntiDelaySpeedUp + (Arena_Mode() ? 30.0 : 100.0) < GetGameTime())
 			{
 				i_ZombieAntiDelaySpeedUp = 6;
-				CPrintToChatAll("{crimson}Die.");
+				CPrintToChatAll("{crimson}죽어라.");
 				
 				if(Construction_Mode())
 					ForcePlayerLoss();
@@ -3620,7 +3694,7 @@ void Zombie_Delay_Warning()
 					ForcePlayerLoss(false);
 				
 				i_ZombieAntiDelaySpeedUp = 7;
-				CPrintToChatAll("{crimson}You are probably abusing something, perish, go my uber swordsmen.");
+				CPrintToChatAll("{crimson}너 지금 어뷰징하냐? 죽을래?");
 				if(!Rogue_Mode())
 					AntiDelaySpawnEnemies(999999999, 5, true);
 			}
@@ -3830,6 +3904,16 @@ void ScalingMultiplyEnemyHpGlobalScale(int iNpc, float modif_hp = 1.0)
 	SetEntProp(iNpc, Prop_Data, "m_iMaxHealth", RoundToNearest(Maxhealth));
 }
 
+stock int GetExtraAmmoForPlayerCount()
+{
+	int iPlayers = CountPlayersOnRed(0);
+	if (iPlayers <= SCALE_PLAYERCOUNT_CUTOFF)
+        return 0;
+	
+	// 16명 초과분 4명당 탄약 상자 1개 추가 (Ceil로 올림 처리)
+	return RoundToCeil(float(iPlayers - SCALE_PLAYERCOUNT_CUTOFF) / 4.0);
+}
+
 void Waves_ForceSetup(float cooldown)
 {
 	Cooldown = GetGameTime() + cooldown;
@@ -3875,7 +3959,10 @@ static void UpdateMvMStatsFrame()
 
 	if(Rogue_UpdateMvMStats())
 		return;
-
+	
+	if(Holdout_UpdateMvMStats())
+		return;
+	
 	float cashLeft, totalCash;
 
 	int activecount, totalcount;
@@ -4399,6 +4486,9 @@ void Waves_SetReadyStatus(int status, bool stopmusic = true)
 
 	if(Arena_Mode())
 		Arena_SetReadyStatus(status);
+	
+	if(Holdout_Mode())
+		Holdout_SetReadyStatus(status);
 }
 
 static void WaveSizeLimit(int objective, int &asize1 = 0, int &asize2 = 0, int &aname1 = 0, int &aname2 = 0)
@@ -4671,22 +4761,22 @@ bool Waves_NextFreeplayCall(bool donotAdvanceRound)
 	{
 		if(FreeplayTimeLimit < GetGameTime())
 		{
-			CPrintToChatAll("{gold}Koshi{white}: looks like you survived for an hour, hm...");
-			CPrintToChatAll("{gold}Koshi{white}: You got as far as wave {green}%i!",CurrentRound[Rounds_Default]+1);
+			CPrintToChatAll("{gold}코쉬{white}: 1시간 정도는 살아남은것 같네. 흐음...");
+			CPrintToChatAll("{gold}코시{white}: 너희가 버틴 웨이브는... : {green}%i!",CurrentRound[Rounds_Default]+1);
 			if(CurrentRound[Rounds_Default]+1 < 100)
 			{
-				CPrintToChatAll("{gold}Koshi{white}: See if you can go higher next time, dont be so lazy and stop stalling!");
-				CPrintToChatAll("{lightcyan}Zeina{white}: Finally done? I can go back home now, {lightblue}Nemal's {white}waiting on me.");
+				CPrintToChatAll("{gold}코쉬{white}: 봐봐, 더 오래 버틸 수 있었잖아! 그러니까 밍기적대지도 말고, 빨리 빨리 진행하라구!");
+				CPrintToChatAll("{lightcyan}제이나{white}: 끝난거 맞죠? 이제 집에 갈 수 있겠네요, {lightblue}네말{white}이 절 기다리고 있을거에요.");
 			}
 			else if(CurrentRound[Rounds_Default]+1 >= 100 && CurrentRound[Rounds_Default]+1 < 150)
 			{
-				CPrintToChatAll("{gold}Koshi{white}: Quite a great record, i'd say... But you could go {orange}further next time.");
-				CPrintToChatAll("{lightcyan}Zeina{white}: Further!? Are you insane!?!?");
+				CPrintToChatAll("{gold}코쉬{white}: 대단한 기록이었어. 그치만... {orange}더 오래 버틸 수 있을지도.");
+				CPrintToChatAll("{lightcyan}제이나{white}: 여기서 더 오래...? 진심으로 하시는 소리세요!?");
 			}
 			else
 			{
-				CPrintToChatAll("{gold}Koshi{white}: That... was {crimson}MARVELOUS! {white}Truly a spectacular training!");
-				CPrintToChatAll("{lightcyan}Zeina{white}: {red}...sometimes i really question your mental health, {gold}Koshi.");
+				CPrintToChatAll("{gold}코쉬{white}: 정말... {crimson}멋져! {white}너무 멋지고 완벽한 훈련이야!");
+				CPrintToChatAll("{lightcyan}제이나{white}: {red}...당신, 지금 괜찮은거 맞으시죠, {gold}코쉬?");
 			}
 				
 
@@ -4892,11 +4982,11 @@ void Waves_TrySpawnBarney()
 	Citizen_SpawnAtPoint("b");
 	if(Dungeon_Mode())
 	{
-		CPrintToChatAll("{gray}Barney{default}: Hey buddy, looks like you need a hand!");
+		CPrintToChatAll("{gray}바니 칼훈{default}: 이봐 친구, 도움이 필요해보이는데!");
 		return;
 	}
 	Citizen_SpawnAtPoint(_);
-	CPrintToChatAll("{gray}Barney{default}: Talk to my friend here if you want him to do anything in specific.");
+	CPrintToChatAll("{gray}바니 칼훈{default}: 내 친구한테 말을 걸면 뭔가 특별한 명령을 내릴 수 있으니까 기억해둬.");
 }
 
 ArrayList Waves_GetRoundsArrayList()

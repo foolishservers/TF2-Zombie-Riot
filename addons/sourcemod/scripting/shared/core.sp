@@ -1202,6 +1202,7 @@ public void OnMapStart()
 	Zero(f_StunExtraGametimeDuration);
 	CurrentGibCount = 0;
 	Zero(b_NetworkedCrouch);
+	Zero(f_AniSoundSpam);
 	
 #if defined VIEW_CHANGES
 	ViewChange_MapStart();
@@ -2862,7 +2863,6 @@ public void OnEntityCreated(int entity, const char[] classname)
 		{
 			SDKHook(entity, SDKHook_SpawnPost, ApplyExplosionDhook_Fireball);
 #if defined ZR
-			SDKHook(entity, SDKHook_SpawnPost, Wand_Necro_Spell);
 			SDKHook(entity, SDKHook_SpawnPost, Wand_Calcium_Spell);
 #endif
 			npc.bCantCollidie = true;
@@ -3029,8 +3029,8 @@ public void OnEntityCreated(int entity, const char[] classname)
 			SDKHook(entity, SDKHook_SpawnPost, Set_Rocket_Team);
 			Hook_DHook_UpdateTransmitState(entity);
 			b_IsAProjectile[entity] = true;
+			TFProjectile_Rocket_Spawn(entity);
 			func_WandOnTouch[entity] = INVALID_FUNCTION;
-			
 		}
 #endif
 		else if(!StrContains(classname, "zr_projectile_base"))
@@ -3864,7 +3864,11 @@ void ReviveClientFromOrToEntity(int target, int client, int extralogic = 0, int 
 	if(medigun > 0)
 	{
 		speed = RoundToNearest(float(speed) * 0.65);
+		if(HasSpecificBuff(client, "Inspire"))
+			speed *= RoundToNearest(float(speed) * (1.0/0.65));
 	}
+	else if(HasSpecificBuff(client, "Inspire"))
+		speed *= 2;
 	if(HasSpecificBuff(client, "Dimensional Turbulence"))
 	{
 		speed *= 2;

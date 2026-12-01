@@ -596,7 +596,7 @@ methodmap Karlas < CClotBody
 
 		if(StrContains(data, "overdrive") != -1)
 		{
-			Karlas_Lines(npc, ">:)");
+			RaidBossKarlas_NPCTalkeMessage(npc, ">:)");
 			b_lostOVERDRIVE[npc.index] = true;
 
 			NpcSpeechBubble(npc.index, ">:)", 7, {255,9,9,255}, {0.0,0.0,120.0}, "");
@@ -639,7 +639,7 @@ static void Win_Line(int entity)
 	if(npc.Ally)
 		return;
 		
-	Karlas_Lines(npc, "Oyaya?");
+	RaidBossKarlas_NPCTalkeMessage(npc, "Karlas_Lose", true);
 }
 void Set_Karlas_Ally(int karlas, int stella, int wave = -2, bool bob, bool tripple)
 {	
@@ -675,7 +675,7 @@ static void Internal_ClotThink(int iNPC)
 	
 	if(RaidModeTime < GetGameTime() && !npc.Ally && !b_lostOVERDRIVE[npc.index])
 	{
-		Karlas_Lines(npc, ">:)");
+		RaidBossKarlas_NPCTalkeMessage(npc, ">:)");
 		b_lostOVERDRIVE[npc.index] = true;
 
 		NpcSpeechBubble(npc.index, ">:)", 7, {255,9,9,255}, {0.0,0.0,120.0}, "");
@@ -915,8 +915,8 @@ static bool Healing_Logic(Karlas npc, int PrimaryThreatIndex, float flDistanceTo
 		if(flDistanceToAlly < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 5.0) && Can_I_See_Enemy_Only(npc.index, Ally))
 		{
 			NpcSpeechBubble(npc.index, "..!", 7, {255,9,9,255}, {0.0,0.0,120.0}, "");
-			Karlas_Lines(npc, "..!");
-			CPrintToChatAll("{crimson}Karlas Heals Stella, and provides himself with some adrenaline...");
+			RaidBossKarlas_NPCTalkeMessage(npc, "..!");
+			CPrintToChatAll("%t", "Karlas_Heal_Stella");
 			HealEntityGlobal(npc.index, Ally, float((AllyMaxHealth / 7)), 1.0, 0.0, HEAL_ABSOLUTE);
 			ApplyStatusEffect(npc.index, npc.index, "Ancient Melodies", 5.0);
 
@@ -2301,7 +2301,7 @@ static Action Internal_OnTakeDamage(int victim, int &attacker, int &inflictor, f
 	if(health < (KarlasMaxHealth / 2) && !npc.m_fbRangedSpecialOn)
 	{
 		npc.m_fbRangedSpecialOn = true;
-		CPrintToChatAll("{crimson}Karlas's Healing tank breaks once he lost half his health, he can no longer heal stella...");
+		CPrintToChatAll("%t", "Karlas_Healing_Tank_Break");
 	}
 	if(RoundToCeil(damage) >= health && !npc.m_flInvulnerability && i_current_wave[npc.index] > 10)
 	{
@@ -2311,11 +2311,7 @@ static Action Internal_OnTakeDamage(int victim, int &attacker, int &inflictor, f
 		if(IsValidEntity(ally))
 		{
 			ApplyStatusEffect(ally, ally, "Extreme Anxiety", 999.0);
-			switch(GetRandomInt(0, 1))
-			{
-				case 0: Karlas_Lines(npc, "*heavy breathing*");
-				case 1: Karlas_Lines(npc, "*slight pain grunt*");
-			}
+			RaidBossKarlas_NPCTalkeMessage(npc, "Karlas_Exhausted_%d", true, GetRandomInt(1, 2));
 			RaidModeTime +=17.0; //Extra time due to invuln
 		
 			Stella donner = view_as<Stella>(ally);
@@ -2706,12 +2702,7 @@ static void Internal_NPCDeath(int entity)
 			if(!b_bobwave[npc.index])
 			{
 				ApplyStatusEffect(stella.index, stella.index, "Extreme Anxiety", 999.0);
-				switch(GetRandomInt(1,3))
-				{
-					case 1: Stella_Lines(stella,"Hmph, Guess I'll handle this alone");
-					case 2: Stella_Lines(stella,"This ain't over yet..");
-					case 3: Stella_Lines(stella,"How dare you hurt {crimson}Karlas{snow}!");
-				}
+				RaidBossStella_NPCTalkMessage(stella, "Stella_Anger_%d", true, GetRandomInt(1, 3));
 			}
 		}
 	}
@@ -2897,7 +2888,9 @@ public Action Fusion_RepeatSound_Doublevoice(Handle timer, DataPack pack)
 	return Plugin_Handled; 
 }
 
-void Karlas_Lines(Karlas npc, const char[] text)
+void RaidBossKarlas_NPCTalkeMessage(Karlas npc, const char[] text, bool translated = false, any ...)
 {
-	PrintNPCMessageWithPrefixes(npc.index, "{crimson}", text, .messageColor = "{snow}");
+	char buffer[256];
+	VFormat(buffer, sizeof(buffer), text, 4);
+	PrintNPCMessageWithPrefixes(npc.index, "{crimson}", buffer, translated, .messageColor = "{snow}");
 }

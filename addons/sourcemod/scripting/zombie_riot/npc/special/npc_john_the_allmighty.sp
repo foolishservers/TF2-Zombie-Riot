@@ -278,7 +278,7 @@ public void JohnTheAllmighty_ClotThink(int iNPC)
 
 	if((RaidModeTime < GetGameTime() || npc.m_flBackupDespawnEmergency < GetGameTime()))
 	{
-		CPrintToChatAll("{crimson}John The Almighty Ran out of patience and leaves the battle field.");
+		CPrintToChatAll("{crimson}전능자 존, 그의 인내심이 바닥나서 전장을 떠났습니다.");
 		SDKUnhook(npc.index, SDKHook_OnTakeDamagePost, JohnTheAllmighty_OnTakeDamagePost);	
 		RequestFrame(KillNpc, EntIndexToEntRef(npc.index));
 		RaidMusicSpecial1.Clear();

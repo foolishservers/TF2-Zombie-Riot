@@ -687,7 +687,7 @@ void Freeplay_AddEnemy(int postWaves, Enemy enemy, int &count, bool alaxios = fa
 		shouldscale = false;
 		char thename[128];
 		NPC_GetNameById(enemy.Index, thename, sizeof(thename));
-		CPrintToChatAll("{gold}Friendly Unit: {orange}%s", thename);
+		CPrintToChatAll("{gold}아군 유닛: {orange}%s", thename);
 	}
 	else if(DarknessComing)
 	{
@@ -934,21 +934,21 @@ void Freeplay_AddEnemy(int postWaves, Enemy enemy, int &count, bool alaxios = fa
 			count = RoundToFloor((count * (((postWaves * 1.5) + 80) * 0.009)) * 0.5);
 			enemy.Credits += 100.0;
 
-			if(postWaves+1 < 89)
+			if(postWaves+1 < 49)
 			{
 				switch(GetRandomInt(1, 6))
 				{
 					case 1:
 					{
-						CPrintToChatAll("{gold}U-uh, that's not supposed to happen....");
+						CPrintToChatAll("{gold}어, 저런 일이 일어나선 안 됐는데....");
 					}
 					case 2:
 					{
-						CPrintToChatAll("{gold}Aand this enemy gro- w-wait, what's that!?");	
+						CPrintToChatAll("{gold}자, 이제 이 적이 성장할... 잠깐, 저게 뭐지!?");	
 					}
 					case 3:
 					{
-						CPrintToChatAll("{gold}Erm... seems like something's going wrong...");		
+						CPrintToChatAll("{gold}음... 뭔가 잘못되어가고 있나본데...");		
 					}
 					case 4:
 					{
@@ -960,7 +960,7 @@ void Freeplay_AddEnemy(int postWaves, Enemy enemy, int &count, bool alaxios = fa
 					}
 					default:
 					{
-						CPrintToChatAll("{gold}Oh oh no- BE CAREFUL!!");
+						CPrintToChatAll("{gold}어... 이런, 조심해!!");
 					}
 				}
 			}	
@@ -970,15 +970,15 @@ void Freeplay_AddEnemy(int postWaves, Enemy enemy, int &count, bool alaxios = fa
 				{
 					case 1:
 					{
-						CPrintToChatAll("{gold}Aaah crap... here they come again...");
+						CPrintToChatAll("{gold}아... 젠장, 또야?");
 					}
 					case 2:
 					{
-						CPrintToChatAll("{gold}Uh oh, get ready!");	
+						CPrintToChatAll("{gold}어허, 다들 대비해!");	
 					}
 					case 3:
 					{
-						CPrintToChatAll("{gold}Damnit... They just keep coming and coming!");		
+						CPrintToChatAll("{gold}이런... 저 놈들이 계속 몰려오고 있어!");		
 					}
 					case 4:
 					{
@@ -990,7 +990,7 @@ void Freeplay_AddEnemy(int postWaves, Enemy enemy, int &count, bool alaxios = fa
 					}
 					default:
 					{
-						CPrintToChatAll("{gold}Aaaand- oh fudge.");
+						CPrintToChatAll("{gold}그리고... 이런 제길.");
 					}
 				}
 			}
@@ -1340,7 +1340,7 @@ static Action Freeplay_RouletteMessage(Handle timer)
 		}
 		case 14:
 		{
-			CPrintToChatAll("{crimson}WHITEFLOWER! {gold}- {red}...minus his army, of course.");
+			CPrintToChatAll("{crimson}배풍등! {gold}- {red}아, 당연하지만 저 자의 군대는 제외하고 말이지.");
 		}
 		/*case 14:
 		{
@@ -1904,27 +1904,27 @@ void Freeplay_SpawnEnemy(int entity)
 				{
 					case 1:
 					{
-						CPrintToChatAll("{crimson}HAVE AT THEE!!");
+						CPrintToChatAll("{crimson}이거나 받아라!!");
 					}
 					case 2:
 					{
-						CPrintToChatAll("{crimson}FACE THIS!!");
+						CPrintToChatAll("{crimson}간다!!");
 					}
 					case 3:
 					{
-						CPrintToChatAll("{crimson}HOW'S THIS FOR A SURPRISE!?");
+						CPrintToChatAll("{crimson}이건 어때!?");
 					}
 					case 5:
 					{
-						CPrintToChatAll("{crimson}BOO!!!!");
+						CPrintToChatAll("{crimson}어흥!");
 					}
 					case 6:
 					{
-						CPrintToChatAll("{crimson}ENGAGE!!!");
+						CPrintToChatAll("{crimson}격전이다!!!");
 					}
 					default:
 					{
-						CPrintToChatAll("{crimson}GET A LOAD OF THIS GUY!!");
+						CPrintToChatAll("{crimson}당장 처리해보자고!!");
 					}
 				}
 	
@@ -1934,8 +1934,8 @@ void Freeplay_SpawnEnemy(int entity)
 				{
 					char thename[64];
 					NPC_GetNameById(entity, thename, sizeof(thename));
-					CPrintToChatAll("{orange}Uh oh... you got a {yellow}%s {orange}with randomized stats.", thename);
-					CPrintToChatAll("{orange}Bad luck!");
+					CPrintToChatAll("{orange}어어... 당신의 능력치가 {yellow}%s {orange}와 함께 무작위로 변경되었습니다.", thename);
+					CPrintToChatAll("{orange}운이 나빴군!");
 				}
 			}
 		}
@@ -2272,7 +2272,7 @@ void Freeplay_OnEndWave(int &cash)
 
 	if(ExplodingNPC)
 	{
-		CPrintToChatAll("{lime}Enemies will no longer explode.");
+		CPrintToChatAll("{lime}적이 더 이상 폭발하지 않습니다.");
 		ExplodingNPC = false;
 		IsExplodeWave = false;
 	}
@@ -2290,7 +2290,7 @@ void Freeplay_OnEndWave(int &cash)
 		cash += extracash;
 	}
 
-	Freeplay_SetRemainingCash(583.0);
+	Freeplay_SetRemainingCash(550.0);
 	Freeplay_SetCashTime(GetGameTime() + 20.0);
 }
 
@@ -2342,7 +2342,7 @@ void Freeplay_SetupStart(bool extra = false)
 		if(ExtraSkulls < 2)
 		{
 			ExtraSkulls += skullamount;
-			CPrintToChatAll("{yellow}Current skull count: {orange}%d", ExtraSkulls+1);
+			CPrintToChatAll("{yellow}현재 해골 수량: {orange}%d", ExtraSkulls+1);
 		}
 		
 
@@ -2359,24 +2359,24 @@ void Freeplay_SetupStart(bool extra = false)
 	{
 		EmitSoundToAll("music/mvm_class_select.wav");
 		EmitSoundToAll("items/powerup_pickup_king.wav");
-		CPrintToChatAll("{strange}--==({gold}RAID ROULETTE!!{strange})==--");
-		CPrintToChatAll("{gold}--==({strange}LET THOU FATE BE RANDOMIZED!{gold})==--");
-		CPrintToChatAll("{green}-=({lime}Winning this wave will reward you with 5000 extra credits.{green})=-");
+		CPrintToChatAll("{strange}--==({gold}레이드 룰렛!!{strange})==--");
+		CPrintToChatAll("{gold}--==({strange}네 운명을 마주하라...{gold})==--");
+		CPrintToChatAll("{green}-=({lime}이 웨이브를 클리어하면 추가 자금 5000 을 얻습니다.{green})=-");
 		CreateTimer(5.0, Freeplay_RouletteMessage, _, TIMER_FLAG_NO_MAPCHANGE);
 
 		switch(GetRandomInt(1, 12))
 		{
 			case 1:
 			{
-				CPrintToChatAll("{gold}Koshi{white}: Ooh, this is gonna be {crimson}funny... {white}Now, you'll fight...");
+				CPrintToChatAll("{gold}코쉬{white}: 오호, 이제야 좀 {crimson}재밌어지겠군... {white}이제, 네가 싸울 상대는...");
 			}
 			case 2:
 			{
-				CPrintToChatAll("{gold}Koshi{white}: Aah, perfect! {orange}This was gettin' a little boring. {white}I'll send in...");
+				CPrintToChatAll("{gold}코쉬{white}: 아, 완벽해! {orange}좀 지루해지던 참이었거든. {white}누가 나올지 한 번 볼까...");
 			}
 			case 3:
 			{
-				CPrintToChatAll("{gold}Koshi{white}: Todaaaay's punching bag will be.... {crimson}hehe...");
+				CPrintToChatAll("{gold}코쉬{white}: 오늘의 샌드백은 누가 될까나... {crimson}헤헤...");
 			}
 			case 4:
 			{
@@ -2412,7 +2412,7 @@ void Freeplay_SetupStart(bool extra = false)
 			}
 			default:
 			{
-				CPrintToChatAll("{gold}Koshi{white}: Oh, nice! An interesting event...");
+				CPrintToChatAll("{gold}코쉬{white}: 아하! 재밌는 이벤트로구만...");
 			}
 		}
 		gay = 10.0;
@@ -2426,33 +2426,33 @@ void Freeplay_SetupStart(bool extra = false)
 			/// HEALTH SKULLS ///
 			case 0:
 			{
-				strcopy(message, sizeof(message), "{red}All enemies now have 10000 more health!");
+				strcopy(message, sizeof(message), "{red}모든 적의 최대 체력이 10000만큼 증가!");
 				HealthBonus += 10000;
 			}
 			case 1:
 			{
-				strcopy(message, sizeof(message), "{red}All enemies now have 10% more health!");
+				strcopy(message, sizeof(message), "{red}모든 적의 최대 체력이 10% 증가!");
 				HealthMulti *= 1.1;
 			}
 			case 2:
 			{
-				strcopy(message, sizeof(message), "{green}All enemies now have 5% less health.");
+				strcopy(message, sizeof(message), "{green}모든 적의 최대 체력이 5% 감소!");
 				HealthMulti *= 0.95;
 			}
 
 			/// BUFF/DEBUFF SKULLS //
 			case 3:
 			{
-				strcopy(message, sizeof(message), "{darkgray}Nothing happened, no good or bad skulls here.");
+				strcopy(message, sizeof(message), "{darkgray}아무 일도 일어나지 않았습니다. 좋아해야겠군요...");
 				/*
 				if(EscapeModeForNpc)
 				{
-					strcopy(message, sizeof(message), "{green}Weaker enemies lose the given extra speed and damage from before.");
+					strcopy(message, sizeof(message), "{green}약한 적의 이동 속도와 피해량이 감소.");
 					EscapeModeForNpc = false;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}Weaker enemies now gain extra speed and damage!");
+					strcopy(message, sizeof(message), "{red}약한 적의 피해량과 이동 속도가 증가!");
 					EscapeModeForNpc = true;
 				}
 				*/
@@ -2461,12 +2461,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(FusionBuff > 2)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Fusion buff.");
+					strcopy(message, sizeof(message), "{green}모든 적의 퓨전 버프가 제거됨!");
 					FusionBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of Fusion buff!");
+					strcopy(message, sizeof(message), "{red}이제 모든 적에게 퓨전 버프가 적용됨!");
 					FusionBuff++;
 				}
 				
@@ -2475,29 +2475,29 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(OceanBuff > 1)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Ocean buff.");
+					strcopy(message, sizeof(message), "{green}모든 적의 바다 버프가 제거됨.");
 					OceanBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of Ocean buff!");
+					strcopy(message, sizeof(message), "{red}이제 모든 적에게 바다 버프가 적용됨!");
 					OceanBuff++;
 				}
 			}
 			case 6:
 			{
-				strcopy(message, sizeof(message), "{green}The next 400 enemies will now gain the Crippled debuff.");
+				strcopy(message, sizeof(message), "{green}다음에 등장하는 적 400 마리가 신경 손상 디버프를 보유한 채로 등장.");
 				CrippleDebuff += 400;
 			}
 			case 7:
 			{
-				strcopy(message, sizeof(message), "{green}The next 400 enemies will now gain the Cudgel debuff.");
+				strcopy(message, sizeof(message), "{green}다음에 등장하는 적 400 마리가 뇌진탕 디버프를 보유한 채로 등장.");
 				CudgelDebuff += 400;
 			}
 			case 8:
 			{
 				RandomStats += GetRandomInt(3, 6);
-				strcopy(message, sizeof(message), "{red}A random amount of random enemies will randomly receive randomized stats randomly!");
+				strcopy(message, sizeof(message), "{red}무작위 적들의 능력치가 뒤섞입니다!");
 			}
 			case 9:
 			{
@@ -2527,7 +2527,7 @@ void Freeplay_SetupStart(bool extra = false)
 			/// CREDIT SKULLS //
 			case 12:
 			{
-				strcopy(message, sizeof(message), "{green}All enemies now give out 5 extra credits on death.");
+				strcopy(message, sizeof(message), "{green}이제 적을 처치할때마다 추가 자금을 5 만큼 획득.");
 				KillBonus += 5;
 			}
 			case 13:
@@ -2538,7 +2538,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}Reduced the credit per enemy kill by 1!");
+				strcopy(message, sizeof(message), "{red}적 처치시 얻는 자금이 1 만큼 감소!");
 				KillBonus--;
 			}
 			case 14:
@@ -2549,12 +2549,12 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}Reduced extra credits gained per wave by 50!");
+				strcopy(message, sizeof(message), "{red}웨이브마다 얻는 자금이 50 만큼 감소!");
 				CashBonus -= 50;
 			}
 			case 15:
 			{
-				strcopy(message, sizeof(message), "{green}You now gain 200 extra credits per wave.");
+				strcopy(message, sizeof(message), "{green}웨이브마다 얻는 자금이 200 만큼 증가.");
 				CashBonus += 200;
 			}
 	
@@ -2567,7 +2567,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}All enemies are now using the Obsidian Oaf perk, And thus gain +20% resist and +15% HP!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 옵시디언 호프 퍽을 사용하여, 저항력이 +20% 증가하고 최대 체력이 +15% 증가!");
 				PerkMachine = 1;
 			}
 			case 17:
@@ -2578,7 +2578,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}All enemies are now using the Morning Coffee perk, And thus gain 35% Extra Damage!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 모닝 커피 퍽을 사용하여, 피해량이 35% 증가!");
 				PerkMachine = 2;
 			}
 			case 18: // YOUR ATTEMPTS AT DEATH ARE IN, VAIN
@@ -2589,7 +2589,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}All enemies are now using the Marksman Beer perk, and thus gain 15% Extra Damage!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 명사수 맥주 퍽을 사용하여, 피해량이 15% 증가!");
 				PerkMachine = 3;
 			}
 			case 19:
@@ -2600,7 +2600,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}All enemies are now using the Hasty Hops perk, and thus cannot be slowed!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 신속 홉 퍽을 사용하여, 둔화 효과에 면역이 되었습니다!");
 				PerkMachine = 4;
 			}
 			case 20:
@@ -2611,7 +2611,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{green}All enemies are now using the Regene Berry perk, this is useless and removes their previous perk.");
+				strcopy(message, sizeof(message), "{green}모든 적들이 재생형 열매 퍽을 사용합니다. 이 효과는 무의미하며 이전 퍽 효과가 제거됩니다.");
 				PerkMachine = 0;
 			}
 	
@@ -2623,12 +2623,12 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{green}You will gain a strong, friendly unit.");
+				strcopy(message, sizeof(message), "{green}아주 강력한 아군 유닛이 참가합니다.");
 				friendunit = true;
 			}
 			case 22:
 			{
-				strcopy(message, sizeof(message), "{red}Mini-boss spawn rate has been multiplied by 25%!");
+				strcopy(message, sizeof(message), "{red}미니 보스 생성 확률이 25% 만큼 증가!");
 				MiniBossChance *= 1.25;
 			}
 			case 23:
@@ -2639,7 +2639,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}Some enemy types now gain extra stats!");
+				strcopy(message, sizeof(message), "{red}특정 적의 능력치가 상승!");
 				if(EnemyBosses)
 				{
 					EnemyBosses--;
@@ -2657,7 +2657,7 @@ void Freeplay_SetupStart(bool extra = false)
 				//	return;
 				//}
 	
-				strcopy(message, sizeof(message), "{red}Stronger enemy types are now more likely to appear!");
+				strcopy(message, sizeof(message), "{red}이제 더욱 강력한 적들의 등장 확률이 높아졌습니다!");
 				EnemyChance++;
 			}
 			case 25:
@@ -2668,19 +2668,19 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{green}Stronger enemy types are now less likely to appear.");
+				strcopy(message, sizeof(message), "{green}더욱 강력한 적들의 등장할 확률이 감소되었습니다.");
 				EnemyChance--;
 			}
 	
 			/// SAMU'S SKULLS (new!) ///
 			case 26:
 			{
-				strcopy(message, sizeof(message), "{green}Enemies will now take 15% more melee damage.");
+				strcopy(message, sizeof(message), "{green}모든 적들의 근접 피해 저항력이 15% 만큼 감소.");
 				MeleeMult += 0.15;
 			}
 			case 27:
 			{
-				strcopy(message, sizeof(message), "{green}Enemies will now take 20% more melee damage.");
+				strcopy(message, sizeof(message), "{green}모든 적들의 근접 피해 저항력이 20% 만큼 감소.");
 				MeleeMult += 0.2;
 			}
 			case 28:
@@ -2690,7 +2690,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Enemies will now take 10% less melee damage.");
+				strcopy(message, sizeof(message), "{red}모든 적들의 근접 피해 저항력이 10% 만큼 증가.");
 				MeleeMult -= 0.1;
 				if(MeleeMult < 0.01)
 				{
@@ -2704,7 +2704,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Enemies will now take 15% less melee damage.");
+				strcopy(message, sizeof(message), "{red}모든 적들의 근접 피해 저항력이 15% 만큼 증가.");
 				MeleeMult -= 0.15;
 				if(MeleeMult < 0.01)
 				{
@@ -2713,22 +2713,22 @@ void Freeplay_SetupStart(bool extra = false)
 			}
 			case 30:
 			{
-				strcopy(message, sizeof(message), "{green}Enemies will now take 15% more ranged damage.");
+				strcopy(message, sizeof(message), "{green}모든 적들의 원거리 피해 저항력이 15% 만큼 감소.");
 				RangedMult += 0.15;
 			}
 			case 31:
 			{
-				strcopy(message, sizeof(message), "{green}Enemies will now take 20% more ranged damage.");
+				strcopy(message, sizeof(message), "{green}모든 적들의 원거리 피해 저항력이 20% 만큼 감소.");
 				RangedMult += 0.2;
 			}
 			case 32:
 			{
-				strcopy(message, sizeof(message), "{red}Enemy attackspeed has been multiplied by x0.9!");
+				strcopy(message, sizeof(message), "{red}모든 적들의 공격 속도가 x0.9 만큼 증가!");
 				ExtraAttackspeed *= 0.9;
 			}
 			case 33:
 			{
-				strcopy(message, sizeof(message), "{green}Enemy attackspeed has been reduced by an additional 5%.");
+				strcopy(message, sizeof(message), "{green}모든 적들의 공격 속도가 5% 만큼 감소.");
 				ExtraAttackspeed += 0.05;
 			}
 			case 34:
@@ -2738,7 +2738,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Enemies will now take 10% less ranged damage.");
+				strcopy(message, sizeof(message), "{red}모든 적들의 원거리 피해 저항력이 10% 만큼 증가.");
 				RangedMult -= 0.1;
 				if(RangedMult < 0.01)
 				{
@@ -2752,7 +2752,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Enemies will now take 15% less ranged damage.");
+				strcopy(message, sizeof(message), "{red}모든 적들의 원거리 피해 저항력이 15% 만큼 증가.");
 				RangedMult -= 0.15;
 				if(RangedMult < 0.01)
 				{
@@ -2767,7 +2767,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 				ExplodeNPCDamage = GetRandomInt(25, 125);
-				strcopy(message, sizeof(message), "{red}Now, enemies will explode on death!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 죽으면 폭발합니다!");
 				ExplodingNPC = true;
 				EmitSoundToAll("ui/mm_medal_silver.wav");
 			}
@@ -2776,12 +2776,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(VoidBuff > 2)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Void buff.");
+					strcopy(message, sizeof(message), "{green}모든 적들의 공허 버프가 제거됨.");
 					VoidBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of the Void buff!");
+					strcopy(message, sizeof(message), "{red}이제 모든 적들에게 공허 버프가 적용됨!");
 					VoidBuff++;
 				}
 			}
@@ -2804,12 +2804,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(StrangleDebuff > 3)
 				{
-					strcopy(message, sizeof(message), "{red}All enemies have lost the Stranglation debuff!");
+					strcopy(message, sizeof(message), "{red}모든 적들의 교살 디버프가 제거됨!");
 					StrangleDebuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All enemies now gain a layer of the Stranglation debuff.");
+					strcopy(message, sizeof(message), "{green}이제 모든 적들에게 교살 디버프가 부여됨.");
 					StrangleDebuff++;
 				}
 			}
@@ -2817,12 +2817,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(ProsperityDebuff > 3)
 				{
-					strcopy(message, sizeof(message), "{red}All enemies have lost the Prosperity debuff!");
+					strcopy(message, sizeof(message), "{red}모든 적들의 번창 디버프가 제거됨!");
 					ProsperityDebuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All enemies now gain a layer of the Prosperity debuff.");
+					strcopy(message, sizeof(message), "{green}이제 모든 적들에게 번창 디버프가 부여됨.");
 					ProsperityDebuff++;
 				}
 			}
@@ -2830,12 +2830,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(SilenceDebuff)
 				{
-					strcopy(message, sizeof(message), "{red}All enemies have been Unsilenced!");
+					strcopy(message, sizeof(message), "{red}모든 적들의 침묵 효과가 제거됨!");
 					SilenceDebuff = false;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All enemies are now silenced for 10 seconds after spawning.");
+					strcopy(message, sizeof(message), "{green}이제 모든 적들은 생성시 10초간 침묵 상태가 됨.");
 					SilenceDebuff = true;
 				}
 			}
@@ -2844,7 +2844,7 @@ void Freeplay_SetupStart(bool extra = false)
 				// 40% chance, otherwise retry.
 				if(GetRandomFloat(0.0, 1.0) <= 0.4)
 				{
-					strcopy(message, sizeof(message), "{green}A new special weapon is now available for purchase!");
+					strcopy(message, sizeof(message), "{green}!! 새롭고 특별한 무기를 구매할 수 있게 되었습니다 !!");
 					Rogue_RareWeapon_Collect();
 				}
 				else
@@ -2857,12 +2857,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(CheesyPresence)
 				{
-					strcopy(message, sizeof(message), "{red}You no longer feel a {orange}Cheesy Presence {red}around you.");
+					strcopy(message, sizeof(message), "{red}이제 더 이상 {orange}저질스러운 {red}존재감을 느낄 수 없게 되었습니다.");
 					CheesyPresence = false;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}You start to feel a {orange}Cheesy Presence {green}around you...");
+					strcopy(message, sizeof(message), "{green}무언가 {orange}저질스러운 {green}존재감이 느껴지는 것 같습니다...");
 					CheesyPresence = true;
 				}
 			}
@@ -2870,12 +2870,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(EloquenceBuff > 2)
 				{
-					strcopy(message, sizeof(message), "{red}Removed the Eloquence buff from everyone!");
+					strcopy(message, sizeof(message), "{red}모두에게 부여되었던 화술 버프가 제거됨!");
 					EloquenceBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All players and allied npcs now gain a layer of the Eloquence buff.");
+					strcopy(message, sizeof(message), "{green}모든 플레이어와 아군 NPC에게 화술 버프가 부여됨.");
 					EloquenceBuff++;
 				}
 			}
@@ -2883,12 +2883,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(RampartBuff > 2)
 				{
-					strcopy(message, sizeof(message), "{red}Removed the Rampart buff from everyone!");
+					strcopy(message, sizeof(message), "{red}모두에게 부여되었던 방비 버프가 제거됨!");
 					RampartBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All players and allied npcs now gain a layer of the Rampart buff.");
+					strcopy(message, sizeof(message), "{green}모든 플레이어와 아군 NPC에게 방비 버프가 부여됨.");
 					RampartBuff++;
 				}
 			}
@@ -2899,7 +2899,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Hey, im thinking of something.... What if, a {gold}combine, {red}and a {gold}zombie, {red}were...");
+				strcopy(message, sizeof(message), "{red}이봐, 내가 생각을 좀 해본건데. 만약, {gold}콤바인과, {red}좀비가, {red}합쳐진다면...");
 				zombiecombine = true;
 			}
 			case 48:
@@ -2909,7 +2909,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}III THINK YOU NEED MORE MEN!!!");
+				strcopy(message, sizeof(message), "{red}대가리 수가 더 많아야되지 않겠냐!");
 				moremen = 1;
 			}
 			case 49:
@@ -2919,19 +2919,19 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{purple}Otherworldly beings approach from a dimensional rip...");
+				strcopy(message, sizeof(message), "{purple}차원의 틈을 통해 초자연적인 존재들이 다가오고 있다...");
 				immutable = true;
 			}
 			case 50:
 			{
 				if(EloquenceBuffEnemies > 2)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Eloquence Buff.");
+					strcopy(message, sizeof(message), "{green}모든 적들의 화술 버프가 제거됨.");
 					EloquenceBuffEnemies = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of the Eloquence buff.");
+					strcopy(message, sizeof(message), "{red}이제 모든 적들에게 화술 버프가 적용됨!");
 					EloquenceBuffEnemies++;
 				}
 			}
@@ -2939,12 +2939,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(RampartBuffEnemies > 2)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Rampart Buff.");
+					strcopy(message, sizeof(message), "{green}모든 적들의 방비 버프가 제거됨.");
 					RampartBuffEnemies = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of the Rampart buff!");
+					strcopy(message, sizeof(message), "{red}이제 모든 적들에게 방비 버프가 적용됨!");
 					RampartBuffEnemies++;
 				}
 			}
@@ -2952,12 +2952,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(HurtleBuffEnemies > 2)
 				{
-					strcopy(message, sizeof(message), "{green}All enemies have lost the Hurtle Buff.");
+					strcopy(message, sizeof(message), "{green}모든 적들의 쏜살 버프가 제거됨.");
 					HurtleBuffEnemies = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{red}All enemies now gain a layer of the Hurtle buff!");
+					strcopy(message, sizeof(message), "{red}이제 모든 적들에게 쏜살 버프가 적용됨!");
 					HurtleBuffEnemies++;
 				}
 			}
@@ -2965,12 +2965,12 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(HurtleBuff > 2)
 				{
-					strcopy(message, sizeof(message), "{red}Removed the Hurtle buff from everyone!");
+					strcopy(message, sizeof(message), "{red}모두에게 부여되었던 쏜살 버프가 제거됨!");
 					HurtleBuff = 0;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{green}All players and allied npcs now gain a layer of the Hurtle buff.");
+					strcopy(message, sizeof(message), "{green}모든 플레이어와 아군 NPC에게 쏜살 버프가 부여됨.");
 					HurtleBuff++;
 				}
 			}
@@ -2978,32 +2978,32 @@ void Freeplay_SetupStart(bool extra = false)
 			{
 				if(LoveNahTonic)
 				{
-					strcopy(message, sizeof(message), "{green}Ok, that's enough Tonic...");
+					strcopy(message, sizeof(message), "{green}다들 강장제는 충분히 즐겨준 것 같군...");
 					LoveNahTonic = false;
 				}
 				else
 				{
-					strcopy(message, sizeof(message), "{pink}Love is in the air? {crimson}WRONG! {red}Tonic Affliction in the enemies.");
+					strcopy(message, sizeof(message), "{pink}아, 숨을 들이마시면 느껴지는... {crimson}강장제의 고통! {red}강장제의 고통이 모든 적에게 적용됩니다.");
 					LoveNahTonic = true;
 				}
 			}
 			case 55:
 			{
-				strcopy(message, sizeof(message), "{yellow}Y'know what? I'll throw in another extra skull.");
+				strcopy(message, sizeof(message), "{yellow}흠, 내가 생각해본건데, 해골을 더 많이 추가해야할 것 같아.");
 				ExtraSkulls++;
 			}
 			case 56:
 			{
-				strcopy(message, sizeof(message), "{yellow}Y'know what? I'll throw in another extra skull.");
+				strcopy(message, sizeof(message), "{yellow}흠, 내가 생각해본건데, 해골을 더 많이 추가해야할 것 같아.");
 				ExtraSkulls++;
-			//	strcopy(message, sizeof(message), "{yellow}Actually, y'know what? Maybe i'll throw in TWO extra skulls even.");
+			//	strcopy(message, sizeof(message), "{yellow}흠, 지금 생각해본건데, 해골 2개를 더 추가해보면 더 재밌어질 것 같아.");
 			//	ExtraSkulls += 2;
 			}
 			case 57:
 			{
-				strcopy(message, sizeof(message), "{yellow}Y'know what? I'll throw in another extra skull.");
+				strcopy(message, sizeof(message), "{yellow}흠, 내가 생각해본건데, 해골을 더 많이 추가해야할 것 같아.");
 				ExtraSkulls++;
-			//	strcopy(message, sizeof(message), "{red}ffffFFFFF-{crimson}FUCK {red}it, THREE EXTRA SKULLS!!!");
+			//	strcopy(message, sizeof(message), "{red}쓰읍- {crimson}존나 재밌네!{red} 그럼 해골을 3개씩 추가해보자고!!!");
 			//	ExtraSkulls += 3;
 			}
 			case 58:
@@ -3013,7 +3013,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}As you pick this skull, you begin to hear voices in your head...");
+				strcopy(message, sizeof(message), "{red}이 해골을 집어들자, 갑자기 당신의 머릿속에 어떤 목소리가 속삭이고 있다...");
 				Schizophrenia = true;
 			}
 			case 59:
@@ -3023,7 +3023,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}THE DARKNESS IS COMING! {crimson}YOU NEED TO RUN!!");
+				strcopy(message, sizeof(message), "{red}어둠이 몰려오고 있어. {crimson}어서 도망가!");
 				DarknessComing = true;
 			}
 			case 60:
@@ -3033,7 +3033,7 @@ void Freeplay_SetupStart(bool extra = false)
 					Freeplay_SetupStart();
 					return;
 				}
-				strcopy(message, sizeof(message), "{red}Your final challenge.... a {crimson}Nourished Spewer!");
+				strcopy(message, sizeof(message), "{red}당신의 마지막 상대는... {crimson}부영양의 분출자!");
 				thespewer = true;
 			}
 			case 61:
@@ -3104,17 +3104,17 @@ void Freeplay_SetupStart(bool extra = false)
 			//}
 			default:
 			{
-				strcopy(message, sizeof(message), "{darkgray}Nothing happened? Umm ok?");
+				strcopy(message, sizeof(message), "{darkgray}아무 일도.. 일어나지 않았습니다?");
 				// If this shows up, FIX YOUR CODE :)
-			}	
+			}
 		}
 
 		RerollTry = 0;
-		CPrintToChatAll("{orange}New Skull{default}: %s", message);
+		CPrintToChatAll("{orange}새로운 해골{default}: %s", message);
 
 		if(ExplodingNPC && !IsExplodeWave)
 		{
-			CPrintToChatAll("{yellow}The exploding enemy skull lasts 1 wave. | Current Base damage: %d", ExplodeNPCDamage);
+			CPrintToChatAll("{yellow}폭발성 적군 해골 효과가 끝나기까지 1 웨이브 남았습니다. | 현재 기본 피해: %d", ExplodeNPCDamage);
 			IsExplodeWave = true;
 		}
 		if(VoidAfflictedBuff && !VoidAfflictedWave)

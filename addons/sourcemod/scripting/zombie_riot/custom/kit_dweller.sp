@@ -79,9 +79,16 @@ void SeaMelee_Enable(int client, int weapon)
 	{
 		MeleeLevel[client] = RoundFloat(Attributes_Get(weapon, 868, 0.0));
 
-		delete EffectTimer[client];
-		EffectTimer[client] = CreateTimer(0.2, SeaMelee_TimerEffect, client, TIMER_REPEAT);
-		DwellerMusicDo();
+		if (i_CustomWeaponEquipLogic[weapon] == WEAPON_DWELLERMELEE)
+		{
+			delete EffectTimer[client];
+			
+			DataPack pack;
+			EffectTimer[client] = CreateDataTimer(0.2, SeaMelee_TimerEffect, pack, TIMER_REPEAT);
+			pack.WriteCell(client); // has to be client index and not userid
+			pack.WriteCell(EntIndexToEntRef(weapon));
+			DwellerMusicDo();
+		}
 	}
 }
 
@@ -93,62 +100,58 @@ bool SeaMelee_IsDweller(int client)
 	return true;
 }
 
-public Action SeaMelee_TimerEffect(Handle timer, int client)
+public Action SeaMelee_TimerEffect(Handle timer, DataPack pack)
 {
-	if(IsClientInGame(client))
+	pack.Reset();
+	int client = pack.ReadCell();
+	int weapon = EntRefToEntIndex(pack.ReadCell());
+	if(IsClientInGame(client) && IsPlayerAlive(client) && IsValidEntity(weapon))
 	{
-		if(IsPlayerAlive(client))
+		switch(i_CustomWeaponEquipLogic[weapon])
 		{
-			int weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
-			if(weapon != INVALID_ENT_REFERENCE)
+			case WEAPON_DWELLERMELEE, WEAPON_DWELLER_MISC, WEAPON_ULPIANUS:
 			{
-				switch(i_CustomWeaponEquipLogic[weapon])
+				if(LastMann)
 				{
-					case WEAPON_DWELLERMELEE, WEAPON_DWELLER_MISC, WEAPON_ULPIANUS:
+					float enemypos[3]; 
+					GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", enemypos);
+					SeaFounder_SpawnAbyss(enemypos);
+				}
+				b_IsCannibal[client] = true;
+
+				bool special = SpecialEffectFor[client] > GetGameTime();
+
+				if(special ^ SpecialEffect[client])
+				{
+					if(ParticleRef[client] != -1)
 					{
-						if(LastMann)
+						int entity = EntRefToEntIndex(ParticleRef[client]);
+						if(entity > MaxClients)
 						{
-							float enemypos[3]; 
-							GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", enemypos);
-							SeaFounder_SpawnAbyss(enemypos);
-						}
-						b_IsCannibal[client] = true;
-
-						bool special = SpecialEffectFor[client] > GetGameTime();
-
-						if(special ^ SpecialEffect[client])
-						{
-							if(ParticleRef[client] != -1)
-							{
-								int entity = EntRefToEntIndex(ParticleRef[client]);
-								if(entity > MaxClients)
-								{
-									TeleportEntity(entity, OFF_THE_MAP);
-									RemoveEntity(entity);
-								}
-
-								ParticleRef[client] = -1;
-							}
+							TeleportEntity(entity, OFF_THE_MAP);
+							RemoveEntity(entity);
 						}
 
-						if(MeleeLevel[client] >= 0 && ParticleRef[client] == -1)
-						{
-							float pos[3]; GetClientAbsOrigin(client, pos);
-							pos[2] += 1.0;
-
-							int entity = ParticleEffectAt(pos, special ? "utaunt_hands_floor2_blue" : "utaunt_hands_floor2_blue", -1.0);
-							if(entity > MaxClients)
-							{
-								SetParent(client, entity);
-								ParticleRef[client] = EntIndexToEntRef(entity);
-								SpecialEffect[client] = special;
-							}
-						}
+						ParticleRef[client] = -1;
 					}
 				}
-				return Plugin_Continue;
+
+				if(MeleeLevel[client] >= 0 && ParticleRef[client] == -1)
+				{
+					float pos[3]; GetClientAbsOrigin(client, pos);
+					pos[2] += 1.0;
+
+					int entity = ParticleEffectAt(pos, special ? "utaunt_hands_floor2_blue" : "utaunt_hands_floor2_blue", -1.0);
+					if(entity > MaxClients)
+					{
+						SetParent(client, entity);
+						ParticleRef[client] = EntIndexToEntRef(entity);
+						SpecialEffect[client] = special;
+					}
+				}
 			}
 		}
+		return Plugin_Continue;
 	}
 		
 	if(ParticleRef[client] != -1)
@@ -441,14 +444,15 @@ public void Weapon_SeaHealingPap_M1(int client, int weapon, bool crit, int slot)
 			if(cooldown > 15.0)
 				cooldown = 15.0;
 			
+			cooldown*=CooldownReductionAmount(client);
+			
 			if(AllowHealing == 1)
-				PrintHintText(client, "You Healed %N for %d HP!, you gain a %.0f healing cooldown.", target, healing, cooldown);
+				PrintHintText(client, "%t\n%t", "You healed for", target, healing, "Medi-Kit Cooldown", cooldown);
 			else
-				PrintHintText(client, "You Healed %s for %d HP!, you gain a %.0f healing cooldown.", NpcStats_ReturnNpcName(target), healing, cooldown);
+				PrintHintText(client, "%t\n%t", "You healed for NpcName", NpcStats_ReturnNpcName(target), healing, "Medi-Kit Cooldown", cooldown);
 
-
-			Ability_Apply_Cooldown(client, 1, cooldown);
-			Ability_Apply_Cooldown(client, 2, cooldown);
+			Ability_Apply_Cooldown(client, 1, cooldown, weapon, true);
+			Ability_Apply_Cooldown(client, 2, cooldown, weapon, true);
 
 			int BeamIndex = ConnectWithBeam(client, target, 70, 200, 70, 2.0, 2.0, 1.1, "sprites/laserbeam.vmt");
 			SetEntityRenderFx(BeamIndex, RENDERFX_FADE_FAST);
@@ -456,10 +460,7 @@ public void Weapon_SeaHealingPap_M1(int client, int weapon, bool crit, int slot)
 
 			return;
 		}
-		if(AllowHealing == 1)
-			PrintHintText(client, "%N Is already at full hp.", target);
-		else
-			PrintHintText(client, "%s Is already at full hp.", NpcStats_ReturnNpcName(target));
+		PrintHintText(client, "%t", "Is already at full hp");
 	}
 
 	ClientCommand(client, "playgamesound items/medshotno1.wav");
@@ -475,6 +476,7 @@ public void Weapon_SeaHealingPap_M2(int client, int weapon, bool crit, int slot)
 		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
 		return;
 	}
+	
 	int health = GetEntProp(client, Prop_Send, "m_iHealth");
 	int maxHealth = SDKCall_GetMaxHealth(client);
 	
@@ -510,8 +512,8 @@ public void Weapon_SeaHealingPap_M2(int client, int weapon, bool crit, int slot)
 	
 	HealEntityGlobal(client, client, float(healing), 1.0, 0.5, _);
 	ClientCommand(client, "playgamesound items/smallmedkit1.wav");
-
-	PrintHintText(client,"You Healed yourself for %d HP!, you gain a 25 healing cooldown.", healing);
+	SetGlobalTransTarget(client);
+	PrintHintText(client,"%t\n%t", "Medikit Healing Self", healing, "Medi-Kit Cooldown", 25.0*CooldownReductionAmount(client));
 
 	Ability_Apply_Cooldown(client, 1, 25.0);
 	Ability_Apply_Cooldown(client, 2, 25.0);

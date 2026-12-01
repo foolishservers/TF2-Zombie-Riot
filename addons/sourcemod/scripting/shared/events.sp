@@ -142,6 +142,8 @@ public void OnRoundStart(Event event, const char[] name, bool dontBroadcast)
 	
 	Zero(b_BobsCuringHand_Revived);
 	
+	ResetITMLogic();
+	ResetCyberGrindGMLogic();
 	Escape_RoundStart();
 	Waves_RoundStart(true);
 	Blacksmith_RoundStart();
@@ -288,6 +290,7 @@ public Action OnRoundEnd(Event event, const char[] name, bool dontBroadcast)
 {
 	MVMHud_Disable();
 	GameRules_SetProp("m_iRoundState", RoundState_TeamWin);
+	ResetCyberGrindGMLogic();
 	f_FreeplayDamageExtra = 1.0;
 	b_GameOnGoing = false;
 	GlobalExtraCash = 0;
@@ -631,7 +634,7 @@ public Action OnPlayerDeath(Event event, const char[] name, bool dontBroadcast)
 		Armor_Charge[client] = 0; //reset to 0 on death
 
 	//Incase they die, do suit!
-	if(!Rogue_Mode() && !(i_CurrentEquippedPerk[client] & PERK_SEALED))
+	if(!Rogue_Mode() && !(i_CurrentEquippedPerk[client] & PERK_SEALED) && !Inv_LSandvich_SafeHouse[client])
 	{
 		i_CurrentEquippedPerk[client] = 0;
 		UpdatePerkName(client);

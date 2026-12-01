@@ -453,7 +453,7 @@ public Action BossReila_OnTakeDamage(int victim, int &attacker, int &inflictor, 
 			ApplyStatusEffect(npc.index, npc.index, "Very Defensive Backup", 10.0);
 		//	ApplyStatusEffect(npc.index, npc.index, "Umbral Grace Debuff", 10.0);
 			ApplyStatusEffect(npc.index, npc.index, "Umbral Grace", 10.0);
-			CPrintToChatAll("{pink}Reila {snow}gets enveloped in an Umbral Aura...");
+			CPrintToChatAll("{pink}레일라가 {snow}움브랄의 기운에 휩싸이고 있다...");
 		}
 	}
 		
@@ -1037,7 +1037,7 @@ bool Reila_LossAnimation(int iNpc)
 				}
 				case 6:
 				{
-					CPrintToChatAll("{snow}She hands over something, and asks to leave via gesture...");
+					CPrintToChatAll("{snow}그녀는 무언가를 건네주고는 여기서 떠나도 되는지 손짓으로 묻고 있습니다....");
 					npc.AddGesture("ACT_MP_GESTURE_VC_FINGERPOINT_MELEE");
 				}
 				case 7:

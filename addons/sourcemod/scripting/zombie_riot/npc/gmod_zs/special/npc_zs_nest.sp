@@ -1,0 +1,373 @@
+#pragma semicolon 1
+#pragma newdecls required
+
+static const char g_HurtSounds[][] = {
+	"physics/body/flesh_squishy_impact_hard1.wav",
+	"physics/body/flesh_squishy_impact_hard2.wav",
+	"physics/body/flesh_squishy_impact_hard3.wav",
+	"physics/body/flesh_squishy_impact_hard4.wav",
+};
+
+static const char g_DeathSounds[] = "zombie_riot/gmod_zs/nest/nest_break.wav";
+static const char g_NestSpawnSounds[] = "zombie_riot/gmod_zs/nest/nest_spawn_enemy.wav";
+
+#define NEST_CORE_MODEL "models/zombie_riot/gmod_zs/nest/nest.mdl"
+#define NEST_CORE_MODEL_SIZE "0.4"
+
+public void Nest_OnMapStart_NPC()
+{
+	NPCData data;
+	strcopy(data.Name, sizeof(data.Name), "Nest");
+	strcopy(data.Plugin, sizeof(data.Plugin), "npc_zs_nest");
+	strcopy(data.Icon, sizeof(data.Icon), "gmod_zs_nest"); 	
+	data.IconCustom = false;
+	data.Flags = MVM_CLASS_FLAG_ALWAYSCRIT;
+	data.Category = Type_GmodZS;
+	data.Precache = ClotPrecache;
+	data.Func = ClotSummon;
+	NPC_Add(data);
+}
+
+static void ClotPrecache()
+{
+	PrecacheSoundArray(g_HurtSounds);
+	PrecacheSound(g_DeathSounds);
+	PrecacheSound(g_NestSpawnSounds);
+	PrecacheModel(NEST_CORE_MODEL);
+}
+
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
+{
+	return Nest(vecPos, vecAng, team, data);
+}
+
+methodmap Nest < CClotBody
+{
+	public void PlayHurtSound() {
+		if(this.m_flNextHurtSound > GetGameTime(this.index))
+			return;
+		this.m_flNextHurtSound = GetGameTime(this.index) + 0.4;
+		EmitSoundToAll(g_HurtSounds[GetRandomInt(0, sizeof(g_HurtSounds) - 1)], this.index, SNDCHAN_VOICE, BOSS_ZOMBIE_SOUNDLEVEL, _, BOSS_ZOMBIE_VOLUME, 100);
+	}
+	public void PlayDeathSound() {
+		EmitSoundToAll(g_DeathSounds, this.index, SNDCHAN_VOICE, BOSS_ZOMBIE_SOUNDLEVEL, _, BOSS_ZOMBIE_VOLUME, 100);
+	}
+	public void PlayNestSpawnSound() {
+		EmitSoundToAll(g_NestSpawnSounds, this.index, _, BOSS_ZOMBIE_SOUNDLEVEL, _, BOSS_ZOMBIE_VOLUME, 100);
+	}
+	
+	property int m_icurrentwave
+	{
+		public get()							{ return this.m_iState; }
+		public set(int TempValueForProperty) 	{ this.m_iState = TempValueForProperty; }
+	}
+	property float m_flPlayerScalingBuilding
+	{
+		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
+	}
+	property bool m_bAllyIsBoundToVillage
+	{
+		public get()							{ return this.m_bFUCKYOU; }
+		public set(bool TempValueForProperty) 	{ this.m_bFUCKYOU = TempValueForProperty; }
+	}
+	
+	public Nest(float vecPos[3], float vecAng[3], int ally, const char[] data)
+	{
+		Nest npc = view_as<Nest>(CClotBody(vecPos, vecAng, NEST_CORE_MODEL, NEST_CORE_MODEL_SIZE, MinibossHealthScaling(50.0), ally, false,true,_,_,{30.0,30.0,200.0}, .NpcTypeLogic = 1));
+		
+		i_NpcWeight[npc.index] = 999;
+		
+		FormatEx(c_HeadPlaceAttachmentGibName[npc.index], sizeof(c_HeadPlaceAttachmentGibName[]), "head");
+		
+		npc.m_iWearable1 = npc.EquipItemSeperate("models/zombie_riot/gmod_zs/nest/nest.mdl");
+		SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_flModelScale", 0.4);
+		
+		if(data[0])
+		{
+			i_AttacksTillMegahit[npc.index] = StringToInt(data);
+			SetEntityRenderMode(npc.index, RENDER_TRANSCOLOR);
+			SetEntityRenderColor(npc.index, 0, 0, 0, 0);
+		}
+
+		npc.m_flNextMeleeAttack = 0.0;
+		npc.m_bDissapearOnDeath = true;
+		
+		func_NPCDeath[npc.index] = Nest_NPCDeath;
+		func_NPCOnTakeDamage[npc.index] = Nest_OnTakeDamage;
+		func_NPCThink[npc.index] = Nest_ClotThink;
+
+		npc.m_iBleedType = BLEEDTYPE_NORMAL;
+		npc.m_iStepNoiseType = 0;	
+		npc.m_iNpcStepVariation = 0;
+		if(ally != TFTeam_Red)
+			b_thisNpcIsABoss[npc.index] = true;
+		i_NpcIsABuilding[npc.index] = true;
+		float wave = float(Waves_GetRoundScale()+1);
+		wave *= 0.133333;
+		npc.m_flWaveScale = wave;
+		b_ThisNpcIsImmuneToNuke[npc.index] = true;
+		npc.m_flPlayerScalingBuilding = ZRStocks_PlayerScalingDynamic();
+		if(npc.m_flPlayerScalingBuilding > 10.0)
+			npc.m_flPlayerScalingBuilding = 10.0;
+		npc.m_icurrentwave = RoundToNearest(npc.m_flWaveScale * 10.0);
+		npc.m_bAllyIsBoundToVillage = false;
+		npc.m_flSpeed = 0.0;
+		AddNpcToAliveList(npc.index, 1);
+		b_HideHealth[npc.index] = false;
+		npc.m_flMeleeArmor = 2.5;
+		npc.m_flRangedArmor = 1.0;
+		f_ExtraOffsetNpcHudAbove[npc.index] = 180.0;
+		
+		GiveNpcOutLineLastOrBoss(npc.index, true);
+
+		return npc;
+	}
+}
+
+static char g_10wave[][] = {
+    "npc_zs_zombie",
+    "npc_zs_fast_zombie",
+	"npc_zs_shadow_walker",
+	"npc_zs_skeleton",
+	"npc_zs_gore_blaster",
+	"npc_torsoless_headcrabzombie",
+	"npc_fastzombie",
+	"npc_headcrabzombie",
+	"npc_zs_headcrab",
+};
+
+static char g_20wave[][] = {
+	"npc_zs_shadow_walker",
+	"npc_zs_skeleton",
+	"npc_zs_headcrabzombie",
+	"npc_zs_fastheadcrab_zombie",
+	"npc_zs_gore_blaster",
+	"npc_zs_runner",
+	"npc_zs_spitter",
+	"npc_fastzombie_fortified",
+	"npc_headcrabzombie_fortified",
+	"npc_zs_fast_headcrab",
+};
+
+static char g_30wave[][] = {
+	"npc_zs_kamikaze_demo",
+	"npc_zs_medic_healer",
+	"npc_zs_huntsman",
+	"npc_zs_zombie_demoknight",
+	"npc_zs_zombie_engineer",
+	"npc_zs_zombie_heavy",
+	"npc_zs_zombie_scout",
+	"npc_zs_zombie_sniper_jarate",
+	"npc_zs_zombie_soldier",
+	"npc_zs_zombie_soldier_pickaxe",
+	"npc_zs_zombie_spy",
+	"npc_infected_tomislav_main",
+	"npc_zs_hmo",
+	"npc_zombie_scout_grave",
+	"npc_zombie_soldier_grave",
+	"npc_zombie_spy_grave",
+	"npc_zombie_demo_main",
+	"npc_zombie_heavy_grave",
+	"npc_zombie_heavy_giant_grave",
+	"npc_sniper_main",
+};
+static char g_40wave[][] = {
+	"npc_zs_kamikaze_demo",
+	"npc_zs_manhattan_parrot",
+	"npc_zs_medic_healer",
+	"npc_zs_huntsman",
+	"npc_zs_zombie_demoknight",
+	"npc_zs_zombie_engineer",
+	"npc_zs_zombie_heavy",
+	"npc_zs_zombie_scout",
+	"npc_zs_zombie_sniper_jarate",
+	"npc_zs_zombie_soldier",
+	"npc_zs_zombie_soldier_pickaxe",
+	"npc_zs_zombie_spy",
+	"npc_zs_cleaner",
+	"npc_zs_eradicator",
+	"npc_zs_firefighter",
+	"npc_zs_medic_main",
+	"npc_zs_mlsm",
+	"npc_zs_sam",
+	"npc_zs_sniper",
+	"npc_zs_zombie_breadmonster",
+	"npc_zs_zombie_fatscout",
+	"npc_zs_zombie_fatspy",
+	"npc_zombie_pyro_giant_main",
+};
+
+public void Nest_ClotThink(int iNPC)
+{
+	Nest npc = view_as<Nest>(iNPC);
+
+	float GameTime = GetGameTime(npc.index);
+	if(npc.m_flNextDelayTime > GameTime)
+		return;
+	
+	npc.m_flNextDelayTime = GameTime + DEFAULT_UPDATE_DELAY_FLOAT;
+	npc.Update();	
+
+	if(npc.m_blPlayHurtAnimation)
+	{
+		npc.m_blPlayHurtAnimation = false;
+		npc.PlayHurtSound();
+	}
+
+	if(npc.m_flNextThinkTime > GameTime)
+		return;
+	npc.m_flNextThinkTime = GameTime + 0.05;
+	
+	if(i_AttacksTillMegahit[iNPC] >= 510)
+	{
+		if(i_AttacksTillMegahit[iNPC] <= 700)
+		{
+			i_AttacksTillMegahit[iNPC] = 701;
+			SetEntityRenderColor(npc.m_iWearable1, 255, 255, 255, 255);
+			SetEntityRenderMode(npc.m_iWearable1, RENDER_NORMAL);
+		}
+		if(npc.m_flAttackHappens < GameTime) //spawn enemy!
+		{
+			int npc_current_count;
+			for(int entitycount_again_2; entitycount_again_2<i_MaxcountNpcTotal; entitycount_again_2++) //Check for npcs
+			{
+				int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[entitycount_again_2]);
+				if(IsValidEntity(entity) && GetTeam(iNPC) == GetTeam(entity))
+				{
+					npc_current_count += 1;
+				}
+			}
+			//emercency stop. 
+			float IncreaseSpawnRates = 6.5;
+
+			IncreaseSpawnRates /= (Pow(1.14, npc.m_flPlayerScalingBuilding));
+
+			if((GetTeam(iNPC) != TFTeam_Red && npc_current_count < MaxEnemiesAllowedSpawnNext(0)) || (GetTeam(iNPC) == TFTeam_Red && npc_current_count < 6))
+			{
+				float AproxRandomSpaceToWalkTo[3];
+				GetEntPropVector(iNPC, Prop_Data, "m_vecAbsOrigin", AproxRandomSpaceToWalkTo);
+				
+				AproxRandomSpaceToWalkTo[2] += 10.0;
+
+				char EnemyToSpawn[255];
+				bool Construct = false;
+
+				if(GetTeam(iNPC) == TFTeam_Red)
+				{
+					IncreaseSpawnRates *= 0.8;
+				}
+				
+				if(npc.m_icurrentwave < 15) {
+					int idx = GetRandomInt(0, sizeof(g_10wave) - 1);
+					strcopy(EnemyToSpawn, sizeof(EnemyToSpawn), g_10wave[idx]);
+					//IncreaseSpawnRates *= 0.5;
+				} 
+				else if(npc.m_icurrentwave < 28) {
+					int idx = GetRandomInt(0, sizeof(g_20wave) - 1);
+					strcopy(EnemyToSpawn, sizeof(EnemyToSpawn), g_20wave[idx]);
+					//IncreaseSpawnRates *= 0.5;
+				}
+				else if(npc.m_icurrentwave < 41)
+				{
+					int idx = GetRandomInt(0, sizeof(g_30wave) - 1);
+					strcopy(EnemyToSpawn, sizeof(EnemyToSpawn), g_30wave[idx]);
+					//IncreaseSpawnRates *= 0.5;
+				}
+				else 
+				{
+					int idx = GetRandomInt(0, sizeof(g_40wave) - 1);
+					strcopy(EnemyToSpawn, sizeof(EnemyToSpawn), g_40wave[idx]);
+					//IncreaseSpawnRates *= 0.5;
+				}
+				
+				if(Rogue_Mode())
+					IncreaseSpawnRates *= 3.0;
+
+				int spawn_index = NPC_CreateByName(EnemyToSpawn, -1, AproxRandomSpaceToWalkTo, {0.0,0.0,0.0}, GetTeam(npc.index));
+				if(spawn_index > MaxClients)
+				{
+					AddNpcToAliveList(spawn_index, 1);
+					b_HideHealth[npc.index] = false;
+					
+					npc.PlayNestSpawnSound();
+					npc.PlayNestSpawnSound();
+					if(GetTeam(iNPC) != TFTeam_Red)
+					{
+						NpcAddedToZombiesLeftCurrently(spawn_index, true);
+					}
+					else
+					{
+						npc.m_bAllyIsBoundToVillage = true;
+					}
+					if(Construct)
+					{
+						SetEntProp(spawn_index, Prop_Data, "m_iHealth", 55000);
+						SetEntProp(spawn_index, Prop_Data, "m_iMaxHealth", 55000);
+						fl_Extra_Damage[spawn_index] = 1.35;
+					}
+				}	
+			}
+			else
+			{
+				IncreaseSpawnRates = 0.0; //Try again next frame.
+			}
+
+			npc.m_flAttackHappens = GameTime + IncreaseSpawnRates;
+		}
+	}
+	else
+	{
+		bool villagerexists = false;
+		for(int entitycount_again_2; entitycount_again_2<i_MaxcountNpcTotal; entitycount_again_2++) //Check for npcs
+		{
+			int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[entitycount_again_2]);
+			if(IsValidEntity(entity) && i_NpcInternalId[entity] == FleshCreeper_ID() && !b_NpcHasDied[entity] && GetTeam(entity) == GetTeam(iNPC))
+			{
+				villagerexists = true;
+			}
+		}
+		if(!villagerexists)
+		{
+			i_AttacksTillMegahit[iNPC] += 2;
+			return;
+		}
+
+		int alpha = i_AttacksTillMegahit[iNPC];
+		if(alpha > 255)
+			alpha = 255;
+		SetEntityRenderMode(npc.m_iWearable1, RENDER_TRANSCOLOR);
+		SetEntityRenderColor(npc.m_iWearable1, 255, 255, 255, alpha);
+	}
+}
+
+public Action Nest_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+{
+	//Valid attackers only.
+	if(attacker <= 0)
+		return Plugin_Continue;
+		
+	Nest npc = view_as<Nest>(victim);
+	
+	if (npc.m_flHeadshotCooldown < GetGameTime(npc.index))
+	{
+		npc.m_flHeadshotCooldown = GetGameTime(npc.index) + DEFAULT_HURTDELAY;
+		npc.m_blPlayHurtAnimation = true;
+	}
+	return Plugin_Changed;
+}
+
+public void Nest_NPCDeath(int entity)
+{
+	Nest npc = view_as<Nest>(entity);
+	npc.PlayDeathSound();	
+
+	/*
+	float pos[3];
+	GetEntPropVector(entity, Prop_Send, "m_vecOrigin", pos);
+	makeexplosion(-1, pos, 0, 0);
+	*/
+
+	if(IsValidEntity(npc.m_iWearable1))
+		RemoveEntity(npc.m_iWearable1);
+}

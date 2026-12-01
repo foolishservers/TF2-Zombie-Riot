@@ -930,35 +930,7 @@ void Ravaging_SaySpecialLine(int entity)
 			{
 				victim[victims++] = client;
 			}
-			else if(StrEqual(buffer, "JuneOrJuly", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "wo", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "Batfoxkid", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "ficool2", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "riversid", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "eno", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "alex turtle", false))
-			{
-				victim[victims++] = client;
-			}
-			else if(StrEqual(buffer, "artvin", false))
+			else if(StrEqual(buffer, "Black_Knight", false))
 			{
 				victim[victims++] = client;
 			}
@@ -966,7 +938,35 @@ void Ravaging_SaySpecialLine(int entity)
 			{
 				victim[victims++] = client;
 			}
-			else if(StrEqual(buffer, "Black_Knight", false))
+			else if(StrEqual(buffer, "eno", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "riversid", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "ficool2", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "alex turtle", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "JuneOrJuly", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "Batfoxkid", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "Spookmaster", false))
+			{
+				victim[victims++] = client;
+			}
+			else if(StrEqual(buffer, "wo", false))
 			{
 				victim[victims++] = client;
 			}

@@ -1,0 +1,2812 @@
+"Phrases"
+{
+	//NPC 이름
+	"Mr.V"
+	{
+		"en" "Mr.V"
+		"ko" "Mr.V"
+	}
+	"Invisible Trigger Man"
+	{
+		"en" "Invisible Trigger Man"
+		"ko" "트리거 맨"
+	}
+	"True Fusion Warrior"
+	{
+		"en" "True Fusion Warrior"
+		"ko" "트루 퓨전 워리어"
+	}
+	"Puke Pus"
+	{
+		"en" "Puke Pus"
+		"ko" "푸크 퍼스"
+	}
+	"Mechanized Wall"
+	{
+		"en" "Mechanized Wall"
+		"ko" "기계화된 벽"
+	}
+	"Mechanized Wall Desc"
+	{
+		"en"	"This machine was designed to keeping the Frontline efficiently.\n-Each nearby unit of the same type as yourself gains increased resistance and damage, but has decreased movement speed."
+		"ko"	"이 기계는 전선을 효율적으로 유지하기 위해 제작됐습니다.\n-주변의 자신과 같은 유닛 한 명마다 저항 및 피해량이 증가하지만 이동속도가 감소됩니다."
+	}
+	
+	//등장 알람
+	"True Fusion Warrior Spawn"
+	{
+		"en"	"The True Fusion Warrior has arrived."
+		"fr"	"Le Guerrier Tru Fusion est ici."
+		"ru"	"Истинный Термоядерный воин прибыл."
+		"pt"	"O Verdadeiro Guerreiro da Fusão chegou."
+		"nl"	"De Ware Fuziekrijger is gearriveerd"
+		"chi"	"真正的融合战士已经到来。"
+		"ko"	"트루 퓨전 워리어가 등장했습니다."
+	}
+	
+	//웨이브
+	"CyberGrind_Fast"
+	{
+		"en"	"Fast Mode"
+		"ko"	"빠른 모드"
+	}
+	"CyberGrind_Fast Desc"
+	{
+		"en"	"Fight all Bosses! without resting\nStarting Cash:85000\nStarting Supplies: 1557"
+		"ko"	"쉬는 시간 없이 모든 보스를 만날 수 있습니다!\n시작 자금:85000\n시작 보급품: 1557"
+	}
+	"CyberGrind_EX_Fast"
+	{
+		"en"	"EX Fast Mode"
+		"ko"	"실전압축 모드"
+	}
+	"CyberGrind_EX_Fast Desc"
+	{
+		"en"	"Simulates the Final Round of EX Hard.\nStarting Cash:129800\nStarting Supplies: 220"
+		"ko"	"EX 하드 마지막 라운드를 시뮬레이션합니다.\n시작 자금:189800\n시작 보급품: 220"
+	}
+	"CyberGrind_Normal"
+	{
+		"en"	"Normal"
+		"ko"	"보통"
+	}
+	"CyberGrind_Normal Desc"
+	{
+		"en"	"Normal difficulty. Raid Boss only.\nStarting Cash:5706\nStarting Supplies: 100"
+		"ko"	"통상 난이도입니다. 레이드 보스만 등장합니다.\n시작 자금:5706\n시작 보급품: 100"
+	}
+	"CyberGrind_Hard"
+	{
+		"en"	"Hard"
+		"ko"	"어려움"
+	}
+	"CyberGrind_Hard Desc"
+	{
+		"en"	"Added Wave Boss!\nStarting Cash:4700\nStarting Supplies: 50"
+		"ko"	"웨이브 보스가 추가됩니다!\n시작 자금:4700\n시작 보급품: 50"
+	}
+	"CyberGrind_Expert"
+	{
+		"en"	"Expert"
+		"ko"	"ㅈ문가"
+	}
+	"CyberGrind_Expert Desc"
+	{
+		"en"	"Added Mini Boss!\nStarting Cash:4500\nStarting Supplies: 25"
+		"ko"	"미니 보스가 추가됩니다!\n시작 자금:4500\n시작 보급품: 25"
+	}
+	"CyberGrind_EX_Hard"
+	{
+		"en"	"Ex Hard"
+		"ko"	"Ex 하드"
+	}
+	"CyberGrind_EX_Hard Desc"
+	{
+		"en"	"It's joever...\nStarting Cash:4100\nStarting Supplies: 25"
+		"ko"	"우린 ㅈ되고 말거에요\n시작 자금:4100\n시작 보급품: 25"
+	}
+	"THE CYBER GRIND"
+	{
+		"en"	"THE CYBER GRIND"
+		"ko"	"THE CYBER GRIND"
+	}
+	"CYBER GRIND Desc"
+	{
+		"en"	"This is a simulation prepared by Mr. V\nYou can face all bosses, and you can unlock items by clearing Normal - EX Hard\nStarting money and starting supplies vary depending on the selected difficulty."
+		"ko"	"Mr.V가 준비한 시뮬레이션 입니다.\n모든 보스를 상대해 볼 수 있습니다, 보통-EX 하드를 클리어하면 아이템을 해금할 수 있습니다.\n시작 자금 및 시작 보급품은 선택된 난이도에 따라 다릅니다."
+	}
+	
+	"FishyLab_Lore_1"
+	{
+		"en"		""
+		"ko"		"알락시오스가 군대를 이끌고 드웰러 무리를 유인하러 갔습니다.\n그동안 여러분은 드웰러의 본진으로 추정되는 이 곳을 탐사해야 합니다."
+	}
+	"FishyLab_Lore_2"
+	{
+		"en"		""
+		"ko"		"이 연구소는 오래 전에 폐쇄된 것처럼 보입니다. 이런 곳에서 드웰러가 탄생한 것 같지는 않아 보입니다.."
+	}
+	"FishyLab_Lore_3"
+	{
+		"en"		""
+		"ko"		"스텔라와 카를라스가 막아서는 이유가 뭘까요? 우리가 잘못된 길에 들어선 걸까요?"
+	}
+	"FishyLab_Lore_4"
+	{
+		"en"		""
+		"ko"		"무언가 잘못됐습니다. 이 연구소는 칼마티커스와 제노가 탄생한 곳에 더 가까워 보입니다."
+	}
+	"FishyLab_Lore_5"
+	{
+		"en"		""
+		"ko"		"더 이상 돌이킬 수는 없습니다. 일단 이 드웰러들을 막아낸다면, 이 연구소를 들어갈 기회가 생길 겁니다."
+	}
+	
+	//NPC 대사
+	"MrV Talk 01"
+	{
+		"en"	"Oh, I See..."
+		"ko"	"오, 어디 보자..."
+	}
+	"MrV Talk 02"
+	{
+		"en"	"I checked. Have a Funny Time."
+		"ko"	"확인 됐어. 즐거운 시간 보내."
+	}
+	"MrV Talk 03"
+	{
+		"en"	"What, really?"
+		"ko"	"뭣, 진짜로?"
+	}
+	"MrV Talk 04"
+	{
+		"en"	"Okay, {crimson}Good Luck.{default}"
+		"ko"	"좋아, {crimson}행운을 빌게.{default}"
+	}
+	"MrV Talk 05"
+	{
+		"en"	"Congratulations, Cleared the Challenge"
+		"ko"	"축하한다. 챌린지를 클리어했네."
+	}
+	"MrV Talk 06"
+	{
+		"en"	"Here, I'll give you the {unique}Item{default} as promised."
+		"ko"	"여기 약속한 {unique}보상{default}이야."
+	}
+	"MrV Talk 07"
+	{
+		"en"	"He opened his briefcase and handed over the items:"
+		"ko"	"그가 서류 가방을 열어 물건을 당신에게 건넸습니다."
+	}
+	"MrV Talk 08"
+	{
+		"en"	"{gray}[Normal]{uncommon}''Widemouth Refill Port''{default}"
+		"ko"	"{gray}[보통]{uncommon}''넓쩍한 재보급 포드''{default}"
+	}
+	"MrV Talk 09"
+	{
+		"en"	"{red}[Hard]{darkblue}''Builder's Blueprints''{default}"
+		"ko"	"{red}[어려움]{darkblue}''건축가의 청사진''{default}"
+	}
+	"MrV Talk 10"
+	{
+		"en"	"{collectors}[Expert]{gold}''Sardis Gold''{default}"
+		"ko"	"{collectors}[전문가]{gold}''사르디스 골드''{default}"
+	}
+	"MrV Talk 11"
+	{
+		"en"	"{maroon}[EX Hard]{darkgoldenrod}''Originium''{default}"
+		"ko"	"{maroon}[EX 하드]{darkgoldenrod}''오리지늄''{default}"
+	}
+	"MrV Talk 12"
+	{
+		"en"	"Set non standard Difficulty, so it's going to be Really Hard."
+		"ko"	"기본보다 높은 난이도를 골랐던데, 많이 힘들꺼야."
+	}
+	
+	//트로피
+	"Widemouth Refill Port"
+	{
+		"en"	"Widemouth Refill Port"
+		"ko"	"넓쩍한 재보급 포드"
+	}
+	"Widemouth Refill Port Desc"
+	{
+		"en"	"You have cleared [Normal] Cyber ​​Grind!\nIncreases ammo/metal/mana obtained from Smmo Boxes by 10％"
+		"ko"	"[보통] 난이도의 사이버 그라인드를 클리어했습니다!\n탄약 박스로부터 얻는 탄약/금속/마나가 10％ 증가합니다"
+	}
+	"Builder's Blueprints"
+	{
+		"en"	"Builder's Blueprints"
+		"ko"	"건축가의 청사진"
+	}
+	"Builder's Blueprints Desc"
+	{
+		"en"	"You have cleared [Hard] Cyber ​​Grind!\nReduces building construction cooldown by 5 second"
+		"ko"	"[어려움] 난이도의 사이버 그라인드를 클리어했습니다!\n구조물 설치 쿨다운 5초 감소"
+	}
+	"Sardis Gold"
+	{
+		"en"	"Sardis Gold"
+		"ko"	"사르디스 골드"
+	}
+	"Sardis Gold Desc"
+	{
+		"en"	"You have cleared [Expert] Cyber ​​Grind!\nStart with extra 20 extra credits."
+		"ko"	"[전문가] 난이도의 사이버 그라인드를 클리어했습니다!\n시작 자금 +20"
+	}
+	"Originium"
+	{
+		"en"	"Originium"
+		"ko"	"오리지늄"
+	}
+	"Originium Desc"
+	{
+		"en"	"You have cleared [EX Hard] Cyber ​​Grind!\nStart with extra 30 extra credits."
+		"ko"	"[EX Hard] 난이도의 사이버 그라인드를 클리어했습니다!\n시작 자금 +30"
+		//"en"	"When equipped, You get Silvester Wings..\nRemember. He watches."
+		//"ko"	"착용시, 실베스터의 날개를 얻습니다..\n기억하십시오. 그가 지켜보고 있습니다."
+	}
+	
+	//인벤토리 모듈
+	"Slug Shell Pouch"
+	{
+		"en"	"12g Slug Shell Pouch"
+		"ko"	"12g 슬러그 탄 주머니"
+	}
+	"Inv Slug Shell Pouch desc"
+	{
+		"en"	"Multi Pellet Weapon Only\nDamage increases by bullets per shot.\nInstead, it becomes Single Pellet\Damage -20％, Reload speed -5％"
+		"ko"	"산탄 무기 전용\n발사되는 탄환수 만큼 피해량이 증가합니다.\n대신 발사되는 탄환수가 1발로 고정 됩니다\n피해량 -20％, 장속 -5％"
+	}
+	"12g Dragon Breath Shell Pouch"
+	{
+		"en"	"12g Dragon Breath Shell Pouch"
+		"ko"	"12g 용의 숨결 탄 주머니"
+	}
+	"Inv Dragon Breath Shell Pouch desc"
+	{
+		"en"	"Multi Pellet Weapon Only\nBurn on hit.\Damage -25％, Burn dmg reduced by 50％"
+		"ko"	"산탄 무기 전용\n적중시 화상 부여.\n피해량 -25％, 화상 피해 -50％"
+	}
+	"12g Mini Shell Pouch"
+	{
+		"en"	"12g Mini Shell Pouch"
+		"ko"	"12g 소형 탄 주머니"
+	}
+	"Inv Mini Shell Pouch desc"
+	{
+		"en"	"Multi Pellet Weapon Only\n50％ more Max Clip, and Reload Speed +5％\Damage -30％, Bullets per shot -20％, Accuracy -30％\nThe Commander’s Shotgun increases Attack Speed by 20％"
+		"ko"	"산탄 무기 전용\n장탄수 +50％, 장속 +5％\n피해량 -30％, 탄환수 -20％, 집탄율 -30％\n지휘관 킷의 샷건은 공속이 20％ 증가"
+	}
+	"Rose of SelfHarm"
+	{
+		"en"	"Rose of SelfHarm"
+		"ko"	"자학의 장미"
+	}
+	"Inv Rose of SelfHarm desc"
+	{
+		"en"	"You cannot be revived by another person.\nNormally, no one would equip this."
+		"ko"	"다른 이에게 소생 받을 수 없습니다.\n보통은 이걸 장착하는 사람은 없을껍니다.."
+	}
+	"Inv Grigori's Special Atropine"
+	{
+		"en"	"Grigori's Special Atropine"
+		"ko"	"그리고리의 특별 아드로핀"
+	}
+	"Inv Grigori's Special Atropine desc"
+	{
+		"en"	"Grigori Now Aggressively.\nIt will only be applied if the person who purchased his ammunition is equipped."
+		"ko"	"그리고리가 공격적으로 행동합니다.\n그의 탄약을 구매한 본인이 장착 해야합니다."
+	}
+	"Super Focus Lens"
+	{
+		"en"	"Super Focus Lens"
+		"ko"	"초 집중 렌즈"
+	}
+	"Inv Super Focus Lens desc"
+	{
+		"en"	"Lasering Beamstick Only\nDamage increases by +1000％\nInstead, it becomes Single Laser\nLaser Dist -75％, Laser Range -50％"
+		"ko"	"레이저 빔스틱 전용\n피해량이 10배 증가합니다.\n대신 레이져는 직선으로 하나만 발사됩니다.\n사거리 -75％, 범위 -50％"
+	}
+	"Barricade Stabilizer"
+	{
+		"en"	"Barricade Stabilizer"
+		"ko"	"바리케이드 안정 장치"
+	}
+	"Inv Barricade Stabilizer desc"
+	{
+		"en"	"Barricade or Decorative Object is mounted, damage taken is reduced, but when the mounted Building also takes damage.\nIf hit by a raid boss, it will be destroyed faster."
+		"ko"	"바리케이드및 장식물을 장착한 경우, 받는 피해가 감소하지만, 장착한 구조물도 피해를 입습니다.\n레이드 보스에게 피격되면 더 빨리 파괴됩니다."
+	}
+	"Inv Barricade Stabilizer desc Extra"
+	{
+		"en"	"Resistance scales with Building Upgrades."
+		"ko"	"저항값은 구조물 개선의 영향을 받음."
+	}
+	"Experimental Reactor"
+	{
+		"en"	"Experimental Reactor"
+		"ko"	"실험용 반응로"
+	}
+	"Inv Experimental Reactor desc"
+	{
+		"en"	"Heavy Particle Rifle Only\nAmmo required to reach the maximum -25％\nIncreased damage based on charge level +35％\ndamage -65％"
+		"ko"	"중입자 소총 전용\n최대치 도달에 필요한 탄약수 -25％\n충전량에 따른 피해량 증가 +35％\n피해량 -65％"
+	}
+	"Sticky Full Burst"
+	{
+		"en"	"Sticky Full Burst Unit"
+		"ko"	"점착 전탄 격발 장치"
+	}
+	"Inv Sticky Full Burst desc"
+	{
+		"en"	"Stickybomb Launcher Only\nRemoved Detonates stickybombs near the crosshair and directly under your feet"
+		"ko"	"점착 폭탄 발사기 전용\n조준선 근처및 발밑 점착 폭탄 폭파 기능 제거"
+	}
+	"Compressed Explosive"
+	{
+		"en"	"Compressed Explosive"
+		"ko"	"압축된 폭약"
+	}
+	"Inv Compressed Explosive desc"
+	{
+		"en"	"Vestan Launcher Only\nIncreases Explosion Radius by 33％"
+		"ko"	"베스타 런처 전용\n폭발 범위 +33％"
+	}
+	"Modern Defense"
+	{
+		"en"	"Modern Defense"
+		"ko"	"현대화 방어"
+	}
+	"Inv Modern Defense desc"
+	{
+		"en"	"Barracks building use Hitscan Bullets instead of Projectiles"
+		"ko"	"배럭이 투사체 대신 히트스캔을 사용합니다"
+	}
+	"Mortar Support"
+	{
+		"en"	"Mortar Support"
+		"ko"	"박격포 지원"
+	}
+	"Inv Mortar Support desc"
+	{
+		"en"	"Barracks building can now target enemies through the wall and deal aoe damage"
+		"ko"	"배럭이 벽넘어 적에게 범위 공격을 합니다"
+	}
+	"Grigori's Personal 12g Ammo"
+	{
+		"en"	"Grigori's Personal 12g Ammo"
+		"ko"	"그리고리의 개인 소장용 12g 탄약"
+	}
+	"Inv Grigori's Personal 12g Ammo desc"
+	{
+		"en"	"Multi Pellet Weapon Only\nGain armor per enemy hit upto half of your armor.\nIf recently hurt, its only 25％\Damage -20％"
+		"ko"	"산탄 무기 전용\n적중시 아머를 회복하며 최대 아머의 절반까지 회복\n최근에 피해를 받았다면, 이 효과가 25％로 감소합니다.\n피해량 -20％"
+	}
+	"Barracks Mastery"
+	{
+		"en"	"Barracks Mastery"
+		"ko"	"배럭 마스터리"
+	}
+	"Inv Barracks Mastery desc"
+	{
+		"en"	"The Commander Kit Only\nBarracks units’ max HP increases by 15％ and Barracks units Overheal by 50％\nResource Regen increase by 15％"
+		"ko"	"지휘관 킷 전용\n배럭 유닛 최대 체력 15％ 증가, 배럭 유닛은 50％ 과치료되서 나옵니다\n자원 수급량 15％ 증가"
+	}
+	"Inv Crusader 9000"
+	{
+		"en"	"Crusader 9000"
+		"ko"	"십자군 9000"
+	}
+	"Inv Crusader 9000 desc"
+	{
+		"en"	"Hitscan changed to Laserbeam, now capable of healing up to Two targets\nHealing rate slightly reduced"
+		"ko"	"히트 스캔이 레이저 형식으로 변경, 최대 2 명을 치료할 수 있게 됨\n힐량 소폭 감소"
+	}
+	"Inv Iron Skin Injection"
+	{
+		"en"	"Iron Skin Injection"
+		"ko"	"철 피부 주사기"
+	}
+	"Inv Iron Skin Injection desc"
+	{
+		"en"	"On Hit, Charges Armor of the healed target\nHealing rate reduced"
+		"ko"	"적중시, 치료된 대상의 아머를 충전함\n힐량 감소"
+	}
+	"Inv UberSaw Armor Booster"
+	{
+		"en"	"Super Rare Armor Booster"
+		"ko"	"슈퍼 레어 아머 부스터"
+	}
+	"Inv UberSaw Armor Booster desc"
+	{
+		"en"	"On FullCharge Melee Hit, Gain Armor\nCharge Speed and Damage Reduced"
+		"ko"	"완충 적중시, 아머 흭득\n충전 속도 -25％ 감소 및 피해량 -67％ 감소"
+	}
+	"Inv UberSaw Uber Charger"
+	{
+		"en"	"Ultra Rare Uber Charger"
+		"ko"	"울트라 레어 우버 차져"
+	}
+	"Inv UberSaw Uber Charger desc"
+	{
+		"en"	"On FullCharge Melee Hit, Medigen Ubercharge +25%\nCharge Speed and Damage Reduced\nStun Duration Reduced"
+		"ko"	"완충 적중시, 얻는 우버차지 +25％\n충전 속도 -50％ 감소\n스턴 지속 시간 및 피해량 -25％ 감소"
+	}
+	
+	//인벤토리 첼린지
+	"Glass Coil"
+	{
+		"en"	"Glass Coil"
+		"ko"	"유리 코일"
+	}
+	"Inv Glass Coil desc"
+	{
+		"en"	"+15％ Damage Taken increased\nAll Armors are destroyed By One Hit"
+		"ko"	"모든 피해 15％ 취약\n피격시, 모든 아머가 파괴됩니다."
+	}
+	"Inv Glass Coil desc Extra"
+	{
+		"en"	"It is a Very Delicate Glass Coil\nIt seems to be affected by Chaos...\nWhen you progress through the Interitus Group waves from 0 to 30,\nyou will obtain New Items."
+		"ko"	"매우 섬세한 유리 코일입니다\n혼돈의 영향을 받는것 같습니다...\n인테리투스 연합 웨이브를 0부터 40까지 진행하면 새로운 아이템을 획득합니다."
+	}
+	"Special Sandvich Recipe"
+	{
+		"en"	"Special Sandvich Recipe"
+		"ko"	"특별한 샌드비치 레시피"
+	}
+	"Inv Special Sandvich Recipe desc"
+	{
+		"en"	"Merchant Kit Only\nCannot be obtained Grill Sauces and Meats"
+		"ko"	"상인 키트 전용\n그릴 재료 획득 불가"
+	}
+	"Inv Special Sandvich Recipe desc Extra"
+	{
+		"en"	"This is a special recipe.\nYou need all the ingredients...\nWhen you progress through the Sensal waves With Grill from 0 to 30,\nyou will obtain New Items."
+		"ko"	"특별한 조합법입니다.\n모든 재료가 필요합니다...\n그릴과 함께 센살 웨이브를 0부터 40까지 진행하면 새로운 아이템을 획득합니다."
+	}
+	"Inv Special Sandvich Recipe desc for grill"
+	{
+		"en"	"Cannot be obtained Grill Sauces and Meats"
+		"ko"	"그릴 재료 획득 불가"
+	}
+	
+	//인벤토리 트로피
+	"Chaos Coil"
+	{
+		"en"	"Chaos Coil"
+		"ko"	"혼돈 코일"
+	}
+	"Inv Chaos Coil desc"
+	{
+		"en"	"Speed ​​changes randomly every second from a of +5％ - +20％.\nWhen hit, takes chaos damage.\nAll Armors are destroyed By One Hit"
+		"ko"	"속도가 +5％~+20％ 무작위로 매번 바뀝니다.\n피격시 카오스 피해를 받습니다.\n피격시, 모든 아머가 파괴됩니다."
+	}
+	"Inv Chaos Coil desc Extra"
+	{
+		"en"	"A terrible Chaos is contained within this Coil...\nIt feels like the coil is talking directly to my head..."
+		"ko"	"끔찍한 혼돈이 이 코일에 담겨 있습니다...\n코일이 머릿속에 직접 말을 거는듯한 기분이 듭니다..."
+	}
+	"Little Sandvich SafeHouse"
+	{
+		"en"	"Little Sandvich SafeHous"
+		"ko"	"작은 샌드비치 안전가옥"
+	}
+	"Inv Little Sandvich SafeHouse desc"
+	{
+		"en"	"Even if you down, the Perk Machine effect will not disappear."
+		"ko"	"쓰러져도 퍽 기계의 효과가 유지됩니다."
+	}
+	
+	//상태이상
+	"Major Steam's Launcher Resistance"
+	{
+		"en"	"Major Steam's Resistance"
+		"ko"	"증기 소령의 저항"
+	}
+	"Major Steam's Launcher Resistance Desc"
+	{
+		"en"	"Reduces all damage received proportional to the shield amount."
+		"ko"	"실드량 비례 받는 모든 피해를 경감합니다."
+	}
+	"Cybergrind EX-Hard Enemy Buff"
+	{
+		"en"	"Cybergrind EX Hard Enemy Buff"
+		"ko"	"Cybergrind EX Hard 적 버프"
+	}
+	"Cybergrind EX-Hard Enemy Buff Desc"
+	{
+		"en"	"Enemies gain additional effects..."
+		"ko"	"적이 추가적인 효과를 얻습니다..."
+	}
+	"Subjective Time Dilation"
+	{
+		"en"	"Subjective Time Dilation"
+		"ko"	"시간인지둔화"
+	}
+	"Subjective Time Dilation Desc"
+	{
+		"en"	"Movement speed reduced by 10％\nHowever, movement speed reduction only applies to raid bosses by 5％."
+		"ko"	"이동 속도 10％ 감소\n단 이속감소는 레이드 보스 대상에겐 5％만 적용됨."
+	}
+	"Slowdown"
+	{
+		"en"	"Slowdown"
+		"ko"	"둔화"
+	}
+	"Slowdown Desc"
+	{
+		"en"	"Movement speed reduced by 10％\nHowever, movement speed reduction only applies to raid bosses by 5％."
+		"ko"	"이동 속도 10％ 감소\n단 이속감소는 레이드 보스 대상에겐 5％만 적용됨."
+	}
+	"Power Slowdown"
+	{
+		"en"	"Power Slowdown"
+		"ko"	"강한 둔화"
+	}
+	"Power Slowdown Desc"
+	{
+		"en"	"Movement speed reduced by 35％\nHowever, movement speed reduction only applies to raid bosses by 10％."
+		"ko"	"이동 속도 35％ 감소\n단 이속감소는 레이드 보스 대상에겐 10％만 적용됨."
+	}
+	"Barricade Stabilizer"
+	{
+		"en"	"Barricade Stabilizer"
+		"ko"	"바리케이드 안정 장치"
+	}
+	"Barricade Stabilizer Desc"
+	{
+		"en"	"Barricade or Decorative Object is mounted, damage taken is reduced\n{yellow}but when the mounted Barricade also takes damage.\n{crimson}If hit by a raid boss, it will be destroyed faster."
+		"ko"	"바리케이드 또는 장식물을 장착한 경우, 받는 피해가 감소하지만\n{yellow}장착한 구조물도 피해를 입습니다.\n{crimson}레이드 보스에게 피격되면 더 빨리 파괴됩니다."
+	}
+	"Identifying Targets"
+	{
+		"en"	"Identifying Targets"
+		"ko"	"타겟 식별"
+	}
+	"Identifying Targets Desc"
+	{
+		"en"	"Increases Damage Taken by 20％"
+		"ko"	"대상이 받는 피해가 20％ 증가합니다."
+	}
+	"Taunt"
+	{
+		"en"	"Taunt"
+		"ko"	"도발"
+	}
+	"Taunt Desc"
+	{
+		"en"	"Taunt levels increase. You get Karma."
+		"ko"	"도발 수치가 증가합니다."
+	}
+	"Depot Transfer"
+	{
+		"en"	"Depot Transfer"
+		"ko"	"창고 이송"
+	}
+	"Depot Transfer Desc"
+	{
+		"en"	"Building Cooldown Reduced."
+		"ko"	"구조물 재사용 대기시간이 감소합니다."
+	}
+	"Eye for an Eye"
+	{
+		"en"	"Eye for an Eye"
+		"ko"	"눈에는 눈"
+	}
+	"Eye for an Eye Desc"
+	{
+		"en"	"If you cause damage, you will receive it back."
+		"ko"	"피해를 주면 되돌려 받습니다."
+	}
+	"Defibrillator"
+	{
+		"en"	"Defibrillator"
+		"ko"	"제세동기"
+	}
+	"Defibrillator Desc"
+	{
+		"en"	"It is revived automatically."
+		"ko"	"자동으로 소생됩니다."
+	}
+	"Skill Aura"
+	{
+		"en"	"Skill Aura"
+		"ko"	"스킬 아우라"
+	}
+	"Skill Aura Desc"
+	{
+		"en"	"Ability Cooldown Reduced by 6％"
+		"ko"	"능력 쿨다운 6％ 감소"
+	}
+	"Support Weapon License"
+	{
+		"en"	"Support Weapon License"
+		"ko"	"지원 무기 라이센스"
+	}
+	"Support Weapon License Desc"
+	{
+		"en"	"Support weapons are discarded upon expiration"
+		"ko"	"만료시, 지원무기가 폐기됨"
+	}
+	"Inspire"
+	{
+		"en"	"Inspire"
+		"ko"	"인스파이어"
+	}
+	"Inspire Desc"
+	{
+		"en"	"Revive downed allies faster while Uber is active."
+		"ko"	"우버 지속 중 쓰러진 아군을 더 빠르게 소생시킴."
+	}
+	"Barracks Prepare Siege"
+	{
+		"en"	"Barracks Prepare Siege"
+		"ko"	"배럭 전투준비"
+	}
+	"Barracks Prepare Siege Desc"
+	{
+		"en"	"Training and Research Speed increases."
+		"ko"	"훈련 및 연구 속도가 증가합니다."
+	}
+	"Machine Overclock"
+	{
+		"en"	"Machine Overclock"
+		"ko"	"기계 오버클럭"
+	}
+	"Machine Overclock Desc"
+	{
+		"en"	"Only specific machines can receive this effect.\nAttack speed doubles and movement speed increases by 25％."
+		"ko"	"특정 기계만 이 효과를 부여받을 수 있습니다.\n공격 속도가 2배가 되고, 이동 속도도 25％ 증가합니다."
+	}
+	"Alt Extra Machine"
+	{
+		"en"	"Lunatic Powered Machine"
+		"ko"	"달의 힘으로 움직이는 기계들"
+	}
+	"Alt Extra Machine Desc"
+	{
+		"en"	""
+		"ko"	"이 효과를 받는 적은 특수한 버프를 받을 수 있습니다."
+	}
+	"Battle StimPacks"
+	{
+		"en"	"StimPacks"
+		"ko"	"각성제"
+	}
+	"Battle StimPacks Desc"
+	{
+		"en"	"Decreases damage taken by 15％, Increases damage dealt by 25％\nIncreases attack/reload speed & healrate by a 20％."
+		"es"	"Reduce el daño recibido en un 15％.\nAumenta el daño hecho en un 25％.\nAumenta la velocidad de ataque/recarga y curacion medica en un 20％."
+		"it"	"Diminuisce i danni subiti di 15％\nAumenta i danni inflitti di 25％\nAumenta la velocità di attacco/ricarica e la velocità di guarigione di 20％."
+		"ko"	"받는 피해량이 15％ 감소합니다.\n공격 피해량이 25％ 증가합니다.\n공격 속도, 재장전 속도, 치유 속도가 20％ 증가합니다."
+	}
+	
+	"Crystal Shield"
+	{
+		"en"	"Crystal Shield"
+		"ko"	"수정 보호막"
+	}
+	"Crystal Shield Desc"
+	{
+		"en"	"Reduces the damage received by 25％. You will receive back mana to the 2x reduced damage taken."
+		"ko"	"받는 피해를 25％ 경감시킵니다. 경감한 피해량의 2배만큼 마나로 돌려받습니다."
+	}
+	"Ruina's Nimbleness"
+	{
+		"en"	"Ruina's Nimbleness"
+		"ko"	"루이나의 날렵함"
+	}
+	"Ruina's Nimbleness Desc"
+	{
+		"en"	"Changed movement players and NPC's speed by a certain amount."
+		"ko"	"플레이어와 NPC의 이동 속도가 일정한 수치만큼 변경됩니다."
+	}
+	
+	//무기 이름
+	"Chaos Infected Launcher"
+	{
+		"en"		"Chaos Infected Launcher"
+		"ko"		"카오스 침식 발사기"
+	}
+	"Major Steam's Launcher"
+	{
+		"en"		"Major Steam's Launcher"
+		"ko"		"증기 소령의 발사기"
+	}
+	"LockDown Staff"
+	{
+		"en"		"LockDown Staff"
+		"ko"		"자물쇠 스태프"
+	}
+	"Pixel Sword"
+	{
+		"en"		"Pixel Sword"
+		"ko"		"픽셀 나무 검"
+	}
+	"Task Stone Age"
+	{
+		"en"		"Stone Age"
+		"ko"		"석기 시대"
+	}
+	"Task Isn't It Iron Pick"
+	{
+		"en"		"Isn't It Iron Pick"
+		"ko"		"이젠 철 좀 들어라"
+	}
+	"Task Enchanter"
+	{
+		"en"		"Enchanter"
+		"ko"		"마법 부여자"
+	}
+	"Task Enchanted Gold Sword"
+	{
+		"en"		"Enchanted Gold Sword"
+		"ko"		"인첸트된 금 검"
+	}
+	"Task Diamonds!"
+	{
+		"en"		"Diamonds!"
+		"ko"		"다이아몬드다!"
+	}
+	"Task Cover Me in Debris"
+	{
+		"en"		"Cover Me in Debris"
+		"ko"		"잔해로 날 감싸줘"
+	}
+	"Cosmic Terror"
+	{
+		"en"		"Cosmic Terror"
+		"ko"		"코즈믹 테러"
+	}
+	"Beam Wand"
+	{
+		"en"		"Beam Wand"
+		"ko"		"빔 완드"
+	}
+	"Killing Order"
+	{
+		"en"		"Killing Order"
+		"ko"		"살상 명령"
+	}
+	
+	"Survivalist Kit"
+	{
+		"en"		"Survivalist Kit"
+		"ko"		"생존주의자 키트"
+	}
+	
+	"Survivalist's Carbine"
+	{
+		"en"		"Survivalist's Carbine"
+		"ko"		"생존주의자의 소총"
+	}
+	"Survivalist's Knife"
+	{
+		"en"		"Survivalist's Knife"
+		"ko"		"생존주의자의 칼"
+	}
+	
+	"Custom Mini Semi Gun: Overheating FeedBack"
+	{
+		"en"		"Overheating FeedBack"
+		"ko"		"과열 피드백"
+	}
+	"Custom Mini Semi Gun: Bullet Storm"
+	{
+		"en"		"Bullet Storm"
+		"ko"		"납탄 폭풍"
+	}
+	
+	"Custom Sniper Rifle: Diligence"
+	{
+		"en"		"Diligence"
+		"ko"		"딜리전스"
+	}
+	"Custom Sniper Rifle: Diligence Counter"
+	{
+		"en"		"Diligence Counter"
+		"ko"		"딜리전스 카운터"
+	}
+	"Custom Sniper Rifle: Heavy Caliber RSASS"
+	{
+		"en"		"Heavy Caliber R.S.A.S.S"
+		"ko"		"대구경 R.S.A.S.S"
+	}
+	
+	"Custom Barracks Kit: The CastleSiege"
+	{
+		"en"		"The CastleSiege"
+		"ko"		"공성전"
+	}
+	
+	"Quad Launcher"
+	{
+		"en"		"Quad Launcher"
+		"fr"		"Quad-Lanceur"
+		"ru"		"Счетверённая ракетница"
+		"chi"       "四管榴弹炮"
+		"it"		"Lanciatore quadruplo"
+		"ko"		"4연장 발사기"
+	}
+	"Ten Launcher"
+	{
+		"en"		"Ten Launcher"
+		"ko"		"10연장 발사기"
+	}
+	
+	"Health Hose Mk.II"
+	{
+		"en"		"Health Hose Mk.II"
+		"ko"		"치유의 호스 Mk.II"
+	}
+	
+	"Protethia"
+	{
+		"en"		"Protethia"
+		"ko"		"프로테시아"
+	}
+	
+	"Icicle Staff"
+	{
+		"en"		"Icicle Staff"
+		"ko"		"고드름 스태프"
+	}
+	
+	"Fractal Isomer"
+	{
+		"en"		"Fractal Isomer"
+		"ko"		"프랙탈 아이소머"
+	}
+	"Fractal Isomer Cannon"
+	{
+		"en"		"Fractal Isomer Cannon"
+		"ko"		"프랙탈 아이소머 캐논"
+	}
+	"Fractal Isomer Burst"
+	{
+		"en"		"Fractal Isomer Burst"
+		"ko"		"프랙탈 아이소머 버스트"
+	}
+	"Fractal Isomer Lance"
+	{
+		"en"		"Fractal Isomer Lance"
+		"ko"		"프랙탈 아이소머 랜스"
+	}
+	
+	"Custom Medikit: IFAK"
+	{
+		"en"		"IFAK"
+		"ko"		"IFAK"
+	}
+	"Custom Medikit: Stim Packs"
+	{
+		"en"		"StimPacks"
+		"ko"		"각성제"
+	}
+	"Custom Medikit: Mana Injector"
+	{
+		"en"		"Mana Injector"
+		"ko"		"마나 주입기"
+	}
+	"Custom Medikit: Armor Pack"
+	{
+		"en"		"Armor Pack"
+		"ko"		"아머 팩"
+	}
+	
+	"Composite Medicinal Cannon"
+	{
+		"en"		"Composite Medicinal Cannon"
+		"ko"		"복합 약물 대포"
+	}
+	
+	//무기 설명
+	"Chaos Infected Launcher desc"
+	{
+		"en"	"Increased Damage, Clip Size, Fire rate and Reloadspeed\nMovement speed reduced\nMust be loaded with at least 6 rocket to fire\n'Shield' gives you very high resistance, which decreases with each hit."
+		"ko"	"피해량, 탄창 크기, 발사 속도 및 재장전 속도가 증가\n이동속도 감소\n최소 6발을 장전해야 사격 가능\n'실드'는 매우 높은 저항력을 제공하며, 각 타격마다 감소합니다."
+	}
+	"Major Steam's Launcher desc"
+	{
+		"en"	"Increased Damage, Clip Size,Fire rate and Reloadspeed\nMovement speed reduced\nMust be loaded with at least 11 rocket to fire\nImproved shield performance\nShort freeze debuf\nWeapons are enhanced with ''Major Steam's Rocket'"
+		"ko"	"피해량, 탄창 크기, 발사 속도 및 재장전 속도가 증가\n이동속도 감소\n최소 11발을 장전해야 사격 가능\n실드의 성능 향상\n냉기 디버프 추가 피해\n''Major Steam's Rocket''가 있으면 무기가 강화됨"
+	}
+	"MajorSteam Shield"
+	{
+		"en"	"Shield"
+		"ko"	"실드"
+	}
+	"MajorSteam Requires Armor"
+	{
+		"en"	"Reactor startup requires Armor!"
+		"ko"	"반응로 가동에 아머가 필요합니다!"
+	}
+	"MajorSteam Reactor Idle"
+	{
+		"en"	"Reactor Idle Mode"
+		"ko"	"반응로 대기 모드"
+	}
+	"MajorSteam Reactor Restart"
+	{
+		"en"	"Reactor Restarting in"
+		"ko"	"반응로 재가동 까지"
+	}
+	
+	"LockDown Staff Desc"
+	{
+		"en"	"AoE attack, slow attack speed, high mana consumption"
+		"ko"	"범위공격, 느린공속, 높은 마나 소모량\n적중된 적에게 '둔화' 디버프 적용"
+	}
+	"LockDown Staff Desc pap1"
+	{
+		"en"	"Increased damage, decreased attack speed, increased mana consumption\nM2: When activated, consumes all mana and greatly increases mana regeneration speed, uses an enhanced attack method\nWhen the effect ends, all mana is consumed and mana regeneration stops for 5 seconds\nEnhanced attack: Requires 75％ of maximum mana, doubles damage, simultaneously hits enemies in a very wide area\nApplies a 'Power Slowdown' debuff"
+		"ko"	"피해량 증가, 공속 감소, 마나 소모량 증가\nM2:발동시 모든 마나를 소모및 마나 재생 속도 대폭 증가, 강화된 공격 방식을 사용\n효과 종료시, 마나가 전부 소모되고 5초동안 마나 재생이 멈춤\n강화된 공격: 최대 마나의 75％를 요구함, 피해량이 2배 증가하고, 매우 넓은 범위의 적을 동시 타격하며\n'강한 둔화' 디버프를 적용 시킴"
+	}
+	"LockDown Staff Desc pap2"
+	{
+		"en"	"Increased range and damage area, increased damage, slightly reduced attack speed, increased mana consumption\nPassive: When you are alive, apply 'Subjective Time Dilation' debuff to all enemies/'Skill Aura' buff for all allies\nWhen M2 effect ends, passive does not work for 3 seconds."
+		"ko"	"사거리및 피해범위 증가, 피해량 증가, 공속 약간 감소, 마나 소모량 증가\n패시브:자신이 살아있을때 모든 적에게 '시간인지둔화' 디버프/모든 아군에게 '스킬 아우라' 버프 적용\nM2 효과 종료시, 3초동안 패시브가 작동하지 않음."
+	}
+	"LockDown Staff Desc AbilityCharging"
+	{
+		"en"	"Key of Ordered Charging"
+		"ko"	"질서의 시간의 열쇠 충전중"
+	}
+	"LockDown Staff Desc AbilityReady"
+	{
+		"en"	"Key of Ordered Ready!"
+		"ko"	"질서의 시간의 열쇠 준비됨!"
+	}
+	"LockDown Staff Desc AbilityActive"
+	{
+		"en"	"Key of Ordered Active!"
+		"ko"	"질서의 시간의 열쇠 발동!"
+	}
+	
+	"Minecraft Sword Desc"
+	{
+		"en"	"A sword made of pixels that seem to come from another world\nLow damage. Good attack speed, can AoE Attack"
+		"ko"	"이계에서 온듯한 기이한 검입니다\n낮은 피해량. 나쁘지않은 공속, 범위 공격 가능, 전용 모루 효과 사용"
+	}
+	"Minecraft Sword Pap 1"
+	{
+		"en"	"It's made of stone and feels cheap. Increased damage"
+		"ko"	"돌로 만들었습니다. 피해량 증가"
+	}
+	"Minecraft Sword Pap 2"
+	{
+		"en"	"Forged from iron. Increased damage, increased attack speed\nR: Apply an Anvil effect; if used while looking at the sky, removes the Anvil effect"
+		"ko"	"철로 만들었습니다. 피해량 증가, 공속 증가\nR키: 모루 효과 부여, 하늘보고 사용할 경우, 모루 효과 삭제"
+	}
+	"Minecraft Sword Pap 3"
+	{
+		"en"	"Increased damage, greatly increased attack speed, -50％ cooldown on Sweeping Edge ability\nSome tinkering effects applied.\nR: Maximum enhancement of the Anvil effect and cooldown reduction"
+		"ko"	"피해량 증가, 공속 대폭 증가, 휩쓸기 능력 재사용 대기시간 -50％\n전용 모루 효과 일부 적용\nR키 모루 효과 최대 강화및 쿨다운 감소"
+	}
+	"Minecraft Sword Pap 4"
+	{
+		"en"	"Diamond! Increased damage, attack speed, increased area damage.\nR: Anvil effect buff and cooldown reduction"
+		"ko"	"다이아몬드! 피해량, 공속증가, 휩쓸기 충전 속도 +25％\nR키 모루 효과 강화및 쿨다운 감소"
+	}
+	"Minecraft Sword Pap 5"
+	{
+		"en"	"Netherite! Damage increased, attack range and area damage increased.\nR: Maximum enhancement of the Anvil effect and cooldown reduction"
+		"ko"	"네더라이트! 피해량 증가, 휩쓸기 범위 +17％, 점프 공격 피해량 +10％\nR키 모루 효과 최대 강화및 쿨다운 감소"
+	}
+	"Minecraft Sword Advancement"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} has made the advancement {lime}{2}{default}"
+		"ko"	"{1}이(가) {lime}{2}{default} 발전 과제를 달성했습니다"
+	}
+	"Minecraft Sword Challenge"
+	{
+		"#format"	"{1:s},{2:s}"
+		"en"	"{1} has completed the challenge {valve}{2}{default}"
+		"ko"	"{1}이(가) {valve}{2}{default} 도전을 완료했습니다"
+	}
+	
+	"Cosmic Terror Desc"
+	{
+		"en"	"Have you ever looked at the sky and wondered if you could use that as a weapon?\nWell wonder-no-more!\nIntroducing the ''Cosmic Terror''\nEnjoy eviscerating your foes with the power of the moon!"
+		"fr"	"Avez-vous observé le ciel vous demandant si vous pourriez l'utiliser comme une arme?\nVoici le Terreur Cosmique!\nExterminez vos ennemis avec la puissance de la Lune!"
+		"ru"	"Вы когда-нибудь смотрели на небо и думали, можно ли использовать его в качестве оружия?\nЧто ж, не удивляйтесь!\nПредставляем вам «Космический террор»\nНаслаждайтесь уничтожением своих врагов с помощью силы луны!"
+		"chi"	"你是否曾仰望天空，想过是否可以将其用作武器?\n不必再等待!\n介绍“宇宙恐怖”\n享受与月亮的力量掏空你的敌人!"
+		"ko"	"하늘을 보면서 저걸 무기로 쓸 수 있지 않을까란 생각 해본 적 있나요?\n당연히 가능합니다!\n이 ''코즈믹 테러''를 사용하면 말이죠.\n달의 힘으로 적을 가루로 만들어 보세요!"
+	}
+	"Cosmic Terror Desc pap1"
+	{
+		"en"	"Do you need more power? more oomph?\nWell look no further, introducing 3 magnifying lenses that almost double the potential damage\nWarning: Warranty void on purchase."
+		"fr"	"Double les dégats.\nVoici 3 lunnetes de magnification massives pour donner plus de puissance à votre arme ultime.\n(Garantie anulée avec achat du kit de lunnetes de magnification gigantesques.)"
+		"ru"	"Вам нужно больше силы? Больше мощи?\nНу тогда смотрите дальше, представляем вам 3 увеличительные линзы, которые почти удваивают потенциальный урон\nПредупреждение: Гарантия аннигилируется при покупке."
+		"chi"	"你需要更多的动力吗?更多的性感吗?\n我们不会再看了，介绍3个放大镜，几乎是潜在损害的两倍\n警告:购买保修无效。"
+		"ko"	"출력이 더 필요하다고요?\n3개의 돋보기 렌즈를 추가한 이 개량판은 피해량을 2배로 끌어올립니다.\n경고: 판매 시 보증 무효"
+	}
+	"Cosmic Terror Desc pap2"
+	{
+		"en"	"Whats better than 1 death beam?\n4 more death beams of course\nThanks to these extra beams we have recreated the power of the moon!\nWarning: Warranty annihilated on purchase."
+		"fr"	"Quadruple les rayons.\nAvec un total de quatre rayons, nous avons répliqué la puissance totale de la lune!\n(Garantie exterminée avec achat.)"
+		"ru"	"Что может быть лучше одного луча смерти?\nЧетыре луча смерти, конечно\nБлагодаря этим дополнительным лучам мы воссоздали силу луны!\nПредупреждение: Гарантия аннигилируется при покупке."
+		"chi"	"什么比一个激光更好?\n当然是更多激光！\n多亏这些光束，我们成功复刻出了月球之力！\n警告:购买时保修失效。"
+		"ko"	"죽음의 광선 하나보다 좋은 게 뭐냐고요?\n그건 바로 4개의 죽음의 광선이죠!\n이 광선들 덕에 우린 달의 힘을 재창조해낼 수 있었습니다!\n경고: 판매 시 보증 무효"
+	}
+	"Cosmic Terror Extra Desc"
+	{
+		"en"	"Firerate bonuses affect the damage of the beam\nReload rate bonuses affect how fast you gain heat."
+		"ko"	"공격 속도 증가는 빔의 피해량을 늘립니다.\n재장전 속도 증가는 과열 속도를 늦춥니다."
+	}
+	
+	"Beam Wand Desc"
+	{
+		"en"	"Hold M1 for a constant beam to eviscerate your enemies.\nM2 Ability gives attackspeed for a short time."
+		"fr"	"Laser constant qui épuise le Mana. M2 pompe plus de Mana dans l'attaque pour améliorer les dégats."
+		"ru"	"Удерживайте М1 для постоянного луча уничтожения. М2 - усиление магии, больше маны = сильнее, но выше восстановление."
+		"chi"	"按住M1发出一个恒定的光束来清除你的敌人。M2:魔法超速。更多的法力值=更强更快的CD"
+		"ko"	"M1를 꾹 눌러서 적을 제거할 때까지 빔을 유지하세요.\n우클릭 능력 사용시 짧은 시간 동안 공격 속도 증가"
+	}
+	"Beam Wand Pap 1"
+	{
+		"en"	"Increased damage and attackspeed"
+		"fr"	"Dégats et cadence des attaques améliorés"
+		"ru"	"Увеличенный урон и скорость атаки."
+		"chi"	"增加伤害和攻击速度。"
+		"ko"	"공격 속도와 피해량 증가"
+	}
+	"Beam Wand Pap 2"
+	{
+		"en"	"Increased damage and attackspeed"
+		"fr"	"Dégats et cadence des attaques améliorés"
+		"ru"	"Увеличенный урон и скорость атаки."
+		"chi"	"增加伤害和攻击速度。"
+		"ko"	"공격 속도와 피해량 증가"
+	}
+	"Beam Wand pap Alt 1"
+	{
+		"en"	"Increased damage\Have you ever wondered what it would be like to fire 2 laser beams?\nWell, wonder-no-more!\nHold Mouse1 to attack\nOnce charge is full press Mouse2 to use it!"
+		"fr"	"Chargez une attaque avec M1, utilisez la charge avec M2.\nTire 2 rayons laser."
+		"ru"	"Вы когда-нибудь задумывались, каково это - стрелять двумя лазерными лучами?\nНу, теперь это реальность!\nУдерж. ЛКМ для атаки\n, при полном заряде нажмите ПКМ для использования!"
+		"chi"	"你有没有想过发射两束激光会是什么样子?\n 左键攻击\n一旦充能完毕，按右键使用它!"
+		"ko"	"피해량 대폭 증가\n레이저 광선 1개로는 부족한가요? 그럼 2개를 써보세요!\nM1를 눌러서 공격하고 충전이 다 되면 M2를 눌러서 사용하세요!"
+	}
+	"Beam Wand pap Alt 2"
+	{
+		"en"	"Increased damage\So, you want more power?\nIntroducing the ''Particle Cannon''tm\nPress RELOAD to switch between the particle Beam/Cannon\nThe particle cannon also has its own Mouse2 ability\nParticle cannon cannot pierce multiple targets!"
+		"fr"	"Appuyez sur RELOAD pour changer entre le rayon laser et le cannon à particules.\nAbilité change avec l'utilisation du cannon.\nCannon à particules ne peut pas perçer les ennemis."
+		"ru"	"Итак, вы хотите больше мощности?\nПредставляем «Нейтронная пушка»tm\nНажмите ПЕРЕЗАРЯДКУ для перекл. между нейтронным лучом/пушкой\nНейтронная пушка также имеет свою собственную способность на ПКМ\nНейтронная пушка не может пробить несколько целей!"
+		"chi"	"所以，你想要更大的力量?\n介绍“粒子炮”\n按R在粒子束/炮之间切换\n粒子炮也有自己的鼠标右键技能\n粒子炮不能拼接多个目标!"
+		"ko"	"피해량 증가\n아직도 모자른가요?\n그럼 이 ''파티클 캐논''을 써보시죠!\n재장전 키를 눌러 광선과 캐논으로 전환할 수 있습니다.\n파티클 캐논도 M2 능력이 따로 있답니다.\n다만 얘는 적 관통이 안돼요!"
+	}
+	
+	"Necromancy Staff Desc"
+	{
+		"en"	"M2 summons a minion, but it decreases your max health by 25％. (Max 3)\nR kill all minions.\nMinion will attack marked enemies first.\nM1 Marks enemies for 5 seconds."
+		"ko"	"우클릭으로 최대 체력 25％를 감소시키는 대신, 기사를 하나 소환합니다. (최대 3명)\nR키로 소환한 모든 소환수를 처치 가능합니다.\n기사는 마킹한 적을 우선적으로 공격합니다.\n좌클릭 공격은 5초 동안 적을 마킹합니다."
+	}
+	"Spookmaster's Hammer Desc"
+	{
+		"en"	"M2 summons a skeleton.\nSummon doesn't decrease your maxhealth.\nNot having your wand in your hand will half minion damage.\nMinion will only attack marked enemies.\nMinion have 20 seconds of duration."
+		"ko"	"기사 대신 해골 하나를 소환합니다.\n해골 소환에는 최대 체력을 소모하지 않습니다.\n무기를 들고 있지 않을 땐 소환수의 피해량이 반으로 감소합니다.\n소환수는 오직 마킹한 적만 공격합니다.\n20초가 지나면 소환수가 소멸합니다."
+	}
+	"Necromancy Staff Pap 1 Shared"
+	{
+		"en"	"Increased damage."
+		"ko"	"피해량 증가."
+	}
+	"Necromancy Staff Pap 2 Shared"
+	{
+		"en"	"Increased damage and attackspeed."
+		"ko"	"피해량과 공격 속도 증가."
+	}
+	
+	"Killing Order Pap 1"
+	{
+		"en"	"Change projectile to hitscan\n-Increased damage\n-Increased attackspeed"
+		"ko"	"-피해량, 공격 속도 증가\n공격 방식이 히트스캔으로 변경"
+	}
+	"Killing Order Pap 2"
+	{
+		"en"	"-Additional damage to hit target for 4 seconds\n-Increased damage\n-Increased attackspeed"
+		"ko"	"-피해량, 공격 속도 증가\n적중한 대상에게 4초 동안 추가 피해"
+	}
+	"Killing Order Pap 3"
+	{
+		"en"	"-Increased damage\n-Increased attackspeed"
+		"ko"	"-피해량, 공격 속도 증가"
+	}
+	"Killing Order Pap 4"
+	{
+		"en"	"-Increased damage\n-Increased attackspeed"
+		"ko"	"-피해량, 공격 속도 증가"
+	}
+	
+	"Survivalist's Carbine Desc"
+	{
+		"en"		"-Fast-reload but low clip size"
+		"ko"		"-재장전이 빠르지만, 탄창이 작음"
+	}
+	"Survivalist's Knife Desc"
+	{
+		"en"		"-High-damage but slow attack rate"
+		"ko"		"-피해량이 높지만, 공격 속도가 느림"
+	}
+	
+	"Survivalist Kit Desc"
+	{
+		"en"		"One gun and one knife. That should be enough to survive.\n-Provides an fast-reload carbine, high-damage knife"
+		"ko"		"총 한 자루와 칼 하나. 살아남기엔 충분할 겁니다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
+	}
+	"Survivalist Kit Pap 1 Desc"
+	{
+		"en"		"New melee alt-fire ability - Reserved Health:\nAttacking with melee will reserve health and consume via M2\nImproved stats."
+		"ko"		"근접 무기 우클릭 능력 해금 - 체력 비축:\n적을 근접 무기로 타격 시, 체력을 모으고 우클릭으로 소모하여 회복할 수 있음.\n다운된 상태에서 적 처치 시, 소생 게이지가 차오르고, 다 채울 경우 부활함\n전반적인 능력치 증가"
+	}
+	"Survivalist Kit Pap 2 Desc"
+	{
+		"en"		"New primary alt-fire ability - Fire Grenade:\nFire aoe attack immediately\nImproved stats."
+		"ko"		"주무기 우클릭 능력 해금 - 유탄 발사:\n우클릭 시 즉각 유탄이 발사됨.\n전반적인 능력치 증가"
+	}
+	"Survivalist Kit Pap 3 Desc"
+	{
+		"en"		"New ability - Revive:\nIf damage is higher than your health, consume all reserved health and gives uber.\nOnly one chance on wave/raid.\nIncreased attack rate and damage, Decreased reload speed."
+		"ko"		"능력 해금 - 소생:\n만약 죽을 피해를 받으면, 모은 체력을 전부 소모하고 우버를 잠깐 받음.\n레이드/웨이브 당 한 번만 사용 가능\n공격 속도와 피해량 증가, 재장전 속도 감소"
+	}
+	"Survivalist Kit Pap 4 Desc"
+	{
+		"en"		"Improved stats.\nReduce knife ability cooltime"
+		"ko"		"전반적인 능력치 증가\n체력 비축분 소모 쿨타임 감소"
+	}
+	"Survivalist Kit Pap 5 Desc"
+	{
+		"en"		"Improved stats."
+		"ko"		"전반적인 능력치 증가"
+	}
+	"Survivalist Kit Pap 6 Desc"
+	{
+		"en"		"Improved stats.\nReduce grenade and knife ability cooltime."
+		"ko"		"전반적인 능력치 증가\n유탄 발사와 체력 비축분 소모 쿨타임 감소"
+	}
+	"Survivalist Kit Pap 7 Desc"
+	{
+		"en"		"Improved stats."
+		"ko"		"전반적인 능력치 증가"
+	}
+	
+	"Custom Mini Semi Gun: Overheating FeedBack Desc"
+	{
+		"en"		"The longer you hold down fire, the more damage your weapon deals\nWhen used, if the maximum overheating value reaches 200%, damage is Doubled according to the overheating value, and if the overheating is below 100%, the overheating value increases faster"
+		"ko"		"공격 버튼을 오래 누르고 있을수록, 이 무기의 피해량 증가\nM2: 사용 시, 사용 시, 최대 과열 수치 200％, 과열 수치에 따른 피해량 2배, 과열이 100％ 미만인 경우 과열 수치가 더 빨리 증가"
+	}
+	"Custom Mini Semi Gun: Overheating FeedBack - MAX"
+	{
+		"en"		"MAX Overheat"
+		"ko"		"최대 과열 도달"
+	}
+	"Custom Mini Semi Gun: Overheating FeedBack - Charge"
+	{
+		"en"		"Heating up:"
+		"ko"		"예열 중:"
+	}
+	"Custom Mini Semi Gun: Overheating FeedBack - Overclocking"
+	{
+		"en"		"[Overclock MOD]"
+		"ko"		"[과부하 모드]"
+	}
+	"Custom Mini Semi Gun: Overheating FeedBack - Meltdown in"
+	{
+		"#format"	"{1:d}"
+		"en"		"Meltdown in T-{1}s"
+		"ko"		"멜트다운까지 {1}초 남음"
+	}
+	"Custom Mini Semi Gun: Overheating FeedBack - Fully Meltdown"
+	{
+		"en"		"Fully Meltdown...: [DMG, ATK DOWN]"
+		"ko"		"멜트 다운...: [피해량, 공속 감소]"
+	}
+	"Custom Mini Semi Gun: Bullet Storm Desc"
+	{
+		"en"		"+300％ bullets per shot\ncannot move while firing, consumes 3 ammo per shot."
+		"ko"		"발사되는 탄환수 +300％증가\n사격중 이동 불가, 발사당 3발의 탄약을 소모."
+	}
+	
+	"Custom Sniper Rifle: Diligence - Desc"
+	{
+		"en"		"Semi Automatic Rifle, you cannot hold down to shoot.\nIncreased damage, but you have to reload.\nM2: Zooming is possible and damage is increased. However, movement speed is reduced.\n-This Marksman rifle trades magazine capacity and rate of fire for powerful, accurate shots."
+		"ko"		"반자동 소총, 이 무기는 꾹 눌러서 사격할 수 없음.\n피해량 증가, 대신 장전을 해야함.\nM2: 조준이 가능하며 피해량이 증가함, 대신 이동속도가 감소됨\n-장탄 수와 연사율은 낮아졌지만 강력하고 정확한 사격이 가능한 지정사수소총입니다."
+	}
+	"Custom Sniper Rifle: Diligence Counter - Desc"
+	{
+		"en"		"Increased damage, reduced movement speed and Increased damage while Zoom, no recoil, Increased headshot damage\nIncreased magazine capacity, decreased reload speed\nApply silence to the victim, 40s cooldown\n-A modified Diligence rifle, offering increased damage."
+		"ko"		"피해량 증가, 조준중 피해량 증가, 조준중 이속 감소 완화, 반동 없음, 헤드샷 피해량 증가\n장탄수 증가, 재장전 속도 감소\n피해자에게 침묵을 적용, 40초 쿨다운\n-개조형 딜리전스 소총으로, 대미지가 증가했습니다."
+	}
+	"Custom Sniper Rifle: Heavy Caliber RSASS - Desc"
+	{
+		"en"		"Increased damage, Increased Damage while Zoom, Increased headshot damage\nIncreased magazine capacity, decreased reload speed\nR key: When in use, every shot always Headshot\nApply vulnerability to the victim, 40s cooldown\n-This is the weapon used by the legendary mercenary who once swept through all enemies.\n''Enemy contact''"
+		"ko"		"피해량 증가, 조준중 피해량 증가, 헤드샷 피해량 증가\n장탄수 증가, 재장전 속도 감소\nR: 사용시, 모든 사격이 항상 헤드샷 판정이 됨.\n피해자에게 피해 취약을 적용, 40초 쿨다운\n-한때 모든 적을 휩쓸던 전설의 용병이 사용하던 무기입니다.\n''적과 조우했다.''"
+	}
+
+	"Custom Barracks Kit: The CastleSiege Desc"
+	{
+		"en"		"Deals more damage to marked enemies"
+		"ko"		"표적 상태인 대상에게 피해량이 증가합니다"
+	}
+	"Custom Barracks Kit: The CastleSiege Desc Default"
+	{
+		"en"		"Improved stats."
+		"ko"		"전반적인 능력치 증가"
+	}
+	"Custom Barracks Kit: The CastleSiege Desc New Trick"
+	{
+		"en"		"Pressing R increases the barracks training and research speed\nWhen hitting an marked enemy with another ranged weapon\nThis weapon's R cooldown is reduced"
+		"ko"		"R 키 사용 시, 배럭의 훈련 및 연구 속도가 증가합니다,\n다른 원거리 무기로 표적 상태인 대상 적중 시,\n이 무기의 R 키 쿨 다운이 감소합니다"
+	}
+	
+	"Protethia Desc"
+	{
+		"en"		"WIP"
+		"ko"		"WIP"
+	}
+	
+	"Quad Launcher Desc"
+	{
+		"en"		"4 shots into 1 spam.../nIncreased Damage and Reload Speed\nDeals 1.5x DMG Against Raids"
+		"fr"		"4 tirs par spam..." 
+		"ru"		"4 выстрела за один выстрел."
+		"chi"       "4次射击后将发射垃圾...."
+		"ko"		"4발을 한번에...\n피해량및 재장전 속도 증가\n레이드 보스에게 주는 피해량 +1.5배"
+	}
+	"Shared Increased All Stats Desc"
+	{
+		"en"		"Improved stats."
+		"ko"		"전반적인 능력치 증가"
+	}
+	
+	"Health Hose Charged"
+	{
+		"en"		"CHARGE:"
+		"ko"		"충전:"
+	}
+	"Health Hose Charged Ready"
+	{
+		"en"		"CHARGE IS READY! ALT-FIRE TO USE!"
+		"ko"		"충전 준비됨! 보조 발사 버튼으로 사용하세요!"
+	}
+	"Health Hose Charged In"
+	{
+		"en"		"CHARGE IS ACTIVE"
+		"ko"		"충전 발동중"
+	}
+	
+	"Medikit Healing Self"
+	{
+		"#format"	"{1:d}"
+		"en"		"You Healed yourself for {1} HP!"
+		"ko"		"당신 자신의 체력을 {1} 만큼 회복했습니다!"
+	}
+	
+	"Icicle Staff Desc"
+	{
+		"en"		"-Initiate small snow storm.\n-Add Freeze elemental damage on hit."
+		"ko"		"-작은 눈보라를 전개합니다.\n-적중 시 한기 원소 피해를 가합니다."
+	}
+	"Icicle Staff Pap 1"
+	{
+		"en"		"-Increase damage and mana cost.\n-Increase initiate speed and Reduced attackspeed.\n-New M2 Abilities."
+		"ko"		"-피해량 및 마나 소모량 증가\n-전개 속도 증가 및 공격 속도 감소\n-신규 우클릭 능력 해금:\n능력 사용 시, 일정 시간 동안 눈보라 발생 횟수가 1 증가합니다."
+	}
+	"Icicle Staff Pap 2"
+	{
+		"en"		"-Increase damage and mana cost.\n-Increase initiate speed."
+		"ko"		"-피해량 및 마나 소모량 증가\n-전개 속도 증가"
+	}
+	"Icicle Staff Pap 3"
+	{
+		"en"		"-Increase damage and mana cost.\n-Increase initiate speed and Reduced attackspeed.\n-Now initiate 2 snow storms.\n-Add Cryo elemental damage on hit."
+		"ko"		"-피해량 및 마나 소모량 증가\n-전개 속도 증가 및 공격 속도 감소\n-착탄 지점에 눈보라가 한 번 더 발생합니다.\n-적중 시 냉동 원소 피해를 가합니다."
+	}
+	"Icicle Staff Pap 4"
+	{
+		"en"		"-Increase damage and mana cost.\n-Increase initiate speed."
+		"ko"		"-피해량 및 마나 소모량 증가\n-전개 속도 증가"
+	}
+	
+	"Icicle Staff Pap Alt"
+	{
+		"en"		"-Increase damage and mana cost.\n-Increase initiate speed.\n-New M2 Abilities."
+		"ko"		"-피해량 및 마나 소모량 증가\n-전개 속도 증가\n-신규 우클릭 능력 해금: 얼음 폭풍\n사용 시, 일정 시간 동안 자기 주변에 광역 피해를 가합니다."
+	}
+	
+	"Fractal Isomer Kit Desc"
+	{
+		"en"		"Reverse-engineered from the weapon you provided, then modified to meet your requested specifications.\nBurst: Fires fast, homing projectiles. Press R to consume Crystals and fire piercing projectiles instead.\nLance: Has a long, narrow range. Gain Crystals upon hitting an enemy."
+		"ko"		"귀하가 제공한 무기를 역설계하여 요구하신 성능에 맞게 만들었습니다.\n버스트: 빠르고 유도가 되는 탄환을 발사. R키로 수정을 소모하는 대신 관통 탄환을 발사\n랜스: 길고 좁은 사거리를 보유. 적중 시 수정을 얻음"
+	}
+	"Fractal Isomer Cannon Desc"
+	{
+		"en"		"So.. this weapon's name is Cosmic Gaze? Come on.\nConsume a large amount of mana and crystals to fire a powerful laser forward."
+		"ko"		"그러니까.. 이 무기 이름이 코즈믹 게이즈라고요? 나 참.\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사합니다."
+	}
+	"Fractal Isomer Burst Desc"
+	{
+		"en"		"Fires fast, homing projectiles. Press R to consume Crystals and fire piercing projectiles instead."
+		"ko"		"빠르고 유도가 되는 탄환을 발사. R키로 수정을 소모하는 대신 관통 탄환을 발사"
+	}
+	"Fractal Isomer Lance Desc"
+	{
+		"en"		"Has a long, narrow range. Gain Crystals upon hitting an enemy."
+		"ko"		"길고 좁은 사거리를 보유. 적중 시 수정을 얻음"
+	}
+
+	"Fractal Isomer Burst Pap Shared"	// 1, 3, 5
+	{
+		"en"		"-Increased damage"
+		"ko"		"-피해량 증가"
+	}
+	"Fractal Isomer Burst Pap 2"
+	{
+		"en"		"-Increased damage, attack speed, projectile speed, and Mana cost\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
+		"ko"		"-피해량, 공격 속도, 투사체 속도, 마나 소모량 증가\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
+	}
+	"Fractal Isomer Burst Pap Shared 2"	// 4, 6
+	{
+		"en"		"-Increased damage and Mana cost"
+		"ko"		"-피해량, 마나 소모량 증가"
+	}
+	"Fractal Isomer Burst Pap 7"
+	{
+		"en"		"-Increased damage, attack speed, projectile speed, and Mana cost"
+		"ko"		"-피해량, 공격 속도, 투사체 속도, 마나 소모량 증가"
+	}
+
+	"Fractal Isomer Lance Pap 1"
+	{
+		"en"		"-Increased damage, range, and Mana cost. Decreased attack speed.\nNew Ability: Press R to consume 10 Crystals and gain a shield that restores Mana when hit."
+		"ko"		"-피해량, 사거리, 마나 소모량 증가, 공격 속도 감소\n새 능력: R키로 수정 10개를 소모해서 피격 시 마나를 충전하는 보호막을 얻을 수 있음."
+	}
+	"Fractal Isomer Lance Pap 2"
+	{
+		"en"		"-Increased damage and Mana cost. Decreased attack speed.\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
+		"ko"		"-피해량, 마나 소모량 증가, 공격 속도 감소\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
+	}
+	"Fractal Isomer Lance Pap 3"
+	{
+		"en"		"-Increased damage, range, and Mana cost"
+		"ko"		"-피해량, 사거리, 마나 소모량 증가"
+	}
+	"Fractal Isomer Lance Pap Shared"	// 4, 6, 7
+	{
+		"en"		"-Increased damage and Mana cost"
+		"ko"		"-피해량, 마나 소모량 증가"
+	}
+	"Fractal Isomer Lance Pap 5"
+	{
+		"en"		"-Increased damage, range, attack speed, and Mana cost"
+		"ko"		"-피해량, 사거리, 공격 속도, 마나 소모량 증가"
+	}
+	
+	"Fractal Isomer Cannon Pap Shared"
+	{
+		"en"		"-Increased damage and Mana cost"
+		"ko"		"-피해량 및 마나 소모량 증가"
+	}
+	"Fractal Isomer Cannon Pap 7"
+	{
+		"en"		"-Increased damage and Mana cost\n-Increased laser length and Reduced crystal consume"
+		"ko"		"-피해량 및 마나 소모량 증가\n-사거리 증가 및 수정 소모량 감소"
+	}
+	
+	"Fractal Isomer Crystal Burst On"
+	{
+		"en"		"Laser Mode: On [R]"
+		"ko"		"레이저 모드: 활성화 [R]"
+	}
+	"Fractal Isomer Crystal Burst Off"
+	{
+		"en"		"Laser Mode: Off [R]"
+		"ko"		"레이저 모드: 비활성화 [R]"
+	}
+	"Fractal Isomer Crystal Cannon"
+	{
+		"#format"	"{1:d}"
+		"en"		"[M1] Isomer cannon firing with {1} crystal"
+		"ko"		"[M1] 수정 {1}개로 아이소머 캐논 발사"
+	}
+	"Fractal Isomer Crystal Lance"
+	{
+		"#format"	"{1:d}"
+		"en"		"[R] Gain Crystal Shield with {1} crystal"
+		"ko"		"[R] 수정 {1}개로 수정 보호막 획득"
+	}
+	"Fractal Isomer Crystal Recharge"
+	{
+		"#format"	"{1:d},{2:d},{3:.1f}"
+		"en"		"Crystal: [{1} / {2}] ({3})s"
+		"ko"		"수정: [{1} / {2}] ({3}초)"
+	}
+	"Fractal Isomer Crystal"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"Crystal: [{1} / {2}]"
+		"ko"		"수정: [{1} / {2}]"
+	}
+	"Not Enough Crystal"
+	{
+		"#format"	"{1:d}"
+		"en"		"Not Enough Crystal! You need {1} Crystal!"
+		"ko"		"수정이 부족합니다! {1}만큼의 수정이 필요합니다!"
+	}
+	
+	"Custom Medikit: IFAK Pap 1 Desc"
+	{
+		"en"		"When Used, Stops bleeding and Grants Temporary Immune to Slowness Effects\nReduces the duration of the Burn.\nReduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"사용시, 출혈을 막고, 잠시동안 모든 둔화 효과에 면역이 됩니다\n치료 대상의 화상 지속시간을 감소시켜줍니다.\n쿨다운 소폭 감소\n치료량및 과치료량 증가"
+	}
+	"Custom Medikit: Stim Packs Pap 1 Desc"
+	{
+		"en"		"When Used, Grants Increase Resistance, Damage, Attack/Reload/Healing Speed\nIncrease Cooldown and Healing"
+		"ko"		"사용시, 피해저항및 피해량, 공속,장속,치료속도가 증가하는 효과를 부여합니다\n쿨다운 및 치료량 증가"
+	}
+	"Custom Medikit: Stim Packs Pap 2 Desc"
+	{
+		"en"		"When Used, Applies an 'Auto Revive' Effect to Target\nReduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"다운 대상에게 사용시 '자동 소생' 효과를 부여합니다.\n쿨다운 감소\n치료량및 과치료량 증가"
+	}
+	
+	"Custom Medikit: Mana Injector Pap 1 Desc"
+	{
+		"en"		"Transfers a portion of your mana to the target being healed.\nIncrease Max Mana \nIncrease Cooldown and Healing\nM2: Causes the enemy to Mana Overflow"
+		"ko"		"자신의 마나 일부를 치료 대상에게 넘겨줍니다.\n최대 마나량 증가\n쿨다운 및 치료량 증가\nM2: 적에게 마나 오버플로우 을 유발합니다"
+	}
+	"Custom Medikit: Mana Injector Pap 2 Desc"
+	{
+		"en"		"Max Mana and Mana Transfer Capacity Increase\nReduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"최대 마나및 마나 전송량 증가\n쿨다운 감소\n치료량및 과치료량 증가"
+	}
+	
+	"Custom Medikit: Armor Pack Pap 1 Desc"
+	{
+		"en"		"Medikit now regenerates YOUR and your patient's armor while healing.\nScales with Support upgrades.\nCures elemental damage 2x as fast.\nIncrease Cooldown and Healing"
+		"ko"		"치유 대상과 당신의 아머를 회복시킴.\n회복량은 지원 개선의 영향을 받음\n원소 피해를 2배 더 빨리 치유함.\n쿨다운 및 치료량 증가"
+	}
+	
+	"Custom Medikit: Shared Desc"
+	{
+		"en"		"Reduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"쿨다운 감소\n치료량및 과치료량 증가"
+	}
+	
+	"Composite Medicinal Cannon Desc"
+	{
+		"en"		"WIP"
+		"ko"		"WIP"
+	}
+	
+	//추가 장비 이름
+	"Boyo's Mysterious Brew"
+	{
+		"en"	"Boyo's Mysterious Brew"
+		"ko"	"보요의 신비로운 맥주"
+	}
+	"See You In Hell"
+	{
+		"en"	"See You In Hell"
+		"ko"	"지옥에서 보자"
+	}
+	"Deploying Support Weapon"
+	{
+		"en"	"Deploying Support Weapon"
+		"ko"	"지원 무기 배치"
+	}
+	
+	//추가 장비 설명
+	"Mysterious Brew Desc"
+	{
+		"en"	"On use, grant a random status effect"
+		"ko"	"사용 시 무작위 상태 효과를 부여합니다"
+	}
+	"Mysterious Brew Desc Extra"
+	{
+		"en"	"A strange beverage brewed by a forest creature. No clue what's inside of it, but it smells terrible. It'd call you crazy for drinking this, but hey, you do you."
+		"ko"	"숲속 생물이 만든 이상한 음료. 안에 뭐가 들어있는지는 전혀 모르겠지만, 냄새는 끔찍하다. ''이걸 마시면 미쳤다고 하겠지만, 뭐, 네 마음대로 해.''"
+	}
+	"Get_DrinkRND_1"
+	{
+		"en" 	"Armour Point Regenerativen"
+		"ko" 	"아머 포인트 재생"
+	}
+	"Get_DrinkRND_2"
+	{
+		"en" 	"HP Regenerativen"
+		"ko" 	"체력 재생"
+	}
+	"Get_DrinkRND_3"
+	{
+		"en" 	"Poison"
+		"ko" 	"독"
+	}
+	"Get_DrinkRND_4"
+	{
+		"en" 	"Energy Drink!"
+		"ko" 	"에너지 드링크!"
+	}
+	"Get_DrinkRND_5"
+	{
+		"en" 	"No Health?"
+		"ko" 	"체력 없다?"
+	}
+	"Get_DrinkRND_6"
+	{
+		"en" 	"Banner Trio"
+		"ko" 	"삼신기"
+	}
+	"Get_DrinkRND_7"
+	{
+		"en" 	"Burning"
+		"ko" 	"화상"
+	}
+	"Get_DrinkRND_8"
+	{
+		"en" 	"Slow"
+		"ko" 	"둔화"
+	}
+	"Get_DrinkRND_9"
+	{
+		"en" 	"Uber"
+		"ko" 	"무적"
+	}
+	"Get_DrinkRND_10"
+	{
+		"en" 	"Smite"
+		"ko" 	"단죄"
+	}
+	"Get_DrinkRND_11"
+	{
+		"en" 	"Toxic Gas"
+		"ko" 	"독 가스"
+	}
+	"Get_DrinkRND_12"
+	{
+		"en" 	"Teleport"
+		"ko" 	"순간이동"
+	}
+	"Get_DrinkRND_13"
+	{
+		"en" 	"Building Super Recharging"
+		"ko" 	"구조물 슈퍼 재충전"
+	}
+	"Get_DrinkRND_14"
+	{
+		"en" 	"Overmana Overload"
+		"ko" 	"마나 폭발"
+	}
+	"Get_DrinkRND_15"
+	{
+		"en" 	"Mana Regenerativen"
+		"ko" 	"마나 재생"
+	}
+	"Get_DrinkRND_16"
+	{
+		"en" 	"Dimension Ripper"
+		"ko" 	"차원 찢개"
+	}
+	"Get_DrinkRND_17"
+	{
+		"en"	"Armor Melt"
+		"ko"	"아머 멜트"
+	}
+	"Get_DrinkRND_18"
+	{
+		"en"	"Broken Armor"
+		"ko"	"아머 박살"
+	}
+	"Get_DrinkRND_19"
+	{
+		"en"	"Eye for an Eye"
+		"ko"	"눈에는 눈"
+	}
+	"Get_DrinkRND_20"
+	{
+		"en"	"A True Nightmare"
+		"ko"	"실현된 악몽"
+	}
+	"Get_DrinkRND_21"
+	{
+		"en"	"Auto Revive"
+		"ko"	"자동 소생"
+	}
+	"Get_DrinkRND_22"
+	{
+		"en"	"Taunt"
+		"ko"	"도발"
+	}
+	"See You In Hell Desc"
+	{
+		"en"	"you can trigger a large neuro-pulse explosion after you go down.\nA residual neuro-electric field will electrocute and stun enemies."
+		"ko"	"쓰러진 후 강력한 신경 펄스 폭발을 일으킬 수 있습니다.\n잔류 신경 전기장이 적들을 감전시키고 기절시킵니다."
+	}
+	"See You In Hell Desc Extra"
+	{
+		"en"	"tell him I said, 'Fu----ou!'"
+		"ko"	"말 좀 전해줘. 엿이나 드시라고!"
+	}
+	"Deploying Support Weapon Desc"
+	{
+		"en"	"Request Support Weapon Deployment.\nStats increases with range upgrades."
+		"ko"	"지원무기 배치를 요청합니다.\n원거리 개선에 따라 성능이 향상됩니다."
+	}
+	"Deploying Support Weapon Desc Extra"
+	{
+		"en"	"Freedom requires firepower."
+		"ko"	"자유에는 화력이 필요하지."
+	}
+	
+	//Perks
+	"Improvised Armor"
+	{
+		"en"		"Improvised Armor"
+		"ko"		"급조된 증가 장갑"
+	}
+	"Improvised Armor Desc"
+	{
+		"en"	"Final Max Armor +300\n-Max Armor -20％"
+		"ko"	"-최종 최대 아머 +300\n-최대 아머 20％ 감소"
+	}
+	"Passive Hardened Stance"
+	{
+		"en"		"Hardened Stance"
+		"ru"		"Закаленная стойка"
+		"ko"		"단단한 골격"
+	}
+	"Building Sniper Sentry"
+	{
+		"en"		"Sniper Sentry"
+		"fr"		"Mitrailleuse de Sniper"
+		"ru"		"Турель-снайпер"
+		"de"		"Scharfschützen Sentry"
+		"pt"		"Sentinela Sniper"
+		"nl"		"Scherpshutter Schildwacht"
+		"chi"		"大口径炮台"
+		"it"		"Sentinella cecchino"
+		"ko"		"저격 센트리"
+	}
+	"Building Minigun Sentry"
+	{
+		"en"		"Minigun Sentry"
+		"fr"		"Mitrailleuse Minigun"
+		"ru"		"Турель-пулемёт"
+		"de"		"Minigun Sentry"
+		"pt"		"Sentinela Minigun"
+		"nl"		"Minigun Schildwacht"
+		"chi"		"机枪炮台"
+		"it"		"Sentinella Minigun"
+		"ko"		"미니건 센트리"
+	}
+	
+	//Etc
+	"Inv Call Dev"
+	{
+		"en"	"Call Dev!!"
+		"ko"	"관리자를 불러!!"
+	}
+	"Inv Call Dev desc"
+	{
+		"en"	"If you did not use 'zr_give_item', call an administrator!"
+		"ko"	"'zr_give_item'를 사용한게 아니라면, 관리자를 호출하세요!,"
+	}
+	"Module"
+	{
+		"en"	"Module"
+		"ko"	"모듈"
+	}
+	"Module desc"
+	{
+		"en"	"Some have Restrictions on Equipped"
+		"ko"	"일부는 장착에 제한을 받습니다."
+	}
+	"Challenge"
+	{
+		"en"	"Challenge"
+		"ko"	"도전"
+	}
+	"Challenge desc"
+	{
+		"en"	"It will be disadvantageous when worn, but the item will be Released upon completion."
+		"ko"	"착용 시 불리하지만 완료 시 아이템을 해금"
+	}
+	"Challenge Completed"
+	{
+		"en"	"It will be disadvantageous when worn, but the item will be Released upon completion."
+		"ko"	"도전 완료"
+	}
+	"Challenge Completed desc"
+	{
+		"en"	"Restrictions on Equipped"
+		"ko"	"장착에 제한을 받습니다."
+	}
+	"Adrenalive rushes engage"
+	{
+		"en"	"{green}Adrenalive rushes through your body, healing you and giving you an extra revive."
+		"ko"	"{green}아드레날린이 온몸으로 퍼져나갑니다, 체력이 전부 회복되고 모든 사람이 소생됩니다!"
+	}
+	"Inv Chaos Coil Give"
+	{
+		"en"	"The Glass Coil is consumed by {darkblue}Chaos{default}...\n{blue}''Chaos Coil''{default}has been unlocked."
+		"ko"	"유리 코일이 {darkblue}혼돈{default}에 침식됐습니다...\n{blue}''혼돈 코일''{default}이(가) 해금됐습니다."
+	}
+	"Inv Little Sandvich SafeHouse Give"
+	{
+		"en"	"We've put together a special recipe using all the ingredients!\n{community}''Little Sandvich SafeHous''{default}has been unlocked."
+		"ko"	"모든 재료를 투입해 특별한 음식을 제작했습니다!\n{community}''작은 샌드비치 안전가옥''{default}이(가) 해금됐습니다."
+	}
+	"Pickup Gift Hero"
+	{
+		"#format"	"{1:s}"
+		"en"		"{crimson}[ZR] {green}''{1}'' picked up a gift box!{default}"
+		"ko"		"{crimson}[ZR] {green}''{1}'' 님이 선물상자를 획득했습니다!{default}"
+	}
+	"Pickup XP Gift"
+	{
+		"#format"	"{1:i}"
+		"en"	"{crimson}[ZR] {green}Everyone gains {1} XP!{default}"
+		"ko"	"{crimson}[ZR] {green}모두에게 {1} 만큼의 추가 경험치!{default}"
+	}
+	"Pickup Inventory Gift"
+	{
+		"en"		"{crimson}[ZR]{snow} You have found!"
+		"ko"		"{crimson}[ZR]{snow} 아이템을 발견했습니다!"
+	}
+	"Already Used"
+	{
+		"en"		"Already Used"
+		"ko"		"이미 사용됨"
+	}
+	"Use Only Down"
+	{
+		"en"		"Use Only Down"
+		"ko"		"쓰러져 있을 때만 발동 가능"
+	}
+	"Not enough Energy"
+	{
+		"en"		"Not enough energy"
+		"ko"		"에너지가 부족합니다"
+	}
+	"You need to Reload by Ammo"
+	{
+		"#format"	"{1:i}"
+		"en"		"You need to Reload by {1}"
+		"ko"		"최소 {1}이상 장전 해야합니다"
+	}
+	"Survivalist Kit Reserved Health"
+	{
+		"#format"	"{1:d}"
+		"en"		"Reserved Health [+{1}]"
+		"ko"		"비축된 체력 [+{1}]"
+	}
+	"Survivalist Kit Can Revive"
+	{
+		"en"		"Revive: Ready"
+		"ko"		"소생: 준비 완료"
+	}
+	"Survivalist Kit Disabled"
+	{
+		"en"		"Revive: Disabled"
+		"ko"		"소생: 비활성화"
+	}
+	"Survivalist Kit Cooltime"
+	{
+		"#format"	"{1:.1f}"
+		"en"		"Revive: {1} (s)"
+		"ko"		"소생: {1}초 남음"
+	}
+	"Survivalist Kit Not Enough Health"
+	{
+		"en"		"Revive: More Health to Use"
+		"ko"		"소생: 체력 비축분 부족"
+	}
+	
+	//Store
+	"Item Description"
+	{
+		"en"		"Item Description"
+		"ko"		"아이템 설명"
+	}
+	"Store_Grigori_Regular_Discount"
+	{
+		"en"		"{green}Father Grigori{default}: My child, I'm offering new wares!"
+		"ko"		"{green}그리고리 신부{default}: 형제여, 지금 막 새로운 상품이 입고되었다네!"
+	}
+	"Store_Grigori_Special_Discount"
+	{
+		"en"		"{green}Father Grigori{default}: My child, I'm offering extra for a limited time!"
+		"ko"		"{green}그리고리 신부{default}: 형제여, 지금 새로운 상품을 입고했다네! 판매 시간이 그리 길지 않으니 주의하게!"
+	}
+	"Store_World_Machine_Regular_Discount"
+	{
+		"en"		"{purple}The World Machine{default}: Come here! I managed to get some items!"
+		"ko"		"{purple}월드 머신{default}: 방금 새로운 아이템을 들여왔어요!"
+	}
+	"Store_World_Machine_Special_Discount"
+	{
+		"en"		"{purple}The World Machine{default}: Come here! I managed to get some items, but they vanish fast!"
+		"ko"		"{purple}월드 머신{default}: 방금 새로운 아이템을 들여왔어요! 오래 팔 수 없는 물건이니까, 주의하세요!"
+	}
+	"Store_Recovered_Item"
+	{
+		"en"		"{green}Recovered Items:"
+		"ko"		"{green}되찾은 아이템:"
+	}
+	"Store_Recovered_Item_With_Discount"
+	{
+		"#format"	"{1:d}"
+		"en"		"{green}Recovered at {1}％ off:"
+		"ko"		"{green}{1}％ 할인과 함께 되찾은 아이템:"
+	}
+	
+	//Common
+	"Wave_WaitingTime"
+	{
+		"#format"	"{1:.1f}"
+		"en"		"You were given extra {1} seconds to prepare."
+		"ko"		"준비 시간으로 {1}초 드립니다."
+	}
+	"Wave_WaitingTime_RaidBoss_LastMann"
+	{
+		"en"		"You were given extra 45 seconds to prepare for the raidboss... Get ready."
+		"ko"		"레이드 보스 준비 시간으로 45초 드립니다. 준비하세요!"
+	}
+	"Wave_WaitingTime_RaidBoss"
+	{
+		"en"		"You were given extra 30 seconds to prepare for the raidboss... Get ready."
+		"ko"		"레이드 보스 준비 시간으로 30초 드립니다. 준비하세요!"
+	}
+	"Wave_WaitingTime_LastMann_AprilFools26"
+	{
+		"en"		"You were given extra 5 seconds to prepare..."
+		"ko"		"준비 시간으로 5초 드립니다..."
+	}
+	"Wave_WaitingTime_LastMann"
+	{
+		"en"		"You were given extra 45 seconds to prepare..."
+		"ko"		"준비 시간으로 45초 드립니다..."
+	}
+	
+	"Wave_BreakTime_AprilFools26"
+	{
+		"en"		"You were given extra 5 seconds to prepare, as most of your team died......"
+		"ko"		"팀의 대부분이 사망하여 5초의 준비 시간을 드립니다..."
+	}
+	"Wave_BreakTime"
+	{
+		"en"		"You were given extra 30 seconds to prepare, as most of your team died......"
+		"ko"		"팀의 대부분이 사망하여 30초의 준비 시간을 드립니다..."
+	}
+	
+	"Wave_Setup_Disallow_Ready"
+	{
+		"en"		"You cannot ready up for 30 seconds."
+		"ko"		"30초 간은 준비할 수 없습니다."
+	}
+	"Wave_Setup_Allow_Ready"
+	{
+		"en"		"You may now ready up."
+		"ko"		"이제 준비(F4)를 할 수 있습니다."
+	}
+	
+	"Wave_Vote_TieBreaker"
+	{
+		"#format"	"{1:d}"
+		"en"		"Vote for the top {1} options!"
+		"ko"		"{1}개의 선택지 중 하나를 고르세요!"
+	}
+	"Wave_Vote_Modifier"
+	{
+		"en"		"Vote for the wave modifier!"
+		"ko"		"임무 난이도 투표!"
+	}
+	
+	//LastMann.
+	"Special_LastMann_Yakuza"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}Something awakens inside {1}......."
+		"ko"		"{crimson}알 수 없는 잠재력이 {1}의 몸에서 깨어나고 있다..."
+	}
+	"Special_LastMann_Zealot"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}{1} descended into a fanatical worship of Sigmar, and set out to cleanse the unrighteous themselves."
+		"ko"		"{crimson}정의를 더럽히는 자들을 시그마님을 향한 신앙심으로 정화하기 위해 {1}이 나섰다."
+	}
+	"Special_LastMann_Fractal"
+	{
+		"#format"	"{1:N}"
+		"en"		"{purple}Twirl{crimson}'s Essence enters {1}..."
+		"ko"		"{purple}트윌{crimson}의 정수가 {1}에게 흘러들어가고 있다..."
+	}
+	"Special_LastMann_Soldine"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}Expidonsa Activates {1}'s emergency protocols..."
+		"ko"		"{crimson}{1}의 엑스피돈사 긴급 프로토콜이 실행되었다..."
+	}
+	"Special_LastMann_Purnell"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}{1} gets filled with the unyielding desire to avenge his patients."
+		"ko"		"{crimson}{1}의 환자들의 복수를 향한 꺾이지 않는 욕망이 가득 차고 있다."
+	}
+	"Special_LastMann_Blacksmith"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}{1} Seems to be completly and utterly screwed."
+		"ko"		"{crimson}나사를 조이던 {1}의 인생도 조여지기 시작했다."
+	}
+	"Special_LastMann_Blitzkrieg"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}The Machine Within {1} screams: FOR VICTORY"
+		"ko"		"{crimson}{1}의 기계 몸이 울부짖는다. 승리를 향해!"
+	}
+	"Special_LastMann_Flagellant"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}The undying soul {1} refuses to ever die."
+		"ko"		"{crimson}{1}의 고행에는 수많은 피가 흐를 것이다."
+	}
+	"Special_LastMann_Leper"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}The King {1} cannot stand this any longer..!"
+		"ko"		"{crimson}수많은 자들이 혼돈을 마주하고 무릎 꿇는다. 허나 {1}은(는) 아니다. 적어도 오늘은."
+	}
+	"Special_LastMann_Dweller"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}The sea entirely corrupts {1}."
+		"ko"		"{crimson}바다의 힘이 {1}를 완벽히 잠식시켰다."
+	}
+	"Special_LastMann_Merchant"
+	{
+		"en"		"{crimson}The merchant knows not who to trade with... Thus massively enrages."
+		"ko"		"{crimson}거래할 상대를 잃은 상인이 격분한다..."
+	}
+	"Special_LastMann_Cheese"
+	{
+		"#format"	"{1:N}"
+		"en"		"{darkviolet}{1} decides to inject themselves with plasma as a last resort..."
+		"ko"		"{darkviolet}{1}이(가) 생각해낸 최후의 수단은, 자기 자신이 플라즈마가 되는 것이었다..."
+	}
+	"Special_LastMann_Arsenal"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1} is now alone, however giving up isn't in their vocabulary."
+		"ko"		"{gold}{1}은 이제 혼자가 되었지만, 그들의 사전에 포기라는 단어는 없다."
+	}
+	"Special_LastMann_Purge"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}{1}'s purging protocol activates."
+		"ko"		"{crimson}{1}, 분쇄 프로토콜 실행."
+	}
+	"Special_LastMann_HeartBroken"
+	{
+		"#format"	"{1:N}"
+		"en"		"{purple}What kindled this flame of wrath that burns within {1}..?"
+		"ko"		"{purple}{1}의 마음을 이토록 처참하게 찢어놓은 자는 누구인가.."
+	}
+	"Special_LastMann_RedMist_MOSB"
+	{
+		"#format"	"{1:N}"
+		"en"		"{maroon}The mountain of dead bodies resonates with {darkgrey}{1}..."
+		"ko"		"{maroon}웃는 시체들의 산이 {darkgrey}{1}{maroon}와(과) 공명하기 시작한다..."
+	}
+	"Special_LastMann_RedMist"
+	{
+		"#format"	"{1:N}"
+		"en"		"{darkgrey}Even with all this strength {fullred}{1} {darkgrey}still failed to protect everyone."
+		"ko"		"{darkgrey}도시 최강의 무력으로도 {fullred}{1}{darkgrey}는 모두를 지킬 수는 없었다.."
+	}
+	"Special_LastMann_Barracks_Shared"
+	{
+		"#format"	"{1:N}"
+		"en"		"{green}{1} and their soldiers are making their last stand."
+		"ko"		"{green}{1}와 그의 병사들은 최후의 저항을 준비하고 있다."
+	}
+	"Special_LastMann_Barracks_Alt"
+	{
+		"en"		"{red}The remnants of Blitzkrieg army overcharge their systems to the maximum, it’s TOTAL BLITZKRIEG."
+		"ko"		"{red}블리츠크리그의 군대의 잔당들은 시스템의 최대 한도로 과충전한다. 총력 전격전이 시작된다."
+	}
+	"Special_LastMann_Barracks_Combine"
+	{
+		"en"		"{yellow}Not wanting to see you die like Guln, the soldiers of his army quickly load the anti-chaos weaponry, no more mercy."
+		"ko"		"{yellow}당신이 굴른과 같은 운명을 맞이하는 걸 피하기 위해, 그의 군대는 혼돈 섬멸 장비를 준비한다. 더 이상 자비란 없다."
+	}
+	"Special_LastMann_Barracks_Almina"
+	{
+		"en"		"{blue}Soldiers arm their best gears, remembering what cruel fate they had to go through under Whiteflower and Dwellers."
+		"ko"		"{blue}병사들은 최고의 무기를 준비한다. 배풍등과 드웰러 밑에서 고통받던 잔혹한 기억을 떠올리며."
+	}
+	"Special_LastMann_Barracks_Expidonsa"
+	{
+		"en"		"{blue}Expidonsa declares code Epsilon, use of experimental technology has been authorized, no more holding back."
+		"ko"		"{blue}엑스피돈사는 코드 엡실론을 발령하고, 실험적 기술의 사용을 승인했다. 더 이상 머뭇거릴 틈이 없다."
+	}
+	"Special_LastMann_Barracks_Alaxios"
+	{
+		"en"		"{red}A chanting of war can be heard from Alaxios army, they will not go down without a fight."
+		"ko"		"{red}알락시오스의 군대에서 전투의 함성이 들려온다. 그들은 절대 무너지지 않을 것이다."
+	}
+	"Special_LastMann_Merc_RaidBoss"
+	{
+		"en"		"‼ - FOCUSED\n{crimson}Both of us die today. One, just a little later than the other."
+		"ko"		"‼ - 초집중\n{crimson}오늘 살아서 돌아가는 놈은 없겠지. 하지만 먼저 죽는 건 너야."
+	}
+	"Special_LastMann_Merc_RaidBoss_TimeOver"
+	{
+		"en"		"‼ - HORRIFIED\n{crimson}CAN'T FOCUS. CAN'T THINK. NOTHING ELSE MATTERS. RUN FOR YOUR LIFE OR FIGHT FOR IT!"
+		"ko"		"‼ - 공포\n{crimson}생각할 틈도 없어! 집중할 시간도 없어! 다른 건 아무래도 좋아! 살고 싶다면 도망쳐! 아니라면 끝까지 싸워!"
+	}
+	"Special_LastMann_Merc"
+	{
+		"#format"	"{1:N}"
+		"en"		"☠ - Miserable\n{crimson}How does it feel, knowing you're not coming back up {1}..?"
+		"ko"		"☠ - 비참함\n{crimson}저런, 다시는 올라갈 수 없다는 걸 깨달은 기분이 어때, {1}..?"
+	}
+	"Special_LastMann_Prescript"
+	{
+		"#format"	"{1:N}"
+		"en"		"{blue}The Prescript demands you kill everyone in your sight who apposes you {crimson}{1}."
+		"ko"		"{blue}지령은... {crimson}{1}의 시야 안에 있는 모두를 죽이라는군."
+	}
+	"Special_LastMann_Survivalist"
+	{
+		"en"		"{crimson}The sun is setting behind our fallen comrades... Will you live to see tomorrow morning?"
+		"ko"		"{crimson}쓰러진 동료들의 뒤로 해가 지고 있다.. 당신이라면 내일 아침 해를 볼 수 있을까?"
+	}
+	"Special_LastMann_Survivalist_Unique"
+	{
+		"en"		"{crimson}The sun is setting behind our fallen comrades... You’ll see tomorrow morning. I know you will."
+		"ko"		"{crimson}쓰러진 동료들의 뒤로 해가 지고 있다.. 당신이라면 내일 아침 해를 볼 수 있겠지."
+	}
+	"Special_LastMann_Fractal_Isomer"
+	{
+		"en"		"{purple}Blood seeps into the weapon from the wound, {crimson}revealing the hidden side of mana."
+		"ko"		"{purple}상처에서 나온 피가 무기로 스며들고, {crimson}마나의 이면이 드러난다."
+	}
+	
+	"Special_Before_LastMann_Merc"
+	{
+		"en"		"? - Sense of impending doom\n{crimson}You can't help but feel sudden, overwhelming fear. Your skin has goosebumps all over. It's as if the nature around you abruptly fell silent..."
+		"ko"		"? - 다가오는 파멸에 대한 불길한 예감\n{crimson}갑작스럽고 압도적인 공포가 당신을 덮쳐옵니다. 온몸에 소름이 돋고, 마치 주변의 모두가 한순간에 숨을 죽인 듯한 기분이 듭니다..."
+	}
+	"Special_Only_Merc_And_NurseFather"
+	{
+		"en"		"{blue}The Nursefather lets out an agitated 'tsk'{crimson}The ''Mercenary'' seems to be in heavy distress, need of comfort from the only remaining {blue}ally{crimson}."
+		"ko"		"{blue}검지 아비{crimson}가 못마땅한 듯 '쯧' 하고 혀를 찹니다. {crimson}''용병''은 몹시 불안해 보입니다. 이제 유일하게 남은 {blue}아군{crimson}에게 위로를 구할 수밖에 없겠군요."
+	}
+	
+	//Auto Loadout.
+	"Ranged - H&K G36 Carbine Route"
+	{
+		"en" 		"SMG: H&K G36 Carbine Route [Easy]"
+		"ko"		"기관단총: H&K G36 카빈 루트 [추천]"
+	}
+	"Ranged - Grigori Shotgun Route"
+	{
+		"en" 		"Shotgun: Grigori Shotgun Route [Hard]"
+		"ko"		"산탄총: 그리고리 산탄총 루트 [어려움]"
+	}
+	"Medic - Basic"
+	{
+		"en" 		"Basic Medic [Hard]"
+		"ko"		"메딕 스타터팩 [어려움]"
+	}
+	"Mage - Gravaton Spell"
+	{
+		"en" 		"Gravaton Spell [Normal]"
+		"ko"		"중력 마법 [보통]"
+	}
+	"Melee - Steel Dagger"
+	{
+		"en" 		"Steel Dagger [Hard]"
+		"ko"		"강철 단검 [어려움]"
+	}
+	
+	// Tinker attributes.
+	"Custom Anvil Menu Main"
+	{
+		"en"		"Enchant Archive"
+		"ko"		"마법부여 보관소"
+	}
+	"Custom Anvil Enchant Refresh"
+	{
+		"en"		"Refresh"
+		"ko"		"새로고침"
+	}
+	"TinkerAttrib_PhysicalDamage"
+	{
+		"en"		"Physical Damage"
+		"ko"		"물리 피해량"
+	}
+	"TinkerAttrib_BaseDamage"
+	{
+		"en"		"Base Damage"
+		"ko"		"기본 피해량"
+	}
+	"TinkerAttrib_ClipSize"
+	{
+		"en"		"Clip Size"
+		"ko"		"장탄수"
+	}
+	"TinkerAttrib_SweepingEdge_MaxHit"
+	{
+		"en"		"Sweeping Edge Max Hit"
+		"ko"		"휩쓸기 최대 적중 수"
+	}
+	"TinkerAttrib_FireRate"
+	{
+		"en"		"Fire Rate"
+		"ko"		"공격 속도"
+	}
+	"TinkerAttrib_HealingRate"
+	{
+		"en"		"Healing Rate"
+		"ko"		"치유 속도"
+	}
+	"TinkerAttrib_UberChargeRate"
+	{
+		"en"		"ÜberCharge Rate"
+		"ko"		"우버차지 충전 속도"
+	}
+	"TinkerAttrib_HealthOnHit"
+	{
+		"en"		"Health On Hit"
+		"ko"		"적중 시 회복"
+	}
+	"TinkerAttrib_MaxHealth"
+	{
+		"en"		"Max Health"
+		"ko"		"최대 체력"
+	}
+	"TinkerAttrib_SweepingEdge_ChargeRate"
+	{
+		"en"		"Sweeping Edge Charge Rate"
+		"ko"		"휩쓸기 충전 속도"
+	}
+	"TinkerAttrib_ChargeRate"
+	{
+		"en"		"Charge Rate"
+		"ko"		"충전 속도"
+	}
+	"TinkerAttrib_BulletsPerShot"
+	{
+		"en"		"Bullets Per Shot"
+		"ko"		"발사되는 탄환 수"
+	}
+	"TinkerAttrib_MovementSpeed"
+	{
+		"en"		"Movement Speed"
+		"ko"		"이동 속도"
+	}
+	"TinkerAttrib_HealthRegen"
+	{
+		"en"		"Health Regen"
+		"ko"		"초당 체력 재생"
+	}
+	"TinkerAttrib_RepairRate"
+	{
+		"en"		"Repair Rate"
+		"ko"		"수리 효율"
+	}
+	"TinkerAttrib_ReloadSpeed"
+	{
+		"en"		"Reload Speed"
+		"ko"		"재장전 속도"
+	}
+	"TinkerAttrib_SweepingEdgeRange"
+	{
+		"en"		"Sweeping Edge Range"
+		"ko"		"휩쓸기 사거리"
+	}
+	"TinkerAttrib_BlastRadius"
+	{
+		"en"		"Blast Radius"
+		"ko"		"폭발 반경"
+	}
+	"TinkerAttrib_ProjectileRange"
+	{
+		"en"		"Projectile Range"
+		"ko"		"투사체 날아가는 거리"
+	}
+	"TinkerAttrib_ProjectileSpeed"
+	{
+		"en"		"Projectile Speed"
+		"ko"		"투사체 속도"
+	}
+	"TinkerAttrib_BulletSpread"
+	{
+		"en"		"Bullet Spread"
+		"ko"		"탄환 집탄도"
+	}
+	"TinkerAttrib_BleedDuration"
+	{
+		"en"		"Bleed Duration"
+		"ko"		"출혈 지속시간"
+	}
+	"TinkerAttrib_RangedResistance"
+	{
+		"en"		"Ranged Damage Resistance"
+		"ko"		"원거리 저항력"
+	}
+	"TinkerAttrib_MeleeResistance"
+	{
+		"en"		"Melee Damage Resistance"
+		"ko"		"근접 저항력"
+	}
+	"TinkerAttrib_KnockbackResistance"
+	{
+		"en"		"Knockback Resistance"
+		"ko"		"넉백 저항력"
+	}
+	"TinkerAttrib_SentryDamage"
+	{
+		"en"		"Sentry Damage"
+		"ko"		"센트리 피해량"
+	}
+	"TinkerAttrib_BuffDuration"
+	{
+		"en"		"Buff Duration"
+		"ko"		"버프 지속 시간"
+	}
+	"TinkerAttrib_JumpHeight"
+	{
+		"en"		"Jump Height"
+		"ko"		"점프 높이"
+	}
+	"TinkerAttrib_SentryFiringSpeed"
+	{
+		"en"		"Sentry Firing Speed"
+		"ko"		"센트리 공격 속도"
+	}
+	"TinkerAttrib_FireAspect"
+	{
+		"en"		"s Enemy is Burned"
+		"ko"		"초 동안 적이 불에 탐"
+	}
+	"TinkerAttrib_JumpCrit"
+	{
+		"en"		"Jump Critical Damage"
+		"ko"		"점프 치명타 피해량"
+	}
+	"TinkerAttrib_BaseDamage"
+	{
+		"en"		"Base Damage"
+		"ko"		"기본 피해량"
+	}
+	"TinkerAttrib_BaneofArthropods"
+	{
+		"en"		"s Enemy is Silence"
+		"ko"		"초 동안 적이 침묵 디버프가 적용됨"
+	}
+	"TinkerAttrib_Resistance"
+	{
+		"en"		"Damage Resistance"
+		"ko"		"모든 피해 저항력"
+	}
+	"TinkerAttrib_SweepingEdgeDamage"
+	{
+		"en"		"Sweeping Edge Damage"
+		"ko"		"휩쓸기 피해량"
+	}
+	"TinkerAttrib_MagicCost"
+	{
+		"en"		"Magic Shot Cost"
+		"ko"		"마나 소모량"
+	}
+	"TinkerAttrib_ExtraMeleeRange"
+	{
+		"en"		"Extra Melee Range"
+		"ko"		"근접 무기 사거리"
+	}
+	"TinkerAttrib_Overheal"
+	{
+		"en"		"More Medigun Overheal"
+		"ko"		"메디건 추가 과치료율"
+	}
+	"TinkerAttrib_TerrianResistance"
+	{
+		"en"		"Terrian Damage Resistance"
+		"ko"		"장판 피해 저항력"
+	}
+	"TinkerAttrib_ElementalResistance"
+	{
+		"en"		"Elemental Damage Resistance"
+		"ko"		"원소 피해 저항력"
+	}
+	"TinkerAttrib_SlowResistance"
+	{
+		"en"		"Slow Resistance"
+		"ko"		"둔화 저항력"
+	}
+	"TinkerAttrib_BuildingTerrianAbsorb"
+	{
+		"en"		"Building Terrian Absorb Chance"
+		"ko"		"구조물의 장판 흡수 확률"
+	}
+	"TinkerAttrib_WeaponArchetype"
+	{
+		"en"		"Weapon Archetype"
+		"ko"		"무기 유형"
+	}
+	"TinkerAttrib_MaxMana"
+	{
+		"en"		"Max Mana"
+		"ko"		"최대 마나"
+	}
+	"TinkerAttrib_ExplosiveHeadshot"
+	{
+		"en"		"Explosive Headshot Damage"
+		"ko"		"폭발성 헤드샷 피해량"
+	}
+	"TinkerAttrib_FullChargeDamage"
+	{
+		"en"		"Full Charge Damage Bonus"
+		"ko"		"완전 충전 시 피해량"
+	}
+	"TinkerAttrib_HeadshotDamage"
+	{
+		"en"		"Headshot Damage"
+		"ko"		"헤드샷 피해량"
+	}
+	"TinkerAttrib_BurnDamage"
+	{
+		"en"		"Burn Damage"
+		"ko"		"화상 피해량"
+	}
+	"TinkerAttrib_FlamethrowerAmmoConsumed"
+	{
+		"en"		"Flamethrower Ammo Consumed"
+		"ko"		"화염방사기 탄약 소모량"
+	}
+	"TinkerAttrib_ArmorOnHit"
+	{
+		"en"		"TinkerAttrib_ArmorOnHit"
+		"ko"		"적중 시 아머 회복량"
+	}
+	"TinkerAttrib_AcidRain_BleedDamage"
+	{
+		"en"		"Bleed Damage"
+		"ko"		"출혈 피해량"
+	}
+	"TinkerAttrib_AcidRain_Damage"
+	{
+		"en"		"Acid Rain Damage"
+		"ko"		"산성비 피해량"
+	}
+	"TinkerAttrib_MaxEnemiesHitExplode"
+	{
+		"en"		"Max Enemies Hit Per Explode"
+		"ko"		"폭발 최대 타겟 수"
+	}
+	"TinkerAttrib_ExplosionFalloff"
+	{
+		"en"		"Explosion Falloff"
+		"ko"		"폭발 타겟 당 피해량 감소율"
+	}
+	"TinkerAttrib_DeployHealRate"
+	{
+		"en"		"Temp Healing Rate By Draw"
+		"ko"		"꺼내들었을때 임시 힐량"
+	}
+	"TinkerAttrib_EnchantCooldownReduced"
+	{
+		"en"		"s Enchantment effect cooldown"
+		"ko"		"초 동안 인첸트 효과 쿨다운"
+	}
+	"TinkerAttrib_WeaponSwitch"
+	{
+		"en"		"Weapon Switch Speed"
+		"ko"		"무기 전환 속도"
+	}
+	"TinkerAttrib_HPKitCD"
+	{
+		"en"		"R key Cooldown"
+		"ko"		"R능력 쿨다운"
+	}
+	"TinkerAttrib_ReviveSpeedBonus"
+	{
+		"en"		"Revive Speed"
+		"ko"		"소생 속도"
+	}
+	"TinkerAttrib_UberDuration"
+	{
+		"en"		"Uber Duration"
+		"ko"		"우버 지속 시간"
+	}
+	"TinkerAttrib_StunDuration"
+	{
+		"en"		"Stun Duration"
+		"ko"		"기절 지속 시간"
+	}
+	"TinkerAttrib_KnockbackBonus"
+	{
+		"en"		"Knockback"
+		"ko"		"넉백"
+	}
+	"TinkerAttrib_AddUberCharge_Saw"
+	{
+		"en"		"Add UberCharge On FullChargeMelee Hit"
+		"ko"		"완전 충전 적중시, 얻는 우버차지"
+	}
+	
+	"Tinker_HasteMage"
+	{
+		"en"		"Hasty Mage"
+		"ko"		"성급한 마법사"
+	}
+	"Tinker_HeavyMage"
+	{
+		"en"		"Heavy Mage"
+		"ko"		"강격의 마법사"
+	}
+	"Tinker_ConcentratedMagic"
+	{
+		"en"		"Concentrated Magic"
+		"ko"		"집중형 마법"
+	}
+	"Tinker_TankMage"
+	{
+		"en"		"Resistive Mage"
+		"ko"		"튼튼한 마법사"
+	}
+	"Tinker_FrugalityMage"
+	{
+		"en"		"Frugality Mage"
+		"ko"		"근검절약의 마법사"
+	}
+	"Tinker_MageFragility"
+	{
+		"en"		"Mage Fragility"
+		"ko"		"마법사의 취약성"
+	}
+	"Tinker_HoardingDisorder"
+	{
+		"en"		"Hoarding Disorder Mage"
+		"ko"		"저장 강박의 마법사"
+	}
+	"Tinker_SharedGlassy"
+	{
+		"en"		"Glassy"
+		"ko"		"유리 대포"
+	}
+	"Tinker_MeleeRapidSwing"
+	{
+		"en"		"Rapid Haste"
+		"ko"		"성급함"
+	}
+	"Tinker_MeleeHeavySwing"
+	{
+		"en"		"Heavy Swing"
+		"ko"		"묵직한 강타"
+	}
+	"Tinker_MeleeLongSwing"
+	{
+		"en"		"Extended Hands"
+		"ko"		"늘어나는 팔"
+	}
+	"Tinker_MeleePlateArmor"
+	{
+		"en"		"Plate Armor"
+		"ko"		"판금 갑옷"
+	}
+	"Tinker_FastHeal"
+	{
+		"en"		"Healing Overdrive"
+		"ko"		"치유 과충전"
+	}
+	"Tinker_Overhealer"
+	{
+		"en"		"Omega Overheal"
+		"ko"		"오메가 과치료"
+	}
+	"Tinker_Uberer"
+	{
+		"en"		"Pure Uberer"
+		"ko"		"순수한 우버맨쉬"
+	}
+	"Tinker_BurstHeal"
+	{
+		"en"		"Burst Heal"
+		"ko"		"치유 극대화"
+	}
+	"Tinker_BuilderLongSwing"
+	{
+		"en"		"Building Extension"
+		"ko"		"확장 공사"
+	}
+	"Tinker_BuilderRepairMaster"
+	{
+		"en"		"Repair Master"
+		"ko"		"수리의 달인"
+	}
+	"Tinker_SlowHeavyProj"
+	{
+		"en"		"Slow Heavy Energy"
+		"ko"		"느리고 강한 에너지"
+	}
+	"Tinker_FastProj"
+	{
+		"en"		"Speeding Bullets"
+		"ko"		"급가속 탄환"
+	}
+	"Tinker_IntensiveClip"
+	{
+		"en"		"Intensive Clip"
+		"ko"		"대용량 탄창"
+	}
+	"Tinker_ConcentratedClip"
+	{
+		"en"		"Concentrated Clip"
+		"ko"		"대구경 탄환"
+	}
+	"Tinker_HeavyTrigger"
+	{
+		"en"		"Heavy Trigger"
+		"ko"		"중량 방아쇠"
+	}
+	"Tinker_SprayAndPray"
+	{
+		"en"		"Spray and Pray"
+		"ko"		"뿌리고 기도해라"
+	}
+	"Tinker_SmallerSmarterBullets"
+	{
+		"en"		"Smaller Smarter Bullets"
+		"ko"		"소형화 스마트 탄환"
+	}
+	
+	"Tinker_MS_Sharpness"
+	{
+		"en"		"Sharpness"
+		"ko"		"날카로움"
+	}
+	"Tinker_MS_Smite"
+	{
+		"en"		"Smite"
+		"ko"		"강타"
+	}
+	"Tinker_MS_SweepingEdge"
+	{
+		"en"		"Sweeping Edge"
+		"ko"		"휩쓸기"
+	}
+	"Tinker_MS_QuickCharge"
+	{
+		"en"		"Quick Charge"
+		"ko"		"빠른 충전"
+	}
+	"Tinker_MS_BaneofArthropods"
+	{
+		"en"		"Bane of Arthropods"
+		"ko"		"살충"
+	}
+	"Tinker_MS_FireAspect"
+	{
+		"en"		"Fire Aspect"
+		"ko"		"발화"
+	}
+	"Tinker_MS_CurseOfGlassy"
+	{
+		"en"		"Curse Of Glassy"
+		"ko"		"유리 저주"
+	}
+	
+	"Tinker_SR_ExplosiveHeadshot"
+	{
+		"en"		"Explosive Headshot"
+		"ko"		"폭발성 헤드샷"
+	}
+	"Tinker_SR_KillerFocus"
+	{
+		"en"		"Killer Focus"
+		"ko"		"살인적인 집중"
+	}
+	"Tinker_SR_SuperCoolingChamber"
+	{
+		"en"		"Super Cooling Chamber"
+		"ko"		"초냉각 약실"
+	}
+	"Tinker_SR_DepletedUranium"
+	{
+		"en"		"U-238"
+		"ko"		"U-238"
+	}
+	"Tinker_SR_HighSpeedFeedMechanism"
+	{
+		"en"		"High-Speed Feed Mechanism"
+		"ko"		"고속 급탄 메커니즘"
+	}
+	"Tinker_SR_HollowPointBullets"
+	{
+		"en"		"Hollow Point Bullets"
+		"ko"		"할로우 포인트 탄환"
+	}
+	
+	"Tinker_FT_HighPressureInjectionUnit"
+	{
+		"en"		"High-Pressure Injection Unit"
+		"ko"		"고압 사출 장치"
+	}
+	"Tinker_FT_LooseValve"
+	{
+		"en"		"Loose Valve"
+		"ko"		"느슨한 밸브"
+	}
+	"Tinker_FT_FaceMelter"
+	{
+		"en"		"Face Melter"
+		"ko"		"안면 융해"
+	}
+	"Tinker_FT_StickyCompound"
+	{
+		"en"		"Sticky Compound"
+		"ko"		"끈적한 화합물"
+	}
+	
+	"Tinker_AcidRain_HeavyStorm"
+	{
+		"en"		"Heavy Storm"
+		"ko"		"폭풍우"
+	}
+	"Tinker_AcidRain_Pollution"
+	{
+		"en"		"Heavy Metal Pollution"
+		"ko"		"중금속 오염"
+	}
+	
+	"Tinker_CC_QuickFix"
+	{
+		"en"		"QuickFix"
+		"ko"		"응급 조치"
+	}
+	"Tinker_CC_SpeedTrigger"
+	{
+		"en"		"Speed Trigger"
+		"ko"		"긴박한 방아쇠"
+	}
+	"Tinker_CC_LightWeight"
+	{
+		"en"		"Light Weight"
+		"ko"		"가벼운 무게"
+	}
+	"Tinker_CC_MedicBag"
+	{
+		"en"		"Medic Bag"
+		"ko"		"메디백"
+	}
+	
+	"Tinker_HH_RescueRanger"
+	{
+		"en"		"Rescue Ranger"
+		"ko"		"구조대원"
+	}
+	"Tinker_HH_FastProjectile"
+	{
+		"en"		"Rapid Injection"
+		"ko"		"빠른 투여"
+	}
+	"Tinker_HH_SlowHeavyProjectile"
+	{
+		"en"		"Maximum Infusion"
+		"ko"		"최대용량주입"
+	}
+	"Tinker_HH_SuperCharger"
+	{
+		"en"		"Super Charger"
+		"ko"		"슈퍼 충전"
+	}
+	"Tinker_HH_HighCapacitor"
+	{
+		"en"		"High-Capacitor"
+		"ko"		"고용량 축전기"
+	}
+	"Tinker_HH_UberBalancer"
+	{
+		"en"		"Uber Balancer"
+		"ko"		"우버 밸런서"
+	}
+	
+	"Tinker_UberSaw_Stunner"
+	{
+		"en"		"Stunner"
+		"ko"		"스터너"
+	}
+	"Tinker_UberSaw_UberCharger"
+	{
+		"en"		"Uber Charger"
+		"ko"		"우버 차저"
+	}
+	"Tinker_UberSaw_FEInverter"
+	{
+		"en"		"FE Inverter"
+		"ko"		"FE 인버터"
+	}
+	"Tinker_UberSaw_HeavySmash"
+	{
+		"en"		"Heavy Smash"
+		"ko"		"강력한 강타"
+	}
+	
+	"Tinker_MediKit_ReserveMedicalSupplies"
+	{
+		"en"		"Reserve Medical Supplies"
+		"ko"		"예비 의약품"
+	}
+	
+	// Wave Vote.
+	"Vote Cooldown"
+	{
+		"en"		"Cooldown"
+		"ko"		"쿨다운"
+	}
+	
+	"Silvester & Waldch"
+	{
+		"en"		"Silvester & Waldch"
+		"ko"		"실베스터 & 왈츠"
+	}
+	"Zombie Survival"
+	{
+		"en"		"Zombie Survival"
+		"ko"		"좀비 서바이벌"
+	}
+	"Stella & Karlas"
+	{
+		"en"		"Stella & Karlas"
+		"ko"		"스텔라 & 카를라스"
+	}
+	"Laboratories"
+	{
+		"en"		"Laboratories"
+		"ko"		"어느 한 연구소"
+	}
+	"Interitus Group"
+	{
+		"en"		"Interitus Group"
+		"ko"		"인테리투스 그룹"
+	}
+	"THE CYBER GRIND"
+	{
+		"en"		"THE CYBER GRIND"
+		"ko"		"사이버 그라인드"
+	}
+	
+	"Sea Monster Annihilation ⚠"
+	{
+		"en"		"Sea Monster Annihilation ⚠"
+		"ko"		"바다 괴물 절멸 작전 ⚠"
+	}
+	"Xeno Investigation ⚠"
+	{
+		"en"		"Xeno Investigation ⚠"
+		"ko"		"제노 감염 조사 ⚠"
+	}
+	
+	"Combine Army [Omega]"
+	{
+		"en"		"Combine Army [Omega]"
+		"ko"		"콤바인 군대 [오메가]"
+	}
+	"Combine Army Fast [Omega]"
+	{
+		"en"		"Combine Army Fast [Omega]"
+		"ko"		"콤바인 군대 빠른 버전 [오메가]"
+	}
+	"Omega"
+	{
+		"en"		"Omega"
+		"ko"		"오메가"
+	}
+}

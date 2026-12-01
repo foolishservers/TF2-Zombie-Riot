@@ -495,14 +495,7 @@ methodmap Stella < CClotBody
 			fl_Extra_Speed[spawn_index] = fl_Extra_Speed[this.index];
 		}
 	}
-
-	public char[] GetName()
-	{
-		char Name[255];
-		Format(Name, sizeof(Name), "%s%s%s:", NameColour, c_NpcName[this.index], TextColour);
-		return Name;
-	}
-
+	
 	public void NC_StartupSound()
 	{
 		EmitSoundToAll("mvm/sentrybuster/mvm_sentrybuster_spin.wav");
@@ -912,17 +905,7 @@ methodmap Stella < CClotBody
 		
 		if(!b_bobwave[npc.index] && !b_tripple_raid[npc.index])
 		{
-			switch(GetRandomInt(0, 6))
-			{
-				case 0: Stella_Lines(npc, "Luckily {purple}Twirl{snow} wasn't the one who found you first. For us that is, not you");
-				case 1: Stella_Lines(npc, "Man this place is horrid, can't wait to get this job done as soon as possible");
-				case 2: Stella_Lines(npc, "Hey {crimson}Karlas{snow}, enough \"chit chat\" it's time to work");
-				case 3: Stella_Lines(npc, "We have arrived to render Judgement");
-				case 4: Stella_Lines(npc, "I'm in a good mood, so I'll just let you know, if you take too long, this area will soon become ground zero, good luck.");
-				case 5: Stella_Lines(npc, "All we have to do is keep them occupied long enough for the ones above to start glassing the area...");
-				case 6: Stella_Lines(npc, "We have arrived to eradicate you");
-			}
-			
+			RaidBossStella_NPCTalkMessage(npc, "Stella_Encounter_%d", true, GetRandomInt(1, 7));
 		}
 		
 		c_NpcName[npc.index] = "Stella";
@@ -979,20 +962,11 @@ static void Win_Line(int entity)
 
 	if(npc.Ally)
 	{
-		switch(GetRandomInt(0, 2))
-		{
-			case 0: Stella_Lines(npc, "Huh, they're all dead, guess they were easier to stop then I expected...");
-			case 1: Stella_Lines(npc, "HAH, the {darkblue}sea{snow} isn't THAT hard to beat");
-			case 2: Stella_Lines(npc, "Oh boy, their ragdoll's were {gold}amazing{snow}!");
-		}
+		RaidBossStella_NPCTalkMessage(npc, "Stella_Lose_%d", true, GetRandomInt(1, 3));
 	}
 	else
 	{
-		switch(GetRandomInt(0, 1))
-		{
-			case 0: Stella_Lines(npc, "You killed {crimson}Karlas{snow}, and I {crimson}erased{snow} your existance");
-			case 1: Stella_Lines(npc, "Well, atleast I still have {purple}Twirl{snow}...");
-		}
+		RaidBossStella_NPCTalkMessage(npc, "Stella_Lose_No_Karlas_%d", true, GetRandomInt(1, 2));
 	}
 }
 static Action OffsetLoseTimer(Handle Timer, int ref)
@@ -1042,14 +1016,8 @@ static void Internal_ClotThink(int iNPC)
 		if(!npc.m_bSaidWinLine)
 		{
 			npc.m_bSaidWinLine = true;
-			switch(GetRandomInt(0,3))
-			{
-				case 0: Stella_Lines(npc, "You lose!");
-				case 1: Stella_Lines(npc, "Too late!");
-				case 2: Stella_Lines(npc, "Times UP!");
-				case 3: Stella_Lines(npc, "Atleast you survived this long, now its time for it all to end...");
-			}
-			Stella_Lines(npc, "You have around 5 seconds until everything gets completely nuked by Ruina's ION barrage, good luck");
+			RaidBossStella_NPCTalkMessage(npc, "Stella_TimeOver_%d", true, GetRandomInt(1, 4));
+			RaidBossStella_NPCTalkMessage(npc, "Stella_TimeOver_Special", true);
 			Ruina_Ion_Storm(npc.index);	//This is very stupid, I love it.
 		}
 		CreateTimer(5.0, OffsetLoseTimer, EntIndexToEntRef(npc.index),TIMER_FLAG_NO_MAPCHANGE);
@@ -1069,15 +1037,11 @@ static void Internal_ClotThink(int iNPC)
 			b_LastMannLines[npc.index] = true;
 			if(npc.Ally)
 			{
-				switch(GetRandomInt(0,1))
-				{
-					case 0:Stella_Lines(npc, "We'd better not choke now...");
-					case 1:Stella_Lines(npc, "Ahaha, its almost over now, just{crimson} one more left{snow}!");
-				}
+				RaidBossStella_NPCTalkMessage(npc, "Stella_LastMann_%d", true, GetRandomInt(1, 2));
 			}
 			else
 			{
-				Stella_Lines(npc, "I'm about to turn you into an unrecognisable mass of sea for {crimson}what you've DONE TO KARLAS");
+				RaidBossStella_NPCTalkMessage(npc, "Stella_LastMann_No_Karlas", true);
 			}
 		}
 	}
@@ -1724,26 +1688,8 @@ static bool Stella_Nightmare_Logic(Stella npc, int PrimaryThreatIndex, float vec
 		npc.m_bKarlasRetreat = true;
 		int max_dialogue = i_current_wave[npc.index] >= 20 ? 11 : 9;
 		int chose = GetRandomInt(1, max_dialogue);
-		switch(chose)
-		{
-			case 1: Stella_Lines(npc, "{snow}Thats it {crimson}I'm going to kill you{snow}.");	
-			case 2: Stella_Lines(npc, "{crimson}hm, {snow}Wonder how this will end...");
-			case 3: Stella_Lines(npc, "{crimson}PREPARE {snow}Thyself, {aqua}Judgement {crimson}Is near{snow}.");
-			case 4: Stella_Lines(npc, "Aiming this thing is actually quite {crimson}complex {snow}ya know.");
-			case 5: Stella_Lines(npc, "I'm getting quite bored of {crimson}this{snow} whole charade");
-			case 6: Stella_Lines(npc, "Oh how {crimson}Tiny{snow} you all look from up here.");
-			case 7: Stella_Lines(npc, "This has become quite troublesome.");
-			case 8: Stella_Lines(npc, "Master....");
-			case 9: Stella_Lines(npc, "I, in the name of...");
-
-			case 10:Stella_Lines(npc, "Hey {crimson}Karlas{snow}, you got the new mirror?");
-			case 11:Stella_Lines(npc, "{crimson}Karlas{snow}, you did ask for persmission to use {purple}her{snow} mirror right?");
-
-			//case 4: Stella_Lines(npc, "Oh not again now train's gone and {crimson}Left{snow}.");
-			//case 5: Stella_Lines(npc, "Oh not again now cannon's gone and {crimson}recharged{snow}.");
-			//case 9: Stella_Lines(npc, "Heh {crimson}This is{snow} gonna be funny.");
-			//case 12:Stella_Lines(npc, "I've got a question for you, how do you think Holy Water is made?");
-		}
+		
+		RaidBossStella_NPCTalkMessage(npc, "Stella_NightmareCannon_Ready_%d", true, chose);
 		//CPrintToChatAll("Chose %i", chose);
 		npc.m_iNC_Dialogue = chose;
 
@@ -1773,28 +1719,14 @@ static bool Stella_Nightmare_Logic(Stella npc, int PrimaryThreatIndex, float vec
 		f_NpcTurnPenalty[npc.index] = 1.0;
 		SDKUnhook(npc.index, SDKHook_Think, Normal_Laser_Think);
 		CreateTimer(0.75, Donner_Nightmare_Offset, npc.index, TIMER_FLAG_NO_MAPCHANGE);
-
-		switch(npc.m_iNC_Dialogue)
+		
+		if (0 < npc.m_iNC_Dialogue < 12)
 		{
-			case 1: Stella_Lines(npc, "And I'll Do IT WITH THIS CANNON.");
-			case 2: Stella_Lines(npc, "This is gonna end {crimson}Poorly for you all{snow}.");
-			case 3: Stella_Lines(npc, "{crimson}JUDGEMENT BE UPON THEE{snow}!");
-			case 4: Stella_Lines(npc, "However its still{crimson} worth the effort{snow}.");
-			case 5: Stella_Lines(npc, "So I'll use you all as {crimson}tools for my amusement");
-			case 6: Stella_Lines(npc, "But your tiny stature won't save you from my Fractal Beam Emitter");
-			case 7: Stella_Lines(npc, "So I'll just {crimson}remove{snow} the troublesome component!");
-			case 8: Stella_Lines(npc, "{aqua}SPARK!");
-			case 9: Stella_Lines(npc, "Shall {crimson}Eviscerate you all");
-
-			case 10:Stella_Lines(npc, "You all are about to see your own doomed reflections.. heh");
-			case 11:Stella_Lines(npc, "Guess we'll findout once we return");
-
-			//case 4: Stella_Lines(npc, "And the city's to far to walk to the end while I...");
-			//case 5: Stella_Lines(npc, "And the Cannons's Capacitor's to small..");
-			//case 9: Stella_Lines(npc, "{crimson}HERE COMES THE FUNNY{snow}.");
-			//case 12:Stella_Lines(npc, "By boiling the hell out of it, {aqua}hehehe....");
-
-			default: CPrintToChatAll("%s It seems my master forgot to set a proper dialogue line for this specific number, how peculiar. Anyway, here's the ID: [%i]", npc.GetName(), npc.m_iNC_Dialogue);
+			RaidBossStella_NPCTalkMessage(npc, "Stella_NightmareCannon_%d", true, npc.m_iNC_Dialogue);
+		}
+		else
+		{	
+			CPrintToChatAll("%t %t", "NPCTalk_Stella", "Stella_NightmareCannon_Error", npc.m_iNC_Dialogue);
 		}
 		
 		npc.AddActivityViaSequence("taunt_mourning_mercs_medic");
@@ -2109,14 +2041,7 @@ static Action Internal_OnTakeDamage(int victim, int &attacker, int &inflictor, f
 		{
 			//only actually bother saying something if stella will exist during the iron will state.
 			//aka only if karlas is alive.
-			int chose = GetRandomInt(1, 4);
-			switch(chose)
-			{
-				case 1: Stella_Lines(npc, "{snow}You... You really think thats all I have....?!");	
-				case 2: Stella_Lines(npc, "{snow}Oh lord.. this actually hurts...");
-				case 3: Stella_Lines(npc, "{snow}Karlas...");
-				case 4: Stella_Lines(npc, "{snow}Its getting kinda cold..");
-			}
+			RaidBossStella_NPCTalkMessage(npc, "Stella_Struggle_%d", true, GetRandomInt(1, 4));
 			RaidModeTime +=17.0; //Extra time due to invuln
 			
 			if(!npc.m_flInvulnerability)
@@ -2180,22 +2105,62 @@ static void Stella_Weapon_Lines(Stella npc, int client)
 		return;
 
 	bool valid = true;
+	//////////////////////////
+	// Below one is true by default!!!!!
+	// If you want to add new lines, should check your dialogue mention player.
+	//////////////////////////
+	bool mentionClient = true;
 	char Text_Lines[255];
 
 	Text_Lines = "";
 
 	switch(i_CustomWeaponEquipLogic[weapon])
 	{
-		case WEAPON_KIT_BLITZKRIEG_CORE: switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "Blitzkrieg, that thing dared to disobey me, but will you {gold}%N{snow} do the same?", client); 								case 1: Format(Text_Lines, sizeof(Text_Lines), "I'll make you {gold}%N{snow} feel the same pain Blitzkrieg inflicted on us.", client);}
-		case WEAPON_FANTASY_BLADE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "{crimson}Karlas{snow}'s Old blade, interesting choice {gold}%N", client); 														case 1: Format(Text_Lines, sizeof(Text_Lines), "So what if I told you {gold}%N{snow} that you're using the failed version..", client);}	
-		case WEAPON_ION_BEAM_NIGHT: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "You're trying to copy me {gold}%N{snow}?", client); 																			case 1: Format(Text_Lines, sizeof(Text_Lines), "I don't approve of this {gold}%N", client);}
-		case WEAPON_IMPACT_LANCE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "Pointy stick go into enemy, right {gold}%N{snow}?", client); 																	case 1: Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow}, You will never become as proficient with the lance as {crimson}Karlas", client);}	
-		case WEAPON_ION_BEAM: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "Laser based spell's are one of Ruina's specialties, {gold}%N{snow} You don't even know the first thing about them..",client); 	case 1: Format(Text_Lines, sizeof(Text_Lines), "Oi, {gold}%N{snow} I helped create that spell, you can't just steal it and use it aggainst me", client);}	
-		case WEAPON_ION_BEAM_PULSE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "And you're using {purple}Twirl's{snow} prefered laser, I hope you know what you're getting yourself into {gold}%N", client); 	case 1: Format(Text_Lines, sizeof(Text_Lines), "If {purple}Twirl{snow} catches wing of what you're using {gold}%N{snow}, good luck", client);}	
-		case WEAPON_GRAVATON_WAND: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "Gravity is a harness, you {gold} %N{snow} have not harnessed it", client); 													case 1: Format(Text_Lines, sizeof(Text_Lines), "Wonder how you'd react {gold}%N{snow}, if you saw the real one.", client);}
-		case WEAPON_ION_BEAM_FEED: 	Format(Text_Lines, sizeof(Text_Lines), "Here's some interesting information for you {gold}%N{snow} the feedback loop Prisim has been obsolete for AGES", client);
-		case WEAPON_BOBS_GUN:  		Format(Text_Lines, sizeof(Text_Lines), "Oh, bob's gun well might as well go and sleep... I give up {gold}%N", client); 
-		case WEAPON_KIT_FRACTAL:	Format(Text_Lines, sizeof(Text_Lines), "I thought the {aqua}Fractal{snow} was still being developed, how did you {gold}%N{snow} get your hands on it?", client); 
+		case WEAPON_KIT_BLITZKRIEG_CORE:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Blitzkreig_Kit_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_FANTASY_BLADE:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Fantasy_Blade_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_NIGHT:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Nightmare_Cannon_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_IMPACT_LANCE:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Impact_Lance_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Prismatic_Wand_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_PULSE:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Pulse_Cannon_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_GRAVATON_WAND:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Gravaton_Spell_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_FEED:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Feedback_Loop");
+		}
+		case WEAPON_BOBS_GUN:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Bobs_Sexy_Gun");
+		}
+		case WEAPON_KIT_FRACTAL:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Fractal_Kit");
+		}
+		case WEAPON_DWELLER_MISC:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Stella_Response_Dweller");
+			mentionClient = false;
+		}
 		default:
 		{
 			valid = false;
@@ -2204,7 +2169,15 @@ static void Stella_Weapon_Lines(Stella npc, int client)
 
 	if(valid)
 	{
-		Stella_Lines(npc, Text_Lines);
+		if (mentionClient)
+		{
+			RaidBossStella_NPCTalkMessageAbout(npc, Text_Lines, client);
+		}
+		else
+		{
+			RaidBossStella_NPCTalkMessage(npc, Text_Lines, true);
+		}
+		
 		fl_said_player_weaponline_time[npc.index] = GameTime + GetRandomFloat(17.0, 26.0);
 		b_said_player_weaponline[client] = true;
 	}
@@ -2239,12 +2212,7 @@ static void Internal_NPCDeath(int entity)
 	{
 		if(b_bobwave[npc.index])
 		{
-			switch(GetRandomInt(1,3))
-			{
-				case 1: Stella_Lines(npc, "Huh, I guess our turn's over");
-				case 2: Stella_Lines(npc, "Oh boy, this is gonna be fun to watch");
-				case 3: Stella_Lines(npc, "I wanted to play with them more, allas");
-			}
+			RaidBossStella_NPCTalkMessage(npc, "Stella_Bob_Appeared_%d", true, GetRandomInt(1, 3));
 		}
 		else
 		{
@@ -2255,21 +2223,19 @@ static void Internal_NPCDeath(int entity)
 					Karlas karl = view_as<Karlas>(npc.Ally);
 					karl.Anger = true;
 					NpcSpeechBubble(npc.Ally, ">>:(", 7, {255,9,9,255}, {0.0,0.0,120.0}, "");
-					switch(GetRandomInt(1,3))
+					if (i_current_wave[npc.index] > 10)
 					{
-						case 1: Stella_Lines(npc, "Hmph, I'll let {crimson}Karlas{snow} handle this");
-						case 2: Stella_Lines(npc, "You still have {crimson}Karlas{snow} to deal with... heh");
-						case 3: Stella_Lines(npc, "I hope you like spining blades");
-					}	
+						RaidBossStella_NPCTalkMessage(npc, "Stella_Exhausted_%d", true, GetRandomInt(1, 3));
+					}
+					else
+					{
+						RaidBossStella_NPCTalkMessage(npc, "Stella_Exhausted_%d", true, GetRandomInt(1, 2));
+					}
 				}
 			}
 			else
 			{
-				switch(GetRandomInt(1,2))
-				{
-					case 1: Stella_Lines(npc, "Hmph, I'll let this slide,{crimson} for now.");
-					case 2: Stella_Lines(npc, "Fine, we're leaving.{crimson} Until next time that is{snow} heh");
-				}
+				RaidBossStella_NPCTalkMessage(npc, "Stella_Death_%d", true, GetRandomInt(1, 2));
 			}
 		}
 	}
@@ -2791,9 +2757,9 @@ static int i_Get_Laser_Target(Stella npc, float Range = -1.0)
 		//CPrintToChatAll("Chose Target: %N with angle var: %f", Tmp_Target, Angle_Val);
 		return Tmp_Target;
 	}
-		
 }
-void Stella_Lines(Stella npc, const char[] text)
+
+void RaidBossStella_NPCTalkMessage(Stella npc, const char[] text, bool translated = false, any ...)
 {
 	if(b_test_mode[npc.index])
 		return;
@@ -2801,6 +2767,20 @@ void Stella_Lines(Stella npc, const char[] text)
 	//if in laststand state, don't speak about stuff.
 	if(npc.m_flInvulnerability)
 		return;
+	
+	char buffer[256];
+	VFormat(buffer, sizeof(buffer), text, 4);
+	PrintNPCMessageWithPrefixes(npc.index, NameColour, buffer, translated, .messageColor = TextColour);
+}
 
-	PrintNPCMessageWithPrefixes(npc.index, NameColour, text, .messageColor = TextColour);
+static void RaidBossStella_NPCTalkMessageAbout(Stella npc, const char[] text, int client)
+{
+	if(b_test_mode[npc.index])
+		return;
+	
+	//if in laststand state, don't speak about stuff.
+	if(npc.m_flInvulnerability)
+		return;
+	
+	NPC_TalkMessageFormat(npc.index, NameColour, "%t", _, TextColour, text, client);
 }

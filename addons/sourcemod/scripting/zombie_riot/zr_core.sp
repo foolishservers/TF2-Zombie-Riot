@@ -348,6 +348,26 @@ enum
 
 enum
 {
+	WEAPON_MAJORSTEAM_LAUNCHER = 1000,
+	WEAPON_LOCKDOWN = 1001,
+	WEAPON_MINECRAFT_SWORD = 1002,
+	WEAPON_IS_SHOTGUN = 1003,
+	WEAPON_IS_HPR = 1004,
+	WEAPON_IS_STICKYBOMB = 1005,
+	WEAPON_IS_AUTOSHOTGUN = 1006,
+	WEAPON_KIT_SURVIVALIST = 1007,
+	WEAPON_ADAPTIVE_MEDIGUN = 1008,
+	WEAPON_CRUSADER_CROSSBOW = 1009,
+	WEAPON_HEALTH_HOSE = 1010,
+	WEAPON_FREEZE_WAND = 1011,
+	WEAPON_KIT_FRACTAL_ISOMER_BURST = 1012,
+	WEAPON_KIT_FRACTAL_ISOMER_LANCE = 1013,
+	WEAPON_KIT_FRACTAL_ISOMER_CANNON = 1014,
+	WEAPON_Medikit = 1015,
+};
+
+enum
+{
 	Type_Hidden = -1,
 	Type_DONOTUSE = 0,
 	Type_Ally = 1,
@@ -373,6 +393,7 @@ enum
 	Type_Mutation,
 	Type_Curtain,
 	Type_Necropolain,
+	Type_GmodZS,
 	Type_Outlaws
 }
 
@@ -584,6 +605,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 
 #include "npc.sp"	// Global NPC List
 
+#include "custom/addons/special_inventory.sp"
 #include "aprilfools_settings.sp"
 #include "building.sp"
 #include "database.sp"
@@ -614,6 +636,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "sm_skyboxprops.sp"
 #include "random_pickups.sp"
 #include "arenapvp.sp"
+#include "holdout.sp"
 #include "shared/sound_manualdownload.sp"
 #include "custom/homing_projectile_logic.sp"
 #include "custom/weapon_slug_rifle.sp"
@@ -749,6 +772,17 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/weapon_walter.sp"
 #include "custom/wand/weapon_wand_nymph.sp"
 #include "custom/weapon_castlebreaker.sp"
+#include "custom/addons/cw_base.sp"
+#include "custom/addons/weapon_majorsteam_launcher.sp"
+#include "custom/addons/weapon_mostima.sp"
+#include "custom/addons/weapon_minecraft_sword.sp"
+#include "custom/addons/weapon_mini_semi_gun.sp"
+#include "custom/addons/weapon_wand_shield_mage.sp"
+#include "custom/addons/weapon_wand_freeze.sp"
+#include "custom/addons/kit_fractal_isomer.sp"
+#include "custom/addons/weapon_medikit.sp"
+#include "custom/addons/weapon_medicinal_cannon.sp"
+#include "custom/addons/weapon_double_barrel.sp"
 #include "custom/kit_soldine.sp"
 #include "custom/weapon_kritzkrieg.sp"
 #include "custom/wand/weapon_bubble_wand.sp"
@@ -768,6 +802,8 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/kit_barracks.sp"
 #include "custom/kit_indexfather.sp"
 #include "custom/kit_gunsaw.sp"
+#include "custom/weapon_flare.sp"
+#include "custom/kit_survivalist.sp"
 #include "custom/weapon_operamute.sp"
 
 void ZR_PluginLoad()
@@ -779,6 +815,8 @@ void ZR_PluginStart()
 {
 	LoadTranslations("zombieriot.phrases.zombienames");
 	LoadTranslations("zombieriot.phrases.npctalk");
+	LoadTranslations("zombieriot.phrases.foolishservers");
+	LoadNPCTalkTranslations();
 	
 	RegServerCmd("zr_reloadnpcs", OnReloadCommand, "Reload NPCs");
 	RegServerCmd("sm_reloadnpcs", OnReloadCommand, "Reload NPCs", FCVAR_HIDDEN);
@@ -841,8 +879,12 @@ void ZR_PluginStart()
 	RegAdminCmd("zr_waveremain", Waves_AdminsWaveTimeRemainCmd, ADMFLAG_ROOT, "Wave Time Remain");
 	RegAdminCmd("zr_raidend", Waves_AdminsRaidTimeEndCmd, ADMFLAG_ROOT, "Raid Force END");
 	RegAdminCmd("zr_raidadd", Waves_AdminsRaidTimeAddCmd, ADMFLAG_ROOT, "Raid Time Add");
+	
 	RegAdminCmd("zr_scaletest", Waves_ScaleTestCmd, ADMFLAG_ROOT, "Usage: zr_scaletest <Players> [AllyRebels] [EnemyCount] [EnemyHP]  [EnemyDMG]");
 	
+	RegAdminCmd("zr_spawn_gift", CommandSpawnGift, ADMFLAG_ROOT, "Usage: zr_spawn_gift [xp:0 / Item:1] <0:Common 1:Uncommon 2:Rare 3:Legend 4:Mythic>");
+	
+	RegAdminCmd("zr_rnd_test", CommandAdminRND, ADMFLAG_ROOT, "Usage: zr_rnd_test [int]");
 	
 	CookieXP = new Cookie("zr_xp", "Your XP", CookieAccess_Protected);
 	CookieScrap = new Cookie("zr_Scrap", "Your Scrap", CookieAccess_Protected);
@@ -850,6 +892,7 @@ void ZR_PluginStart()
 	SkyboxProps_OnPluginStart();
 	Construction_PluginStart();
 	Database_PluginStart();
+	Holdout_PluginStart();
 	Items_PluginStart();
 	Medigun_PluginStart();
 	OnPluginStartMangler();
@@ -943,6 +986,8 @@ void ZR_MapStart()
 	BetWar_MapStart();
 	Dungeon_MapStart();
 	Arena_MapStart();
+	Holdout_MapStart();
+	
 	Zero(TeutonType); //Reset teutons on mapchange
 	f_AllowInstabuildRegardless = 0.0;
 	Zero(i_NormalBarracks_HexBarracksUpgrades);
@@ -976,7 +1021,6 @@ void ZR_MapStart()
 	Wand_Calcium_Spell_ClearAll();
 	Wand_Fire_Spell_ClearAll();
 	Wand_Default_Spell_ClearAll();
-	Wand_Necro_Spell_ClearAll();
 	Wand_Skull_Summon_ClearAll();
 	Rusty_Rifle_ResetAll();
 	ShieldLogic_OnMapStart();
@@ -1026,6 +1070,7 @@ void ZR_MapStart()
 	Reset_stats_Mlynar_Global();
 //	Reset_stats_Casino_Global();
 	Blemishine_Map_Precache();
+	Weapon_AddonsCustom_OnMapStart();
 	
 	Waves_MapStart();
 	Freeplay_OnMapStart();
@@ -1061,6 +1106,7 @@ void ZR_MapStart()
 	OnMapStart_NPC_Base();
 	Gb_Ball_Map_Precache();
 	Map_Precache_Zombie_Drops_Gift();
+	Map_Precache_Zombie_Drops_InvGift();
 	Grenade_Custom_Precache();
 	Weapon_Tornado_Blitz_Precache();
 	BoomStick_MapPrecache();
@@ -1240,7 +1286,7 @@ public Action GlobalTimer(Handle timer)
 		f_AllowInstabuildRegardless = 0.0;
 		ForceMusicStopAndReset = true;
 	}
-	if(Rogue_Mode() || Construction_Mode() || Dungeon_Mode())
+	if(Rogue_Mode() || Construction_Mode() || Dungeon_Mode() || Holdout_Mode())
 	{
 		ForceMusicStopAndReset = false;
 	}
@@ -1963,14 +2009,28 @@ public Action Timer_Dieing(Handle timer, int client)
 {
 	if(IsClientInGame(client) && IsPlayerAlive(client) && dieingstate[client] > 0)
 	{
+		if(Inv_Rose_Of_SelfHarm[client] && !b_LeftForDead[client])
+		{
+			int particle = EntRefToEntIndex(i_DyingParticleIndication[client][0]);
+			if(IsValidEntity(particle))
+				RemoveEntity(particle);
+			particle = EntRefToEntIndex(i_DyingParticleIndication[client][1]);
+			if(IsValidEntity(particle))
+				RemoveEntity(particle);
+			particle = EntRefToEntIndex(i_DyingParticleIndication[client][2]);
+			if(IsValidEntity(particle))
+				RemoveEntity(particle);
+			b_LeftForDead[client]=true;
+		}
+		
 		if(Arena_Mode())
 		{
 			float time = GetGameTime() + 0.5;
 			if(GetEntPropFloat(client, Prop_Send, "m_flNextAttack") < time)
 				SetEntPropFloat(client, Prop_Send, "m_flNextAttack", time);
 		}
-
-		if(b_LeftForDead[client])
+		
+		if(b_LeftForDead[client] && !Inv_Rose_Of_SelfHarm[client])
 		{
 			dieingstate[client] -= 3;
 			f_DelayLookingAtHud[client] = GetGameTime() + 0.2;
@@ -2203,8 +2263,7 @@ void CheckLastMannStanding(int killed)
 		LastMann_BeforeLastman = true;
 			
 		if(Gunsaw_IsMerc(testLast) && Gunsaw_LastmanSecret())
-			CPrintToChatAll("? - Sense of impending doom\n{crimson}You can't help but feel sudden, overwhelming fear. Your skin has goosebumps all over. It's as if the nature around you abruptly fell silent...");
-
+			CPrintToChatAll("%t", "Special_Before_LastMann_Merc");
 	}
 	if(PlayersLeftNotDowned == 2)
 	{
@@ -2224,7 +2283,7 @@ void CheckLastMannStanding(int killed)
 		{
 			if(IndexExpi_LastmanSecret())
 			{
-				CPrintToChatAll("{blue}The Nursefather lets out an agitated 'tsk'{crimson}The ''Mercenary'' seems to be in heavy distress, need of comfort from the only remaining {blue}ally{crimson}.");
+				CPrintToChatAll("%t", "Special_Only_Merc_And_NurseFather");
 			}
 		}
 
@@ -2376,19 +2435,26 @@ void CheckAlivePlayers(int killed=0, int Hurtviasdkhook = 0, bool TestLastman = 
 		Bob_Exists_Index = -1;
 	}
 
-	bool rogue = Rogue_Mode();
-	if(rogue)
-		rogue = !Rogue_BattleLost();
-
-	if(!rogue)
+	bool subgame_lost = false;
+	
+	if(Rogue_Mode())
+	{
+		subgame_lost = !Rogue_BattleLost();
+	}
+	else if(Holdout_Mode())
+	{
+		subgame_lost = !Holdout_BattleLost();
+	}
+	
+	if(!subgame_lost)
 	{
 		ForcePlayerLoss(false);
 	}
 
 	if(killed)
 	{
-		Music_RoundEnd(killed, !rogue);
-		if(!rogue)
+		Music_RoundEnd(killed, !subgame_lost);
+		if(!subgame_lost)
 		{
 			CreateTimer(5.0, Remove_All, _, TIMER_FLAG_NO_MAPCHANGE);
 		//	RequestFrames(Remove_All, 300);
@@ -2466,53 +2532,54 @@ void TriggerLastmanLogic(int killed, int Hurtviasdkhook)
 					SetEntityRenderColor(client, 255, 255, 255, 255);
 					SetEntityCollisionGroup(client, 5);
 				}
-
+				Weapon_AddonsCustomLastMan(client);
+				
 				if(Yakuza_IsNotInJoint(client))
 				{
 					Yakuza_AddCharge(client, 99999);
 					Yakuza_Lastman(1);
-					CPrintToChatAll("{crimson}Something awakens inside %N.......",client);
+					CPrintToChatAll("%t", "Special_LastMann_Yakuza", client);
 				}
 				if(Zealot_Sugmar(client))
 				{
 					Yakuza_Lastman(2);
-					CPrintToChatAll("{crimson}%N descended into a fanatical worship of Sigmar, and set out to cleanse the unrighteous themselves.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Zealot", client);
 				}
 				if(Fractal_LastMann(client))
 				{
 					//get some cool line.
 					Max_Fractal_Crystals(client);
-					CPrintToChatAll("{purple}Twirl{crimson}'s Essence enters %N...",client);
+					CPrintToChatAll("%t", "Special_LastMann_Fractal", client);
 					Yakuza_Lastman(3);
 				}
 				if(Wkit_Soldin_LastMann(client))
 				{
 					ChargeSoldineMeleeHit(client,client,true, 999.9);
 					ChargeSoldineRocketJump(client, client, true, 999.9);
-					CPrintToChatAll("{crimson}Expidonsa Activates %N's emergency protocols...",client);
+					CPrintToChatAll("%t", "Special_LastMann_Soldine", client);
 					Yakuza_Lastman(4);
 				}
 				if(Purnell_Lastman(client))
 				{
-					CPrintToChatAll("{crimson}%N gets filled with the unyielding desire to avenge his patients.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Purnell", client);
 					Yakuza_Lastman(5);
 				}
 				if(Blacksmith_Lastman(client))
 				{
-					CPrintToChatAll("{crimson}%N Seems to be completly and utterly screwed.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Blacksmith", client);
 					Yakuza_Lastman(6);
 				}
 				if(BlitzKit_LastMann(client))
 				{
-					CPrintToChatAll("{crimson}The Machine Within %N screams: FOR VICTORY",client);
+					CPrintToChatAll("%t", "Special_LastMann_Blitzkrieg", client);
 					Yakuza_Lastman(7);
 				}
 				if(IsFlaggilant(client) || IsClientLeper(client))
 				{
 					if(IsFlaggilant(client))
-						CPrintToChatAll("{crimson}The undying soul %N refuses to ever die.",client);
+						CPrintToChatAll("%t", "Special_LastMann_Flagellant", client);
 					else if(IsClientLeper(client))
-						CPrintToChatAll("{crimson}The King %N cannot stand this any longer..!",client);
+						CPrintToChatAll("%t", "Special_LastMann_Leper", client);
 						
 					int weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
 					if(weapon != -1)
@@ -2523,17 +2590,17 @@ void TriggerLastmanLogic(int killed, int Hurtviasdkhook)
 				}
 				if(SeaMelee_IsDweller(client))
 				{
-					CPrintToChatAll("{crimson}The sea entirely corrupts %N.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Dweller", client);
 					Yakuza_Lastman(9);
 				}
 				if(Merchant_IsAMerchant(client))
 				{
-					CPrintToChatAll("{crimson}The merchant knows not who to trade with... Thus massively enrages.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Merchant");
 					Yakuza_Lastman(10);
 				}
 				if(Is_Cheesed_Up(client))
 				{
-					CPrintToChatAll("{darkviolet}%N decides to inject themselves with plasma as a last resort...", client);
+					CPrintToChatAll("%t", "Special_LastMann_Cheese", client);
 					Yakuza_Lastman(11);
 				}
 				/*
@@ -2545,17 +2612,17 @@ void TriggerLastmanLogic(int killed, int Hurtviasdkhook)
 				*/
 				if(Wkit_Omega_LastMann(client))
 				{
-					CPrintToChatAll("{gold}%N is now alone, however giving up isn't in their vocabulary.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Arsenal", client);
 					Yakuza_Lastman(13);
 				}
 				if(PurgeKit_LastMann(client))
 				{
-					CPrintToChatAll("{crimson}%N's purging protocol activates.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Purge", client);
 					Yakuza_Lastman(14);
 				}
 				if(IsHeartBroken(client))
 				{
-					CPrintToChatAll("{purple}What kindled this flame of wrath that burns within %N..?",client);
+					CPrintToChatAll("%t", "Special_LastMann_HeartBroken",client);
 					HeartBrokenMassRevive(client);
 					Yakuza_Lastman(15);
 				}
@@ -2563,42 +2630,42 @@ void TriggerLastmanLogic(int killed, int Hurtviasdkhook)
 				{
 					if(Abno_Pages[client] & ABNORMPAGE_MOSB)//special lms text
 					{
-						CPrintToChatAll("{maroon}The mountain of dead bodies resonates with {darkgrey}%N...",client);
+						CPrintToChatAll("%t", "Special_LastMann_RedMist_MOSB", client);
 					}
 					else//normal lms
 					{
-						CPrintToChatAll("{darkgrey}Even with all this strength {fullred}%N {darkgrey}still failed to protect everyone",client);
+						CPrintToChatAll("%t", "Special_LastMann_RedMist", client);
 					}
 					Yakuza_Lastman(16);
 				}
 				if(IsBarracks(client))
 				{
-					CPrintToChatAll("{green}%N and their soldiers are making their last stand.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Barracks_Shared", client);
 					switch (WhatCiv(client))
 					{
 						case Alternative:
 						{
-							CPrintToChatAll("{red}The remnants of Blitzkrieg army overcharge their systems to the maximum, it’s TOTAL BLITZKRIEG.",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Alt");
 						}
 						case Combine:
 						{
-							CPrintToChatAll("{yellow}Not wanting to see you die like Guln, the soldiers of his army quickly load the anti-chaos weaponry, no more mercy.",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Combine");
 						}
 						case Almina_Thorns:
 						{
-							CPrintToChatAll("{blue}Soldiers arm their best gears, remebering what cruel fate they had to go through under Whiteflower and Dwellers",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Almina");
 						}
 						case Almina_Thornless:
 						{
-							CPrintToChatAll("{blue}Soldiers arm their best gears, remembering what cruel fate they had to go through under Whiteflower and Dwellers",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Almina");
 						}
 						case Thorns:
 						{
-							CPrintToChatAll("{blue}Expidonsa declares code Epsilon, use of experimental technology has been authorized, no more holding back.",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Expidonsa");
 						}
 						default:
 						{
-							CPrintToChatAll("{red}A chanting of war can be heard from Alaxios army, they will not go down without a fight.",client);
+							CPrintToChatAll("%t", "Special_LastMann_Barracks_Alaxios");
 						}
 					}
 					Yakuza_Lastman(17);
@@ -2609,25 +2676,37 @@ void TriggerLastmanLogic(int killed, int Hurtviasdkhook)
 					{
 						if(RaidModeTime > GetGameTime())
 						{
-							CPrintToChatAll("‼ - FOCUSED\n{crimson}Both of us die today. One, just a little later than the other.");
+							CPrintToChatAll("%t", "Special_LastMann_Merc_RaidBoss");
 						}
 						else
 						{
-							CPrintToChatAll("‼ - HORRIFIED\n{crimson}CAN'T FOCUS. CAN'T THINK. NOTHING ELSE MATTERS. RUN FOR YOUR LIFE OR FIGHT FOR IT!");
+							CPrintToChatAll("%t", "Special_LastMann_Merc_RaidBoss_TimeOver");
 						}
 					}
 					else
 					{
-						CPrintToChatAll("☠ - Miserable\n{crimson}How does it feel, knowing you're not coming back up %N..?", client);
+						CPrintToChatAll("%t", "Special_LastMann_Merc", client);
 					}
 					
 					Yakuza_Lastman(18);
 				}
 				if(Is_Prescript_User(client))
 				{
-					CPrintToChatAll("{blue}The Prescript demands you kill everyone in your sight who apposes you {crimson}%N.",client);
+					CPrintToChatAll("%t", "Special_LastMann_Prescript", client);
 					Yakuza_Lastman(19);
 					Prescript_LastmanBuff(client);
+				}
+				if(KitSurvivalist_IsEnabled(client))
+				{
+					CPrintToChatAll("%t", "Special_LastMann_Survivalist");
+					// Yakuza_Lastman(100);
+					KitSurvivalist_LastmanBuff(client);
+				}
+				if(Kit_Fractal_Isomer_IsEnabled(client))
+				{
+					CPrintToChatAll("%t", "Special_LastMann_Fractal_Isomer");
+					Yakuza_Lastman(101);
+					Kit_Fractal_Isomer_LastmanBuff(client);
 				}
 				
 				for(int i=1; i<=MaxClients; i++)
@@ -2747,7 +2826,7 @@ stock void UpdatePlayerPoints(int client)
 	
 	Points += Healing_done_in_total[client] / 3;
 
-	if(Rogue_Mode())
+	if(Rogue_Mode() || Holdout_Mode())
 	{
 		Points += RoundToCeil(Damage_dealt_in_total[client]) / 250;
 	}
@@ -2762,7 +2841,7 @@ stock void UpdatePlayerPoints(int client)
 	
 	Points += i_BarricadeHasBeenDamaged[client] / 5;
 
-	if(Rogue_Mode())
+	if(Rogue_Mode() || Holdout_Mode())
 	{
 		Points += i_PlayerDamaged[client] / 10;
 	}
@@ -2784,41 +2863,49 @@ stock int MaxArmorCalculation(int ArmorLevel = -1, int client, float multiplyier
 	{
 		ArmorLevel = RoundToNearest(Attributes_GetOnPlayer(client, 701, false));
 	}
-
-	int Armor_Max;
 	
+	/*
+	int Armor_Max = 200 + RoundToNearest(Attributes_GetOnPlayer(client, Attrib_MaxArmor_BaseAdditive, false, _, 0.0));
+	
+	float Armor_Multiplier = Attributes_GetOnPlayer(client, Attrib_MaxArmor_Multiplier, false, _, 1.0);
+	if (Armor_Multiplier < 0.0)
+		Armor_Multiplier = 0.0;
+	Armor_Max = RoundToCeil(Armor_Max * Armor_Multiplier);
+	*/
+	
+	int Armor_Max;
 	if(ArmorLevel == 50)
 		Armor_Max = 300;
-											
 	else if(ArmorLevel == 100)
 		Armor_Max = 450;
-											
 	else if(ArmorLevel == 150)
 		Armor_Max = 1000;
-										
 	else if(ArmorLevel == 200)
 		Armor_Max = 2000;	
-
 	else if(ArmorLevel == 250)
 		Armor_Max = 3000;
-		
+	else if(ArmorLevel > 250)	//Over 250!
+		Armor_Max = 3000 + RoundToNearest(ArmorLevel*1.5);
 	else
 		Armor_Max = 200;
-
+	
 	if(i_CurrentEquippedPerk[client] & PERK_STOCKPILE_STOUT)
-	{
 		Armor_Max = RoundToCeil(float(Armor_Max) * 1.5);
-	}
+	
 	//half armor if they have this thing, but only if they arent under corrosion.
 	if((f_LivingArmorPenalty[client] > GetGameTime() || (Attributes_Get(client, Attrib_Armor_AliveMode, 0.0)) != 0.0) && Armor_Charge[client] >= 0)
-		multiplyier *= 0.75;	//Armor_Max /= 2;
-		
+		multiplyier *= 0.75;
+	
 	if(ZR_Get_Modifier() == NOSTALGICA)
 		Armor_Max = RoundToCeil(float(Armor_Max) * 0.75);
-		
-	multiplyier *= GLOBAL_ELEMENTAL_NERF_PLAYER;
-	return (RoundToCeil(float(Armor_Max) * multiplyier));
 	
+	multiplyier *= GLOBAL_ELEMENTAL_NERF_PLAYER;
+	
+	/*	
+	Armor_Max += RoundToNearest(Attributes_GetOnPlayer(client, Attrib_MaxArmor_FinalAdditive, false, _, 0.0));
+	*/
+	
+	return (RoundToCeil(float(Armor_Max) * multiplyier));
 }
 
 float f_IncrementalSmallArmor[MAXENTITIES];
@@ -2896,10 +2983,10 @@ stock void GiveArmorViaPercentage(int client, float multiplyier, float MaxMulti,
 
 	if(ArmorGiver > 0 && ArmorToGive > 0.0)
 	{
-		ApplyArmorEvent(client, RoundToNearest(ArmorToGive), ArmorGiver);
+		ApplyArmorEvent(client, RoundToCeil(ArmorToGive), ArmorGiver);
 	}
-	
 }
+
 stock void AddAmmoClient(int client, int AmmoType, int AmmoCount = 0, float Multi = 1.0, bool ignoreperk = false)
 {
 	int AmmoToAdd;
@@ -2915,6 +3002,10 @@ stock void AddAmmoClient(int client, int AmmoType, int AmmoCount = 0, float Mult
 	{
 		AmmoToAdd = RoundToCeil(float(AmmoToAdd) * 1.33);
 	}
+	if(Items_HasNamedItem(client, "Widemouth Refill Port") && !ignoreperk)
+		AmmoToAdd = RoundToCeil(float(AmmoToAdd) * 1.1);
+	if(Inv_Scrap_Backpack[client] && !ignoreperk)
+		AmmoToAdd = RoundToCeil(float(AmmoToAdd) * 1.33);
 	if(Multi != 1.0)
 	{
 		AmmoToAdd = RoundToCeil(float(AmmoToAdd) * Multi);
@@ -3192,6 +3283,28 @@ void ReviveAll(bool raidspawned = false,
 	{
 		Const2_ReviveAllBuildings(true);
 	}
+}
+
+void ReviveAll_Delayed(bool raidspawned = false,
+ bool setmusicfalse = false,
+  bool ForceFullHealth = false,
+   bool Const2_DontRespawnBuildings = false,
+  bool IsSetupRevive = false)
+{
+	DataPack pack = new DataPack();
+	pack.WriteCell(raidspawned);
+	pack.WriteCell(setmusicfalse);
+	pack.WriteCell(ForceFullHealth);
+	pack.WriteCell(Const2_DontRespawnBuildings);
+	pack.WriteCell(IsSetupRevive);
+	RequestFrame(Frame_ReviveAll, pack);
+}
+
+void Frame_ReviveAll(DataPack pack)
+{
+	pack.Reset();
+	ReviveAll(pack.ReadCell(), pack.ReadCell(), pack.ReadCell(), pack.ReadCell(), pack.ReadCell());
+	delete pack;
 }
 
 float XpFloatGive[MAXPLAYERS];
@@ -3582,7 +3695,8 @@ void ForcePlayerWin(bool fakeout = false)
 		ZR_GetSpecialMode() == Mode_Rogue2 ||
 		ZR_GetSpecialMode() == Mode_Rogue3 || 
 		ZR_GetSpecialMode() == Mode_Construction || 
-		ZR_GetSpecialMode() == Mode_Construction2)
+		ZR_GetSpecialMode() == Mode_Construction2||
+		ZR_GetSpecialMode() == Mode_Holdout)
 		{
 			Artifact artifact;
 			int length = CurrentCollection ? CurrentCollection.Length : 0;
@@ -3909,6 +4023,9 @@ void UpdateCustomFog()
 		return;
 	
 	int entity = EntRefToEntIndex(fogToUse);
+	if (!HasEntProp(entity, Prop_Data, "m_fog.enable"))
+		return;
+	
 	char buffer[64];
 	GetEntPropString(entity, Prop_Data, "m_iName", buffer, sizeof(buffer));
 	if (buffer[0] == '\0')
@@ -3982,7 +4099,7 @@ void Copy3DSkyboxFogDataToClientSkybox(int entity, int client)
 
 bool ZR_AllowLastman()
 {
-	if(Rogue_Mode() || Dungeon_Mode())
+	if(Rogue_Mode() || Dungeon_Mode() || Holdout_Mode())
 		return true;
 	if(Classic_Mode() || Construction_Mode() || Arena_Mode())
 		return false;
@@ -3997,6 +4114,12 @@ bool ZR_AllowLastman()
 void WeaponUpdateDo()
 {
 	RedMist_ResetAbnorms();
+}
+
+void LoadNPCTalkTranslations()
+{
+	LoadTranslations("zombieriot.phrases.expidonsatalk");
+	LoadTranslations("zombieriot.phrases.ruinatalk");
 }
 
 void CheckForLowAmmo()

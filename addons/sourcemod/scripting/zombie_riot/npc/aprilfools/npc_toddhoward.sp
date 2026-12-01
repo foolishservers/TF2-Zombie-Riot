@@ -792,7 +792,7 @@ public Action ToddHoward_OnTakeDamage(int victim, int &attacker, int &inflictor,
 			damage = 0.0;
 			RaidModeTime += 120.0;
 			f_TalkDelayCheck = GetGameTime() + 4.0;
-			CPrintToChatAll("{lightblue}Todd Howard{crimson}: EEEEEEEEEEEEEEENOOOOOOOOUGH!!!");
+			CPrintToChatAll("{lightblue}토드 하워드{crimson}: 그만!!!!!!!");
 			return Plugin_Handled;
 		}
 	}
@@ -1790,7 +1790,7 @@ bool ToddHowardForceTalk()
 			case 0:
 			{
 				ReviveAll(true);
-				CPrintToChatAll("{lightblue}Todd Howard{default}: I will NOT tolerate this dispute any longer!");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 이 부질 없는 싸움을 더는 용납할 수 없다!");
 				i_TalkDelayCheck += 1;
 			}
 			case 1:
@@ -1800,17 +1800,17 @@ bool ToddHowardForceTalk()
 			}
 			case 2:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: More wars with each other means more opportunity for them to rise.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 우리가 이렇게 서로 싸우기만 할수록, 그 놈들이 점점 더 성장해나갈거다.");
 				i_TalkDelayCheck += 1;
 			}
 			case 3:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: And whilst I am immortal and my army unkillable, we are not incorruptible.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 비록 나와 내 군대는 불멸의 존재이더라도, 그들에게 감염 당하는 것을 버틸 수는 없다.");
 				i_TalkDelayCheck += 1;
 			}
 			case 4:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: However, I saw your prowess and your abilities.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 하지만, 네 능력과 위력을 지금 여기서 느꼈다.");
 				i_TalkDelayCheck += 1;
 			}
 			case 5:
@@ -1820,29 +1820,29 @@ bool ToddHowardForceTalk()
 			}
 			case 6:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: As such, we need your aid. YOU are our greatest opportunity to cleanse this world of watery horrors.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 그래서 너희의 도움이 필요하다. 너희들이야말로 이 세계를 심해 속 공포로부터 정화할 수 있는 가장 큰 대항책이다.");
 				i_TalkDelayCheck += 1;
 			}
 			case 7:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: Of course, we will support you as much as we can. As one, we will thrive once again.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 물론, 우리는 최선을 다해 너를 지원할 것이다. 하나가 되어 다시 한 번 번영하게 되리라.");
 				i_TalkDelayCheck += 1;
 			}
 			case 8:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: When you invade them, we will make sure that their main forces are distracted by us.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 너희가 그 놈들 사이로 침투하면, 우리가 그 놈들의 주력 병력의 시선을 우리 쪽으로 끌어오겠다.");
 				i_TalkDelayCheck += 1;
 			}
 			case 9:
 			{
-				CPrintToChatAll("{lightblue}Todd Howard{default}: ALL HEIL THE MERCENARIES!! {crimson} FOR BETHESDAAAAAAA!!!!!!!!!!!!!!.");
+				CPrintToChatAll("{lightblue}토드 하워드{default}: 이 용병들에게 축복을!!! {crimson} 베데스다를 위해!!!!.");
 				i_TalkDelayCheck = 11;
 				for (int client = 1; client <= MaxClients; client++)
 				{
 					if(IsValidClient(client) && GetClientTeam(client) == 2 && TeutonType[client] != TEUTON_WAITING && PlayerPoints[client] > 500)
 					{
 						Items_GiveNamedItem(client, "Alaxios's Godly assistance");
-						CPrintToChat(client, "{default}You feel something around you... and gained: {lightblue}''Alaxios's Godly assistance''{default}!");
+						CPrintToChat(client, "{default}무언가 알 수 없는 찬란한 기운이 감돕니다... 당신이 얻은 것: {lightblue}''알락시오스의 신성한 축복''{default}!");
 					}
 				}
 			}

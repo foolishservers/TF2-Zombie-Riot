@@ -422,6 +422,11 @@ public void OnPostThink(int client)
 			}
 		}
 	}
+	
+#if defined ZR
+	Custom_Inventory_Think(client, GameTime);
+#endif
+	
 #if defined ZR
 	if(SkillTree_InMenu(client))
 	{
@@ -2428,7 +2433,8 @@ public Action Player_OnTakeDamageAlive_DeathCheck(int victim, int &attacker, int
 				//https://github.com/lua9520/source-engine-2018-hl2_src/blob/3bf9df6b2785fa6d951086978a3e66f49427166a/game/shared/mp_shareddefs.cpp
 				MakePlayerGiveResponseVoice(victim, 2); //dead!
 				i_CurrentEquippedPerkPreviously[victim] = i_CurrentEquippedPerk[victim];
-				if(!Rogue_Mode() && !(i_CurrentEquippedPerk[victim] & PERK_SEALED) && !SpecterCheckIfAutoRevive(victim))
+
+				if(!Rogue_Mode() && !(i_CurrentEquippedPerk[victim] & PERK_SEALED) && !SpecterCheckIfAutoRevive(victim) && !Inv_LSandvich_SafeHouse[victim])
 				{
 					i_CurrentEquippedPerk[victim] = 0;
 				}
@@ -2519,7 +2525,7 @@ public Action Player_OnTakeDamageAlive_DeathCheck(int victim, int &attacker, int
 					if(i_WeaponVMTExtraSetting[entity] != -1)
 						continue;
 
-					if(!autoRevive)
+					if(!autoRevive || HasSpecificBuff(victim, "Defibrillator"))
 					{
 						SetEntityRenderMode(entity, RENDER_NORMAL);
 						SetEntityRenderColor(entity, 255, 125, 125, 255);
@@ -2530,7 +2536,7 @@ public Action Player_OnTakeDamageAlive_DeathCheck(int victim, int &attacker, int
 						SetEntityRenderColor(entity, 255, 255, 255, 10);
 					}
 				}
-				if(!autoRevive)
+				if(!autoRevive || HasSpecificBuff(victim, "Defibrillator"))
 				{
 					SetEntityRenderMode(victim, RENDER_NORMAL);
 					SetEntityRenderColor(victim, 255, 125, 125, 255);
@@ -3069,7 +3075,7 @@ void ApplyLastmanOrDyingOverlay(int client)
 	{
 		switch(Yakuza_Lastman())
 		{
-			case 1,2,3,4,7,9, 15:
+			case 1,2,3,4,7,9,15,17:
 			{
 				return;
 			}
@@ -3088,6 +3094,11 @@ void ApplyLastmanOrDyingOverlay(int client)
 			case 18:
 			{
 				if(Gunsaw_IsMerc(client) && f_OneShotProtectionTimer[client] < GetGameTime())
+					return;
+			}
+			default:
+			{
+				if(Weapon_AddonsOverlayForLastMan(client, Yakuza_Lastman()))
 					return;
 			}
 		}

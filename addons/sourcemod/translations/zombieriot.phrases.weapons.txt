@@ -321,14 +321,14 @@
 		"de"		"The Pomson 7000"
 		"pt"		"A Pomson 7000"
 		"nl"		"De Pomson 7000"
-		"chi"       	"歼灭者7000"
+		"chi"		"歼灭者7000"
 		"it"		"Il Pomson 7000"
 		"ko" 		"폼슨 7000"
 	}
 	"Pomson 7000 MK2"
 	{
-		"en"       "The Pomson 7000 MK2"
-		"fr"       "Pomson 7000 MK2"
+		"en"		"The Pomson 7000 MK2"
+		"fr"		"Pomson 7000 MK2"
 		"ko"		"폼슨 7000 MK2"
 	}
 	"Dragon's Fury"
@@ -749,6 +749,11 @@
 		"en"		"Old Wooden Board"
 		"ru"		"Старая Доска"
 		"ko"		"낡은 나무 방패"
+	}
+	"Messenger's Launcher"
+	{
+		"en"		"Messenger's Launcher"
+		"ko"		"메신저의 발사기"
 	}
 	"Angered Messenger's Launcher"
 	{
@@ -1239,7 +1244,7 @@
 		"nl"		"Oneindigheidszwaard"
 		"chi"       	"无尽之剑"
 		"it"		"Lama dell'Infinito"
-		"ko"		"인피니티 블레이드"
+		"ko"		"무한의 검"
 	}
 	"Mage Weapons"//Mage here
 	{
@@ -1298,9 +1303,14 @@
 		"de"		"Nekromantie Stab"
 		"pt"		"Cajado Necromante"
 		"nl"		"Necromantie staf"
-		"chi"       	"亡灵神杖"
+		"chi"		"亡灵神杖"
 		"it"		"Bastone della negromanzia"
-		"ko"		"부두술 스태프"
+		"ko"		"강령술 스태프"
+	}
+	"Spookmaster's Hammer"
+	{
+		"en"		"Spookmaster's Hammer"
+		"ko"		"스푸크마스터의 망치"
 	}
 	"Homing Staff"
 	{
@@ -2361,6 +2371,18 @@
 		"it"		"Poteri del mago"
 		"ko"		"마법 전용 퍽"
 	}
+	"Mage Fragility"
+	{
+		"en"		"Mage Fragility"
+		"fr"		"Fragilité du Magicien"
+		"ru"		"Хрупкость мага"
+		"de"		"Magier Zerbrechlichkeit"
+		"pt"		"Fragilidade de Mago"
+		"nl"		"Magische breekbaarheid"
+		"chi"       	"纯粹法师"
+		"it"		"Fragilità del mago"
+		"ko"		"마법사의 취약성"
+	}
 	"Mystical Overcharge"
 	{
 		"en"		"Mystical Overcharge"
@@ -3223,7 +3245,7 @@
 		"ru"       "Расколотый Арк"
 		"chi"       "断裂方舟"
 		"it"		"Arca fratturata"
-		"ko"		"금이 간 방주"
+		"ko"		"파편화된 방주"
 	}
 	"Zerofuse's Knife"
 	{
@@ -3241,7 +3263,7 @@
 		"ru"		"Тесла-палка Медузы"
 		"chi"		"美杜莎·特斯拉手杖"
 		"it"		"Bastone di Tesla Medusa"
-		"ko"		"메두사 테슬라 스틱"
+		"ko"		"메두사 테슬라 막대"
 	}
 	"Beam Wand"
 	{
@@ -3663,6 +3685,132 @@
 		"en"		"Prismatic Wand"
 		"ru"		"Жезл Призмы"
 		"ko"		"프리즘 완드"
+	}
+	"Dimension Ripper"
+	{
+		"en"		"Dimension Ripper"
+		"ko"		"차원 찢개"
+	}
+	"Dimension: W.F."
+	{
+		"en"		"Dimension: W.F."
+		"ko"		"차원: 배풍등의 군사들"
+	}
+	"Dimension: Blitz"
+	{
+		"en"		"Dimension: Blitz"
+		"ko"		"차원: 블리츠크리그의 군대"
+	}
+	"Dimension: Xeno"
+	{
+		"en"		"Dimension: Xeno"
+		"ko"		"차원: 제노 감염"
+	}
+	"Dimension: Medieval"
+	{
+		"en"		"Dimension: Medieval"
+		"ko"		"차원: 중세"
+	}
+	"Dimension: Deep Sea"
+	{
+		"en"		"Dimension: Deep Sea"
+		"ko"		"차원: 심해"
+	}
+	"Dimension: Expidonsa"
+	{
+		"en"		"Dimension: Expidonsa"
+		"ko"		"차원: 엑스피돈사"
+	}
+	"Dimension: Interitus"
+	{
+		"en"		"Dimension: Interitus"
+		"ko"		"차원: 인테리투스"
+	}
+	"Dimension: Ruina"
+	{
+		"en"		"Dimension: Ruina"
+		"ko"		"차원: 루이나"
+	}
+	"Dimension: Void"
+	{
+		"en"		"Dimension: Void"
+		"ko"		"차원: 공허의 유산"
+	}
+	"Dimension: Almina"
+	{
+		"en"		"Dimension: Almina"
+		"ko"		"차원: 알미나"
+	}
+	"Dimension: Vesta"
+	{
+		"en"		"Dimension: Vesta"
+		"ko"		"차원: 베스타"
+	}
+	"Dimension: Lab"
+	{
+		"en"		"Dimension: Lab"
+		"ko"		"차원: 연구소"
+	}
+	
+	"Dimension: W.F. - Elites"
+	{
+		"en"		"Dimension: W.F. - Elites"
+		"ko"		"차원: 배풍등의 정예군"
+	}
+	"Dimension: Blitz - Hardcore"
+	{
+		"en"		"Dimension: Blitz - Hardcore"
+		"ko"		"차원: 블리츠크리그의 군대 - 하드코어"
+	}
+	"Dimension: Xeno - Hardcore"
+	{
+		"en"		"Dimension: Xeno - Hardcore"
+		"ko"		"차원: 제노 감염 - 하드코어"
+	}
+	"Dimension: Medieval - Hardcore"
+	{
+		"en"		"Dimension: Medieval - Hardcore"
+		"ko"		"차원: 중세 - 하드코어"
+	}
+	"Dimension: Dweller - Hardcore"
+	{
+		"en"		"Dimension: Dweller - Hardcore"
+		"ko"		"차원: 드웰러 - 하드코어"
+	}
+	"Dimension: Expidonsa - Rogue"
+	{
+		"en"		"Dimension: Expidonsa - Rogue"
+		"ko"		"차원: 엑스피돈사 - 이탈자"
+	}
+	"Dimension: Interitus - Hardcore"
+	{
+		"en"		"Dimension: Interitus - Hardcore"
+		"ko"		"차원: 인테리투스 - 하드코어"
+	}
+	"Dimension: Ruina - Hardcore"
+	{
+		"en"		"Dimension: Ruina - Hardcore"
+		"ko"		"차원: 루이나 - 하드코어"
+	}
+	"Dimension: Void - Hardcore"
+	{
+		"en"		"Dimension: Void - Hardcore"
+		"ko"		"차원: 공허의 유산 - 하드코어"
+	}
+	"Dimension: Almina - Hardcore"
+	{
+		"en"		"Dimension: Almina - Hardcore"
+		"ko"		"차원: 알미나 - 하드코어"
+	}
+	"Dimension: Vesta - Chemical"
+	{
+		"en"		"Dimension: Vesta - Chemical"
+		"ko"		"차원: 베스타 - 화학 부대"
+	}
+	"Dimension: Lab - Genocide"
+	{
+		"en"		"Dimension: Lab - Genocide"
+		"ko"		"차원: 연구소 - 몰살 루트"
 	}
 	"Wand of Osmosis"
 	{

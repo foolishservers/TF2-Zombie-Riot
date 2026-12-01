@@ -525,29 +525,29 @@ static Action Timer_AdvanceGulnLore(Handle timer, int progress)
 	{
 		case 1:
 		{
-			CPrintToChatAll("{white}Bob {default}: I... This is just... {crimson} Guln...");
+			CPrintToChatAll("{white}밥 {default}: 아... 이건... {crimson} 굴른...");
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{gold}Omega{default}: Guln... shit.");
+				CPrintToChatAll("{gold}Omega{default}: 굴른... 썅.");
 		}
 		case 2:
 		{
-			CPrintToChatAll("{snow}Bob leans his head onto Guln's now crystalized head.");
+			CPrintToChatAll("{snow}밥이 굴른의 결정화된 머리를 보면서 힘없이 고개를 떨군다.");
 			if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-				CPrintToChatAll("{purple}Vhxis{default}: He was a naive boy, but this... this was unprecedented.");
+				CPrintToChatAll("{purple}비히시스{default}: 그는 고지식한 자였지만, 이건... 이건 정말 전례가 없는 죽음이로군.");
 		}
 		case 3:
 		{
-			CPrintToChatAll("{snow}He clenches his fist as he reads a paper near his body.");
+			CPrintToChatAll("{snow}그는 몸 가까이에 떨어져있는 종이를 읽으면서 주먹을 꽉 쥔다.");
 		}
 		case 4:
 		{
-			CPrintToChatAll("{snow}He Breaks apart the foundation holding the crystal body and picks him up.");
+			CPrintToChatAll("{snow}그는 결정화된 몸체를 지탱하던 기반을 부수고 그를 들어올린다.");
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{gold}Omega{default}: What's on that paper, Bob?");
+				CPrintToChatAll("{gold}Omega{default}: 밥, 그 종이에 뭐라고 적혀있었어?");
 		}
 		case 5:
 		{
-			CPrintToChatAll("{snow}He leaves the room.");
+			CPrintToChatAll("{snow}그가 방을 나간다.");
 			for(int i; i < i_MaxcountNpcTotal; i++)
 			{
 				int other = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
@@ -559,44 +559,44 @@ static Action Timer_AdvanceGulnLore(Handle timer, int progress)
 			}
 			Rogue_RemoveNamedArtifact("Bob's Assistance");
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{gold}Omega{default}: Bob, where are you going?");
+				CPrintToChatAll("{gold}오메가{default}: 밥, 어디 가는거야?");
 		}
 		case 6:
 		{
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{purple}Vhxis{default} and {gold}Omega{default} find a note reading:");
+				CPrintToChatAll("{purple}비히시스{default}와 {gold}오메가{default}는 종이를 주워 읽어본다:");
 			else
-				CPrintToChatAll("{snow}You find a note reading:");
+				CPrintToChatAll("{snow}당신은 떨어져있는 종이를 주워 읽어본다:");
 		}
 		case 7:
 		{
-			CPrintToChatAll("{grey}Guln, we're surrounded, I'm surrounded, the umbral forces are too much. We have to run, just RUN, I'll hold them off.");
+			CPrintToChatAll("{grey}굴른, 우린 완전히 포위됐어. 나도 포위됐고. 엄브랄의 세력이 너무 강해. 너라도 도망쳐야해. 지금 당장! 내가 저들을 막고 있을게!");
 		}
 		case 8:
 		{
-			CPrintToChatAll("{grey}Keep the ones I made for you close, they might save you, but I fear that we're done for.");
+			CPrintToChatAll("{grey}내가 만들어줬던 것들 기억나? 계속 가지고 있어. 널 구해줄 지도 모르니까. 하지만 우린 이제 끝난 것 같아.");
 		}
 		case 9:
 		{
-			CPrintToChatAll("{grey}Remember how you avoided death twice now? Can you do that again? For me?");
+			CPrintToChatAll("{grey}네가 두 번이나 죽음을 모면했던 거 기억해? 다시 한번 해줄 수 있어? 날 위해서?");
 		}
 		case 10:
 		{
-			CPrintToChatAll("{grey}Y'know, don't die on Bob and all, don't get angry, stay positive as usual yeah?");
+			CPrintToChatAll("{grey}그리고, 밥을 냅두고 너 혼자 죽지 마. 화내지 말고, 평소처럼 긍정적으로 생각해, 알았지?");
 		}
 		case 11:
 		{
-			CPrintToChatAll("{grey}If, no, WHEN we meet again, I'll make sure to hand you that cake recipe you loved so much from me okay?");
+			CPrintToChatAll("{grey}만약에... 아니, 다음에 우리 다시 만날 때, 네가 그렇게 좋아했던 케이크 레시피를 꼭 줄게. 약속할게.");
 		}
 		case 12:
 		{
-			CPrintToChatAll("{crimson}-Bladedance");
+			CPrintToChatAll("{crimson}-칼춤");
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{purple}Vhxis{default} and {gold}Omega{default} seem visibly agitated.");
+				CPrintToChatAll("{purple}비히시스{default}와 {gold}오메가{default}가 크게 동요하고 있다.");
 		}
 		case 13:
 		{
-			CPrintToChatAll("{crimson}You leave the room with nothing obtained, aside from...");
+			CPrintToChatAll("{crimson}당신은 아무것도 얻지 못한 채 방을 나섭니다...");
 			
 			if(!Rogue_HasNamedArtifact("Immensive Guilt"))
 				Rogue_GiveNamedArtifact("Immensive Guilt", false, true);
@@ -626,19 +626,19 @@ public void Rogue_ImmensiveGuilt_FloorChange(int &floor, int &stage)
 	if(!Rogue_HasNamedArtifact("Bob's Assistance"))
 		Rogue_GiveNamedArtifact("Bob's Assistance", true, true);
 
-	CPrintToChatAll("{snow}Bob returns.");
-	CPrintToChatAll("{white}Bob {default}: ...");
+	CPrintToChatAll("{snow}밥이 돌아왔다.");
+	CPrintToChatAll("{white}밥 {default}: ...");
 	if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
 	{
-		CPrintToChatAll("{gold}Omega{default}: We will avenge Guln.");
-		CPrintToChatAll("{purple}Vhxis{default}: The three of us must prevail, for our comrade.");
+		CPrintToChatAll("{gold}오메가{default}: 우린 굴른의 복수를 해야해. 반드시.");
+		CPrintToChatAll("{purple}비히시스{default}: 우리 셋은 반드시 승리해야한다. 우리의 동지를 위해서.");
 	}
 }
 public void Rogue_Crystalized_Warped_Subjects_Repeat()
 {
 	if((GetURandomInt() % 4) == 0)
 	{
-		CPrintToChatAll("{snow}As you look through the bodies, you notice one that seems familiar to you...");
+		CPrintToChatAll("{snow}시체들 속에서, 무언가 익숙한 인물이 보이는걸 알아차립니다...");
 		CreateTimer(4.0, Timer_AdvanceGulnLore, 1);
 		return;	
 	}
@@ -851,52 +851,52 @@ static Action Timer_AdvanceStory(Handle timer, int progress)
 
 	static const char Chapter1[][] =
 	{
-		"Chapter 1: Mazeat Saves",
-		"Thousands of years ago, a planet named Irln called by it's inhabitants,",
-		"felines who were called Expidonsans. They oversaw the planet,",
-		"using their intelligence and technology for them, the animals, and the nature.",
-		"However something was lose outside the planet, an infection spreading,",
-		"traveling planet to planet, destroying life for it's own will, the Void.",
-		"The Expidonsans far-saw this, they had the power to defend themselves",
-		"but felt they could not watch other races and species die out to this.",
-		"And so they ventured out into space, gathering whatever species they could save.",
-		"It didn't matter feral, intelligent, nature; they wanted to save as many they can.",
-		"They brought them back to their home planet, giving them a home",
-		"and safety from the Void that spreads."
+		"챕터 1: 마제트의 구원",
+		"수천 년 전, 주민들이 아일린이라고 부르는 행성이 있었다.",
+		"엑스피돈사라고 불리는 필라인들이 그곳에 살며 행성을 보살폈다.",
+		"그들은 자신들의 지능과 기술을 이용해 동물들과 자연을 보호했다.",
+		"하지만 행성 외부에서 문제가 발생했다. 감염이 퍼져나가기 시작한 것이다.",
+		"공허라고 불리우는 감염이, 행성에서 행성으로 퍼져나가며, 제멋대로 생명을 파괴했다.",
+		"엑스피돈사는 그것도 전부 예견했고, 자신들을 보호할 힘도 있었다.",
+		"하지만 그렇다고 해서 다른 종들을 죽게 내버려둘 수는 없었다.",
+		"그래서 그들은 우주로 나아가며 가능한 모든 종족을 구해냈다.",
+		"지능이 없든 있든간에, 최대한 많은 종족을 구해내었다. 심지어 자연물조차도 말이다.",
+		"이렇게 구해낸 자들은 그들의 고향 행성으로 복귀시켜 보금자리를 마련해 주었다.",
+		"그리고 퍼져나가는 공허로부터 안전하게 보호해주었다."
 	};
 
 	static const char Chapter2[][] =
 	{
-		"Chapter 2: Mazeat Lives",
-		"The Expidonsans saved these other species but what to do with them?",
-		"Form a unified city, and that city was eventually called,",
-		"Mazeat.",
-		"A giant city where all could live together and share what resources they had.",
-		"The Void could not enter Irln, and nobody could leave Irln.",
-		"A safe bubble formed by the mass life of everyone living on Irln, gift by nature.",
-		"Expidonsans had hoped to work with these races to come up with a solution.",
-		"A solution to fight back against the Void and save their worlds.",
-		"Everything the Expidonsans hoped for, was starting to crack."
+		"챕터 2 : 마제트의 삶",
+		"엑스피돈사인들이 다른 종족들을 구해낸건 좋은데, 그 다음엔 어떻게 되었을까?",
+		"그들은 하나의 도시를 건설했고, 그 도시의 이름은...,",
+		"마제트 였습니다.",
+		"모두가 함께 살며 자신들이 가진 자원을 공유할 수 있는 거대한 도시.",
+		"공허는 아일린에 접근조차 못 했고, 그와 동시에 누구도 아일린을 떠날 수 없었다.",
+		"아일린에 사는 모든 생명체의 거대한 생명력으로 형성된 이 안전지대는 자연의 선물 그 자체였다.",
+		"엑스피돈사는 이 종족들과 협력하여 해결책을 찾기를 바랬다.",
+		"공허에 맞서 싸우고 그들의 세계를 구원할 해결책을 말이다.",
+		"하지만 엑스피돈사가 바랬던 모든 것이 무너지기 시작했다."
 	};
 
 	static const char Chapter3[][] =
 	{
-		"Chapter 3: Mazeat Falls",
-		"Mazeat was a city meant to a place of peace for all races,",
-		"but they didn't get along.",
-		"Conflicts brew, disagreements among races, language, culture.",
-		"Fights storm up with the storm growing by the months, weeks, days.",
-		"Civil war roared across Mazeat, races spread out, passed away, lost to time.",
-		"Expidonsans weren't clever enough to foresee this.",
-		"What was there to do?",
-		"Expidonsan research burned away in the ashes of war.",
-		"Expidonsan cities torn away for the new races.",
-		"Expidonsans weren't the kind for war, so they flee.",
-		"They had the knowledge to rebuild, and so they did,",
-		"underground where nobody could find them, eventually forgotten.",
-		"Just like how they forgotten themselves, what they made,",
-		"the unforeseen consequences, and what we call now,",
-		"Chaos."
+		"챕터 3 : 마제트의 몰락",
+		"마제트는 모든 종족을 위한 평화로운 도시로 계획되었지만,",
+		"정작 그들은 사이 좋게 지내지 못 했다.",
+		"종족, 언어, 문화 간의 의견 차이로 갈등이 고조되기 시작했고,",
+		"그 갈등은 며칠, 몇 주, 몇 달마다 점점 커져갔다.",
+		"급기야 마제트 전역에 내전이 발발했고, 각 종족들은 흩어지면서 역사 속으로 사라졌다.",
+		"엑스피돈사는 이런 결과를 예측할 만큼 현명하지 못했다.",
+		"그들이 이 사태에서 과연 무엇을 할 수 있었을까?",
+		"엑스피돈사인들의 연구 자료는 전쟁의 불길로 전부 불살라졌다.",
+		"엑스피돈사인들의 도시는 새로운 종족들의 폭동으로 인해 점령되었다.",
+		"엑스피돈사인들은 전쟁에 익숙하지 않은 탓에, 전부 도주했다.",
+		"그래도 그들은 재건이 가능할 정도로 지식이 뛰어났고, 그래서 재건했다.",
+		"아무도 찾을 수 없는 지하 속에 말이다. 그리고 결국 잊혀졌다.",
+		"그들이 무엇을 탄생시켰는지조차 잊은 것처럼.",
+		"예측하지 못 한 결과. 그로 인해 탄생한 것의 명칭은...",
+		"혼돈."
 	};
 
 	int length = chapter == 0 ? sizeof(Chapter1) : (chapter == 1 ? sizeof(Chapter2) : sizeof(Chapter3));
@@ -1066,23 +1066,23 @@ static Action Timer_OmegaVhxisYapping(Handle timer, int progress)
 			{
 				case 1:
 				{
-					CPrintToChatAll("{gold}Omega{default}: Alright Vhxis, let's kick some ass, I'm surprised that these goons still associate themselves with that traitor.");
+					CPrintToChatAll("{gold}오메가{default}: 좋아, 비히시스, 가서 저 놈들 대갈통을 깨주자고. 저 미친 깡통들이 아직도 그 배신자를 따르다니 정말 어이가 없어.");
 				}
 				case 2:
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: Of course, of course... wait a minute, traitor? What traitor?");
+					CPrintToChatAll("{purple}비히시스{default}: 그래, 당연하지... 잠깐, 배신자? 누가?");
 				}
 				case 3:
 				{
-					CPrintToChatAll("{gold}Omega{default}: You know, Whiteflower, the jackass? His whole big deal being his army?");
+					CPrintToChatAll("{gold}오메가{default}: 너도 알잖아? 배풍등. 그 미친 또라이. 그 놈이 만든 군대가 한두개가 아니었잖아.");
 				}
 				case 4:
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: That name doesn't ring a bell, we should probably deal with these guys first and get to the throne. You can tell me more once all of this blows over.");
+					CPrintToChatAll("{purple}비히시스{default}: 그 이름은 낯설군. 일단 저 놈들부터 처리하고 왕좌에 집중하는게 좋을것 같다. 이 모든 게 잠잠해지면 더 자세히 말해줘라.");
 				}
 				case 5:
 				{
-					CPrintToChatAll("{gold}Omega{default}: Not a bad idea. It's a long story anyway.");
+					CPrintToChatAll("{gold}오메가{default}: 알았어. 뭐 이건 얘기하자면 긴 이야기가 될테니 말이지.");
 					return Plugin_Stop;
 				}
 			}
@@ -1093,23 +1093,23 @@ static Action Timer_OmegaVhxisYapping(Handle timer, int progress)
 			{
 				case 1:
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: Damn, where do these guys keep on coming from?");
+					CPrintToChatAll("{purple}비히시스{default}: 제길, 이놈들이 도대체 어디서 이렇게 몰려오는거지?");
 				}
 				case 2:
 				{
-					CPrintToChatAll("{gold}Omega{default}: I know right? I think I underestimated the amount of people that would devote their lives to Whiteflower.");
+					CPrintToChatAll("{gold}오메가{default}: 그러게 말이다? 그 배풍등놈한테 이렇게나 인생을 바쳐줄 사람들이 많다니, 어이가 없지.");
 				}
 				case 3:
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: To...who? That name doesn't seem familiar to me.");
+					CPrintToChatAll("{purple}비히시스{default}: 누구...라고? 그 이름은 좀 낯선데.");
 				}
 				case 4:
 				{
-					CPrintToChatAll("{gold}Omega{default}: Shit, you don't know who Whiteflower is? I should tell you more once we take care of business at the throne. We're a little bit preoccupied right now.");
+					CPrintToChatAll("{gold}Omega{default}: 젠장, 배풍등이 누군지 모르는거야? 일단 왕좌에 관련된 일이 끝나면 자세히 말해줄게. 지금은 좀 바쁠것 같아.");
 				}
 				case 5:
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: Right you are.");
+					CPrintToChatAll("{purple}비히시스{default}: 좋다.");
 					return Plugin_Stop;
 				}
 			}

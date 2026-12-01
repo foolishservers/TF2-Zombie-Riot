@@ -1187,9 +1187,9 @@ static void CAT_Weapon_Lines(CAT npc, int client)
 			switch(GetRandomInt(0,1))
 			{
 				case 0:
-					Format(Text_Lines, sizeof(Text_Lines), "ANALYZING WEAPON... ... ... INSUFFICIENT DATA",client);
+					Format(Text_Lines, sizeof(Text_Lines), "대상 무기 분석 중... 데이터 부족.",client);
 				case 1:
-					Format(Text_Lines, sizeof(Text_Lines), "IT APPEARS YOU HAVE STOLEN THIS WEAPON FROM SOMEONE, HAND IT OVER OR FACE CONSEQUENCES");
+					Format(Text_Lines, sizeof(Text_Lines), "누군가에게서 그 무기를 도난한 것으로 추정됨. 당장 그 무기를 넘겨주지 않으면 처벌 불가피.");
 			}
 		}
 		case WEAPON_FUSION,WEAPON_FUSION_PAP1,WEAPON_FUSION_PAP2:
@@ -1197,9 +1197,9 @@ static void CAT_Weapon_Lines(CAT npc, int client)
 			switch(GetRandomInt(0,1))
 			{
 				case 0:
-					Format(Text_Lines, sizeof(Text_Lines), "WEAPON'S ORIGIN CAN NOT BE DETERMINED",client);
+					Format(Text_Lines, sizeof(Text_Lines), "무기의 출처 확인 불가.",client);
 				case 1:
-					Format(Text_Lines, sizeof(Text_Lines), "TECHNOLOGY APPEARS TO HAVE ADVANCED FORWARD, WITH THE LABS LEFT BEHIND, EVEN IF IT APPEARS TO BE A POORLY DESIGNED WEAPON");
+					Format(Text_Lines, sizeof(Text_Lines), "연구실을 남겨두고 떠난 누군가가 제작한 무기로 추정. 그럼에도 불구하고 매우 조촐하고 약한 무기로 분석됨.");
 			}
 		}
 		case WEAPON_KIT_BLITZKRIEG_CORE:
@@ -1207,9 +1207,9 @@ static void CAT_Weapon_Lines(CAT npc, int client)
 			switch(GetRandomInt(0,1))
 			{
 				case 0:
-					Format(Text_Lines, sizeof(Text_Lines), "ANALYZING MODEL ... OLD PROTOTYPE DISCOVERED, GIVEN ITS POOR STATISTICS, DISREGARD");
+					Format(Text_Lines, sizeof(Text_Lines), "모델 분석 중... 오래된 프로토타입 발견, 통계가 좋지 않음. 무시");
 				case 1:
-					Format(Text_Lines, sizeof(Text_Lines), "ESTIMATING OPPONENT'S THREAT LEVEL... UNDERWHELMING",client);
+					Format(Text_Lines, sizeof(Text_Lines), "상대의 위협 수준 추정... 약해빠졌음.",client);
 			}
 		}
 		case WEAPON_KIT_PROTOTYPE, WEAPON_KIT_PROTOTYPE_MELEE:
@@ -1217,9 +1217,9 @@ static void CAT_Weapon_Lines(CAT npc, int client)
 			switch(GetRandomInt(0,1))
 			{
 				case 0:
-					Format(Text_Lines, sizeof(Text_Lines), "FIRST PROTOTYPE'S WEAPONRIES DETECTED",client);
+					Format(Text_Lines, sizeof(Text_Lines), "첫 번째 프로토타입의 무기가 감지됨.",client);
 				case 1:
-					Format(Text_Lines, sizeof(Text_Lines), "THE ANCESTORS OF THE GLORIOUS RACE WOULD'VE LOVED TO SEE YOU USING THESE FIREARMS...AND ALSO HATED YOU");
+					Format(Text_Lines, sizeof(Text_Lines), "영광스러운 종족의 조상들은 당신이 이 총기를 사용하는 모습을 보고 싶어했을 것임. 그리고 당신을 증오할 것임.");
 			}
 		}
 

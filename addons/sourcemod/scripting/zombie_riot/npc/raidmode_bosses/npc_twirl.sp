@@ -1010,64 +1010,34 @@ methodmap Twirl < CClotBody
 		else if(wave <=10)
 		{
 			npc.m_iRangedAmmo = 5;
-			switch(GetRandomInt(0, 5))
-			{
-				case 0: Twirl_Lines(npc, "Ahhh, it feels nice to venture out into the world every once in a while...");
-				case 1: Twirl_Lines(npc, "Oh the joy I will get from {crimson}fighting{snow} you all");
-				case 2: Twirl_Lines(npc, "From what {aqua}Stella{snow}'s told, this should be great {purple}fun{snow}..");
-				case 3: Twirl_Lines(npc, "Let's see who dies {crimson}first{snow}!");
-				case 4: Twirl_Lines(npc, "Huh interesting, who might you be? no matter, you look strong, {crimson}ima fight you");	//HEY ITS ME GOKU, I HEARD YOUR ADDICTION IS STRONG, LET ME FIGHT IT
-				case 5: Twirl_Lines(npc, "Its time to \"Twirl\" like a beyblade");
-			}
+			Twirl_Lines(npc, "Twirl_Encounter_Wave10_%d", true, GetRandomInt(1, 6));
 		}
 		else if(wave <=20)
 		{
 			npc.m_iRangedAmmo = 7;
-			switch(GetRandomInt(0, 4))
-			{
-				case 0: Twirl_Lines(npc, "Last time, it was a great workout, {crimson}Time to do it again{snow}!");
-				case 1: Twirl_Lines(npc, "Our last fight was so fun, I hope this fight is as fun as the last one!");
-				case 2: Twirl_Lines(npc, "{aqua}Stella{snow} was right, you all ARE great fun to play with!");
-				case 3: Twirl_Lines(npc, "Ehe, now who will die {crimson}last{snow}?");
-				case 4: Twirl_Lines(npc, "You spin me right round..");
-			}
+			Twirl_Lines(npc, "Twirl_Encounter_Wave20_%d", true, GetRandomInt(1, 5));
 		}
 		else if(wave <=30)
 		{
 			npc.m_iRangedAmmo = 9;
-			switch(GetRandomInt(0, 4))
-			{
-				case 0: Twirl_Lines(npc, "My Oh my, you're still here, {purple}how wonderful!");
-				case 1: Twirl_Lines(npc, "You must enjoy fighting as much as {purple}I do{snow}, considering you've made it this far!");
-				case 2: Twirl_Lines(npc, "{aqua}Stella{snow}, you understated how {purple}fun{snow} this would be!");
-				case 3: Twirl_Lines(npc, "I've brought some {purple}Heavy Equipment{snow} heh");
-				case 4: Twirl_Lines(npc, "Time to \"Twirl\", heh");
-			}
+			Twirl_Lines(npc, "Twirl_Encounter_Wave30_%d", true, GetRandomInt(1, 5));
 		}
 		else if(wave <=40)
 		{	
 			npc.m_iRangedAmmo = 12;
-			switch(GetRandomInt(0, 4))
+			int lines = GetRandomInt(1, 6);
+			if(lines == 6)
 			{
-				case 0: Twirl_Lines(npc, "Its time for the final show, {purple}I hope you're all as excited as I am{snow}!");
-				case 1: Twirl_Lines(npc, "Ah, the fun that {aqua}Stella{snow}'s missing out on,{purple} a shame{snow}.");
-				case 2: Twirl_Lines(npc, "I hope you're ready for this final {purple}battle{snow}.");
-				case 3: Twirl_Lines(npc, "Kuru Kuru~");
-				case 4:
-				{
-					switch(GetRandomInt(0, 2))
-					{
-						case 1:	//1/6*1/3 ~ 5.(5)% of it happening
-						{
-							Twirl_Lines(npc, "You know, there's something I've always wondered about, why do you people keep on calling me a masochist.");
-							Twirl_Lines(npc, "Since like, I'm not one for the record, and yet some of the \"people\" I've fought in the past keep calling me that.");
-							Twirl_Lines(npc, "And I'm at a loss as to WHY they say that, if anything it would be more accurate to call me a sadist, for the record, I'm not..");
-							Twirl_Lines(npc, "So yaknow, if you can, try and explain it, please?");
-						}
-						default: Twirl_Lines(npc, "Kururing~");
-					}
-				}
+				Twirl_Lines(npc, "Twirl_Encounter_Final_Special_1", true);
+				Twirl_Lines(npc, "Twirl_Encounter_Final_Special_2", true);
+				Twirl_Lines(npc, "Twirl_Encounter_Final_Special_3", true);
+				Twirl_Lines(npc, "Twirl_Encounter_Final_Special_4", true);
 			}
+			else
+			{
+				Twirl_Lines(npc, "Twirl_Encounter_Final_%d", true, lines);
+			}
+			
 			if(!b_tripple_raid)
 				RaidModeScaling *=0.9;
 		}
@@ -1076,12 +1046,8 @@ methodmap Twirl < CClotBody
 			if(!b_tripple_raid)
 				RaidModeScaling *=0.9;
 			npc.m_iRangedAmmo = 12;
-			switch(GetRandomInt(0, 3))
-			{
-				case 1: Twirl_Lines(npc, "So the flow of magic lead me here, {purple}how interesting{snow}...");
-				case 2: Twirl_Lines(npc, "Oh, its you all, hey, wanna {crimson}fight{snow}? {purple}of course you do{snow}!");
-				case 3: Twirl_Lines(npc, "I need to unwind, and you all look {crimson}perfect{snow} for that!");
-			}
+			
+			Twirl_Lines(npc, "Twirl_Encounter_Freeplay_%d", true, GetRandomInt(1, 3));
 		}
 
 		c_NpcName[npc.index] = "Twirl";
@@ -1231,26 +1197,11 @@ static void Twirl_WinLine(int entity)
 
 	if(b_force_transformation)
 	{
-		Twirl_Lines(npc, "{crimson}Perish");
+		Twirl_Lines(npc, "Twirl_Lose_Rage", true);
 		return;
 	}
-
-	switch(GetRandomInt(0, 11))
-	{
-		case 0: Twirl_Lines(npc, "Wait, you're all dead already??");
-		case 1: Twirl_Lines(npc, "This was quite fun, I thank you for the experience!");
-		case 2: Twirl_Lines(npc, "Huh, I guess this was all you were capable of, a shame");
-		case 3: Twirl_Lines(npc, "I, as the empress, thank you for this wonderful time");
-		case 4: Twirl_Lines(npc, "Ahhh, that was a great workout, time to hit the showers");
-		case 5: Twirl_Lines(npc, "You call this fighting? We call this resisting arrest");
-		case 6: Twirl_Lines(npc, "Another one bites the dust");
-		case 7: Twirl_Lines(npc, "Ah foolish Mercenaries, maybe next time think about a proper strategy");
-		case 8: Twirl_Lines(npc, "Raw power is good and all, but you know what's better? {crimson}Debuffs");
-		case 9: Twirl_Lines(npc, "Perhaps if you all had more {aqua}supports{snow} you'd might have won. Allas");
-		case 10: Twirl_Lines(npc, "{crimson}How Cute{snow}.");
-		case 11: Twirl_Lines(npc, "And you're all supposed to be strong?");
-	}
-
+	
+	Twirl_Lines(npc, "Twirl_Lose_%d", true, GetRandomInt(1, 12));
 }
 
 static void ClotThink(int iNPC)
@@ -1279,19 +1230,9 @@ static void ClotThink(int iNPC)
 			fl_next_textline = GameTime + 3.0;
 			switch(i_current_Text)
 			{
-				case 0: Twirl_Lines(npc, "So then, you managed to beat me");
-				case 1: Twirl_Lines(npc, "Thats great, why you may ask?");
-				case 2: Twirl_Lines(npc, "Its quite simple, it shows that you've all gone far");
-				case 3: Twirl_Lines(npc, "You beat several world ending infections, alongside that gained many allies");
-				case 4: Twirl_Lines(npc, "But the future holds many more hardships and dangers");
-				case 5: Twirl_Lines(npc, "And so, it was decided that we the Ruanian's would test your skills");
-				case 6: Twirl_Lines(npc, "To see if you’re all ready for what the future holds");
-				case 7: Twirl_Lines(npc, "And well, you do, you are certainly ready for the future");
-				case 8: Twirl_Lines(npc, "But do keep this in mind, the ''Ruina'' that you fought here, was just a mere...");
-				case 9: Twirl_Lines(npc, "Heh.. Yeah, a mere fraction of what we are capable off");
 				case 10:
 				{
-					Twirl_Lines(npc, "Regardless take this, it's something that might help in your future adventures");
+					Twirl_Lines(npc, "Twirl_Win_11", true);
 
 					npc.m_bDissapearOnDeath = true;
 
@@ -1306,12 +1247,16 @@ static void ClotThink(int iNPC)
 						if(IsValidClient(client) && GetClientTeam(client) == 2 && TeutonType[client] != TEUTON_WAITING && PlayerPoints[client] > 500)
 						{
 							Items_GiveNamedItem(client, "Twirl's Hairpins");
-							CPrintToChat(client,"{snow}You have been given {purple}%s{snow}'s hairpins...", c_NpcName[npc.index]);
+							CPrintToChat(client, "%T", "Twirl_Trophies", client);
 						}
 					}
-					Twirl_Lines(npc, "Make sure to take good care of them... or else.");
+					
+					Twirl_Lines(npc, "Twirl_Win_12", true);
+					
 					return;
 				}
+				// 0부터 시작하므로, +1 해줘야 함.
+				default: Twirl_Lines(npc, "Twirl_Win_%d", true, i_current_Text + 1);
 			}
 			i_current_Text++;
 		}
@@ -1323,17 +1268,7 @@ static void ClotThink(int iNPC)
 		b_lastman = true;
 		if(!b_force_transformation)
 		{
-			switch(GetRandomInt(0, 7))
-			{
-				case 0: Twirl_Lines(npc, "Oh my, quite the situation you’re in here");
-				case 1: Twirl_Lines(npc, "Come now, {purple}is this all you can do{snow}? Prove me wrong.");
-				case 2: Twirl_Lines(npc, "I know you're capable more than just this");
-				case 3: Twirl_Lines(npc, "You're the last one alive, {purple}but{snow} are you the strongest?");
-				case 4: Twirl_Lines(npc, "Interesting, perhaps I overestimated you all.");
-				case 5: Twirl_Lines(npc, "If you have some form of {purple}secret weapon{snow}, its best to use it now.");
-				case 6: Twirl_Lines(npc, "Such is the battlefield, {purple}they all die one by one{snow}, until there is but one standing...");
-				case 7: Twirl_Lines(npc, "{crimson}How Cute{snow}. You alone, its such a view");
-			}
+			Twirl_Lines(npc, "Twirl_LastMann_%d", true, GetRandomInt(1, 8));
 		}
 	}
 
@@ -1348,25 +1283,11 @@ static void ClotThink(int iNPC)
 
 		if(b_force_transformation)
 		{
-			switch(GetRandomInt(0, 2))
-			{
-				case 0: Twirl_Lines(npc, "You ain't getting a normal phase shift");
-				case 1: Twirl_Lines(npc, "This time, I ain't waiting");
-				case 2: Twirl_Lines(npc, "Its time to ramp the heater up to {crimson}max");
-			}
+			Twirl_Lines(npc, "Twirl_Second_Phase_Rage_%d", true, GetRandomInt(1, 3));
 		}
 		else
 		{
-			switch(GetRandomInt(0, 6))
-			{
-				case 0: Twirl_Lines(npc, "Time to ramp up the {purple}heat");
-				case 1: Twirl_Lines(npc, "Ahhh, this is {purple}fun{snow}, lets step it up a notch");
-				case 2: Twirl_Lines(npc, "Round 2. Fight!");
-				case 3: Twirl_Lines(npc, "Ai, this is getting fun");
-				case 4: Twirl_Lines(npc, "I’m extremely curious to see how you fair {purple}against this");
-				case 5: Twirl_Lines(npc, "Ahahahah, the joy of battle, don't act like you’re not enjoying this");
-				case 6: Twirl_Lines(npc, "The flow of {aqua}mana{snow} is so {purple}intense{snow}, I love this oh so much!");
-			}
+			Twirl_Lines(npc, "Twirl_Second_Phase_%d", true, GetRandomInt(1, 7));
 		}
 		
 		npc.m_flMagiaOverflowRecharge -= 15.0;
@@ -1696,27 +1617,11 @@ static void Final_Invocation(Twirl npc)
 	{
 		if(b_force_transformation)
 		{
-			switch(GetRandomInt(0, 3))
-			{
-				case 0: Twirl_Lines(npc, "I refuse to let you go beyond this point");
-				case 1: Twirl_Lines(npc, "{crimson}Perish.");
-				case 2: Twirl_Lines(npc, "{crimson}I Got a Glock in my rari.");
-				case 3: Twirl_Lines(npc, "{crimson}I'm going to mount your heads on a staff as a warning for others not to fuck with me");
-			}
+			Twirl_Lines(npc, "Twirl_Final_Ivocation_Rage_%d", true, GetRandomInt(1, 4));
 		}
 		else
 		{
-			switch(GetRandomInt(0, 7))
-			{
-				case 0: Twirl_Lines(npc, "If you think I’m all you have to deal with, {crimson}well then...");
-				case 1: Twirl_Lines(npc, "Ahahah, I am a ruler Afterall, {purple}and a ruler usually has an army");
-				case 2: Twirl_Lines(npc, "How's your aoe situation?");
-				case 3: Twirl_Lines(npc, "Don't worry, the {aqua}Stellar Weaver{snow} won't be showing up from them");
-				case 4: Twirl_Lines(npc, "Hmm, how about a bit of support, {crimson}for myself");
-				case 5: Twirl_Lines(npc, "Aye, this’ll do, now go forth my minion’s {crimson}and crush them{snow}!");
-				case 6: Twirl_Lines(npc, "The Final Invocation!");
-				case 7: Twirl_Lines(npc, "{lightblue}Alaxios{default} Oh HIM, yeah I maaay have borrowed this from him, heh, just don't tell him or his ''god''lines might get hurt.");
-			}
+			Twirl_Lines(npc, "Twirl_Final_Ivocation_%d", true, GetRandomInt(1, 9));
 		}
 		RaidModeTime += 60.0;
 	}
@@ -1729,8 +1634,8 @@ static void Final_Invocation(Twirl npc)
 	{
 		switch(GetRandomInt(0, 1))
 		{
-			case 0: Twirl_Lines(npc, "Hm? Whats this? You seem eager?");
-			case 1: Twirl_Lines(npc, "Oh my, looks like this wont be as easy as i thought...");
+			case 0: Twirl_Lines(npc, "음? 이게 뭐야? 너 뭔가 열망하고 있는것 같은데...");
+			case 1: Twirl_Lines(npc, "아, 내 생각보단 쉽지 않을것 같네.");
 		}
 	}
 	
@@ -1796,20 +1701,11 @@ static void lunar_Radiance(Twirl npc)
 
 	if(!b_force_transformation)
 	{
-		switch(GetRandomInt(0, 17))
-		{
-			case 0: Twirl_Lines(npc, "These are just my own personal {crimson}ION{snow}'s. Ruina's ones are far scarier~");
-			case 2: Twirl_Lines(npc, "Watch your {crimson}Step{snow}!");
-			case 5: Twirl_Lines(npc, "Lookout {crimson}Above{snow}!");
-			case 7: Twirl_Lines(npc, "I hope you're all split up, {crimson}Or else {snow}this won't end well");
-			case 9: Twirl_Lines(npc, "Music is a core part of our {aqua}Magic{snow} too!");
-			case 11: Twirl_Lines(npc, "Dance little merc, dance...");
-			case 13: Twirl_Lines(npc, "{crimson}Ehe{snow}.");
-			case 15: Twirl_Lines(npc, "Annihilation in {crimson}F# {snow}Minor");
-			case 17: Twirl_Lines(npc, "Oh, {crimson}poor{snow} you...");
-		}
+		int lines = GetRandomInt(1, 18);
+		if(lines < 10)
+			Twirl_Lines(npc, "Twirl_Ion_Dance_%d", true, lines);
 	}
-
+	
 	if(!AtEdictLimit(EDICT_NPC))
 	{
 		float flPos[3], flAng[3];
@@ -3168,24 +3064,9 @@ static bool Retreat(Twirl npc, bool block_ions = false)
 
 	if(b_force_transformation)
 		return true;
-
-	switch(GetRandomInt(0, 13))
-	{
-		case 0: Twirl_Lines(npc, "{crimson}Twirly Wirly{snow}~");
-		case 1: Twirl_Lines(npc, "You really think you can {purple}catch {snow}me?");
-		case 2: Twirl_Lines(npc, "Ahaaa, {crimson}bad");
-		case 3: Twirl_Lines(npc, "So close, yet far");
-		case 4: Twirl_Lines(npc, "{crimson}Kururing{snow}~");
-		case 5: Twirl_Lines(npc, "HEY, {purple}personal{snow} space buddy");
-		case 6: Twirl_Lines(npc, "You think I'd let myself get {purple}surrounded{snow} like that?");
-		case 7: Twirl_Lines(npc, "Don't surround me like that.");
-		case 8: Twirl_Lines(npc, "When will you learn this,{crimson} DON'T COME NEAR ME");
-		case 9: Twirl_Lines(npc, "My innocence, you won't get close to it that easily");
-		case 10: Twirl_Lines(npc, "Aiya, how rude of you to come close.");
-		case 11: Twirl_Lines(npc, "{crimson}Kuru Kuru{snow}~");
-		case 12: Twirl_Lines(npc, "Oh my, ganging up on someone as {purple}innocent{snow} as me?");
-		case 13: Twirl_Lines(npc, "Aaa, hai hai~");
-	}
+	
+	Twirl_Lines(npc, "Twirl_Retreat_%d", true, GetRandomInt(1, 14));
+	
 	return true;
 }
 //taunt_the_scaredycat_medic
@@ -4143,7 +4024,8 @@ static Action OnTakeDamage(int victim, int &attacker, int &inflictor, float &dam
 			ApplyStatusEffect(npc.index, npc.index, "Solid Stance", 999999.0);	
 			ApplyStatusEffect(npc.index, npc.index, "Fluid Movement", 999999.0);	
 
-			ReviveAll(true);
+			// never do ReviveAll within a damage hook
+			ReviveAll_Delayed(true);
 
 			npc.m_flSpeed = 0.0;
 			f_NpcTurnPenalty[npc.index] = 0.0;
@@ -4253,6 +4135,8 @@ static void Twirl_Ruina_Weapon_Lines(Twirl npc, int client)
 		return;
 
 	bool valid = true;
+	bool mentionPlayer = true;
+	
 	char Text_Lines[255];
 
 	Text_Lines = "";
@@ -4265,13 +4149,21 @@ static void Twirl_Ruina_Weapon_Lines(Twirl npc, int client)
 		{
 			switch(MagiaWingsType(client))
 			{
-				case WINGS_LANCELOT: 	Format(Text_Lines, sizeof(Text_Lines), "Pointy stick man. mr {gold}%N{snow} stole their wings.", client);
-				case WINGS_RULIANA: 	Format(Text_Lines, sizeof(Text_Lines), "Why. {gold}%N{snow}. Why do you have her wings?", client);
+				case WINGS_LANCELOT:
+				{
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Lancelot_Wings");
+				}	
+				case WINGS_RULIANA:
+				{
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Ruliana_Wings");
+				}
 				case WINGS_TWIRL: 
 				{
 					static char buffer[96];
 					GetClientName(client, buffer, sizeof(buffer));
-
+					
+					mentionPlayer = false;
+					
 					//i use names instead of id's so people can change their names and see these results.
 					//but frankly, to achive this message you need to 
 					//1: not be using a weapon thats inside the base text lines.
@@ -4288,31 +4180,48 @@ static void Twirl_Ruina_Weapon_Lines(Twirl npc, int client)
 						//and finally I just decided to go for the most "the fuck do you mean" messages I could think of.
 						//very vague, incredibly vauge.
 						//AND THEN I DECIDED TO MAKE A SWITCH CASE.
-						switch(GetRandomInt(0, 1))
-						{
-							case 0: Format(Text_Lines, sizeof(Text_Lines), "J. Why.");
-							case 1: Format(Text_Lines, sizeof(Text_Lines), "J. Please, a one-way ticket to heaven");	//Mili - In Hell We Live, Lament (at roughly 1:56) ((I was listening to that song at the time of writing))
-						}
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_JDavid_%d", GetRandomInt(1, 2));
 					}
 					else if(StrEqual(buffer, "artvin", false))
 					{
-						Format(Text_Lines, sizeof(Text_Lines), "Mr. Art. those are the wrong wings.");
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Artvin");
 					}
 					else if(StrEqual(buffer, "Unknown(fish)", false))
 					{
-						Format(Text_Lines, sizeof(Text_Lines), "Fish. (of the unkown variety). Tell me, what do you see, do you see gold, rocks, jewls, crystals, diamonds, or maybe.. a friend?");
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Fish");
 					}
 					else
-						Format(Text_Lines, sizeof(Text_Lines), "Bruh {gold}%N{snow}. THOSE ARE MY WINGS", client);
+					{
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Twirl_Wings");
+						mentionPlayer = true;
+					}
 				}
-				//case WINGS_HELIA: 		Format(Text_Lines, sizeof(Text_Lines), "Why, how, where, {gold}%N{snow} did you get Helia's Wings?", client);
-				case WINGS_STELLA: 		Format(Text_Lines, sizeof(Text_Lines), "Stella? what, no, you're {gold}%N{snow}, what", client);
-				case WINGS_KARLAS: 		Format(Text_Lines, sizeof(Text_Lines), "Wait when did {crimson}Karlas{snow} start speak-. WAIT YOURE {gold}%N{snow}, A MERC, NOT HIM", client);
+				case WINGS_HELIA:
+				{
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Helia_Wings");
+				}
+				case WINGS_STELLA:
+				{
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Stella_Wings");
+				}
+				case WINGS_KARLAS:
+				{
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Karlas_Wings");
+				}
 			}
-
-			Twirl_Lines(npc, Text_Lines);
+			
+			if(mentionPlayer)
+			{
+				Twirl_Mentions(npc, Text_Lines, client);
+			}
+			else
+			{
+				Twirl_Lines(npc, Text_Lines, true);
+			}
+			
 			fl_said_player_weaponline_time[npc.index] = GameTime + GetRandomFloat(17.0, 26.0);
 			b_said_player_weaponline[client] = true;
+			
 			return;
 		}
 	}
@@ -4321,60 +4230,131 @@ static void Twirl_Ruina_Weapon_Lines(Twirl npc, int client)
 
 	switch(i_CustomWeaponEquipLogic[weapon])
 	{
-		case WEAPON_MAGNESIS: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "I've had it up to here MISTER {gold}%N{snow}.", client); 												case 1: Format(Text_Lines, sizeof(Text_Lines), "How would you feel {gold}%N{snow} if I grabbed YOU?", client);}
-		case WEAPON_YAKUZA: switch(GetRandomInt(0,1)) 				{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh god another one. YOUR STRENGTH {gold}%N{snow} IS FAKE", client); 									case 1: Format(Text_Lines, sizeof(Text_Lines), "I would prefer if your arms did not touch me mr {gold}%N{snow}.", client);}
-		
-		case WEAPON_KIT_BLITZKRIEG_CORE: switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh my, {gold}%N{snow}, you're trying to copy the Machine?", client); 									case 1: Format(Text_Lines, sizeof(Text_Lines), "Ah, how foolish {gold}%N{snow} Blitzkrieg was a poor mistake to copy...", client);}	//IT ACTUALLY WORKS, LMFAO
-		case WEAPON_COSMIC_TERROR: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "Ah, the Cosmic Terror, haven't seen that relic in a long while"); 										case 1: Format(Text_Lines, sizeof(Text_Lines), "The moon is a deadly laser, am I right {gold}%N{snow}?",client);}
-		case WEAPON_LANTEAN: switch(GetRandomInt(0,1)) 				{case 0: Format(Text_Lines, sizeof(Text_Lines), "Ah, {gold}%N{snow}, Those drones, {crimson}how cute...", client); 										case 1: Format(Text_Lines, sizeof(Text_Lines), "I applaud your efforts {gold}%N{snow} for trying to use the Lantean staff here...", client);}
-		case WEAPON_YAMATO: switch(GetRandomInt(0,1)) 				{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh, {gold}%N{snow}'s a little {aqua}Motivated", client); 												case 1: Format(Text_Lines, sizeof(Text_Lines), "Go fourth {gold}%N{snow}, AND BECOME {aqua}THE STORM THAT IS APROACHING{crimson}!", client);}
-		case WEAPON_BEAM_PAP: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "Ah, dual energy Pylons, nice choice {gold}%N", client); 												case 1: Format(Text_Lines, sizeof(Text_Lines), "So, are you Team {aqua}Particle Cannon{snow} or Team{orange} Particle Beam{gold} %N{snow}?", client);}	
-		case WEAPON_FANTASY_BLADE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh how {crimson}cute{gold} %N{snow}, you're using {crimson}Karlas's{snow} Old blade", client); 		case 1: Format(Text_Lines, sizeof(Text_Lines), "The Fantasy blade is quite the weapon, {gold}%N{snow} but you're not using it correctly.", client);}	
-		case WEAPON_QUINCY_BOW: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh, {gold}%N{snow}'s being a {aqua}Quincy{snow}, quick call the {crimson}Shinigami{snow}!", client);	case 1: Format(Text_Lines, sizeof(Text_Lines), "Ah, what a shame {gold}%N{snow} Here I thought you were a true {aqua}Quincy", client);}	
-		case WEAPON_ION_BEAM: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "That laser is still quite young {gold}%N{snow} It needs more upgrades",client); 						case 1: Format(Text_Lines, sizeof(Text_Lines), "Your Prismatic Laser has potential {gold}%N{snow}!", client);}	
-		case WEAPON_ION_BEAM_PULSE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "I see, {gold}%N{snow}, You decided to go down the pulse path!", client); 								case 1: Format(Text_Lines, sizeof(Text_Lines), "I do quite enjoy a faster pulsating laser, just like you {gold}%N{snow} by the looks of it", client);}	
-		case WEAPON_ION_BEAM_NIGHT: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh my, are you {gold}%N{snow}, trying to cosplay as {aqua}Stella{snow}?", client); 					case 1: Format(Text_Lines, sizeof(Text_Lines), "That Laser Tickles {gold}%N{crimson} Get a bigger laser{aqua} NOW!", client);}
-		case WEAPON_ION_BEAM_FEED: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "A cascading feedback loop laser, ballsy {gold}%N", client); 											case 1: Format(Text_Lines, sizeof(Text_Lines), "Prismatic Feedback loop is a very powerful weapon, but its also quite hard to master... {gold}%N", client);}				
-		case WEAPON_IMPACT_LANCE: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "You’re seriously trying to poke me with that thing {gold}%N{snow}?", client); 							case 1: Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow}, You don't have the needed skills to properly use the lance.", client);}	
-		case WEAPON_GRAVATON_WAND: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "How does it feel to control a fraction of gravity{gold} %N{snow}?", client); 							case 1: Format(Text_Lines, sizeof(Text_Lines), "The Gravaton wand was only a partial success, and yet {gold}%N{snow}, you’re using it...", client);}
-		case WEAPON_BOBS_GUN:  Format(Text_Lines, sizeof(Text_Lines), "BOBS GUN?! {crimson}GET AWAY FROM ME!!!!!!!!!! {gold}%N", client); 	
-		case WEAPON_REIUJI_WAND: switch(GetRandomInt(0,1)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "So {gold}%N{snow}, you got ahold of Rulianas's Launcher huh?", client); 								case 1: Format(Text_Lines, sizeof(Text_Lines), "Too bad that the weapon your using {gold}%N{snow}, is primarily meant for horde control", client);}
-		case 9:/*9 is passenger*/ switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "I'll be frank {gold}%N{snow}, even though that wand looks like one of ours, it ain't", client); 		case 1: Format(Text_Lines, sizeof(Text_Lines), "I'm somewhat ashamed to admit that the wand you're using {gold}%N{snow}, wasn't made by us, which is frankly a shock considering it has all the characteristics of our wands", client);}
-		case WEAPON_RUINA_DRONE_KNIFE: switch(GetRandomInt(0,2)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "NICE KNIFE {gold}%N{snow}.", client); 																	case 1: Format(Text_Lines, sizeof(Text_Lines), "It's british shanking time {gold}%N{snow}!", client); case 2: Format(Text_Lines, sizeof(Text_Lines), "OI, {gold}%N{snow} YOU GOT A LOISCENCE FOR THAT KNOIFE?", client);}
-		case WEAPON_SIGIL_BLADE: switch(GetRandomInt(0,2)) 			{case 0: Format(Text_Lines, sizeof(Text_Lines), "Huh, how did you {gold}%N{snow} manage to turn that worthless thing into a somwhat competent weapon?", client); case 1: Format(Text_Lines, sizeof(Text_Lines), "Wait, isn't that Shard from my Airships's fog-lamps? How, where did you {gold}%N{snow} find that?", client); case 2: Format(Text_Lines, sizeof(Text_Lines), "I applaude you {gold}%N{snow} for turning that \"thing\" into a weapon", client);}
-		case WEAPON_AMPHI: switch(GetRandomInt(0,1)) 				{case 0: Format(Text_Lines, sizeof(Text_Lines), "Oh, so you know Amphi {gold}%N{snow}? Do you perchance have a picture of her...?", client); 			case 1: Format(Text_Lines, sizeof(Text_Lines), "Such an interesting weapon, say {gold}%N{snow} Where did you get that from?", client);}
-		case WEAPON_RAIGEKI: switch(GetRandomInt(0,1)) 				{case 0: Format(Text_Lines, sizeof(Text_Lines), "ITS TIME TO, DU-DU-DU-DU-DUEL {gold}%N{snow}!", client); 												case 1: Format(Text_Lines, sizeof(Text_Lines), "I use pot of greed {gold}%N{snow}.", client);}
-		case WEAPON_CHEMICAL_THROWER: switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "I'm not quite fond of {gold}%N{snow} using chemical warfare, quite barbaric if I'm being honest", client); case 1: Format(Text_Lines, sizeof(Text_Lines), "Spread the chemicals {gold}%N{snow}, spread the that which will burn the world to nothing but pools of acid!", client);}
-		case WEAPON_KIT_PROTOTYPE, WEAPON_KIT_PROTOTYPE_MELEE: switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "uhhh, shouldn't you {gold}%N{snow}, be on my side? or did {gold}Expidonsa{snow} finally have enough of my \"Twirly Antics\"?", client); case 1: Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow} has just gotta be a broken unit, hope {gold}Expidonsa{snow} won't mind too bad if I bust it up before they get a chance to recover it...", client);}
+		case WEAPON_MAGNESIS:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magnesis_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_YAKUZA:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Yakuza_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_KIT_BLITZKRIEG_CORE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Blitzkreig_Kit_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_COSMIC_TERROR:
+		{
+			int lines = GetRandomInt(1, 2);
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Cosmic_Terror_%d", lines);
+			mentionPlayer = lines == 2;
+		}
+		case WEAPON_LANTEAN:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Lantean_Staff_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_YAMATO:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Yamato_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_BEAM_PAP:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Beam_Wand_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_FANTASY_BLADE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Fantasy_Blade_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_QUINCY_BOW:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Quincy_Bow_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Prismatic_Wand_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_PULSE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Pulse_Cannon_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_NIGHT:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Nightmare_Cannon_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_ION_BEAM_FEED:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Feedback_Loop_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_IMPACT_LANCE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Impact_Lance_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_GRAVATON_WAND:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Gravaton_Spell_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_BOBS_GUN:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Bobs_Sexy_Gun");
+		}
+		case WEAPON_REIUJI_WAND:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Reiuji_Wand_%d", GetRandomInt(1, 2));
+		}
+		case 9:	// Passenger
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Passenger_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_RUINA_DRONE_KNIFE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Ruina_Drone_%d", GetRandomInt(1, 3));
+		}
+		case WEAPON_SIGIL_BLADE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Sigil_Blade_%d", GetRandomInt(1, 3));
+		}
+		case WEAPON_AMPHI:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Amphi_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_RAIGEKI:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Raigeki_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_CHEMICAL_THROWER:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Chemical_Thrower_%d", GetRandomInt(1, 2));
+		}
+		case WEAPON_KIT_PROTOTYPE, WEAPON_KIT_PROTOTYPE_MELEE:
+		{
+			Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Soldine_%d", GetRandomInt(1, 2));
+		}
 		
 		case WEAPON_KIT_FRACTAL: 
 		{
-			switch(GetRandomInt(0,4)) 		
+			int lines = GetRandomInt(1, 5);
+			if(lines == 5)
 			{
-				case 0: Format(Text_Lines, sizeof(Text_Lines), "Ahhh, so your trying to use my own power's against me {gold}%N{snow}?", client); 				
-				case 1: Format(Text_Lines, sizeof(Text_Lines), "Tell me {gold}%N{snow} Do you take pleasure in stealing other people's belongings?", client);
-				case 2: Format(Text_Lines, sizeof(Text_Lines), "So you {gold}%N{snow} just taught me that the people at the department of anti-theft are complete idiots, I'm firing them when I get home", client);
-				case 3:
+				if(!IsValidEntity(Cosmetic_WearableExtra[client]))
+					Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magia_Fractal_No_Wings");
+				else
 				{
-					if(!IsValidEntity(Cosmetic_WearableExtra[client]))
-						Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow} You don't even have the wings, how dare you use that?", client);
+					if(ruina_wings)
+					{
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magia_Fractal_Ruina_Wings");
+					}
+					else if(SilvesterWingsDo(client))
+					{
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magia_Fractal_Silvester_Wings");
+					}
 					else
 					{
-						if(ruina_wings)
-						{
-							Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow} You, you have OUR WINGS???, And your using the {aqua}Fractal{snow}, atleast that makes sense", client);
-						}
-						else if(SilvesterWingsDo(client))
-						{
-							Format(Text_Lines, sizeof(Text_Lines), "{gold}%N{snow} Wait a minute, those are {gold}Silvesters{snow} wings, and your using our spells?. That doesn't make sense", client);
-						}
-						else
-						{
-							Format(Text_Lines, sizeof(Text_Lines), "You Mr {gold}%N{snow} are using MY {aqua}Fractal{snow}, but you're wings aren't known to me.. huh?", client);
-						}
+						Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magia_Fractal_Unknown_Wings");
 					}
 				}
-				case 4: Format(Text_Lines, sizeof(Text_Lines), "Mr {gold}%N{snow}. I'm coming for you. {crimson}you cannot hide{snow}. You will pay for stealing the {aqua}Fractal{snow}.", client);
+			}
+			else
+			{
+				Format(Text_Lines, sizeof(Text_Lines), "Twirl_Response_Magia_Fractal_%d", lines);
 			}
 		}
 		default:
@@ -4385,7 +4365,15 @@ static void Twirl_Ruina_Weapon_Lines(Twirl npc, int client)
 
 	if(valid)
 	{
-		Twirl_Lines(npc, Text_Lines);
+		if(mentionPlayer)
+		{
+			Twirl_Mentions(npc, Text_Lines, client);
+		}
+		else
+		{
+			Twirl_Lines(npc, Text_Lines, true);
+		}
+		
 		fl_said_player_weaponline_time[npc.index] = GameTime + GetRandomFloat(17.0, 26.0);
 		b_said_player_weaponline[client] = true;
 	}
@@ -4460,65 +4448,29 @@ static void NPC_Death(int entity)
 		int wave = i_current_wave[npc.index];
 		if(b_force_transformation)
 		{
-			switch(GetRandomInt(0, 1))
-			{
-				case 0: Twirl_Lines(npc, "{crimson}Bye");
-				case 1: Twirl_Lines(npc, "{crimson}I'm Leaving.");
-			}
+			Twirl_Lines(npc, "Twirl_Exit_Rage_%d", true, GetRandomInt(1, 2));
 		}
 		else if(wave <=10)
 		{
-			switch(GetRandomInt(0, 4))
-			{
-				case 0: Twirl_Lines(npc, "Ah, this is great, I have high hopes for our next encounter");
-				case 1: Twirl_Lines(npc, "You're strong, I like that, till next time");						//HEY ITS ME GOKU, I HEARD YOUR ADDICTION IS STRONG, LET ME FIGHT IT
-				case 2: Twirl_Lines(npc, "Ahaha, toodles");
-				case 3: Twirl_Lines(npc, "Magnificent, just what I was hoping for");
-				case 4: Twirl_Lines(npc, "How interesting..");
-			}
+			Twirl_Lines(npc, "Twirl_Exit_Wave10_%d", true, GetRandomInt(1, 5));
 		}
 		else if(wave <=20)
 		{
-			switch(GetRandomInt(0, 4))
-			{
-				case 0: Twirl_Lines(npc, "This was great fun, better not let me down and not make it to our next battle!");
-				case 1: Twirl_Lines(npc, "Oh my, I may have underestimated you, this is great news");
-				case 2: Twirl_Lines(npc, "I'll have to give {aqua}Stella{snow} a little treat, this has been great fun");
-				case 3: Twirl_Lines(npc, "Most excellent, you bested me, hope to see you again!");
-				case 4: Twirl_Lines(npc, "The simulations seem to be off..");
-			}
+			Twirl_Lines(npc, "Twirl_Exit_Wave20_%d", true, GetRandomInt(1, 5));
 		}
 		else if(wave <=30)
 		{
-			switch(GetRandomInt(0, 4))
-			{
-				case 0: Twirl_Lines(npc, "Even with my {purple}''Heavy Equipment''{snow} you bested me, good work");
-				case 1: Twirl_Lines(npc, "You're quite strong, can't wait for our next match");
-				case 2: Twirl_Lines(npc, "I hope you all had as much fun as I did");
-				case 3: Twirl_Lines(npc, "You've all exceeded my expectations, I do believe our next and final battle will be the {crimson}most fun{snow}!");
-				case 4: Twirl_Lines(npc, "Whoever made those simulations is gonna get fired..");
-			}
+			Twirl_Lines(npc, "Twirl_Exit_Wave30_%d", true, GetRandomInt(1, 5));
 		}
 		else
 		{
 			if(b_tripple_raid)
 			{
-				switch(GetRandomInt(0, 2))
-				{
-					case 0: Twirl_Lines(npc, "Nice job.");
-					case 1: Twirl_Lines(npc, "Ehe, this has been quite entertaining, I hope we meet again in the future");
-					case 2: Twirl_Lines(npc, "Good luck with the rest~");
-				}
+				Twirl_Lines(npc, "Twirl_Exit_Trio_%d", true, GetRandomInt(1, 3));
 			}
 			else
 			{
-				switch(GetRandomInt(1, 4))
-				{
-					case 1: Twirl_Lines(npc, "Ehe, this has been quite entertaining, I hope we meet again in the future");
-					case 2: Twirl_Lines(npc, "And so, our battle has ended, you've won this.");
-					case 3: Twirl_Lines(npc, "toodles!");
-					case 4: Twirl_Lines(npc, "{crimson}How Cute{snow}.");
-				}
+				Twirl_Lines(npc, "Twirl_Exit_Final_%d", true, GetRandomInt(1, 4));
 			}
 		}
 	}
@@ -4564,13 +4516,27 @@ static bool Similar(float val1, float val2)
 	return fabs(val1 - val2) < 2.0;
 }
 
-static void Twirl_Lines(Twirl npc, const char[] text)
+static void Twirl_Lines(Twirl npc, const char[] text, bool translated = false, any ...)
 {
 	if(b_test_mode)
 		return;
-
-	PrintNPCMessageWithPrefixes(npc.index, NameColour, text, .messageColor = TextColour);
+	
+	char buffer[256];
+	VFormat(buffer, sizeof(buffer), text, 4);
+	
+	PrintNPCMessageWithPrefixes(npc.index, NameColour, buffer, translated, .messageColor = TextColour);
 }
+static void Twirl_Mentions(Twirl npc, const char[] text, int client, any ...)
+{
+	if(b_test_mode)
+		return;
+	
+	char buffer[256];
+	VFormat(buffer, sizeof(buffer), text, 4);
+	
+	NPC_TalkMessageFormat(npc.index, NameColour, "%t", _, TextColour, buffer, client);
+}
+
 static float[] GetNPCAngles(CClotBody npc)
 {
 	float Angles[3];
@@ -4636,31 +4602,15 @@ static void HandleRaidTimer(Twirl npc)
 		if(b_force_transformation)
 		{
 			i_RaidGrantExtra[npc.index] = 2;
-			Twirl_Lines(npc, "Begone. Times Up.");
+			Twirl_Lines(npc, "Twirl_TimeOver_Rage", true);
 		}
 		else if(wave <=40)
 		{
-			switch(GetRandomInt(0, 8))
-			{
-				case 0: Twirl_Lines(npc, "Ahhh, that was a nice walk, {crimson}time to end it");
-				case 1: Twirl_Lines(npc, "Heh, I suppose that was somewhat fun, now for the cleanup...");
-				case 2: Twirl_Lines(npc, "I must say {aqua}Stella{snow} may have overhyped this.. Alass, time to kill you all");
-				case 3: Twirl_Lines(npc, "Amazingly you were all too slow to die. And I've got a meeting I need to catch");
-				case 4: Twirl_Lines(npc, "Times up, I’ve got better things to do, so here, {crimson}have this parting gift{snow}!");
-				case 5: Twirl_Lines(npc, "Clearly you all lack proper fighting spirit to take this long, that’s it, {crimson}I’m ending this");
-				case 6: Twirl_Lines(npc, "My oh my, even after having such a large amount of time, you still couldn't do it, shame");
-				case 7: Twirl_Lines(npc, "There is a difference being slow and being cautious or methodical, clearly you all are the former");
-				case 8: Twirl_Lines(npc, "Tell me why you're this slow?");
-			}
+			Twirl_Lines(npc, "Twirl_TimeOver_%d", true, GetRandomInt(1, 9));
 		}
 		else	//freeplay
 		{
-			switch(GetRandomInt(0, 2))
-			{
-				case 0: Twirl_Lines(npc, "Well considering you all were just some randoms this was to be expected");
-				case 1: Twirl_Lines(npc, "Guess my sense of magic's been off lately, this was exceedingly boring.");
-				case 2: Twirl_Lines(npc, "{crimson}How Cute{snow}.");
-			}
+			Twirl_Lines(npc, "Twirl_TimeOver_Freeplay_%d", true, GetRandomInt(1, 3));
 		}
 	}
 }
@@ -4682,7 +4632,7 @@ void Twirl_OnStellaKarlasDeath()
 	//stella died first.
 	if(!Stella_index && Karlas_index)
 	{
-		Twirl_Lines(npc, "{crimson}Karlas{snow}! Switch to me, I'm now your priority");
+		Twirl_Lines(npc, "Twirl_Trio_Stella_First_Died", true);
 
 		Set_Karlas_Ally(npc.index, Karlas_index, i_current_wave[npc.index], false, true);
 		Stella stella = view_as<Stella>(npc.index);
@@ -4694,24 +4644,15 @@ void Twirl_OnStellaKarlasDeath()
 	//Karlas died first
 	else if(Stella_index && !Karlas_index)
 	{
-		switch(GetRandomInt(0, 2))
-		{
-			case 0: Twirl_Lines(npc, "Hey, just because hes the only man here doesn't mean he should have died first.");
-			case 1: Twirl_Lines(npc, "Oh, neat, now {aqua}Stella{snow}'s all mine.");
-			case 2: Twirl_Lines(npc, "Huh, there goes my rival.");
-		}
-		
+		Twirl_Lines(npc, "Twirl_Trio_Karlas_First_Died_%d", true, GetRandomInt(1, 3));
 	}
 	//both are dead.
 	else if(!Stella_index && !Karlas_index)
 	{
 		b_force_transformation = true;
-		switch(GetRandomInt(0, 2))
-		{
-			case 0:Twirl_Lines(npc, "Ohoh, You think this is gonna end easily, you are {crimson}SORELY MISTAKEN");
-			case 1:Twirl_Lines(npc, "{crimson}I won't let you win");
-			case 2:Twirl_Lines(npc, "{crimson}This is where your story ends");
-		}
+		
+		Twirl_Lines(npc, "Twirl_Trio_Both_Died_%d", true, GetRandomInt(1, 3));
+		
 		b_tripple_raid = false;
 		if(fl_Extra_Damage[npc.index] < 1.0)
 			fl_Extra_Damage[npc.index] = 1.0;
@@ -4845,8 +4786,8 @@ static void Timer_Twirl_TripleIntro(Handle timer, bool shouldKarlasChat)
 		// Twirl's turn
 		Twirl npc = view_as<Twirl>(raids[0]);
 		
-		Twirl_Lines(npc, "Oh my, looks like the expidonsans went easy on you, we sure wont my dears. Us ruanians work differently~");
-		Twirl_Lines(npc, "... Except Karlas but shhhh!");
+		Twirl_Lines(npc, "Twirl_Encounter_Trio_1", true);
+		Twirl_Lines(npc, "Twirl_Encounter_Trio_2", true);
 		
 		// We have to wait for Karlas to spawn...
 		CreateTimer(1.0, Timer_Twirl_TripleIntro, true, TIMER_FLAG_NO_MAPCHANGE);
@@ -4856,7 +4797,7 @@ static void Timer_Twirl_TripleIntro(Handle timer, bool shouldKarlasChat)
 		// Karlas' turn
 		Karlas allyNpc = view_as<Karlas>(raids[2]);
 		
-		Karlas_Lines(allyNpc, ".....");
-		Karlas_Lines(allyNpc, ":(");			
+		RaidBossKarlas_NPCTalkeMessage(allyNpc, ".....");
+		RaidBossKarlas_NPCTalkeMessage(allyNpc, ":(");			
 	}
 }

@@ -258,6 +258,8 @@ void ObjectBarracks_MapStart()
 	PrecacheModel(SUMMONER_MODEL);
 	PrecacheModel(SUMMONER_MODEL_2);
 	PrecacheModel(SUMMONER_MODEL_3);
+	PrecacheSound("weapons/sniper_shoot.wav");
+	PrecacheSound("weapons/grenade_launcher_shoot.wav");
 
 	NPCData data;
 	strcopy(data.Name, sizeof(data.Name), "Barracks");
@@ -961,11 +963,13 @@ void Barracks_BuildingThink(int entity)
 		return;
 	}
 	
-	npc.m_flNextThinkTime = GameTime + 0.2;
 	int client = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
-
 	if(!IsValidClient(client))
+	{
+		npc.m_flNextThinkTime = GameTime + 0.2;
 		return;
+	}
+	npc.m_flNextThinkTime = GameTime + (Store_HasNamedItem(client, "Modern Defense") ? 0.1 : 0.2);
 	
 	if(GetTeam(client) != 2)
 		return;
@@ -1065,11 +1069,13 @@ void Barracks_BuildingThink(int entity)
 					{
 						TrainingIndex[client] = TrainingQueue[client];
 						TrainingStartedIn[client] = GetGameTime();
-						float trainingTime = float(GetSData(CivType[client], TrainingQueue[client], TrainTime));
+						float trainingTime = float(LastMann ? (GetSData(CivType[client], TrainingQueue[client], TrainTime) / 3) : GetSData(CivType[client], TrainingQueue[client], TrainTime));
 						if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CONSCRIPTION)
 						{
 							trainingTime *= 0.75;
 						}
+						if(HasSpecificBuff(client, "Barracks Prepare Siege"))
+							trainingTime *= 0.55;
 						if(CvarInfiniteCash.BoolValue)
 						{
 							trainingTime = 0.0;
@@ -1181,7 +1187,7 @@ void Barracks_BuildingThink(int entity)
 			DoHealingOcean(entity, entity, (500.0 * 500.0), 0.5, true);
 		}
 	}
-	if(IsValidEnemy(client, ValidEnemyToTarget))
+	if(Barracks_ModeManager(npc, client, mounted, pos, GameTime) && IsValidEnemy(client, ValidEnemyToTarget))
 	{
 		if(npc.m_flNextMeleeAttack < GameTime)
 		{
@@ -1320,7 +1326,374 @@ void Barracks_BuildingThink(int entity)
 			i_BuildingReceivedHordings[player.m_iTowerLinked] = true;
 		}			
 	}
-}	
+}
+
+static bool Barracks_ModeManager(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+{
+	if(Store_HasNamedItem(client, "Modern Defense"))
+	{
+		Barracks_ModernDefense_Mode(npc, client, mounted, SelfPos, GameTime);
+		return false;
+	}
+	if(Store_HasNamedItem(client, "Mortar Support"))
+	{
+		Barracks_MortarSupport_Mode(npc, client, mounted, SelfPos, GameTime);
+		return false;
+	}
+	return true;
+}
+
+static void Barracks_MortarSupport_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+{
+	int MortarLeveL = 0;
+	float BlastDamage = 500.0;
+	float BlastRange = EXPLOSION_RADIUS;
+	float AttackDelay = 10.0;
+	float projectile_speed = 3.0;
+	float MaximumDistance = 700.0;
+	float MinimumDistance = 500.0;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CASTLE)
+		MortarLeveL = 5;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_KREPOST)
+		MortarLeveL = 4;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_DONJON)
+		MortarLeveL = 3;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_BALLISTICAL_TOWER)
+		MortarLeveL = 2;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_IMPERIAL_TOWER)
+		MortarLeveL = 1;
+	switch(MortarLeveL)
+	{
+		case 1: BlastDamage = 1500.0;
+		case 2:
+		{
+			BlastDamage = 4000.0;
+			MaximumDistance = 1000.0;
+		}
+		case 3: BlastDamage = 9000.0;
+		case 4: BlastDamage = 17500.0;
+		case 5:
+		{
+			BlastDamage = 41000.0;
+			MaximumDistance = 1500.0;
+		}
+	}
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_MURDERHOLES)
+		MinimumDistance *= 0.77;
+
+	MaximumDistance = Barracks_UnitExtraRangeCalc(npc.index, client, MaximumDistance, true);
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CRENELLATIONS)
+		projectile_speed -= 1.0;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
+		BlastDamage *= 1.25;
+	if(mounted)
+		BlastDamage *= 0.5;
+	else
+		SelfPos[2]+=45.0;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_STRONGHOLDS)
+		AttackDelay *= 0.85;
+	if(Store_HasNamedItem(client, "Dubious Cheesy Ideas"))
+	{
+		BlastDamage *= 1.25;
+		BlastRange *= 1.1;
+	}
+	if(Store_HasNamedItem(client, "Messed Up Cheesy Brain"))
+	{
+		BlastDamage *= 1.35;
+		BlastRange *= 1.25;
+	}
+	
+	Barracks_UnitExtraDamageCalc(npc.index, client, BlastDamage, 1);
+	
+	projectile_speed/=3.0;
+	if(npc.m_flNextMeleeAttack < GameTime)
+	{
+		int Target = GetClosestTarget((mounted ? client : npc.index), true, MaximumDistance, true, _, _ ,SelfPos, _,_,_,true, (MinimumDistance * MinimumDistance));
+		if(IsValidEnemy(client, Target))
+		{
+			/*float vecTarget[3];
+			if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_BALLISTICS)
+			{
+				BarrackBody playerclient = view_as<BarrackBody>(client);
+				PredictSubjectPositionForProjectiles(mounted ? playerclient : npc, Target, projectile_speed, 55.0,vecTarget);
+				if(!Can_I_See_Enemy_Only(mounted ? client : npc.index, Target)) //cant see enemy in the predicted position, we will instead just attack normally
+					WorldSpaceCenter(Target, vecTarget);
+			}
+			else WorldSpaceCenter(Target, vecTarget);
+			
+			float SpeedReturn[3];
+			int RocketGet = npc.FireRocket(vecTarget, 0.0, projectile_speed,_,_,_,45.0, client);
+			if(RocketGet != -1)
+			{
+				ArcToLocationViaSpeedProjectile(RocketGet, vecTarget, SpeedReturn, 1.75, 1.0);
+				TeleportEntity(RocketGet, NULL_VECTOR, NULL_VECTOR, SpeedReturn);
+				Better_Gravity_Rocket(RocketGet, 55.0);
+				fl_Extra_Damage[RocketGet] = BlastDamage;
+				fl_Dead_Ringer_Invis[RocketGet] = BlastRange;
+				h_ArrowInflictorRef[RocketGet] = GetClientUserId(client);
+				SDKHook(RocketGet, SDKHook_StartTouch, HEGrenade_StartTouch);
+			}*/
+			float vecTarget[3], SpeedReturn[3]; WorldSpaceCenter(Target, vecTarget);
+			int RocketGet = npc.FireRocket(SelfPos, 0.0, 650.0,_,1.5);
+			ArcToLocationViaSpeedProjectile(RocketGet, vecTarget, SpeedReturn, 5.0, 2.0);
+			float ang[3]; GetVectorAngles(SpeedReturn, ang);
+			TeleportEntity(RocketGet, NULL_VECTOR, NULL_VECTOR, SpeedReturn);
+			SetEntityMoveType(RocketGet, MOVETYPE_NOCLIP);
+			fl_Extra_Damage[RocketGet] = 0.0;
+			CreateTimer(2.5, Timer_RemoveEntity, EntIndexToEntRef(RocketGet), TIMER_FLAG_NO_MAPCHANGE);
+			vecTarget[2] += 3000.0;
+			int particle = ParticleEffectAt(vecTarget, "kartimpacttrail", projectile_speed);
+			SetEdictFlags(particle, (GetEdictFlags(particle) | FL_EDICT_ALWAYS));
+			CreateTimer(projectile_speed-0.3, MortarFire_Falling_Shot, EntIndexToEntRef(particle), TIMER_FLAG_NO_MAPCHANGE);	
+			vecTarget[2] -= 3000.0;
+			EmitSoundToAll("weapons/grenade_launcher_shoot.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+			npc.m_flNextMeleeAttack = GameTime + AttackDelay;
+			
+			DataPack HEStrike = new DataPack();
+			HEStrike.WriteCell(client);
+			HEStrike.WriteCell(EntIndexToEntRef(npc.index));
+			HEStrike.WriteFloatArray(vecTarget, 3);
+			HEStrike.WriteFloat(BlastDamage);
+			HEStrike.WriteFloat(GetGameTime()+projectile_speed);
+			HEStrike.WriteFloat(projectile_speed);
+			HEStrike.WriteFloat(BlastRange);
+			HEStrike.WriteFloat(0.75);
+			RequestFrame(HE_StrikeThink, HEStrike);
+		}
+	}
+}
+
+static void HE_StrikeThink(DataPack pack)
+{
+	pack.Reset();
+	int client = pack.ReadCell();
+	int entity = EntRefToEntIndex(pack.ReadCell());
+	float targetpos[3]; pack.ReadFloatArray(targetpos, 3);
+	float damage = pack.ReadFloat();
+	float delay = pack.ReadFloat();
+	float maxdelay = pack.ReadFloat();
+	float radius = pack.ReadFloat();
+	float falloff = pack.ReadFloat();
+	if(!IsValidClient(client) || !IsValidEntity(entity))
+		return;
+	if(GetGameTime() >= delay)
+	{
+		ParticleEffectAt(targetpos, "rd_robot_explosion", 1.0);
+		CreateEarthquake(targetpos, 0.5, radius*0.8, 16.0, 255.0);
+		Explode_Logic_Custom(damage, client, client, -1, targetpos, radius, falloff);
+		EmitSoundToAll("beams/beamstart5.wav", 0, SNDCHAN_AUTO, 90, SND_NOFLAGS, 0.8, SNDPITCH_NORMAL, -1, targetpos);
+		return;
+	}
+	delete pack;
+	DataPack pack2 = new DataPack();
+	pack2.WriteCell(client);
+	pack2.WriteCell(EntIndexToEntRef(entity));
+	pack2.WriteFloatArray(targetpos, 3);
+	pack2.WriteFloat(damage);
+	pack2.WriteFloat(delay);
+	pack2.WriteFloat(maxdelay);
+	pack2.WriteFloat(radius);
+	pack2.WriteFloat(falloff);
+	float Throttle = 0.04;	//0.025
+	int frames_offset = RoundToCeil(66.0*Throttle);
+	if(frames_offset < 0)
+		frames_offset = 1;
+	RequestFrames(HE_StrikeThink, frames_offset, pack2);
+}
+
+/*static Action HEGrenade_StartTouch(int entity, int target)
+{
+	int owner = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
+	if(!IsValidEntity(owner))
+		owner = 0;
+	int inflictor = h_ArrowInflictorRef[entity];
+	if(inflictor != -1)
+		owner = GetClientOfUserId(h_ArrowInflictorRef[entity]);
+		
+	float ProjectileLoc[3];
+	GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", ProjectileLoc);
+	Explode_Logic_Custom(fl_Extra_Damage[entity], owner, owner, -1, ProjectileLoc, fl_Dead_Ringer_Invis[entity]);
+	return Plugin_Handled;
+}*/
+
+static void Barracks_ModernDefense_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+{
+	int ModernLeveL = 0;
+	int MaxAmmo = 13;
+	float BulletDamage = 13.0;
+	float AttackDelay = 0.3;
+	float ReloadDelay = 1.5;
+	float MaximumDistance = 250.0;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CASTLE)
+		ModernLeveL = 5;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_KREPOST)
+		ModernLeveL = 4;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_DONJON)
+		ModernLeveL = 3;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_BALLISTICAL_TOWER)
+		ModernLeveL = 2;
+	else if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_IMPERIAL_TOWER)
+		ModernLeveL = 1;
+	switch(ModernLeveL)
+	{
+		case 1:
+		{
+			MaxAmmo = 18;
+			BulletDamage = 50.2;
+			MaximumDistance = 300.0;
+		}
+		case 2:
+		{
+			MaxAmmo = 31;
+			BulletDamage = 95.5;
+			AttackDelay = 0.2;
+			ReloadDelay = 3.75;
+			MaximumDistance = 400.0;
+		}
+		case 3:
+		{
+			MaxAmmo = 41;
+			BulletDamage = 170.5;
+			AttackDelay = 0.2;
+			ReloadDelay = 3.75;
+			MaximumDistance = 450.0;
+		}
+		case 4:
+		{
+			MaxAmmo = 50;
+			BulletDamage = 300.0;
+			AttackDelay = 0.1;
+			ReloadDelay = 8.75;
+			MaximumDistance = 450.0;
+		}
+		case 5:
+		{
+			MaxAmmo = 50;
+			BulletDamage = 720.0;
+			AttackDelay = 0.1;
+			ReloadDelay = 7.0;
+			MaximumDistance = 500.0;
+		}
+	}
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_MURDERHOLES)
+		MaximumDistance *= 1.15;
+
+	MaximumDistance = Barracks_UnitExtraRangeCalc(npc.index, client, MaximumDistance, true);
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_BALLISTICS)
+		ReloadDelay *= 0.8;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
+		BulletDamage *= 1.25;
+	if(mounted)
+		BulletDamage *= 0.5;
+	else
+		SelfPos[2]+=45.0;
+	
+	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_STRONGHOLDS)
+		AttackDelay *= 0.85;
+	if(Store_HasNamedItem(client, "Dubious Cheesy Ideas"))
+	{
+		BulletDamage *= 1.25;
+		AttackDelay *= 0.9;
+	}
+	if(Store_HasNamedItem(client, "Messed Up Cheesy Brain"))
+	{
+		BulletDamage *= 1.35;
+		AttackDelay *= 0.75;
+	}
+	
+	Barracks_UnitExtraDamageCalc(npc.index, client, BulletDamage, 1);
+	
+	npc.m_iMaxAmmo = MaxAmmo;
+	if(npc.m_flReloadIn)
+	{
+		if(GameTime > npc.m_flReloadIn)
+		{
+			npc.m_iAmmo=npc.m_iMaxAmmo;
+			npc.m_flReloadIn = 0.0;
+		}
+	}
+	else if(npc.m_iAmmo < 1)
+		npc.m_flReloadIn = GameTime + ReloadDelay;
+	else if(npc.m_flNextMeleeAttack < GameTime)
+	{
+		int Target = GetClosestTarget((mounted ? client : npc.index), true, MaximumDistance, true, _, _ ,SelfPos, true,_,_,true);
+		if(IsValidEnemy(client, Target))
+		{
+			float vecTarget[3]; WorldSpaceCenter(Target, vecTarget);
+			ShootLaser(npc.index, "bullet_tracer02_red", SelfPos, vecTarget, false);
+			SDKHooks_TakeDamage(Target, npc.index, client, BulletDamage, DMG_BULLET, -1, _, vecTarget);
+			npc.m_iAmmo--;
+			switch(ModernLeveL)
+			{
+				case 1: EmitSoundToAll("weapons/pistol/pistol_fire2.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+				case 2, 3: EmitSoundToAll("weapons/smg1/smg1_fire1.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+				case 4, 5: EmitSoundToAll("weapons/ar2/fire1.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+				default: EmitSoundToAll("weapons/pistol/pistol_fire2.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+			}
+			npc.m_flNextMeleeAttack = GameTime + AttackDelay;
+		}
+	}
+	
+	if(npc.m_flNextRangedAttack < GameTime && i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CRENELLATIONS)
+	{
+		float MinimumDistance = 300.0;
+		switch(ModernLeveL)
+		{
+			case 1: {BulletDamage = 1000.0; MaximumDistance = 700.0;}
+			case 2: {BulletDamage = 3000.0; MaximumDistance = 800.0;}
+			case 3: {BulletDamage = 7200.0; MaximumDistance = 900.0;}
+			case 4: {BulletDamage = 15000.0; MaximumDistance = 1000.0;}
+			case 5: {BulletDamage = 36000.0; MaximumDistance = 1100.0;}
+			default: {BulletDamage = 200.0; MaximumDistance = 600.0;}
+		}
+		
+		
+		MaximumDistance = Barracks_UnitExtraRangeCalc(npc.index, client, MaximumDistance, true);
+		
+		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
+			BulletDamage *= 1.25;
+		if(mounted)
+			BulletDamage *= 0.5;
+		AttackDelay = 10.0;
+		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_STRONGHOLDS)
+			AttackDelay *= 0.77;
+		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_BALLISTICS)
+			AttackDelay *= 0.8;
+		if(Store_HasNamedItem(client, "Dubious Cheesy Ideas"))
+		{
+			BulletDamage *= 1.25;
+			AttackDelay *= 0.9;
+		}
+		if(Store_HasNamedItem(client, "Messed Up Cheesy Brain"))
+		{
+			BulletDamage *= 1.35;
+			AttackDelay *= 0.75;
+		}
+		Barracks_UnitExtraDamageCalc(npc.index, client,BulletDamage, 1);
+	
+		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_MURDERHOLES)
+			MinimumDistance = 0.0;
+	
+		int Target = GetClosestTarget((mounted ? client : npc.index), true, MaximumDistance, true, _, _ ,SelfPos, true,_,_,true, (MinimumDistance * MinimumDistance));
+		if(IsValidEnemy(client, Target))
+		{
+			float vecTarget[3]; WorldSpaceCenter(Target, vecTarget);
+			ShootLaser(npc.index, "bullet_tracer02_red_crit", SelfPos, vecTarget, false);
+			SDKHooks_TakeDamage(Target, npc.index, client, BulletDamage, DMG_BULLET, -1, _, vecTarget);
+			EmitSoundToAll("weapons/sniper_shoot.wav", (mounted ? client : npc.index), _, 80, _, 0.7);
+			npc.m_flNextRangedAttack = GameTime + AttackDelay;
+		}
+	}
+}
 
 /*
 void BuildingHordingsRemoval(int entity)
@@ -1482,15 +1855,19 @@ float ResourceGenMulti(int client, bool gold = false, bool allowgoldgen = false,
 		}
 		if(Rogue_Mode())
 		{
-			SupplyRateCalc *= 1.1;
+			SupplyRateCalc *= Inv_Mining_Foreman_Hat_Enable(client) ? 1.15 : 1.1;
 		}
+		else if(Inv_Mining_Foreman_Hat_Enable(client))
+			SupplyRateCalc *= 1.15;
 	}
 	else
 	{
 		if(Rogue_Mode())
 		{
-			SupplyRateCalc *= 1.2;
+			SupplyRateCalc *= Inv_Mining_Foreman_Hat_Enable(client) ? 1.25 : 1.2;
 		}
+		else if(Inv_Mining_Foreman_Hat_Enable(client))
+			SupplyRateCalc *= 1.15;
 		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_GOLDMINERS)
 		{
 			SupplyRateCalc *= 1.25;
@@ -2056,8 +2433,10 @@ public int SummonerMenuH(Menu menu, MenuAction action, int client, int choice)
 							{
 								TimeUntillResearch *= 0.5;
 							}
+							if(HasSpecificBuff(client, "Barracks Prepare Siege"))
+								TimeUntillResearch *= 0.55;
 							ResearchIn[client] = ResearchStartedIn[client] + TimeUntillResearch;
-							if(CvarInfiniteCash.BoolValue)
+							if(CvarInfiniteCash.BoolValue || !StrContains(WhatDifficultySetting_Internal, "THE CYBER GRIND"))
 							{
 								ResearchIn[client] = GetGameTime() + 0.1; 
 							}
@@ -2089,6 +2468,8 @@ public int SummonerMenuH(Menu menu, MenuAction action, int client, int choice)
 								{
 									ModifySpawnRate *= (1.0 / 1.2);
 								}
+								if(HasSpecificBuff(client, "Barracks Prepare Siege"))
+									ModifySpawnRate *= 0.55;
 								TrainingIn[client] = TrainingStartedIn[client] + (ModifySpawnRate * float(LastMann ? (GetSData(CivType[client], item, TrainTime) / 3) : GetSData(CivType[client], item, TrainTime)));
 								if(CvarInfiniteCash.BoolValue)
 								{

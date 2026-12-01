@@ -620,7 +620,7 @@ static void Internal_ClotThink(int iNPC)
 				} 
 				case 4:
 				{
-					CPrintToChatAll("{snow}Zeina{default}: ... Why did you im-");
+					CPrintToChatAll("{snow}제이나{default}: ... 도대체 저를 왜-");
 					npc.m_flWinAnimationSay = GetGameTime() + 1.0;
 				} 
 				case 5:
@@ -630,7 +630,7 @@ static void Internal_ClotThink(int iNPC)
 				} 
 				case 6:
 				{
-					CPrintToChatAll("{snow}Zeina{default}: ... wasnt even my.. ide-");
+					CPrintToChatAll("{snow}제이나{default}: ... 그건 제.. 아이디어도 아닌-");
 					npc.m_flWinAnimationSay = GetGameTime() + 1.0;
 				} 
 				case 7:
@@ -643,7 +643,7 @@ static void Internal_ClotThink(int iNPC)
 				} 
 				case 9:
 				{
-					CPrintToChatAll("{black}Izan{default}: ... Nobody can know, theyll have my head on a stick...");
+					CPrintToChatAll("{black}이잔{default}: ...그들이 또 나에게 어떠한 처벌을 내릴지를 생각하면... 정말 모르겠어.");
 				} 
 				case 10:
 				{
@@ -651,7 +651,7 @@ static void Internal_ClotThink(int iNPC)
 				} 
 				case 11:
 				{
-					CPrintToChatAll("{black}Izan{default}: ... sure... whatever...");
+					CPrintToChatAll("{black}이잔{default}: 그러니까...아니, 말을 말아야겠군. 전해두겠다.");
 				} 
 				default:
 				{
@@ -1168,20 +1168,20 @@ static void Internal_Weapon_Lines(Construction_Raid_Zilius npc, int client)
 	{
 		
 		case WEAPON_SENSAL_SCYTHE,WEAPON_SENSAL_SCYTHE_PAP_1,WEAPON_SENSAL_SCYTHE_PAP_2,WEAPON_SENSAL_SCYTHE_PAP_3:
-		 switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "Be lucky {blue}Sensal{default} didnt kill you for it.");
-		  							case 1: Format(Text_Lines, sizeof(Text_Lines), "Scythes are a farming tool {gold}%N{default}, Not a weapon.", client);}	//IT ACTUALLY WORKS, LMFAO
-		case WEAPON_FUSION,WEAPON_FUSION_PAP1,WEAPON_FUSION_PAP2, WEAPON_NEARL: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "One of many, huh.");
-		 							case 1: Format(Text_Lines, sizeof(Text_Lines), "My blade is a eons ahead.");}
-		case WEAPON_KIT_BLITZKRIEG_CORE:  Format(Text_Lines, sizeof(Text_Lines), "Truly upsetting that {crimson} He {default} failed..");
+		 switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "{blue}센살{default}이 네 사지를 찢지 않은게 정말 어이가 없군.");
+		  							case 1: Format(Text_Lines, sizeof(Text_Lines), "어이. {gold}%N{default). 농사하다 왔냐? 낫으로 나대고 있군.", client);}	//IT ACTUALLY WORKS, LMFAO
+		case WEAPON_FUSION,WEAPON_FUSION_PAP1,WEAPON_FUSION_PAP2, WEAPON_NEARL: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "어디서 장난감 팽이라도 사왔나보군?");
+		 							case 1: Format(Text_Lines, sizeof(Text_Lines), "내 검이 그딴 고철보다 수천년 더 앞서 있다.");}
+		case WEAPON_KIT_BLITZKRIEG_CORE:  Format(Text_Lines, sizeof(Text_Lines), "{crimson}블리츠크리그{default}가 패퇴한건 정말 한탄스럽기 짝이 없는 결과였다.");
 		case WEAPON_BOBS_GUN:
 		{
-			Format(Text_Lines, sizeof(Text_Lines), "{crimson}You think you have a chance with that against me?");
+			Format(Text_Lines, sizeof(Text_Lines), "{crimson}네 놈이 지금 그걸로 날 상대하려는거냐?");
 			fl_Extra_Speed[npc.index] = 3.0;
 			fl_Extra_MeleeArmor[npc.index] = 0.01;
 			fl_Extra_RangedArmor[npc.index] = 0.01;
 			f_AttackSpeedNpcIncrease[npc.index] = 0.25;
 		} 
-		case WEAPON_ANGELIC_SHOTGUN:  Format(Text_Lines, sizeof(Text_Lines), "{lightblue}she{default} is a disgrace for being with others.");
+		case WEAPON_ANGELIC_SHOTGUN:  Format(Text_Lines, sizeof(Text_Lines), "{lightblue}네말{default}은 우리에게 있어서 수치스러운 년이다.");
 
 		default:
 		{

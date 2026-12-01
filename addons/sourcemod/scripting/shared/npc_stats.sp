@@ -68,7 +68,7 @@ float fl_rocket_particle_dmg[MAXENTITIES];
 float fl_rocket_particle_radius[MAXENTITIES];
 static float f_PredictPos[MAXENTITIES][3];
 static float f_PredictDuration[MAXENTITIES];
-static float f_UnstuckSuckMonitor[MAXENTITIES];
+float f_UnstuckSuckMonitor[MAXENTITIES];
 int i_TargetToWalkTo[MAXENTITIES];
 float f_TargetToWalkToDelay[MAXENTITIES];
 
@@ -2855,7 +2855,9 @@ methodmap CClotBody < CBaseCombatCharacter
 			}
 		}
 	}
+	
 	// BUGBUG: Why do we need both of these?
+	// Do not use this. fmodf gives alway positive value. so it is dead code.
 	public float UTIL_AngleDiff( float destAngle, float srcAngle )
 	{
 		float delta;
@@ -3711,8 +3713,18 @@ methodmap CClotBody < CBaseCombatCharacter
 				}
 				if (this.m_iPose_MoveYaw != -1) 
 				{
-					//too lazy to code this :D
-					this.SetPoseParameter(this.m_iPose_MoveYaw, 0.0);
+					// too lazy to code this :D -> Huh?
+					// this.SetPoseParameter(this.m_iPose_MoveYaw, 0.0);
+					// MoveYaw is necessary for hl2 and mvm bot.
+					
+					float flYaw = RadToDeg(
+						ArcTangent2(
+							GetVectorDotProduct(vecMotion, vecRight),
+							GetVectorDotProduct(vecMotion, vecFwd)
+						)
+					);
+					
+					this.SetPoseParameter(this.m_iPose_MoveYaw, flYaw);
 				}
 			}	
 			this.GetBaseNPC().flRunSpeed = this.GetRunSpeed();
@@ -4021,6 +4033,13 @@ public void NPC_Base_InitGamedata()
 		.DefineBoolField("b_BlockDropChances")
 #if defined ZR
 		.DefineFloatField("m_flElementRes", Element_MAX)
+		
+		.DefineIntField("m_iBodyPitchPoseParameter")
+		.DefineIntField("m_iBodyYawPoseParameter")
+		.DefineFloatField("m_flLastBodyUpdateTime")
+		.DefineFloatField("m_flAimTargetSetTime")
+		.DefineBoolField("m_bYawHandedOff")
+		.DefineBoolField("m_bPitchHandedOff")
 #endif
 	.EndDataMapDesc();
 	EntityFactory.Install();
@@ -5843,7 +5862,8 @@ int GetClosestTarget_Internal(int entity, float fldistancelimit, float fldistanc
 						
 					if(dist == 0.0)
 						dist = GetVectorDistance(targetPos[a], EntityLocation, false);
-
+					if(HasSpecificBuff(a, "Taunt") && 12250000 > dist)
+						dist *= 0.00001;
 
 				//	PrintToChatAll("%f > %f", dist, fldistancelimit);
 					if(GetClosestTarget_Enemy_Type[a] > 2)	// Distance limit
@@ -5915,6 +5935,12 @@ int GetClosestTarget_Internal(int entity, float fldistancelimit, float fldistanc
 				{
 					TauntRange = Attributes_Get(target, Attrib_TauntRangeValue, 0.0);
 				}
+				if(HasSpecificBuff(target, "Taunt"))
+				{
+					if(TauntRange != 0.0)
+						TauntRange*=2.0;
+					TauntRange=3500.0;
+				}
 				if(TauntRange != 0.0)
 				{
 					//taunting enemy in rnage, give much higher proprity
@@ -5972,7 +5998,7 @@ int GetClosestTarget_Internal(int entity, float fldistancelimit, float fldistanc
 			GetEntPropVector( target, Prop_Data, "m_vecAbsOrigin", TargetLocation ); //do not use abs, some entities do not have abs.
 			float distanceVector = GetVectorDistance( EntityLocation, TargetLocation, true ); 
 			if(i_CurrentEquippedPerk[target] & PERK_BLOODY)
-				distanceVector *= 2.0;
+				distanceVector  *= 2.0;
 
 			float TauntRange;
 			if(target <= MaxClients)
@@ -5984,6 +6010,12 @@ int GetClosestTarget_Internal(int entity, float fldistancelimit, float fldistanc
 			else
 			{
 				TauntRange = Attributes_Get(target, Attrib_TauntRangeValue, 0.0);
+			}
+			if(HasSpecificBuff(target, "Taunt"))
+			{
+				if(TauntRange != 0.0)
+					TauntRange*=2.0;
+				TauntRange=3500.0;
 			}
 			if(TauntRange != 0.0)
 			{

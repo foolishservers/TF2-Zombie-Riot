@@ -322,6 +322,8 @@ stock bool Damage_PlayerVictim(int victim, int &attacker, int &inflictor, float 
 		damage = Player_OnTakeDamage_Equipped_Weapon_Logic(victim, attacker, inflictor, damage, damagetype, weapon, Victim_weapon, damagePosition, i_HexCustomDamageTypes[victim]);
 	}
 	
+	damage = Custom_Inventory_PlayerOnTakeDamage(victim, attacker, damage);
+	
 	if(OnTakeDamage_ShieldLogic(victim, damagetype))
 		return true;
 
@@ -707,6 +709,10 @@ stock bool Damage_NPCVictim(int victim, int &attacker, int &inflictor, float &da
 #if defined ZR	
 		if(!CheckInHud())		
 			OnTakeDamageScalingWaveDamage(victim, attacker, inflictor, damage, damagetype, weapon);
+#endif
+
+#if defined ZR	
+		damage = Custom_Inventory_NPCOnTakeDamage(victim, attacker, inflictor, damage, damagetype, weapon);
 #endif
 
 		if(attacker <= MaxClients && attacker > 0)
@@ -1574,8 +1580,8 @@ static stock float NPC_OnTakeDamage_Equipped_Weapon_Logic(int victim, int &attac
         }
         case WEAPON_KIT_OMEGA_GAUSS:
         {
-            if(!CheckInHud())
-           	 KitOmega_NPCTakeDamage_Gauss(attacker, victim, damage, weapon);
+			if(!CheckInHud())
+				KitOmega_NPCTakeDamage_Gauss(attacker, victim, damage, weapon);
         }
         case WEAPON_KIT_PURGE_ANNAHILATOR:
         {

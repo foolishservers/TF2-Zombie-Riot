@@ -740,9 +740,9 @@ static void Amphi_Weapon_Lines(Alminainqusitor_amphi npc, int client)
 				case 0:
 					Format(Text_Lines, sizeof(Text_Lines), "Let's see who wields the wrath of Alimna better {gold}%N{default}!",client);
 				case 1:
-					Format(Text_Lines, sizeof(Text_Lines), "{crimson}Liran{default} tought you too {gold}%N{default}?",client);
+					Format(Text_Lines, sizeof(Text_Lines), "{crimson}리란{default}에게서 가르침을 받으셨군요, {gold}%N{default}.",client);
 				case 2:
-					Format(Text_Lines, sizeof(Text_Lines), "{crimson}Liran's{default} legacy will move on with us {gold}%N{default}!",client);
+					Format(Text_Lines, sizeof(Text_Lines), "{crimson}리란{default}의 유산이 우리를 더욱 밝게 비춰줄 것입니다, {gold}%N{default}!",client);
 				case 3:
 					Format(Text_Lines, sizeof(Text_Lines), "We both can finish what {crimson}Liran{default} failed, eradicade the dweller's {gold}%N{default}!",client);
 			}

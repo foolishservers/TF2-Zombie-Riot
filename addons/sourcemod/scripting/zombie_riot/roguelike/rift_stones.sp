@@ -358,10 +358,8 @@ public void Rogue_StoneFurnace_Remove()
 static void GiveCash(int cash)
 {
 	GlobalExtraCash += cash;
-	CPrintToChatAll("{green}%t", "Cash Gained!", cash);
+	CPrintToChatAll("{green}%t", "자금 획득!", cash);
 }
-
-
 
 public void Rogue_LelouchCrestBroken_Ally(int entity, StringMap map)
 {
@@ -369,8 +367,10 @@ public void Rogue_LelouchCrestBroken_Ally(int entity, StringMap map)
 	{
 		float value;
 		//give 1 armor level
-		map.GetValue("701", value);
-		map.SetValue("701", value + 50.0);
+		//map.GetValue("701", value);
+		//map.SetValue("701", value + 50.0);
+		map.GetValue("5000", value);
+		map.SetValue("5000", value * 2.0);
 	}
 }
 public void Rogue_IncorruptableLeaf_Ally(int entity, StringMap map)

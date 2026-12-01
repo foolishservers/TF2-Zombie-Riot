@@ -756,9 +756,9 @@ public Action Shadowing_Darkness_Boss_OnTakeDamage(int victim, int &attacker, in
 		NPCTalkMessage(npc.index, "Get this thing off me-.");
 		CPrintToChatAll("{black}Izan{default}: What the-");
 		if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-			CPrintToChatAll("{purple}Vhxis{default}: DON'T YOU DARE TO THINK ABOUT DOING IT!");
+			CPrintToChatAll("{purple}비히시스{default}: 서둘러라! 저 미친 괴물이 날뛰게 두어선 안 돼!");
 		if(Rogue_HasNamedArtifact("Omega's Assistance"))
-			CPrintToChatAll("{gold}Omega{default}: How in the hell do we stop that damn thing!?");
+			CPrintToChatAll("{gold}오메가{default}: 아니, 우리가 뭘 어떻게 저런걸 막으라는거야!?");
 		FreezeNpcInTime(victim, 30.0, true);
 		damage = 0.0;
 		SetEntProp(npc.index, Prop_Data, "m_iHealth", 1);
@@ -835,9 +835,9 @@ public Action Shadowing_Darkness_Boss_OnTakeDamage(int victim, int &attacker, in
 			CPrintToChatAll("{purple}YOU WILL NOT SEE THE END OF THIS DAY...");
 			NPCTalkMessage(npc.index, "So I was right, I wasn't alone once I sat on that throne, parasite...");
 			if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-				CPrintToChatAll("{purple}Vhxis{default}: You god damn vermin, I thought I had seen the last of you!");
+				CPrintToChatAll("{purple}비히시스{default}: 저 미친 해충... 그 날로 영원히 잠 든줄 알았는데!");
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{gold}Omega{default}: What in the world is THAT?");
+				CPrintToChatAll("{gold}오메가{default}: 도대체 저게... 뭐야?");
 			
 			damage = 0.0;
 			SetEntProp(npc.index, Prop_Data, "m_iHealth", ReturnEntityMaxHealth(npc.index) / 2);	
@@ -1870,14 +1870,14 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 					case 0:
 					{
 						if(Rogue_HasNamedArtifact("Omega's Assistance"))
-							CPrintToChatAll("{gold}Omega{default}: None of your business.");
+							CPrintToChatAll("{gold}오메가{default}: 네가 알 바 아니잖아.");
 						else
 							NPCTalkMessage(npc.index, "Better hope they are on your side, as for the Void...");
 					}
 					case 1:
 					{
 						if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-							CPrintToChatAll("{purple}Vhxis{default}: %i.", GetRandomInt(0, 100));
+							CPrintToChatAll("{purple}비히시스{default}: %i.", GetRandomInt(0, 100));
 						else
 							NPCTalkMessage(npc.index, "Better hope they are on your side, as for the Void...");
 					}
@@ -1919,9 +1919,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				i_khamlCutscene = 9;
 				if(Rogue_HasNamedArtifact("Bob's Wrath"))
-					CPrintToChatAll("{white}Bob{crimson}: You killed Guln.");
+					CPrintToChatAll("{white}밥{crimson}: 굴른을 죽인건 네 놈이잖나.");
 				else
-					CPrintToChatAll("{white}Bob{default}: I have yet to see where Guln ended up.");
+					CPrintToChatAll("{white}밥{default}: 굴른이 어디로 사라졌는지 아직 찾지 못 했다.");
 			}
 		}
 		case 9:
@@ -1948,7 +1948,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 23.0)
 			{
 				if(Rogue_HasNamedArtifact("Omega's Assistance"))
-					CPrintToChatAll("{gold}Omega{default}: Whiteflower, not a bad person? You are deluded. You have to be taken out.");
+					CPrintToChatAll("{gold}오메가{default}: 배풍등이, 뭐? 나쁜 놈이 아냐? 뭘 같잖은 소릴 하고 자빠져? 넌 죽어야만 해.");
 				else
 					NPCTalkMessage(npc.index, "This is what the throne does, to a limited degree, and I'm atop of it, but...");
 				i_khamlCutscene = 6;
@@ -1960,8 +1960,8 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
 				{
-					CPrintToChatAll("{purple}Vhxis{default}: Well, unless she wants to step down from the throne willingly, I think we'll have to take her out anyway.");
-					CPrintToChatAll("{purple}Vhxis{default}: I'm sure this place will be better off with someone actually competent on the throne.");
+					CPrintToChatAll("{purple}비히시스{default}: 허, 저 정신나간 여자가 자발적으로 왕위에서 물러나고 싶어하지 않는 이상, 우리는 어쨌든 저 여자를 제거해야만 한다.");
+					CPrintToChatAll("{purple}비히시스{default}: 저 왕좌에 저따위 놈보다 더 유능한 녀석이 앉으면 상황이 더 나아질거다.");
 				}
 				else
 					NPCTalkMessage(npc.index, "Ever since I sat upon it, I wanted to do something else.");

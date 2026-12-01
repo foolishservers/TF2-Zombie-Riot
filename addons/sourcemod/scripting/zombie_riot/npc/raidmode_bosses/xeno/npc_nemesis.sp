@@ -319,11 +319,11 @@ methodmap RaidbossNemesis < CClotBody
 		if(isEnraged)
 		{
 			FormatEx(c_NpcName[npc.index], sizeof(c_NpcName[]), "Enraged Calmaticus");
-			NPCTalkMessage(npc.index, "YOU WILL BECOME DNA SUPLIMENTS.");
+			RaidbossNemesis_NPCTalkMessage(npc.index, "Calmaticus_Encounter_Enraged", true);
 		}
 		else
 		{
-			NPCTalkMessage(npc.index, "You all will be one with the virus.");
+			RaidbossNemesis_NPCTalkMessage(npc.index, "Calmaticus_Encounter", true);
 		}
 		
 		npc.m_iWearable6 = npc.EquipItem("weapon_bone", "models/workshop/player/items/pyro/hw2013_mucus_membrane/hw2013_mucus_membrane.mdl");
@@ -335,9 +335,9 @@ methodmap RaidbossNemesis < CClotBody
 	}
 }
 
-static void NPCTalkMessage(int iNPC, const char[] message)
+static void RaidbossNemesis_NPCTalkMessage(int iNPC, const char[] message, bool translated = false)
 {
-	PrintNPCMessageWithPrefixes(iNPC, "green", message, .customName = "Calmaticus", .messageColor = "green", .customNameIsTranslated = true);
+	PrintNPCMessageWithPrefixes(iNPC, "green", message, translated, .customName = "Calmaticus", .messageColor = "green", .customNameIsTranslated = true);
 }
 
 public void RaidbossNemesis_ClotThink(int iNPC)
@@ -350,7 +350,7 @@ public void RaidbossNemesis_ClotThink(int iNPC)
 		if(!npc.m_fbGunout)
 		{
 			npc.m_fbGunout = true;
-			CPrintToChatAll("{green}The infection got all your friends... Run while you can.");
+			CPrintToChatAll("%t", "XenoDuo_LastMann");
 		}
 	}
 	if(RaidModeTime < GetGameTime())
@@ -359,7 +359,7 @@ public void RaidbossNemesis_ClotThink(int iNPC)
 		i_RaidGrantExtra[npc.index] = 0;
 		ForcePlayerLoss();
 		RaidBossActive = INVALID_ENT_REFERENCE;
-		CPrintToChatAll("{green}The infection proves too strong for you to resist as you join his side...");
+		CPrintToChatAll("%t", "XenoDuo_TimeOver");
 		func_NPCThink[npc.index] = INVALID_FUNCTION;
 		return;
 	}
@@ -1228,7 +1228,7 @@ public void RaidbossNemesis_NPCDeath(int entity)
 				if(!npc.m_bIsEnraged)
 				{
 					Items_GiveNamedItem(client_repat, "Calmaticus' Heart Piece");
-					CPrintToChat(client_repat, "{default}You cut its heart to ensure his death and gained: {green}''Calmaticus' Heart Piece''{default}!");
+					CPrintToChat(client_repat, "%T", "Calmaticus_Trophies", client);
 				}
 			}
 		}
@@ -1722,11 +1722,11 @@ public void Raidmode_Nemesis_Win(int entity)
 	{
 		if(npc.m_bIsEnraged)
 		{
-			CPrintToChatAll("{crimson}You afterall... had no chance.");
+			CPrintToChatAll("%t", "Calmaticus_Lose_Enraged");
 		}
 		else
 		{
-			CPrintToChatAll("{snow}???{default}: Good job Calmaticus, head back to the lab.");
+			CPrintToChatAll("%t", "Calmaticus_Lose");
 		}
 	}
 	i_RaidGrantExtra[entity] = RAIDITEM_INDEX_WIN_COND;

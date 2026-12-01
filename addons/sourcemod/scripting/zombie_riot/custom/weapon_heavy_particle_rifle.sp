@@ -24,7 +24,6 @@ static const char Spark_Sound[][] = {
 void Heavy_Particle_Rifle_Mapstart()
 {
 	Zero(f_rest_time);
-	Zero(f_AniSoundSpam);
 	Zero(f_hud_timer);
 	Zero(b_fullcharge_sound);
 	PrecacheSound(HEAVY_PARTICLE_RIFLE_SHIELD_SOUND1, true);
@@ -98,7 +97,7 @@ public void Heavy_Particle_Rifle_M1(int client, int weapon, bool crit, int slot)
 		if(f_hud_timer[client]<GameTime)
 		{
 			f_hud_timer[client] = GameTime+0.5;
-			PrintHintText(client, "Particle Reactor: [FULL POWER]");
+			PrintHintText(client, "입자 반응로: [가동중]");
 			
 		}
 		if(!b_fullcharge_sound[client])
@@ -114,7 +113,7 @@ public void Heavy_Particle_Rifle_M1(int client, int weapon, bool crit, int slot)
 		if(f_hud_timer[client]<GameTime)
 		{
 			f_hud_timer[client] = GameTime+0.5;
-			PrintHintText(client, "Particle Reactor: [%.0f％]",100.0*Ratio);
+			PrintHintText(client, "입자 반응로: [%.0f％]",100.0*Ratio);
 		}
 	}
 

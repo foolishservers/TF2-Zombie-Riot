@@ -1,0 +1,1716 @@
+"Phrases"
+{
+	// Stella.
+	"NPCTalk_Stella"
+	{
+		"en"		"Stella"
+		"ko"		"스텔라"
+	}
+	
+	"Stella_Encounter_1"
+	{
+		"en"		"Luckily {purple}Twirl{snow} wasn't the one who found you first. For us that is, not you"
+		"ko"		"{purple}트윌{snow}님보다 먼저 너희를 찾아내서 다행이네. 너희한텐 유감이지만!"
+	}
+	"Stella_Encounter_2"
+	{
+		"en"		"Man this place is horrid, can't wait to get this job done as soon as possible."
+		"ko"		"정말.. 여기 개끔찍해. 최대한 빨리 끝내고 돌아가자."
+	}
+	"Stella_Encounter_3"
+	{
+		"en"		"Hey {crimson}Karlas{snow}, enough \"chit chat\" it's time to work"
+		"ko"		"{crimson}카를라스{snow}, 쓸데없는 잡담은 이제 그만. 일할 시간이야."
+	}
+	"Stella_Encounter_4"
+	{
+		"en"		"We have arrived to render Judgement."
+		"ko"		"너희들에게 심판을 내리기 위해 우리가 이 곳에 왔다."
+	}
+	"Stella_Encounter_5"
+	{
+		"en"		"I'm in a good mood, so I'll just let you know, if you take too long, this area will soon become ground zero, good luck."
+		"ko"		"지금 기분 좋으니까, 너희에게 하나 알려줄게. 시간 오래 끌면, 여긴 잿더미가 될 거야. 그러니 행운을 빌게~"
+	}
+	"Stella_Encounter_6"
+	{
+		"en"		"All we have to do is keep them occupied long enough for the ones above to start glassing the area..."
+		"ko"		"우리가 할 일은 위에 있는 인원들이 이 곳을 모두 유리로 만들 때까지 이 녀석들을 최대한 붙잡아두는 것..."
+	}
+	"Stella_Encounter_7"
+	{
+		"en"		"We have arrived to eradicate you."
+		"ko"		"너희를 제거하기 위해 우리가 이 곳에 왔다."
+	}
+	
+	"Stella_Lose_1"
+	{
+		"en"		"Huh, they're all dead, guess they were easier to stop then I expected..."
+		"ko"		"허, 벌써 전멸이라니, 생각했던 것보다 훨씬 쉬웠잖아..."
+	}
+	"Stella_Lose_2"
+	{
+		"en"		"HAH, the {darkblue}sea{snow} isn't THAT hard to beat"
+		"ko"		"하! {darkblue}바다{snow}도 별 것 아니었구만?"
+	}
+	"Stella_Lose_3"
+	{
+		"en"		"Oh boy, their ragdoll's were {gold}amazing{snow}!"
+		"ko"		"어머, 쟤네 시체 날라가는 거 봤어? {gold}꼴사납네~"
+	}
+	"Stella_Lose_No_Karlas_1"
+	{
+		"en"		"You killed {crimson}Karlas{snow}, and I {crimson}erased{snow} your existance"
+		"ko"		"너희가 {crimson}카를라스{snow}를 죽였으니 나도 {crimson}너희 존재를 이 세상에서 지웠을 뿐."
+	}
+	"Stella_Lose_No_Karlas_2"
+	{
+		"en"		"Well, atleast I still have {purple}Twirl{snow}..."
+		"ko"		"그래도 나한테 아직 {purple}트윌{snow}님이 계시니까..."
+	}
+	
+	"Stella_TimeOver_1"
+	{
+		"en"		"You lose!"
+		"ko"		"너희의 패배다!"
+	}
+	"Stella_TimeOver_2"
+	{
+		"en"		"Too late!"
+		"ko"		"너무 늦었어!"
+	}
+	"Stella_TimeOver_3"
+	{
+		"en"		"Times UP!"
+		"ko"		"시간 초과!"
+	}
+	"Stella_TimeOver_4"
+	{
+		"en"		"Atleast you survived this long, now its time for it all to end..."
+		"ko"		"흠.. 그렇게 오래 버텨봤자 이젠 먼지가 될 일만 남았는데..."
+	}
+	"Stella_TimeOver_Special"
+	{
+		"en"		"You have around 5 seconds until everything gets completely nuked by Ruina's ION barrage, good luck."
+		"ko"		"여긴 5초 뒤에 루이나의 이온 공격에 전부 잿더미가 되버릴꺼야. 행운을 빌게~"
+	}
+	
+	"Stella_LastMann_1"
+	{
+		"en"		"We'd better not choke now..."
+		"ko"		"후.. 이제야 숨 좀 돌리겠네..."
+	}
+	"Stella_LastMann_2"
+	{
+		"en"		"Ahaha, its almost over now, just{crimson} one more left{snow}!"
+		"ko"		"하하, 이제 거의 다 끝났어. {crimson}한 놈만 더!"
+	}
+	"Stella_LastMann_No_Karlas"
+	{
+		"en"		"I'm about to turn you into an unrecognisable mass of sea for {crimson}what you've DONE TO KARLAS"
+		"ko"		"너희가 카를라스를 했던 짓을 생각하면... {crimson}너를 형체를 알아보지 못할 정도로 뭉개줘야겠지?"
+	}
+	
+	"Stella_NightmareCannon_Ready_1"
+	{
+		"en"		"{snow}Thats it {crimson}I'm going to kill you{snow}."
+		"ko"		"{snow}좋아. {crimson}슬슬 끝내야지."
+	}
+	"Stella_NightmareCannon_Ready_2"
+	{
+		"en"		"{crimson}hm, {snow}Wonder how this will end..."
+		"ko"		"{crimson}흠, {snow}어떻게 끝날지 기대되네~"
+	}
+	"Stella_NightmareCannon_Ready_3"
+	{
+		"en"		"{crimson}PREPARE {snow}Thyself, {aqua}Judgement {crimson}Is near{snow}."
+		"ko"		"{crimson}각오해.{snow} {aqua}심판{snow}이 머지않았으니깐."
+	}
+	"Stella_NightmareCannon_Ready_4"
+	{
+		"en"		"Aiming this thing is actually quite {crimson}complex {snow}ya know."
+		"ko"		"이걸 조준하는 건 꽤나 {crimson}까다롭단 말이지."
+	}
+	"Stella_NightmareCannon_Ready_5"
+	{
+		"en"		"I'm getting quite bored of {crimson}this{snow} whole charade"
+		"ko"		"지루하네~ {crimson}이 짓거리. 더는 못 봐주겠는 걸?"
+	}
+	"Stella_NightmareCannon_Ready_6"
+	{
+		"en"		"Oh how {crimson}Tiny{snow} you all look from up here."
+		"ko"		"너희 말이야. {crimson}너무 귀여운 걸?"
+	}
+	"Stella_NightmareCannon_Ready_7"
+	{
+		"en"		"This has become quite troublesome."
+		"ko"		"일이 꽤나 번거로워졌는데.."
+	}
+	"Stella_NightmareCannon_Ready_8"
+	{
+		"en"		"Master...."
+		"ko"		"마스터...."
+	}
+	"Stella_NightmareCannon_Ready_9"
+	{
+		"en"		"I, in the name of..."
+		"ko"		"내 이름을 걸고..."
+	}
+	"Stella_NightmareCannon_Ready_10"
+	{
+		"en"		"Hey {crimson}Karlas{snow}, you got the new mirror?"
+		"ko"		"{crimson}카를라스{snow}, 거울은 가져왔지?"
+	}
+	"Stella_NightmareCannon_Ready_11"
+	{
+		"en"		"{crimson}Karlas{snow}, you did ask for persmission to use {purple}her{snow} mirror right?"
+		"ko"		"{crimson}카를라스{snow}, {purple}그 분{snow}께 거울을 써도 좋다고 허락은 받았지?"
+	}
+	
+	"Stella_NightmareCannon_1"
+	{
+		"en"		"And I'll Do IT WITH THIS CANNON."
+		"ko"		"이 악몽포로 말이야."
+	}
+	"Stella_NightmareCannon_2"
+	{
+		"en"		"This is gonna end {crimson}Poorly for you all{snow}."
+		"ko"		"물론 {crimson}너희들에게는 끔찍한 결말이겠지만~"
+	}
+	"Stella_NightmareCannon_3"
+	{
+		"en"		"{crimson}JUDGEMENT BE UPON THEE{snow}!"
+		"ko"		"{crimson}그들에게 심판을!"
+	}
+	"Stella_NightmareCannon_4"
+	{
+		"en"		"However its still{crimson} worth the effort{snow}."
+		"ko"		"그래도.. 충분히 {crimson}그 값{snow}을 하는 물건이지."
+	}
+	"Stella_NightmareCannon_5"
+	{
+		"en"		"So I'll use you all as {crimson}tools for my amusement"
+		"ko"		"그러니까.. 너희 모두 {crimson}내 장난감{snow}이 되어줘야겠어."
+	}
+	"Stella_NightmareCannon_6"
+	{
+		"en"		"But your tiny stature won't save you from my Fractal Beam Emitter"
+		"ko"		"{crimson}내 프랙탈 빔 방출기로 다 갈아버리고 싶을 정도야."
+	}
+	"Stella_NightmareCannon_7"
+	{
+		"en"		"So I'll just {crimson}remove{snow} the troublesome component!"
+		"ko"		"귀찮으니까 {crimson}그냥 다 밀어버려야겠다!"
+	}
+	"Stella_NightmareCannon_8"
+	{
+		"en"		"{aqua}SPARK!"
+		"ko"		"{aqua}스파크!"
+	}
+	"Stella_NightmareCannon_9"
+	{
+		"en"		"Shall {crimson}Eviscerate you all"
+		"ko"		"{crimson}너희를 모두 제거하주마!"
+	}
+	"Stella_NightmareCannon_10"
+	{
+		"en"		"You all are about to see your own doomed reflections.. heh"
+		"ko"		"이거 반사되는 걸 쟤네한테 꼭 보여주고 싶었거든.. 크하핫."
+	}
+	"Stella_NightmareCannon_11"
+	{
+		"en"		"Guess we'll findout once we return."
+		"ko"		"됐어. 돌아가서 혼 좀 한 번 나지 뭐."
+	}
+	
+	"Stella_NightmareCannon_Error"
+	{
+		"#format"	"{1:d}"
+		"en"		"It seems my master forgot to set a proper dialogue line for this specific number, how peculiar. Anyway, here's the ID: {1}"
+		"ko"		"음.. 내 주인님께서 이 번호에 맞는 대사를 설정하시는 걸 깜빡하신 거 같아. 어쨌든 {1}이 그 번호야!"
+	}
+	
+	"Stella_Struggle_1"
+	{
+		"en"		"{snow}You... You really think thats all I have....?!"
+		"ko"		"{snow}너희... 지금 이게 끝이라고 생각해?!"
+	}
+	"Stella_Struggle_2"
+	{
+		"en"		"{snow}Oh lord.. this actually hurts..."
+		"ko"		"{snow}주여.. 너무 아픕니다.."
+	}
+	"Stella_Struggle_3"
+	{
+		"en"		"{snow}Karlas..."
+		"ko"		"{snow}카를라스..."
+	}
+	"Stella_Struggle_4"
+	{
+		"en"		"{snow}Its getting kinda cold.."
+		"ko"		"{snow}점점 추워지는 걸.."
+	}
+	
+	"Stella_Bob_Appeared_1"
+	{
+		"en"		"Huh, I guess our turn's over"
+		"ko"		"우리는 여기까진가 보네~"
+	}
+	"Stella_Bob_Appeared_2"
+	{
+		"en"		"Oh boy, this is gonna be fun to watch."
+		"ko"		"오, 볼 구경거리가 생겼잖아?"
+	}
+	"Stella_Bob_Appeared_3"
+	{
+		"en"		"I wanted to play with them more. Karlas, you too, don't you?"
+		"ko"		"칫, 쟤네랑 더 놀고 싶었는데. 그치, 카를라스?"
+	}
+	
+	"Stella_Exhausted_1"
+	{
+		"en"		"Hmph, I'll let {crimson}Karlas{snow} handle this."
+		"ko"		"앗.. 나머진 {crimson}카를라스{snow}에게 맡겨야겠네."
+	}
+	"Stella_Exhausted_2"
+	{
+		"en"		"You still have {crimson}Karlas{snow} to deal with... heh"
+		"ko"		"헤에.. 아직 {crimson}카를라스{snow}가 남았다고?"
+	}
+	"Stella_Exhausted_3"
+	{
+		"en"		"I hope you like spining blades."
+		"ko"		"{crimson}카를라스{snow}, 회전하는 칼은 마음에 들어?"
+	}
+	
+	"Stella_Anger_1"
+	{
+		"en"		"Hmph, Guess I'll handle this alone."
+		"ko"		"이런, 어쩔 수 없이 나 혼자 처리해야겠네."
+	}
+	"Stella_Anger_2"
+	{
+		"en"		"This ain't over yet.."
+		"ko"		"건방져.. 아직 끝난 거 아니거든?!"
+	}
+	"Stella_Anger_3"
+	{
+		"en"		"How dare you hurt {crimson}Karlas{snow}!"
+		"ko"		"{crimson}카를라스{snow}를 다치게 해? 가만 안둬!"
+	}
+	
+	"Stella_Death_1"
+	{
+		"en"		"Hmph, I'll let this slide,{crimson} for now."
+		"ko"		"으으.. 일단은 가게 두자고. {crimson}지금은."
+	}
+	"Stella_Death_2"
+	{
+		"en"		"Fine, we're leaving.{crimson} Until next time that is{snow} heh"
+		"ko"		"일단 철수! {crimson}다음 번엔 반드시.."
+	}
+	
+	// Stella Weapon Lines.
+	"Stella_Response_Blitzkreig_Kit_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Blitzkrieg, that thing dared to disobey me, but will you {gold}{1}{snow} do the same?"
+		"ko"		"블리츠크리그는 나를 거역하고 무릎 꿇렸지. {gold}{1}{snow}, 너도 나한테 그럴 거야?"
+	}
+	"Stella_Response_Blitzkreig_Kit_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I'll make you {gold}{1}{snow} feel the same pain Blitzkrieg inflicted on us."
+		"ko"		"{gold}{1}{snow}, 너도 우리가 블리츠크리그에게 당했던 수모를 느끼게 해줄게."
+	}
+	
+	"Stella_Response_Fantasy_Blade_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"{crimson}Karlas{snow}'s Old blade, interesting choice {gold}{1}"
+		"ko"		"엣, 그건 {crimson}카를라스{snow}가 예전에 쓰던 검이네? 재밌네, {gold}{1}{snow}."
+	}
+	"Stella_Response_Fantasy_Blade_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"So what if I told you {gold}{1}{snow} that you're using the failed version.."
+		"ko"		"어.. {gold}{1}{snow}, 지금 쓰는 건 실패한 버전인데.. 그거 계속 쓸거야? 진심?"
+	}
+	
+	"Stella_Response_Nightmare_Cannon_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"You're trying to copy me, {gold}{1}{snow}?"
+		"ko"		"{gold}{1}{snow}, 너 지금 나 따라하는 거야?!"
+	}
+	"Stella_Response_Nightmare_Cannon_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I don't approve of this {gold}{1}{snow}."
+		"ko"		"하아? 난 그 무기 용납 못하겠어. {gold}{1}{snow}."
+	}
+	
+	"Stella_Response_Impact_Lance_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Pointy stick go into enemy, right {gold}{1}{snow}?"
+		"ko"		"그걸로 날 찌를 생각이구나. 솔직히 찔렸지, {gold}{1}{snow}?"
+	}
+	"Stella_Response_Impact_Lance_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow}, You will never become as proficient with the lance as {crimson}Karlas."
+		"ko"		"{gold}{1}{snow}, 너가 그 창을 {crimson}카를라스{snow}만큼 다룰 날은 절대 안 올 껄."
+	}
+	
+	"Stella_Response_Prismatic_Wand_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Laser based spell's are one of Ruina's specialties, {gold}{1}{snow} You don't even know the first thing about them.."
+		"ko"		"레이저 기반 마법은 루이나의 전문 분야라고, {gold}{1}{snow}. 넌 전혀 몰랐지?"
+	}
+	"Stella_Response_Prismatic_Wand_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oi, {gold}{1}{snow} I helped create that spell, you can't just steal it and use it aggainst me."
+		"ko"		"야! {gold}{1}{snow}! 내 도움으로 만든 걸 훔쳐서 나한테 쓴다고? 절대 용서 못해!"
+	}
+	
+	"Stella_Response_Pulse_Cannon_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"And you're using {purple}Twirl's{snow} prefered laser, I hope you know what you're getting yourself into {gold}{1}{snow}."
+		"ko"		"지금 {purple}트윌{snow}님이 가장 좋아하는 레이저를 쓰고 있는 거야? 하.. {gold}{1}{snow}, 지금 무슨 짓을 하는지는 알아둬."
+	}
+	"Stella_Response_Pulse_Cannon_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"If {purple}Twirl{snow} catches wing of what you're using {gold}%N{snow}, good luck."
+		"ko"		"{gold}{1}{snow}, {purple}트윌{snow}님이 너가 지금 뭐 쓰고 있는지 알면... 아니야. 니가 혼 좀 나는 걸 보고 싶네."
+	}
+	
+	"Stella_Response_Gravaton_Spell_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Gravity is a harness, you {gold}{1}{snow} have not harnessed it"
+		"ko"		"중력도 잘 다루면 무기가 될 수 있지. 근데 {gold}{1}{snow}, 넌 재능 없어."
+	}
+	"Stella_Response_Gravaton_Spell_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Wonder how you'd react {gold}{1}{snow}, if you saw the real one."
+		"ko"		"{gold}{1}{snow}, 진짜 중력 마법을 보면 너가 어떤 반응일지 궁금한 걸?"
+	}
+	
+	"Stella_Response_Feedback_Loop"
+	{
+		"#format"	"{1:N}"
+		"en"		"Here's some interesting information for you {gold}{1}{snow} the feedback loop Prisim has been obsolete for AGES"
+		"ko"		"{gold}{1}{snow}, 재밌는 거 하나 알려줄까? 그거 존나 구려."
+	}
+	
+	"Stella_Response_Bobs_Sexy_Gun"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh, bob's gun well might as well go and sleep... I give up {gold}{1}{snow}."
+		"ko"		"{gold}{1}{snow}, 항복~ 밥의 총이면 알아서 할테니까 난 돌아가서 잠이나 더 자고 올게.."
+	}
+	
+	"Stella_Response_Fractal_Kit"
+	{
+		"#format"	"{1:N}"
+		"en"		"I thought the {aqua}Fractal{snow} was still being developed, how did you {gold}{1}{snow} get your hands on it?"
+		"ko"		"{gold}{1}{snow}, {aqua}프랙탈{snow}은 아직 개발 중이라고 들었는데 너가 그걸 어떻게 가지고 있는 거야?"
+	}
+	
+	"Stella_Response_Dweller"
+	{
+		"en"		"{crimson}Karlas{default}? I think we should contact them to hurry up with the ion attack."
+		"ko"		"{crimson}카를라스{default}? 이온 공격 빨리 하라고 위에 연락해야 할 거 같아."
+	}
+	
+	// Karlas.
+	"Karlas_Exhausted_1"
+	{
+		"en"		"*heavy breathing*"
+		"ko"		"*거친 숨소리*"
+	}
+	"Karlas_Exhausted_2"
+	{
+		"en"		"*slight pain grunt*"
+		"ko"		"*고통스러워하는 신음소리*"
+	}
+	"Karlas_Lose"
+	{
+		"en"		"Oyaya?"
+		"ko"		"*기뻐하는 소리*"
+	}
+	"Karlas_Heal_Stella"
+	{
+		"en"		"{crimson}Karlas Heals Stella, and provides himself with some adrenaline..."
+		"ko"		"{crimson}카를라스가 스텔라를 치료했습니다. 그리고 자신에게 아드레날린을 주입합니다..."
+	}
+	"Karlas_Healing_Tank_Break"
+	{
+		"en"		"{crimson}Karlas's Healing tank breaks once he lost half his health, he can no longer heal stella..."
+		"ko"		"{crimson}카를라스의 체력이 절반 이하가 되자, 그의 치유 배낭이 파괴되었습니다. 그는 더 이상 스텔라를 치료할 수 없게 되었습니다..."
+	}
+	
+	// Twirl.
+	"Twirl_Encounter_Wave10_1"
+	{
+		"en"		"Ahhh, it feels nice to venture out into the world every once in a while..."
+		"ko"		"아.. 가끔은 외출도 좋은 것 같네..."
+	}
+	"Twirl_Encounter_Wave10_2"
+	{
+		"en"		"Oh the joy I will get from {crimson}fighting{snow} you all"
+		"ko"		"흐음, 너희와의 {crimson}전투{snow}가 나한테 어떤 즐거움을 줄 수 있을까?"
+	}
+	"Twirl_Encounter_Wave10_3"
+	{
+		"en"		"From what {aqua}Stella{snow}'s told, this should be great {purple}fun{snow}.."
+		"ko"		"{aqua}스텔라{snow}가 말한대로라면, 꽤 {purple}재미있겠어{snow}.."
+	}
+	"Twirl_Encounter_Wave10_4"
+	{
+		"en"		"Let's see who dies {crimson}first{snow}!"
+		"ko"		"자, 누가 {crimson}먼저 쓰러질 지{snow} 보자고!"
+	}
+	"Twirl_Encounter_Wave10_5"
+	{
+		"en"		"Huh interesting, who might you be? no matter, you look strong, {crimson}ima fight you"
+		"ko"		"허, 흥미롭네. 너희는 과연 어떤 사람들일까? 보기엔 강해보이는데, 역시... {crimson}직접 붙어봐야 알겠네."
+	}
+	"Twirl_Encounter_Wave10_6"
+	{
+		"en"		"Its time to \"Twirl\" like a beyblade."
+		"ko"		"같이 돌아볼까? 끝없는 팽이들의 \"회전\"처럼."
+	}
+	
+	"Twirl_Encounter_Wave20_1"
+	{
+		"en"		"Last time, it was a great workout, {crimson}Time to do it again{snow}!"
+		"ko"		"지난번엔, 꽤나 훌륭한 운동이었어. {crimson}그러면 또 해보실까!"
+	}
+	"Twirl_Encounter_Wave20_2"
+	{
+		"en"		"Our last fight was so fun, I hope this fight is as fun as the last one!"
+		"ko"		"저번 싸움은 정말 즐거웠어. 이번에도 저번처럼 재밌으면 좋겠네!"
+	}
+	"Twirl_Encounter_Wave20_3"
+	{
+		"en"		"{aqua}Stella{snow} was right, you all ARE great fun to play with!"
+		"ko"		"{aqua}스텔라{snow}가 맞았어. 너희랑 노는 게 제일 재밌다니까!"
+	}
+	"Twirl_Encounter_Wave20_4"
+	{
+		"en"		"Ehe, now who will die {crimson}last{snow}?"
+		"ko"		"에헤, 이번엔 누가 {crimson}마지막까지{snow} 살아남을까?"
+	}
+	"Twirl_Encounter_Wave20_5"
+	{
+		"en"		"You spin me right round..."
+		"ko"		"날 빙글빙글 돌려 봐..."
+	}
+	
+	"Twirl_Encounter_Wave30_1"
+	{
+		"en"		"My Oh my, you're still here, {purple}how wonderful!"
+		"ko"		"어머나, 아직도 여기 있었구나! {purple}정말 멋진 걸!"
+	}
+	"Twirl_Encounter_Wave30_2"
+	{
+		"en"		"You must enjoy fighting as much as {purple}I do{snow}, considering you've made it this far!"
+		"ko"		"여기까지 온 걸 생각해보면, 너희도 {purple}나만큼{snow} 싸움을 좋아하는구나!"
+	}
+	"Twirl_Encounter_Wave30_3"
+	{
+		"en"		"{aqua}Stella{snow}, you understated how {purple}fun{snow} this would be!"
+		"ko"		"{aqua}스텔라{snow}, 이게 얼마나 {purple}재밌을지{snow} 너무 과소평가 한 것 같네!"
+	}
+	"Twirl_Encounter_Wave30_4"
+	{
+		"en"		"I've brought some {purple}Heavy Equipment{snow} heh."
+		"ko"		"좀 더 강한 {purple}중장비{snow}를 가지고 왔단다."
+	}
+	"Twirl_Encounter_Wave30_5"
+	{
+		"en"		"Time to \"Twirl\", heh"
+		"ko"		"\"돌아볼\" 시간이야~"
+	}
+	
+	"Twirl_Encounter_Final_1"
+	{
+		"en"		"Its time for the final show, {purple}I hope you're all as excited as I am{snow}!"
+		"ko"		"마지막 쇼가 준비됐네. {purple}너희도 나만큼 즐기고 있는 거 맞지{snow}?"
+	}
+	"Twirl_Encounter_Final_2"
+	{
+		"en"		"Ah, the fun that {aqua}Stella{snow}'s missing out on,{purple} a shame{snow}."
+		"ko"		"{aqua}스텔라{snow}는 이런 재미난 걸 놓친 건가.. {purple}안타깝네{snow}."
+	}
+	"Twirl_Encounter_Final_3"
+	{
+		"en"		"I hope you're ready for this final {purple}battle{snow}."
+		"ko"		"마지막 {purple}전투{snow}란다. 준비는 됐지?"
+	}
+	"Twirl_Encounter_Final_4"
+	{
+		"en"		"Kuru Kuru~"
+		"ko"		"쿠루쿠루~"
+	}
+	"Twirl_Encounter_Final_5"
+	{
+		"en"		"Kururing~"
+		"ko"		"쿠루링~"
+	}
+	"Twirl_Encounter_Final_Special_1"
+	{
+		"en"		"You know, there's something I've always wondered about, why do you people keep on calling me a masochist."
+		"ko"		"있잖아. 늘 궁금했던 게 있는데, 왜 사람들이 나를 계속 마조히스트라고 부르는 걸까?"
+	}
+	"Twirl_Encounter_Final_Special_2"
+	{
+		"en"		"Since like, I'm not one for the record, and yet some of the \"people\" I've fought in the past keep calling me that."
+		"ko"		"분명히 말하자면, 나는 그런 사람이 아니야. 그런데 예전에 나와 싸웠던 \"사람\"들은 날 그렇게 부르더라구."
+	}
+	"Twirl_Encounter_Final_Special_3"
+	{
+		"en"		"And I'm at a loss as to WHY they say that, if anything it would be more accurate to call me a sadist, for the record, I'm not.."
+		"ko"		"왜 그런 말을 하는지 도무지 이해할 수가 없어. 굳이 따지자면, 새디스트라고 부르는 게 더 정확하겠지만, 그것도 아니란 말이야."
+	}
+	"Twirl_Encounter_Final_Special_4"
+	{
+		"en"		"So yaknow, if you can, try and explain it, please?"
+		"ko"		"그래서... 음, 가능하다면 너희가 그 이유를 좀 알려줄래?"
+	}
+	
+	"Twirl_Encounter_Freeplay_1"
+	{
+		"en"		"So the flow of magic lead me here, {purple}how interesting{snow}..."
+		"ko"		"마력의 흐름이 날 여기로 이끌었네. {purple}흥미로운 걸{snow}..."
+	}
+	"Twirl_Encounter_Freeplay_2"
+	{
+		"en"		"Oh, its you all, hey, wanna {crimson}fight{snow}? {purple}of course you do{snow}!"
+		"ko"		"아, 너희들이구나. 어때, {crimson}붙어볼래{snow}? {purple}너희도 나랑 싸우는걸 원할테니까{snow}!"
+	}
+	"Twirl_Encounter_Freeplay_3"
+	{
+		"en"		"I need to unwind, and you all look {crimson}perfect{snow} for that!"
+		"ko"		"몸 좀 풀어야 했는데, 너희라면 {crimson}딱 좋겠어!"
+	}
+	
+	"Twirl_Encounter_Trio_1"
+	{
+		"en"		"Oh my, looks like the expidonsans went easy on you, we sure wont my dears. Us ruanians work differently~"
+		"ko"		"어머, 엑스피돈사 친구들이 너희를 봐준 모양이네, 하지만 우리는 절대 안 그럴 거란다. 우리 루이나인들은 걔내랑 방식이 다르거든~"
+	}
+	"Twirl_Encounter_Trio_2"
+	{
+		"en"	"... Except Karlas but shhhh!"
+		"ko"	"... 아 참. 카를라스는 빼고, 쉿!"
+	}
+	
+	"Twirl_Lose_Rage"
+	{
+		"en"		"{crimson}Perish..."
+		"ko"		"{crimson}스러져라..."
+	}
+	
+	"Twirl_Lose_1"
+	{
+		"en"		"Wait, you're all dead already??"
+		"ko"		"잠깐, 벌써 다 죽은 거야??"
+	}
+	"Twirl_Lose_2"
+	{
+		"en"		"This was quite fun, I thank you for the experience!"
+		"ko"		"정말 재밌었어. 이런 경험을 하게 해줘서 고마워!"
+	}
+	"Twirl_Lose_3"
+	{
+		"en"		"Huh, I guess this was all you were capable of, a shame"
+		"ko"		"허, 너희 실력은 이 정도였나 보네. 아쉽게 됐어."
+	}
+	"Twirl_Lose_4"
+	{
+		"en"		"I, as the empress, thank you for this wonderful time."
+		"ko"		"여제로서, 이런 멋진 시간을 선사해 줘서 정말 고맙다는 말을 전하지."
+	}
+	"Twirl_Lose_5"
+	{
+		"en"		"Ahhh, that was a great workout, time to hit the showers."
+		"ko"		"아아, 오늘 운동은 이 정도면 충분해. 이제 샤워해야 가야겠어."
+	}
+	"Twirl_Lose_6"
+	{
+		"en"		"You call this fighting? We call this resisting arrest."
+		"ko"		"이건 싸움이 아니라 저항이라 부른단다."
+	}
+	"Twirl_Lose_7"
+	{
+		"en"		"Another one bites the dust."
+		"ko"		"또 한 명 쓰러졌네."
+	}
+	"Twirl_Lose_8"
+	{
+		"en"		"Ah foolish Mercenaries, maybe next time think about a proper strategy."
+		"ko"		"아, 어리석은 용병들, 다음에는 제대로 된 전략을 세워보는 게 어때?"
+	}
+	"Twirl_Lose_9"
+	{
+		"en"		"Raw power is good and all, but you know what's better? {crimson}Debuffs."
+		"ko"		"그래, 순수한 힘도 좋지. 그런데 그것보다 좋은 게 뭔지 알아? {crimson}디버프지."
+	}
+	"Twirl_Lose_10"
+	{
+		"en"		"Perhaps if you all had more {aqua}supports{snow} you'd might have won. Allas."
+		"ko"		"만약 더 많은 {aqua}지원{snow} 요소가 있었다면 네가 이겼을텐데, 아깝네."
+	}
+	"Twirl_Lose_11"
+	{
+		"en"		"{crimson}How Cute."
+		"ko"		"{crimson}정말 귀엽군."
+	}
+	"Twirl_Lose_12"
+	{
+		"en"		"And you're all supposed to be strong?"
+		"ko"		"나는 너희가 강하다고 들었는데? 실망이야."
+	}
+	
+	"Twirl_Win_1"
+	{
+		"en"		"So then, you managed to beat me."
+		"ko"		"너희, 나를 이길 수 있었구나."
+	}
+	"Twirl_Win_2"
+	{
+		"en"		"Thats great, why you may ask?"
+		"ko"		"정말 잘 했어. ...이긴 이유를 모르겠다고?"
+	}
+	"Twirl_Win_3"
+	{
+		"en"		"Its quite simple, it shows that you've all gone far"
+		"ko"		"간단하잖아. 싸움은 네가 얼마나 많은 경험을 쌓아 왔는지 보여주는거야."
+	}
+	"Twirl_Win_4"
+	{
+		"en"		"You beat several world ending infections, alongside that gained many allies."
+		"ko"		"넌 세계를 멸망시킬 뻔한 감염체들을 여러 차례 격퇴했고, 그 과정에서 많은 동맹을 얻었어."
+	}
+	"Twirl_Win_5"
+	{
+		"en"		"But the future holds many more hardships and dangers."
+		"ko"		"하지만 미래에는 훨씬 더 많은 어려움과 위험이 기다리고 있어."
+	}
+	"Twirl_Win_6"
+	{
+		"en"		"And so, it was decided that we the Ruinian's would test your skills."
+		"ko"		"그래서 우리 루이나인들이 너희의 실력을 시험해보기로 결정한 거야."
+	}
+	"Twirl_Win_7"
+	{
+		"en"		"To see if you’re all ready for what the future holds."
+		"ko"		"앞으로 닥칠 일에 맞설 준비가 되어있는지를 확인하기 위해서."
+	}
+	"Twirl_Win_8"
+	{
+		"en"		"And well, you do, you are certainly ready for the future."
+		"ko"		"그리고 결과는 합격이야. 너희는 분명 미래를 맞이할 준비가 됐어."
+	}
+	"Twirl_Win_9"
+	{
+		"en"		"But do keep this in mind, the ''Ruina'' that you fought here, was just a mere..."
+		"ko"		"하지만 이건 명심해. 네가 여기서 싸웠던 루이나인들은..."
+	}
+	"Twirl_Win_10"
+	{
+		"en"		"Heh.. Yeah, a mere fraction of what we are capable off."
+		"ko"		"흠.. 그래, 그냥 우리 전력의 극히 일부일 뿐이야."
+	}
+	"Twirl_Win_11"
+	{
+		"en"		"Regardless take this, it's something that might help in your future adventures."
+		"ko"		"어쨌든, 이걸 받아줘. 네 미래를 위한 여정에 도움이 될 거야."
+	}
+	"Twirl_Win_12"
+	{
+		"en"		"Make sure to take good care of them... or else."
+		"ko"		"잘 간수하도록 해... 안 그러면 혼날 줄 알아."
+	}
+	
+	"Twirl_Trophies"
+	{
+		"en"		"{snow}You have been given {purple}Twirl{snow}'s hairpins..."
+		"ko"		"{snow}당신은 {purple}트윌{snow}의 머리핀을 받았습니다..!"
+	}
+	
+	"Twirl_LastMann_1"
+	{
+		"en"		"Oh my, quite the situation you’re in here"
+		"ko"		"어머나, 꽤 난처한 상황에 빠졌네."
+	}
+	"Twirl_LastMann_2"
+	{
+		"en"		"Come now, {purple}is this all you can do{snow}? Prove me wrong."
+		"ko"		"이것 봐, {purple}이게 너희가 할 수 있는 전부야{snow}? 아니라면 증명해봐."
+	}
+	"Twirl_LastMann_3"
+	{
+		"en"		"I know you're capable more than just this."
+		"ko"		"너희가 이 이상의 능력을 가지고 있다는 걸 알아."
+	}
+	"Twirl_LastMann_4"
+	{
+		"en"		"You're the last one alive, {purple}but{snow} are you the strongest?"
+		"ko"		"혼자 남았네? 그럼 {purple}네가{snow} 제일 강하다는 뜻이겠지?"
+	}
+	"Twirl_LastMann_5"
+	{
+		"en"		"Interesting, perhaps I overestimated you all."
+		"ko"		"흥미로운데. 어쩌면 내가 너희를 과대평가했나봐."
+	}
+	"Twirl_LastMann_6"
+	{
+		"en"		"If you have some form of {purple}secret weapon{snow}, its best to use it now."
+		"ko"		"{purple}비장의 무기{snow}가 있다면, 지금 쓰는 게 좋을 거야."
+	}
+	"Twirl_LastMann_7"
+	{
+		"en"		"Such is the battlefield, {purple}they all die one by one{snow}, until there is but one standing..."
+		"ko"		"전장이란 그런 법이지. {purple}하나둘씩 쓰러지고{snow}, 결국 하나만 남게 돼..."
+	}
+	"Twirl_LastMann_8"
+	{
+		"en"		"{crimson}How Cute{snow}. You alone, its such a view."
+		"ko"		"{crimson}정말 귀엽군{snow}. 너 혼자라니, 정말 멋진 광경이야."
+	}
+	
+	"Twirl_Second_Phase_1"
+	{
+		"en"		"Time to ramp up the {purple}heat"
+		"ko"		"{purple}열기{snow}를 더 끌어올려 볼까."
+	}
+	"Twirl_Second_Phase_2"
+	{
+		"en"		"Ahhh, this is {purple}fun{snow}, lets step it up a notch"
+		"ko"		"아아, 정말 {purple}재밌어{snow}. 한 단계 더 올려 보자!"
+	}
+	"Twirl_Second_Phase_3"
+	{
+		"en"		"Round 2. Fight!"
+		"ko"		"2라운드, 시작!"
+	}
+	"Twirl_Second_Phase_4"
+	{
+		"en"		"Ai, this is getting fun."
+		"ko"		"아, 점점 재밌어지는데."
+	}
+	"Twirl_Second_Phase_5"
+	{
+		"en"		"I'm extremely curious to see how you fair {purple}against this."
+		"ko"		"이걸 상대로 얼마나 버틸지 {purple}정말 궁금하네{snow}."
+	}
+	"Twirl_Second_Phase_6"
+	{
+		"en"		"Ahahahah, the joy of battle, don't act like you’re not enjoying this"
+		"ko"		"아하하하! 전투의 즐거움이라니. 너희도 즐기고 있잖아, 아닌 척하지 마."
+	}
+	"Twirl_Second_Phase_7"
+	{
+		"en"		"The flow of {aqua}mana{snow} is so {purple}intense{snow}, I love this oh so much!"
+		"ko"		"{aqua}마나{snow}의 흐름이 정말 {purple}강렬해{snow}. 너무 좋아!"
+	}
+	
+	"Twirl_Second_Phase_Rage_1"
+	{
+		"en"		"You ain't getting a normal phase shift."
+		"ko"		"평범한 페이즈 전환따위 기대하지 마."
+	}
+	"Twirl_Second_Phase_Rage_2"
+	{
+		"en"		"This time, I ain't waiting"
+		"ko"		"이번엔 기다려 주지 않겠어."
+	}
+	"Twirl_Second_Phase_Rage_3"
+	{
+		"en"		"Its time to ramp the heater up to {crimson}max"
+		"ko"		"열기를 더 올려보자고. {crimson}끝까지."
+	}
+	
+	"Twirl_Final_Ivocation_Rage_1"
+	{
+		"en"		"I refuse to let you go beyond this point"
+		"ko"		"여기서 더 나아가게 둘 순 없어."
+	}
+	"Twirl_Final_Ivocation_Rage_2"
+	{
+		"en"		"{crimson}Perish."
+		"ko"		"{crimson}사라져라."
+	}
+	"Twirl_Final_Ivocation_Rage_3"	// Fetty Wap 3th track.
+	{
+		"en"		"{crimson}I Got a Glock in my rari."
+		"ko"		"{crimson}너흴 조질 준비를 마쳐놨지."
+	}
+	"Twirl_Final_Ivocation_Rage_4"
+	{
+		"en"		"{crimson}I'm going to mount your heads on a staff as a warning for others not to fuck with me"
+		"ko"		"{crimson}다른 놈들이 감히 덤비지 못하도록 네 머리를 스태프에 꽂아둬야겠어."
+	}
+	
+	"Twirl_Final_Ivocation_1"
+	{
+		"en"		"If you think I’m all you have to deal with, {crimson}well then..."
+		"ko"		"네가 상대해야 할 게 나뿐이라고 생각한다면, {crimson}글쎄..."
+	}
+	"Twirl_Final_Ivocation_2"
+	{
+		"en"		"Ahahah, I am a ruler Afterall, {purple}and a ruler usually has an army."
+		"ko"		"아하하, 난 이래뵈도 엄연히 지배자야. {purple}지배자에겐 보통 군대가 있기 마련이지."
+	}
+	"Twirl_Final_Ivocation_3"
+	{
+		"en"		"How's your aoe situation?"
+		"ko"		"광역 공격은 준비해뒀어?"
+	}
+	"Twirl_Final_Ivocation_4"
+	{
+		"en"		"Don't worry, the {aqua}Stellar Weaver{snow} won't be showing up from them"
+		"ko"		"걱정 마. 거기서 {aqua}스텔라 위버{snow}가 나오진 않을 테니까."
+	}
+	"Twirl_Final_Ivocation_5"
+	{
+		"en"		"Hmm, how about a bit of support, {crimson}for myself."
+		"ko"		"흠, 지원을 조금 받아 볼까? {crimson}물론 내 쪽으로 말이지."
+	}
+	"Twirl_Final_Ivocation_6"
+	{
+		"en"		"I refuse to let you go beyond this point"
+		"ko"		"여기서 더 나아가게 둘 순 없어."
+	}
+	"Twirl_Final_Ivocation_7"
+	{
+		"en"		"Aye, this’ll do, now go forth my minion’s {crimson}and crush them!"
+		"ko"		"좋아, 이 정도면 되겠어. 자, 내 하수인들아, {crimson}나아가서 놈들을 짓밟아라!"
+	}
+	"Twirl_Final_Ivocation_8"
+	{
+		"en"		"The Final Invocation!"
+		"ko"		"최종 소환!"
+	}
+	"Twirl_Final_Ivocation_9"
+	{
+		"en"		"{lightblue}Alaxios{default} Oh HIM, yeah I maaay have borrowed this from him, heh, just don't tell him or his ''god''lines might get hurt."
+		"ko"		"아. {lightblue}알락시오스{default}, 그 사람 말이지? 그래, 잠깐 빌려 왔어. 헤헤. 이르지는 말라고. 그의 심기를 불편하게 만들고 싶진 않거든."
+	}
+	
+	"Twirl_Adrenalive_1"
+	{
+		"en"		"Hm? Whats this? You seem eager?"
+		"ko"		"흠? 이게 뭐지? 꽤 의욕이 넘쳐 보이네?"
+	}
+	"Twirl_Adrenalive_2"
+	{
+		"en"		"Oh my, looks like this wont be as easy as i thought..."
+		"ko"		"어머, 생각만큼 쉽지는 않겠는데..."
+	}
+	"Twirl_Adrenalive_Desc"
+	{
+		"en"		"{green}Adrenalive rushes through your body, healing you and giving you an extra revive."
+		"ko"		"{green}아드레날린이 당신의 몸에 흐릅니다. 체력이 회복되고, 다운 가능 횟수가 1 증가합니다."
+	}
+	
+	"Twirl_Ion_Dance_1"
+	{
+		"en"		"These are just my own personal {crimson}ION{snow}'s. Ruina's ones are far scarier~"
+		"ko"		"이건 내 개인용 {crimson}이온{snow}이야. 루이나에 있는 건 훨씬 무섭다구~"
+	}
+	"Twirl_Ion_Dance_2"
+	{
+		"en"		"Watch your {crimson}Step{snow}!"
+		"ko"		"{crimson}발 밑 조심!"
+	}
+	"Twirl_Ion_Dance_3"
+	{
+		"en"		"Lookout {crimson}Above{snow}!"
+		"ko"		"{crimson}위를 봐야할 걸!"
+	}
+	"Twirl_Ion_Dance_4"
+	{
+		"en"		"I hope you're all split up, {crimson}Or else {snow}this won't end well."
+		"ko"		"너희가 흩어져 있길 바라. {crimson}안 그러면 끝이 좋지 않을 테니까."
+	}
+	"Twirl_Ion_Dance_5"
+	{
+		"en"		"Music is a core part of our {aqua}Magic{snow} too!"
+		"ko"		"음악도 우리 {aqua}마법{snow}의 핵심 요소거든!"
+	}
+	"Twirl_Ion_Dance_6"
+	{
+		"en"		"Dance little merc, dance..."
+		"ko"		"어디 한 번 춤 솜씨나 보여주려무나."
+	}
+	"Twirl_Ion_Dance_7"
+	{
+		"en"		"{crimson}Ehe{snow}."
+		"ko"		"{crimson}에헤{snow}."
+	}
+	"Twirl_Ion_Dance_8"
+	{
+		"en"		"Annihilation in {crimson}F# {snow}Minor"
+		"ko"		"{crimson}F# 단조의 전멸곡."
+	}
+	"Twirl_Ion_Dance_9"
+	{
+		"en"		"Oh, {crimson}poor{snow} you..."
+		"ko"		"아, {crimson}불쌍하기도 하지{snow}..."
+	}
+	
+	"Twirl_Retreat_1"
+	{
+		"en"		"{crimson}Twirly Wirly{snow}~"
+		"ko"		"{crimson}빙글빙글{snow}~"
+	}
+	"Twirl_Retreat_2"
+	{
+		"en"		"You really think you can {purple}catch {snow}me?"
+		"ko"		"정말 날 {purple}따라잡을{snow} 수 있다고 생각해?"
+	}
+	"Twirl_Retreat_3"
+	{
+		"en"		"Ahaaa, {crimson}bad."
+		"ko"		"어허, {crimson}나쁜 손{snow} 치워."
+	}
+	"Twirl_Retreat_4"
+	{
+		"en"		"So close, yet far"
+		"ko"		"거의 다 왔네. 근데 아직 멀었어."
+	}
+	"Twirl_Retreat_5"
+	{
+		"en"		"{crimson}Kururing{snow}~"
+		"ko"		"{crimson}쿠루링{snow}~"
+	}
+	"Twirl_Retreat_6"
+	{
+		"en"		"HEY, {purple}personal{snow} space buddy"
+		"ko"		"이봐, 친구. 여긴 내 {purple}사적 공간{snow}이라고."
+	}
+	"Twirl_Retreat_7"
+	{
+		"en"		"You think I'd let myself get {purple}surrounded{snow} like that?"
+		"ko"		"내가 순순히 {purple}포위당해줄 것 같아?"
+	}
+	"Twirl_Retreat_8"
+	{
+		"en"		"Don't surround me like that."
+		"ko"		"그렇게 둘러싸지 마."
+	}
+	"Twirl_Retreat_9"
+	{
+		"en"		"When will you learn this,{crimson} DON'T COME NEAR ME"
+		"ko"		"대체 언제쯤 배울래? {crimson}내게 가까이 오지 마!"
+	}
+	"Twirl_Retreat_10"
+	{
+		"en"		"My innocence, you won't get close to it that easily"
+		"ko"		"내 순수함에 손대려면 아직 멀었어."
+	}
+	"Twirl_Retreat_11"
+	{
+		"en"		"Aiya, how rude of you to come close."
+		"ko"		"숙녀에게 이렇게나 가까이 오다니, 무례하네."
+	}
+	"Twirl_Retreat_12"
+	{
+		"en"		"{crimson}Kuru Kuru{snow}~"
+		"ko"		"{crimson}쿠루쿠루{snow}~"
+	}
+	"Twirl_Retreat_13"
+	{
+		"en"		"Oh my, ganging up on someone as {purple}innocent{snow} as me?"
+		"ko"		"어머, 나같이 {purple}무고한{snow} 사람을 여러 명이 둘러싸는 구도라니.."
+	}
+	"Twirl_Retreat_14"
+	{
+		"en"		"Aaa, hai hai~"
+		"ko"		"하하! 그럴 줄 알았지~"
+	}
+	
+	"Twirl_Exit_Rage_1"
+	{
+		"en"		"{crimson}Bye."
+		"ko"		"{crimson}잘 있어."
+	}
+	"Twirl_Exit_Rage_2"
+	{
+		"en"		"{crimson}I'm Leaving."
+		"ko"		"{crimson}그럼 이만."
+	}
+	
+	"Twirl_Exit_Wave10_1"
+	{
+		"en"		"Ah, this is great, I have high hopes for our next encounter."
+		"ko"		"아, 정말 좋았어. 다음 만남이 너무 기대되는 걸!"
+	}
+	"Twirl_Exit_Wave10_2"
+	{
+		"en"		"You're strong, I like that, till next time"
+		"ko"		"강하네. 마음에 들어. 다음에 보자."
+	}
+	"Twirl_Exit_Wave10_3"
+	{
+		"en"		"Ahaha, toodles."
+		"ko"		"아하하, 그럼 이만~"
+	}
+	"Twirl_Exit_Wave10_4"
+	{
+		"en"		"Magnificent, just what I was hoping for."
+		"ko"		"훌륭해. 딱 내가 바라던 바야."
+	}
+	"Twirl_Exit_Wave10_5"
+	{
+		"en"		"How interesting.."
+		"ko"		"흥미롭네.."
+	}
+	
+	"Twirl_Exit_Wave20_1"
+	{
+		"en"		"This was great fun, better not let me down and not make it to our next battle!"
+		"ko"		"정말 즐거웠어. 다음 전투까지 실망시키지 말고 꼭 살아남아!"
+	}
+	"Twirl_Exit_Wave20_2"
+	{
+		"en"		"Oh my, I may have underestimated you, this is great news"
+		"ko"		"어머, 내가 너희를 과소평가했을지도 모르겠네. 이거 좋은 소식인걸."
+	}
+	"Twirl_Exit_Wave20_3"
+	{
+		"en"		"I'll have to give {aqua}Stella{snow} a little treat, this has been great fun"
+		"ko"		"{aqua}스텔라{snow}에게 작은 선물을 줘야겠어. 정말 즐거웠거든."
+	}
+	"Twirl_Exit_Wave20_4"
+	{
+		"en"		"Most excellent, you bested me, hope to see you again!"
+		"ko"		"또 너네가 이겼네. 정말 훌륭해. 그럼 다음에 또 만나자!"
+	}
+	"Twirl_Exit_Wave20_5"
+	{
+		"en"		"The simulations seem to be off.."
+		"ko"		"시뮬레이션 결과가 잘못된 것 같은데.."
+	}
+	
+	"Twirl_Exit_Wave30_1"
+	{
+		"en"		"Even with my {purple}''Heavy Equipment''{snow} you bested me, good work"
+		"ko"		"{purple}'중장비'{snow}까지 썼는데 날 이기다니, 잘했어."
+	}
+	"Twirl_Exit_Wave30_2"
+	{
+		"en"		"You're quite strong, can't wait for our next match"
+		"ko"		"꽤 강하네. 다음 대결이 기대되는걸."
+	}
+	"Twirl_Exit_Wave30_3"
+	{
+		"en"		"I hope you all had as much fun as I did."
+		"ko"		"너희 모두 나만큼 즐거웠길 바라."
+	}
+	"Twirl_Exit_Wave30_4"
+	{
+		"en"		"You've all exceeded my expectations, I do believe our next and final battle will be the {crimson}most fun{snow}!"
+		"ko"		"기대 이상이야. 다음이자 마지막 전투는 분명 {crimson}가장 즐거울{snow} 거라고 믿어!"
+	}
+	"Twirl_Exit_Wave30_5"
+	{
+		"en"		"Whoever made those simulations is gonna get fired.."
+		"ko"		"너희가 지는 시뮬레이션이 있었는데, 그거 만든 놈들 전부 해고해야겠어."
+	}
+	
+	"Twirl_Exit_Trio_1"
+	{
+		"en"		"Nice job."
+		"ko"		"잘했어."
+	}
+	"Twirl_Exit_Trio_2"
+	{
+		"en"		"Ehe, this has been quite entertaining, I hope we meet again in the future"
+		"ko"		"에헤, 정말 즐거웠어. 언젠가 다시 만나길 바라."
+	}
+	"Twirl_Exit_Trio_3"
+	{
+		"en"		"Good luck with the rest~"
+		"ko"		"남은 여정에도 행운을 빌어~"
+	}
+	
+	"Twirl_Exit_Final_1"
+	{
+		"en"		"Ehe, this has been quite entertaining, I hope we meet again in the future"
+		"ko"		"에헤, 정말 즐거웠어. 언젠가 다시 만나길 바라."
+	}
+	"Twirl_Exit_Final_2"
+	{
+		"en"		"And so, our battle has ended, you've won this."
+		"ko"		"우리의 싸움은 이걸로 끝났고, 너희의 승리야."
+	}
+	"Twirl_Exit_Final_3"
+	{
+		"en"		"toodles!"
+		"ko"		"그럼 안녕!"
+	}
+	"Twirl_Exit_Final_4"
+	{
+		"en"		"{crimson}How Cute{snow}."
+		"ko"		"{crimson}다음에 또 봐. 귀염둥이들{snow}."
+	}
+	
+	"Twirl_TimeOver_Rage"
+	{
+		"en"		"Begone. Times Up."
+		"ko"		"꺼져. 시간 다 됐어."
+	}
+	
+	"Twirl_TimeOver_1"
+	{
+		"en"		"Ahhh, that was a nice walk, {crimson}time to end it"
+		"ko"		"흐아아암.. 산책 잘했네. 이제 {crimson}끝낼 시간{snow}이야."
+	}
+	"Twirl_TimeOver_2"
+	{
+		"en"		"Heh, I suppose that was somewhat fun, now for the cleanup..."
+		"ko"		"헤, 나름 재밌긴 했어. 이제 뒷정리를 해볼까..."
+	}
+	"Twirl_TimeOver_3"
+	{
+		"en"		"I must say {aqua}Stella{snow} may have overhyped this.. Alass, time to kill you all"
+		"ko"		"{aqua}스텔라{snow}가 좀 과장해서 말한 것 같네.. 아쉽지만, 이제 너희를 죽일 시간이야."
+	}
+	"Twirl_TimeOver_4"
+	{
+		"en"		"Amazingly you were all too slow to die. And I've got a meeting I need to catch."
+		"ko"		"놀랍게도 너희는 죽는 데 너무 오래 걸렸어. 난 가봐야 할 회의가 있는데 말이지."
+	}
+	"Twirl_TimeOver_5"
+	{
+		"en"		"Times up, I’ve got better things to do, so here, {crimson}have this parting gift{snow}!"
+		"ko"		"시간 끝이야. 더 중요한 일이 있으니, 자, {crimson}작별 선물이나 받아{snow}!"
+	}
+	"Twirl_TimeOver_6"
+	{
+		"en"		"Clearly you all lack proper fighting spirit to take this long, that’s it, {crimson}I’m ending this."
+		"ko"		"이렇게나 오래 걸리는 걸 보니 싸울 의지가 부족한 거 같네. 좋아, {crimson}내가 끝내 줄게."
+	}
+	"Twirl_TimeOver_7"
+	{
+		"en"		"My oh my, even after having such a large amount of time, you still couldn't do it, shame"
+		"ko"		"이렇게 많은 시간을 줬는데도 해내지 못하다니, 정말 실망이야."
+	}
+	"Twirl_TimeOver_8"
+	{
+		"en"		"There is a difference being slow and being cautious or methodical, clearly you all are the former"
+		"ko"		"신중하거나 체계적일 순 있지. 근데 그런 건 그냥 굼뜬 거하고는 다르거든. 너희는 명백히 후자야."
+	}
+	"Twirl_TimeOver_9"
+	{
+		"en"		"Tell me why you're this slow?"
+		"ko"		"왜 이렇게 느릿느릿한지 설명이 필요하겠는 걸."
+	}
+	
+	"Twirl_TimeOver_Freeplay_1"
+	{
+		"en"		"Well considering you all were just some randoms this was to be expected"
+		"ko"		"너희가 그냥 아무나 모인 집단이라는 걸 생각하면 예상했던 결과네."
+	}
+	"Twirl_TimeOver_Freeplay_2"
+	{
+		"en"		"Guess my sense of magic's been off lately, this was exceedingly boring."
+		"ko"		"요즘 마력 감각이 무뎌졌나 봐. 너무 지루했어."
+	}
+	"Twirl_TimeOver_Freeplay_3"
+	{
+		"en"		"{crimson}How Cute{snow}."
+		"ko"		"{crimson}귀여운 저항이었어. 너무 늦었지만{snow}."
+	}
+	
+	"Twirl_Trio_Stella_First_Died"
+	{
+		"en"		"{crimson}Karlas{snow}! Switch to me, I'm now your priority"
+		"ko"		"{crimson}칼라스{snow}! 나와 교대해. 이제 나를 지켜."
+	}
+	
+	"Twirl_Trio_Karlas_First_Died_1"
+	{
+		"en"		"Hey, just because hes the only man here doesn't mean he should have died first."
+		"ko"		"야. 쟤가 여기 유일한 남자라고 해서 먼저 죽여야 했던 건 아니잖아."
+	}
+	"Twirl_Trio_Karlas_First_Died_2"
+	{
+		"en"		"Oh, neat, now {aqua}Stella{snow}'s all mine."
+		"ko"		"오, 좋아. 이제 {aqua}스텔라{snow}는 내 꺼네."
+	}
+	"Twirl_Trio_Karlas_First_Died_3"
+	{
+		"en"		"Huh, there goes my rival."
+		"ko"		"흠, 내 라이벌이 사라졌네?"
+	}
+	
+	"Twirl_Trio_Both_Died_1"
+	{
+		"en"		"Ohoh, You think this is gonna end easily, you are {crimson}SORELY MISTAKEN."
+		"ko"		"오호호, 이게 쉽게 끝날 거라고 생각해? 아주 {crimson}크나 큰 착각이야."
+	}
+	"Twirl_Line_Both_Died_2"
+	{
+		"en"		"{crimson}I won't let you win."
+		"ko"		"{crimson}너희가 이기게 두진 않겠어."
+	}
+	"Twirl_Line_Both_Died_3"
+	{
+		"en"		"{crimson}This is where your story ends."
+		"ko"		"{crimson}너희 이야기는 여기서 끝이야."
+	}
+	
+	// Twirl Weapon Lines.
+	"Twirl_Response_Lancelot_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Pointy stick man. mr {gold}{1}{snow} stole their wings."
+		"ko"		"{gold}{1}{snow}씨가 뾰족한 막대기 양반의 날개를 훔쳤네."
+	}
+	"Twirl_Response_Ruliana_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Why. {gold}{1}{snow}. Why do you have her wings?"
+		"ko"		"{gold}{1}{snow}. 왜 그 애의 날개를 가지고 있는 거지?"
+	}
+	
+	"Twirl_Response_JDavid_1"
+	{
+		"en"		"J. Why."
+		"ko"		"J. 왜."
+	}
+	"Twirl_Response_JDavid_2"
+	{
+		"en"		"J. Please, a one-way ticket to heaven."
+		"ko"		"J. 제발, 착하게 살았으니 천국행 편도 티켓 하나만 주세요."
+	}
+	"Twirl_Response_Artvin"
+	{
+		"en"		"Mr. Art. those are the wrong wings."
+		"ko"		"아트빈 씨? 그 날개가 아닌 거 같은데요."
+	}
+	"Twirl_Response_Fish"
+	{
+		"en"		"Fish. (of the unknown variety). Tell me, what do you see, do you see gold, rocks, jewls, crystals, diamonds, or maybe.. a friend?"
+		"ko"		"(알 수 없는 종의) 물고기라. 말해 봐요, 지금 뭘 보고 있죠? 금? 바위? 보석? 수정? 다이아몬드? 그것도 아니면... 혹시 친구?"
+	}
+	
+	"Twirl_Response_Twirl_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Bruh {gold}{1}{snow}. THOSE ARE MY WINGS"
+		"ko"		"아니, {gold}{1}{snow}. 그거 내 날개잖아!"
+	}
+	"Twirl_Response_Helia_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Why, how, where, {gold}{1}{snow} did you get Helia's Wings?"
+		"ko"		"{gold}{1}{snow}. 어떻게, 어디서, 왜 헬리아의 날개를 가져온 거지?"
+	}
+	"Twirl_Response_Stella_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Stella? what, no, you're {gold}{1}{snow}, what"
+		"ko"		"스텔라? 아니, 잠깐. 너는 {gold}{1}{snow}잖아. 뭐야?"
+	}
+	"Twirl_Response_Karlas_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"Wait when did {crimson}Karlas{snow} start speak-. WAIT YOURE {gold}{1}{snow}, A MERC, NOT HIM"
+		"ko"		"어.. 언제부터 {crimson}카를라스{snow}가 말을 하기 시작했- 잠깐, 넌 카를라스가 아니라 용병 {gold}{1}{snow}잖아!"
+	}
+	
+	"Twirl_Response_Magnesis_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"I've had it up to here MISTER {gold}{1}{snow}."
+		"ko"		"{gold}{1}{snow}, 계속 그렇게 날 만질거야? 나 정말 참을 만큼 참았거든?"
+	}
+	"Twirl_Response_Magnesis_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"How would you feel {gold}{1}{snow} if I grabbed YOU?"
+		"ko"		"{gold}{1}{snow}, 내가 널 그런 식으로 붙잡으면 기분이 어떨 것 같아?"
+	}
+	
+	"Twirl_Response_Yakuza_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh god another one. YOUR STRENGTH {gold}{1}{snow} IS FAKE"
+		"ko"		"맙소사, 또 다른 멍청이 납셨군. {gold}{1}{snow}, 너의 힘은 가짜에 불과해!"
+	}
+	"Twirl_Response_Yakuza_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I would prefer if your arms did not touch me mr {gold}{1}{snow}."
+		"ko"		"저기.. {gold}{1}{snow}? 니 팔이 나한테 닿지 않도록 치워줬으면 좋겠어."
+	}
+	
+	"Twirl_Response_Blitzkreig_Kit_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh my, {gold}{1}{snow}, you're trying to copy the Machine?"
+		"ko"		"어머, {gold}{1}{snow}. 설마 그 기계를 흉내 내려는 거니?"
+	}
+	"Twirl_Response_Blitzkreig_Kit_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Ah, how foolish {gold}{1}{snow} Blitzkrieg was a poor mistake to copy..."
+		"ko"		"아, 어리석은 {gold}{1}{snow}. 블리츠크리크를 따라하는 건 형편없는 실수라고..."
+	}
+	
+	"Twirl_Response_Cosmic_Terror_1"
+	{
+		"en"		"Ah, the Cosmic Terror, haven't seen that relic in a long while."
+		"ko"		"아, 코스믹 테러라. 그 유물은 정말 오랜만에 보네."
+	}
+	"Twirl_Response_Cosmic_Terror_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"The moon is a deadly laser, am I right {gold}{1}{snow}?"
+		"ko"		"달빛은 치명적인 레이저가 될 수 있지. 내 말이 맞지, {gold}{1}{snow}?"
+	}
+	
+	"Twirl_Response_Lantean_Staff_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Ah, {gold}{1}{snow}, Those drones, {crimson}how cute..."
+		"ko"		"아, {gold}{1}{snow}. 저 드론들, {crimson}정말 귀엽단 말이지..."
+	}
+	"Twirl_Response_Lantean_Staff_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I applaud your efforts {gold}{1}{snow} for trying to use the Lantean staff here..."
+		"ko"		"여기서 랜턴 스태프를 쓰려 하다니, {gold}{1}{snow}. 그 노력에 박수를 보내지..."
+	}
+	
+	"Twirl_Response_Yamato_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh, {gold}{1}{snow}'s a little {aqua}Motivated"
+		"ko"		"오, {gold}{1}{snow}. 조금 {aqua}의욕이 넘치나봐?"
+	}
+	"Twirl_Response_Yamato_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Go fourth {gold}{1}{snow}, AND BECOME {aqua}THE STORM THAT IS APROACHING{crimson}!"
+		"ko"		"{gold}{1}{snow}. {aqua}버질{snow} 코스프레라도 하나보지?"
+	}
+	
+	"Twirl_Response_Beam_Wand_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Ah, dual energy Pylons, nice choice {gold}{1}{snow}."
+		"ko"		"아, 쌍 에너지 파일런이라. 좋은 선택이야, {gold}{1}{snow}."
+	}
+	"Twirl_Response_Beam_Wand_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"So, are you Team {aqua}Particle Cannon{snow} or Team{orange} Particle Beam{gold} {1}{snow}?"
+		"ko"		"{gold}{1}{snow}, 너는 {aqua}입자 포격포{snow}파야? 아니면 {orange}입자 빔{snow}파야?"
+	}
+	
+	"Twirl_Response_Fantasy_Blade_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh how {crimson}cute{gold} {1}{snow} you're using {crimson}Karlas's{snow} Old blade"
+		"ko"		"어머, {gold}{1}{snow}. {crimson}카를라스{snow}가 옛날에 쓰던 검을 쓰다니, 정말 {crimson}귀여운 걸{snow}."
+	}
+	"Twirl_Response_Fantasy_Blade_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"The Fantasy blade is quite the weapon, {gold}{1}{snow} but you're not using it correctly."
+		"ko"		"판타지 블레이드는 꽤 좋은 무기야. {gold}{1}{snow}, 근데 너는 그걸 제대로 쓰는 거 같진 않네."
+	}
+	
+	"Twirl_Response_Quincy_Bow_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh, {gold}{1}{snow}'s being a {aqua}Quincy{snow}, quick call the {crimson}Shinigami{snow}!"
+		"ko"		"오, {gold}{1}{snow}. 너 {aqua}퀸시{snow}였구나? 빨리 {crimson}사신{snow}을 불러야 겠는데!"
+	}
+	"Twirl_Response_Quincy_Bow_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Ah, what a shame {gold}{1}{snow} Here I thought you were a true {aqua}Quincy"
+		"ko"		"아, 아쉬운 걸. 난 {gold}{1}{snow}가 진짜 {aqua}퀸시{snow}인 줄 알았는데."
+	}
+	
+	"Twirl_Response_Prismatic_Wand_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"That laser is still quite young {gold}{1}{snow} It needs more upgrades"
+		"ko"		"그 레이저는 아직 한참 약해, {gold}{1}{snow}. 업그레이드가 더 필요해."
+	}
+	"Twirl_Response_Prismatic_Wand_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Your Prismatic Laser has potential {gold}{1}{snow}!"
+		"ko"		"{gold}{1}{snow}, 그 프리즘 레이저는 가능성이 있어!"
+	}
+	
+	"Twirl_Response_Pulse_Cannon_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"I see, {gold}{1}{snow}, You decided to go down the pulse path!"
+		"ko"		"그런건가. {gold}{1}{snow}. 펄스 방식으로 가기로 결정했나 보네!"
+	}
+	"Twirl_Response_Pulse_Cannon_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I do quite enjoy a faster pulsating laser, just like you {gold}{1}{snow} by the looks of it"
+		"ko"		"나는 더 빠르게 맥동하는 레이저가 더 마음에 들거든. 너도 그런 거 같은데. 맞지, {gold}{1}{snow}?"
+	}
+	
+	"Twirl_Response_Nightmare_Cannon_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh my, are you {gold}{1}{snow}, trying to cosplay as {aqua}Stella{snow}?"
+		"ko"		"어머, {gold}{1}{snow}. {aqua}스텔라{snow} 코스프레라도 하려는 거야?"
+	}
+	"Twirl_Response_Nightmare_Cannon_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"That Laser Tickles {gold}{1}{crimson} Get a bigger laser{aqua} NOW!"
+		"ko"		"그 레이저는 간지러울 뿐이야, {gold}{1}{snow}! {crimson}더 큰 레이저를 가져와{aqua}, 당장!"
+	}
+	
+	"Twirl_Response_Feedback_Loop_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"A cascading feedback loop laser, ballsy {gold}{1}"
+		"ko"		"연쇄 피드백 루프 레이저라니, 배짱 한번 좋네, {gold}{1}."
+	}
+	"Twirl_Response_Feedback_Loop_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Prismatic Feedback loop is a very powerful weapon, but its also quite hard to master... {gold}{1}"
+		"ko"		"프리즘 피드백 루프는 아주 강력하지만, 숙달하기도 꽤 어려워. {gold}{1}."
+	}
+	
+	"Twirl_Response_Impact_Lance_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"You’re seriously trying to poke me with that thing {gold}{1}{snow}?"
+		"ko"		"설마 그걸로 날 찌르려는 건 아니지, {gold}{1}{snow}?"
+	}
+	"Twirl_Response_Impact_Lance_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow}, You don't have the needed skills to properly use the lance."
+		"ko"		"{gold}{1}{snow}, 너는 그 랜스를 제대로 다룰 실력이 없어."
+	}
+	
+	"Twirl_Response_Gravaton_Spell_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"How does it feel to control a fraction of gravity{gold} {1}{snow}?"
+		"ko"		"중력의 일부를 조종하는 기분이 어때, {gold}{1}{snow}?"
+	}
+	"Twirl_Response_Gravaton_Spell_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"The Gravaton wand was only a partial success, and yet {gold}{1}{snow}, you’re using it..."
+		"ko"		"중력 마법은 부분적인 성공작에 불과해. 너가 쓰고 있는 그거 말하는 거 맞아. {gold}{1}{snow}."
+	}
+	
+	"Twirl_Response_Bobs_Sexy_Gun"
+	{
+		"#format"	"{1:N}"
+		"en"		"BOBS GUN?! {crimson}GET AWAY FROM ME!!!!!!!!!! {gold}{1}"
+		"ko"		"그거 밥의 총이야?! {gold}{1}{snow}, {crimson}당장 내게서 떨어져!!!!!!!!!!"
+	}
+	
+	"Twirl_Response_Reiuji_Wand_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"So {gold}{1}{snow}, you got ahold of Rulianas's Launcher huh?"
+		"ko"		"그러니까 {gold}{1}{snow}, 루리아나의 무기를 손에 넣었다는 거지? 허."
+	}
+	"Twirl_Response_Reiuji_Wand_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Too bad that the weapon your using {gold}{1}{snow}, is primarily meant for horde control."
+		"ko"		"{gold}{1}{snow}, 안됐지만 그 무기는 주로 대규모 적을 제압하는 용도라고."
+	}
+	
+	"Twirl_Response_Passenger_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"I'll be frank {gold}{1}{snow}, even though that wand looks like one of ours, it ain't"
+		"ko"		"{gold}{1}{snow}. 솔직히 말하자면, 그 지팡이는 우리 것처럼 생겼지만 아니야."
+	}
+	"Twirl_Response_Passenger_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I'm somewhat ashamed to admit that the wand you're using {gold}{1}{snow}, wasn't made by us, which is frankly a shock considering it has all the characteristics of our wands"
+		"ko"		"{gold}{1}{snow}. 너가 쓰는 완드가 우리 작품이 아니라는 건 조금 부끄럽지만 인정해야겠네. 우리 완드의 특징을 전부 갖췄는데도 말이지. 꽤 놀라운 일이야."
+	}
+	
+	"Twirl_Response_Ruina_Drone_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"NICE KNIFE {gold}{1}{snow}."
+		"ko"		"멋진 칼이야, {gold}{1}{snow}!"
+	}
+	"Twirl_Response_Ruina_Drone_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"It's british shanking time {gold}{1}{snow}!"
+		"ko"		"좋아. {gold}{1}{snow}, 런던식 인사를 하자는 거지?"
+	}
+	"Twirl_Response_Ruina_Drone_3"
+	{
+		"#format"	"{1:N}"
+		"en"		"OI, {gold}{1}{snow} YOU GOT A LOISCENCE FOR THAT KNOIFE?"
+		"ko"		"야, {gold}{1}{snow}! 허가증은 받고 그 칼 들고 다니는 거지?"
+	}
+	
+	"Twirl_Response_Sigil_Blade_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Huh, how did you {gold}{1}{snow} manage to turn that worthless thing into a somwhat competent weapon?"
+		"ko"		"허. {gold}{1}{snow}, 그 쓸모없던 물건을 어떻게 그럭저럭 쓸 만한 무기로 만든 거지?"
+	}
+	"Twirl_Response_Sigil_Blade_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Wait, isn't that Shard from my Airships's fog-lamps? How, where did you {gold}{1}{snow} find that?"
+		"ko"		"잠깐, 저거 내 비행선 안개등에 달린 파편 아니야? {gold}{1}{snow}, 그걸 대체 어디서 찾았니?"
+	}
+	"Twirl_Response_Sigil_Blade_3"
+	{
+		"#format"	"{1:N}"
+		"en"		"I applaude you {gold}{1}{snow} for turning that \"thing\" into a weapon"
+		"ko"		"그 '물건'을 무기로 만들다니, {gold}{1}{snow}. 정말 감탄스럽군."
+	}
+	
+	"Twirl_Response_Amphi_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Oh, so you know Amphi {gold}{1}{snow}? Do you perchance have a picture of her...?"
+		"ko"		"오, 암피를 아는 거니, {gold}{1}{snow}? 혹시 그 애 사진 가지고 있어?"
+	}
+	"Twirl_Response_Amphi_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Such an interesting weapon, say {gold}{1}{snow} Where did you get that from?"
+		"ko"		"정말 흥미로운 무기야. {gold}{1}{snow}, 그건 어디서 구한 거니?"
+	}
+	
+	"Twirl_Response_Raigeki_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"ITS TIME TO, DU-DU-DU-DU-DUEL {gold}{1}{snow}!"
+		"ko"		"{gold}{1}{snow}, 듀얼 개시!"
+	}
+	"Twirl_Response_Raigeki_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"I use pot of greed {gold}{1}{snow}."
+		"ko"		"난 욕망의 항아리를 발동하겠다. {gold}{1}{snow}."
+	}
+	
+	"Twirl_Response_Chemical_Thrower_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"I'm not quite fond of {gold}{1}{snow} using chemical warfare, quite barbaric if I'm being honest"
+		"ko"		"{gold}{1}{snow}, 너가 화학전을 벌이는 건 별로 마음에 들지 않네. 솔직히 너무 야만적이라고 생각해."
+	}
+	"Twirl_Response_Chemical_Thrower_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Spread the chemicals {gold}{1}{snow}, spread the that which will burn the world to nothing but pools of acid!"
+		"ko"		"화학 물질을 퍼뜨리겠다고, {gold}{1}{snow}? 그러면 세상에 산성 웅덩이만 남을 때까지 불태워 보라고!"
+	}
+	
+	"Twirl_Response_Soldine_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"uhhh, shouldn't you {gold}{1}{snow}, be on my side? or did {gold}Expidonsa{snow} finally have enough of my \"Twirly Antics\"?"
+		"ko"		"어... {gold}{1}{snow}, 너는 내 편이어야 하는 거 아니야? 아니면 {gold}엑스피돈사{snow}도 드디어 내 '장난'에 질린 걸까?"
+	}
+	"Twirl_Response_Soldine_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow} has just gotta be a broken unit, hope {gold}Expidonsa{snow} won't mind too bad if I bust it up before they get a chance to recover it..."
+		"ko"		"{gold}{1}{snow}는 아무래도 고장 난 유닛인 게 틀림없네. {gold}엑스피돈사{snow}가 회수하기 전에 내가 박살내도 별말 안 하겠지?"
+	}
+	
+	"Twirl_Response_Magia_Fractal_1"
+	{
+		"#format"	"{1:N}"
+		"en"		"Ahhh, so your trying to use my own power's against me {gold}{1}{snow}?"
+		"ko"		"*한숨* {gold}{1}{snow}. 그러니까.. 지금 내 힘을 나에게 써먹어보겠다는 거야?"
+	}
+	"Twirl_Response_Magia_Fractal_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Tell me {gold}{1}{snow} Do you take pleasure in stealing other people's belongings?"
+		"ko"		"{gold}{1}{snow}, 손버릇이 좀 나쁜가봐? 남의 물건도 막 훔치고."
+	}
+	"Twirl_Response_Magia_Fractal_3"
+	{
+		"#format"	"{1:N}"
+		"en"		"So you {gold}{1}{snow} just taught me that the people at the department of anti-theft are complete idiots, I'm firing them when I get home"
+		"ko"		"{gold}{1}{snow}, 너 덕분에 도난 방지 부서 직원들이 완전 바보라는 걸 알게 됐네. 집에 가면 전부 해고할 거야."
+	}
+	"Twirl_Response_Magia_Fractal_4"
+	{
+		"#format"	"{1:N}"
+		"en"		"Mr {gold}{1}{snow}. I'm coming for you. {crimson}you cannot hide{snow}. You will pay for stealing the {aqua}Fractal{snow}."
+		"ko"		"각오해. {gold}{1}{snow}. {crimson}숨을 곳은 없어! {aqua}프랙탈{snow}을 훔친 대가를 치르게 해주마!"
+	}
+	"Twirl_Response_Magia_Fractal_No_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow} You don't even have the wings, how dare you use that?"
+		"ko"		"{gold}{1}{snow}, 날개도 없는 주제에 감히 그걸 쓰고 있어?"
+	}
+	"Twirl_Response_Magia_Fractal_Ruina_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow} You, you have OUR WINGS???, And your using the {aqua}Fractal{snow}, atleast that makes sense"
+		"ko"		"{gold}{1}{snow}, 너가 우리 날개를 가지고 있어?! 게다가 {aqua}프랙탈{snow}까지 쓰고 있다니! 아니지.. 그럼 말이 되긴 하네."
+	}
+	"Twirl_Response_Magia_Fractal_Silvester_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"{gold}{1}{snow} Wait a minute, those are {gold}Silvesters{snow} wings, and your using our spells?. That doesn't make sense"
+		"ko"		"잠깐, {gold}{1}{snow}. 지금 등에 {gold}실베스터{snow}의 날개를 달고, 거기에 우리의 마법까지 쓰고 있잖아. 앞뒤가 안 맞다고!"
+	}
+	"Twirl_Response_Magia_Fractal_Unknown_Wings"
+	{
+		"#format"	"{1:N}"
+		"en"		"You Mr {gold}{1}{snow} are using MY {aqua}Fractal{snow}, but you're wings aren't known to me.. huh?"
+		"ko"		"흠.. {gold}{1}{snow}씨? 당신은 내 {aqua}프랙탈{snow}을 쓰고 있는데, 그 날개는 내가 아는 게 아니네...?"
+	}
+	
+	"Twirl_Response_Icicle_Staff_1"
+	{
+		"en"		""
+		"ko"		"아무리 봐도 우리 쪽 물건은 아닌데... {crimson}배풍등{default}의 병사들이 사용하던 것도 아니고.. {crimson}불쾌하네."
+	}
+	"Twirl_Response_Icicle_Staff_2"
+	{
+		"en"		""
+		"ko"		"냉기로 이 정도의 살상력을 보일 줄이야.. 엄청 정교하게 만들었네. 요즘 어떤 기업에서 마법 무기를 만든다는 소문이 있던데.. {crimson}명백히 불법이거든."
+	}
+	"Twirl_Response_Icicle_Staff_3"
+	{
+		"en"		""
+		"ko"		"그 무기.. 마나를 사용하지만 살상력은 과학적 원리에 기반하고 있어. {crimson}누가 이런 걸 만들었지?"
+	}
+}

@@ -1113,14 +1113,15 @@ public Action NPC_TraceAttack(int victim, int& attacker, int& inflictor, float& 
 			}
 		}
 		
-		if((damagetype & DMG_BULLET) || (damagetype & DMG_BUCKSHOT))
+		if((damagetype & DMG_BULLET|DMG_BUCKSHOT))
 		{
 			//always have some falloff in this gamemode
 			if(Arena_Mode())
 				if(i_WeaponDamageFalloff[weapon] >= 0.9)
 					i_WeaponDamageFalloff[weapon] = 0.9;
 					
-			if(i_WeaponDamageFalloff[weapon] != 1.0) //dont do calculations if its the default value, meaning no extra or less dmg from more or less range!
+			float GetFallOff=Custom_Inventory_Falloff(attacker, weapon);
+			if(i_WeaponDamageFalloff[weapon] != 1.0 || GetFallOff != 1.0)
 			{
 				if(b_ProximityAmmo[attacker])
 				{
@@ -1146,6 +1147,7 @@ public Action NPC_TraceAttack(int victim, int& attacker, int& inflictor, float& 
 				{
 					WeaponDamageFalloff *= 0.8;
 				}
+				WeaponDamageFalloff*=GetFallOff;
 				if(DoCalcReduceHeadshotFalloff && WeaponDamageFalloff <= 1.0)
 				{
 					WeaponDamageFalloff *= 1.3;
@@ -2005,24 +2007,6 @@ stock bool Calculate_And_Display_HP_Hud(int attacker, bool ToAlternative = false
 #endif
 		}
 
-		if(percentage_melee != 100.0 && !IsInvuln(victim, true))
-		{
-			char NumberAdd[32];
-			ResAdded = true;
-			armor_added = true;
-			if(percentage_melee < 10.0)
-			{
-				Format(NumberAdd, sizeof(NumberAdd), "[☛%.2f％", percentage_melee);
-			}
-			else
-			{
-				Format(NumberAdd, sizeof(NumberAdd), "[☛%.0f％", percentage_melee);
-			}
-			if(f_ClientDoDamageHud[attacker][0] > GetGameTime())
-				Npcs_AddUnderscoreToText(NumberAdd, sizeof(NumberAdd));
-
-			Format(Debuff_Adder, sizeof(Debuff_Adder), "%s%s", Debuff_Adder, NumberAdd);
-		}
 		float DamagePercDo = 100.0;
 		if(!IsInvuln(victim, true))
 		{
@@ -2030,6 +2014,7 @@ stock bool Calculate_And_Display_HP_Hud(int attacker, bool ToAlternative = false
 			StatusEffect_OnTakeDamage_DealNegative(attacker, victim, DamagePercDo, testvalue);
 			Damage_NPCAttacker(victim, DamagePercDo, testvalue);
 			Damage_AnyAttacker(attacker, victim, victim, DamagePercDo, testvalue);
+			DamagePercDo *= fl_Extra_Damage[victim];
 			CheckInHudEnable(0);
 #if defined ZR
 			if(GetTeam(victim) != TFTeam_Red)
@@ -2049,28 +2034,90 @@ stock bool Calculate_And_Display_HP_Hud(int attacker, bool ToAlternative = false
 				FormatEx(Debuff_Adder, sizeof(Debuff_Adder), "%s|", Debuff_Adder);
 				if(DamagePercDo < 10.0)
 				{
-					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s☖%.2f％", Debuff_Adder, DamagePercDo);
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s⚔ %.2f％", Debuff_Adder, DamagePercDo);
 				}
 				else
 				{
-					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s☖%.0f％", Debuff_Adder, DamagePercDo);
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s⚔ %.0f％", Debuff_Adder, DamagePercDo);
 				}
 			}
 			else
 			{	
 				if(DamagePercDo < 10.0)
 				{
-					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [☖%.2f％", Debuff_Adder, DamagePercDo);
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [⚔ %.2f％", Debuff_Adder, DamagePercDo);
 				}
 				else
 				{
-					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [☖%.0f％", Debuff_Adder, DamagePercDo);
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [⚔ %.0f％", Debuff_Adder, DamagePercDo);
 				}
 			}
 			ResAdded = true;
 			armor_added = true;
 		}
+		if((f_AttackSpeedNpcIncrease[victim] != 1.0) && !IsInvuln(victim, true))	
+		{
+			float Attackspeed = f_AttackSpeedNpcIncrease[victim];
+			Attackspeed = 1.0 / Attackspeed;
+			Attackspeed *= 100.0;
+			if(ResAdded)
+			{
+				FormatEx(Debuff_Adder, sizeof(Debuff_Adder), "%s|", Debuff_Adder);
+				if(Attackspeed < 10.0)
+				{
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s≫ %.2f％", Debuff_Adder, Attackspeed);
+				}
+				else
+				{
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s≫ %.0f％", Debuff_Adder, Attackspeed);
+				}
+			}
+			else
+			{	
+				if(Attackspeed < 10.0)
+				{
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [≫ %.2f％", Debuff_Adder, Attackspeed);
+				}
+				else
+				{
+					Format(Debuff_Adder, sizeof(Debuff_Adder), "%s [≫ %.0f％", Debuff_Adder, Attackspeed);
+				}
+			}
+			ResAdded = true;
+			armor_added = true;
+		}
+		if(percentage_melee != 100.0 && !IsInvuln(victim, true))
+		{
+			char NumberAdd[32];
+			if(ResAdded)
+			{
+				if(percentage_melee < 10.0)
+				{
+					Format(NumberAdd, sizeof(NumberAdd), "|☛%.2f％", percentage_melee);
+				}
+				else
+				{
+					Format(NumberAdd, sizeof(NumberAdd), "|☛%.0f％", percentage_melee);
+				}
+			}
+			else
+			{
+				if(percentage_melee < 10.0)
+				{
+					Format(NumberAdd, sizeof(NumberAdd), "[☛%.2f％", percentage_melee);
+				}
+				else
+				{
+					Format(NumberAdd, sizeof(NumberAdd), "[☛%.0f％", percentage_melee);
+				}
+			}
+			if(f_ClientDoDamageHud[attacker][0] > GetGameTime())
+				Npcs_AddUnderscoreToText(NumberAdd, sizeof(NumberAdd));
 
+			ResAdded = true;
+			armor_added = true;
+			Format(Debuff_Adder, sizeof(Debuff_Adder), "%s%s", Debuff_Adder, NumberAdd);
+		}
 		if(percentage_ranged != 100.0 && !IsInvuln(victim, true))	
 		{
 			static char NumberAdd[32];
@@ -2720,6 +2767,8 @@ void BackstabNpcInternalModifExtra(int weapon, int attacker, int victim, float m
 #if defined ZR
 void OnKillUniqueWeapon(int attacker, int weapon, int victim)
 {
+	Custom_Inventory_NPCKill(attacker);
+	
 	if(!IsValidEntity(weapon))
 		return;
 
@@ -2769,6 +2818,7 @@ void OnKillUniqueWeapon(int attacker, int weapon, int victim)
 		{
 			Raigeki_OnKill(attacker, victim);
 		}
+		default:Weapon_AddonsCustom_OnKill(attacker);
 	}
 }
 #endif
@@ -3063,7 +3113,7 @@ void PrintNPCMessageWithPrefixes(int entity, const char[] npcColor, const char[]
 			// Sometimes colors are defined with {}, sometimes without... get rid of dupes to accommodate for everything
 			ReplaceString(finalMessageColor, sizeof(finalMessageColor), "{{", "{");
 			ReplaceString(finalMessageColor, sizeof(finalMessageColor), "}}", "}");
-				
+			
 			if (!messageIsTranslated)
 			{
 				if (loudnessScore > 0)
@@ -3152,8 +3202,87 @@ void PrintNPCMessageWithPrefixes_Delay(DataPack pack)
 	
 	PrintNPCMessageWithPrefixes(entity, npcColor, message, messageIsTranslated, customName, messageColor, customNameIsTranslated);
 }
-#endif
 
+void NPC_TalkMessageWithTranslationCheck(int iNPC, const char[] npcColor, const char[] message, const char[] name = "", const char[] messageColor = "default") {
+	bool shouldNameTranslation = TranslationPhraseExists(name);
+	bool shouldMessageTranslation = TranslationPhraseExists(message);
+	PrintNPCMessageWithPrefixes(iNPC, npcColor, message, shouldMessageTranslation, name, messageColor, shouldNameTranslation);
+}
+
+/**
+ * Function name: NPC_TalkMessageFormat
+ * Purpose: PrintNPCMessageWithPrefixes cannot use formatted and translation message. So, this exists.
+ * Example Use: 
+ */
+void NPC_TalkMessageFormat(int entity, const char[] npcColor, const char[] message, const char[] customName = "", const char[] messageColor = "default", any ...) {
+	bool shouldNameTranslation = TranslationPhraseExists(customName);	
+	char finalNpcColor[32], finalMessageColor[32];
+	char finalName[256], finalMessage[256];
+	
+	if (finalNpcColor[0] == '\0')
+		FormatEx(finalNpcColor, sizeof(finalNpcColor), "{%s}", npcColor);
+	else
+		Format(finalNpcColor, sizeof(finalNpcColor), "{%s}", finalNpcColor);
+	
+	// Sometimes colors are defined with {}, sometimes without... get rid of dupes to accommodate for everything
+	ReplaceString(finalNpcColor, sizeof(finalNpcColor), "{{", "{");
+	ReplaceString(finalNpcColor, sizeof(finalNpcColor), "}}", "}");
+	
+	if (finalMessageColor[0] == '\0')
+		FormatEx(finalMessageColor, sizeof(finalMessageColor), "{%s}", messageColor);
+	else
+		Format(finalMessageColor, sizeof(finalMessageColor), "{%s}", finalMessageColor);
+	
+	// Sometimes colors are defined with {}, sometimes without... get rid of dupes to accommodate for everything
+	ReplaceString(finalMessageColor, sizeof(finalMessageColor), "{{", "{");
+	ReplaceString(finalMessageColor, sizeof(finalMessageColor), "}}", "}");
+	
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!IsClientInGame(client) || IsFakeClient(client))
+			continue;
+		
+		bool isCustomName = customName[0] != '\0';
+		if (isCustomName)
+		{
+			if (shouldNameTranslation)
+				FormatEx(finalName, sizeof(finalName), "%T", customName, client);
+			else
+				strcopy(finalName, sizeof(finalName), customName);
+		}
+		else
+		{
+			char globalCustomName[128];
+			if (NPCStats_GetCustomChatName(entity, globalCustomName, sizeof(globalCustomName)))
+			{
+				strcopy(finalName, sizeof(finalName), globalCustomName);
+			}
+			else
+			{
+				if (!b_NameNoTranslation[entity])
+					FormatEx(finalName, sizeof(finalName), "%T", c_NpcName[entity], client);
+				else
+					strcopy(finalName, sizeof(finalName), c_NpcName[entity]);
+			}
+		}
+		
+		SetGlobalTransTarget(client);
+		VFormat(finalMessage, sizeof(finalMessage), message, 6);
+		
+		char fullText[512];
+		FormatEx(fullText, sizeof(fullText), "%s%s%s: %s", finalNpcColor, finalName, finalMessageColor, finalMessage);
+		if (strlen(fullText) > 250)
+		{
+			CPrintToChat(client, "%s%s%s:", finalNpcColor, finalName, finalMessageColor);
+			CPrintToChat(client, "%s%s", finalMessageColor, finalMessage);
+		}
+		else
+		{
+			CPrintToChat(client, fullText);
+		}
+	}
+}
+#endif
 
 void AdjustDamageForce(float Damageforce[3])
 {

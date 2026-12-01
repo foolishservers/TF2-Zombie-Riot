@@ -64,11 +64,34 @@ enum
 	Attrib_DisallowTinker = 4057,
 	Attrib_Armor_AliveMode = 4058,
 	Attrib_MultiBuildingDamage = 4059,
+	
 	Attrib_ASPD_StatusCalc,	// Only used in status_effect to determine their current ASPD amount
 	Attrib_RegenElementalOutOfBattleScaling = 4061,
 	Attrib_MaxHpNerfForAbility = 4062,
 	Attrib_Elemental_DmgBoost = 4063
 }
+
+enum
+{
+	Attrib_MaxArmor_Multiplier = 5000,
+	Attrib_MaxArmor_BaseAdditive = 5001,
+	Attrib_MaxArmor_FinalAdditive = 5002,
+	
+	Attrib_IsSniperRifle = 5003,
+	Attrib_ExplosiveHeadshot = 5004,
+	
+	Attrib_MaxHealthMulti = 5005,
+	
+	Attrib_DamageBonusFullCharge = 5006,
+	
+	Attrib_MaxHealthForNecro = 5007,
+	
+	Attrib_FlamethrowerDamageBonus = 5008,
+	
+	Attrib_AddUberChargeOnHeal = 5009,
+	
+	Attrib_MediBag = 5010,
+};
 
 StringMap WeaponAttributes[MAXENTITIES + 1];
 
@@ -101,6 +124,9 @@ bool Attribute_IntAttribute(int attribute)
 	switch(attribute)
 	{
 		case 517, 26, 125, 16, 98, 110, 111, 180, 701, 314, 834, 866, 867, Attrib_BarracksSupplyRate, Attrib_FinalBuilder, Attrib_GlassBuilder, Attrib_WildingenBuilder:
+			return true;
+		
+		case Attrib_MaxArmor_BaseAdditive, Attrib_MaxArmor_FinalAdditive:
 			return true;
 	}
 
@@ -400,17 +426,30 @@ void Attributes_OnHit(int client, int victim, int weapon, float &damage, int& da
 				float ArmorMax = Attributes_Get(weapon, Attrib_ArmorOnHitMax, 1.0);
 				GiveArmorViaPercentage(client, value / ArmorMax, ArmorMax);
 			}
+			
+			value = Attributes_Get(weapon, 795, 1.0);	// bonus damage to burning players
+			if(value != 1.0)
+			{
+				if(IgniteFor[victim] > 0)
+					damage *= value;
+			}
+			
+			value = Attributes_Get(weapon, Attrib_DamageBonusFullCharge, 1.0);
+			if(value != 1.0 && IsValidEntity(weapon) && HasEntProp(weapon, Prop_Send, "m_flChargedDamage"))
+			{
+				if(GetEntPropFloat(weapon, Prop_Send, "m_flChargedDamage") >= 150.0)
+				{
+					damage *= value;
+				}
+			}
 #endif
-	
 			value = Attributes_Get(weapon, 149, 0.0);	// bleeding duration
 			if(value)
 				StartBleedingTimer(victim, client, Attributes_Get(weapon, 2, 1.0) * 4.0, RoundFloat(value * 2.0), weapon, damagetype);
 			
 			value = Attributes_Get(weapon, 208, 0.0);	// Set DamageType Ignite
-
 			if(value)
 			{
-
 				if(value == 1.0)
 					value = 7.5;
 
@@ -418,7 +457,8 @@ void Attributes_OnHit(int client, int victim, int weapon, float &damage, int& da
 					value = 2.0;
 					
 				NPC_Ignite(victim, client, value, weapon);
-			}	
+			}
+			
 			value = Attributes_Get(weapon, 638, 0.0);
 			if(value)	// Extinquisher
 			{
@@ -754,4 +794,22 @@ float WeaponDamageAttributeMultipliers(int weapon, int Flags = MULTIDMG_NONE, in
 		DamageBonusLogic *= Attributes_Get(weapon, 2, 1.0); //non wand dmg multi
 	}
 	return DamageBonusLogic;
+}
+
+void Attributes_ApplyHealthModifier(StringMap map)
+{
+	float multi = 1.0;
+	if(map.GetValue("5005", multi))
+	{
+		if (multi <= 0.0) // little safe guard.
+		{
+			map.SetValue("26", 1.0);
+		}
+		else if (multi != 1.0)
+		{
+			float value = 0.0;
+			map.GetValue("26", value);
+			map.SetValue("26", value * multi);
+		}
+	}
 }

@@ -31,6 +31,7 @@ float PreventRespawnsAll;
 #define PREFIX_ONESTAND 7
 #define NOSTALGICA 8
 #define KITERS_DREAM 9
+#define BAD_BALANCE 10
 
 
 #define PERK_NONE						0
@@ -190,6 +191,7 @@ enum
 	CUSTOMGEAR_NONE = 0,
 	CUSTOMGEAR_VEHICLE_WEAPON,
 	CUSTOMGEAR_QUANTUM_SUIT,
+	CUSTOMGEAR_SUPPORT_WEAPON,
 }
 
 bool ForceNiko;
@@ -642,7 +644,7 @@ float max_mana[MAXPLAYERS];
 
 
 
-float f_AniSoundSpam[MAXPLAYERS];
+float f_AniSoundSpam[MAXENTITIES];
 int Current_Mana[MAXPLAYERS];
 float Mana_Hud_Delay[MAXPLAYERS];
 int i_WandIdNumber[MAXENTITIES]; //This is to see what wand is even used. so it does its own logic and so on.
@@ -697,6 +699,7 @@ Function EntityOnAllyInteract[MAXENTITIES];
 Function EntityOnBuildObject[MAXENTITIES];
 Function EntityFuncTakeDamage[MAXENTITIES][3];
 Function EntityCustomTraceMelee[MAXENTITIES];
+Function EntityMeleeDamageCalc[MAXENTITIES];
 //Function EntityFuncReloadSingular5[MAXENTITIES];
 
 float f_ClientMusicVolume[MAXPLAYERS];
@@ -983,6 +986,7 @@ int CustomFogEntity[FogType_COUNT];	// Array of fog controller entity refs set b
 int MapFogEntity;					// Entity ref of the fog controller used by the map, that is currently unused because a custom fog is taking priority
 int ActiveFogEntity;				// Entity ref of the fog controller that is currently active, mostly used for late joins
 
+bool g_PrecachedZombieNPCs;
 bool g_PrecachedMatrixNPCs;
 int ZoneMarkerRef[Zone_MAX] = {-1, ...};
 ArrayList CurrentCollection;

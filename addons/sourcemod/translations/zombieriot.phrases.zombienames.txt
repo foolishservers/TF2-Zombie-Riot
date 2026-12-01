@@ -3672,7 +3672,7 @@
 	{
 		"en"	"Xeno Patient Few"
 		"it"	"Pochi pazienti Xeno"
-		"ko"	"제노 소수 환자"
+		"ko"	"제노 한탄의 환자"
 	}
 	"Xeno Very Patient Few"
 	{
@@ -3955,7 +3955,7 @@
 	{
 		"en"	"Fractal Cannon"
 		"it"	"Cannone frattale"
-		"ko"	"프랙탈 캐논"
+		"ko"	"프랙탈 대포"
 	}
 	"Ealing"
 	{
@@ -8180,6 +8180,574 @@
 		"en"	"SIGMALLER"
 		"ko"	"시그마 전령병"
 	}
+	
+	"Ghoul"
+	{
+		"en"	"Ghoul"
+		"ko"	"구울"
+	}
+	"Bloated Zombie"
+	{
+		"en"	"Bloated Zombie"
+		"ko"	"부푼 좀비"
+	}
+	"ZS Zombie"
+	{
+		"en"	"Zombie"
+		"ko"	"좀비"
+	}
+	"Flesh Creeper"
+	{
+		"en"	"Flesh Creeper"
+		"ko"	"신선한 크리퍼"
+	}
+	"Nest"
+	{
+		"en"	"Nest"
+		"ko"	"둥지"
+	}
+	"Skeleton"
+	{
+		"en"	"Skeleton"
+		"ko"	"해골"
+	}
+	"Shadow Walker"
+	{
+		"en"	"Shadow Walker"
+		"ko"	"쉐도우 워커"
+	}
+	"Gore Blaster"
+	{
+		"en"	"Gore Blaster"
+		"ko"	"고어 블래스터"
+	}
+	"Elder Ghoul"
+	{
+		"en"	"Elder Ghoul"
+		"ko"	"엘더 구울"
+	}
+	"Bastardzine"
+	{
+		"en"	"Bastardzine"
+		"ko"	"바스타드자인"
+	}
+	"Vile Bloated Zombie"
+	{
+		"en"	"Vile Bloated Zombie"
+		"ko"	"불쾌한 부푼 좀비"
+	}
+	"Fast Headcrab"
+	{
+		"en"	"Fast Headcrab"
+		"ko"	"패스트 헤드크랩"
+	}
+	"Zombie Runner"
+	{
+		"en"	"Zombie Runner"
+		"ko"	"좀비 러너"
+	}
+	"ZS Spitter"
+	{
+		"en"	"Spitter"
+		"ko"	"스피터"
+	}
+	"Infected Scout"
+	{
+		"en"	"Infected Scout"
+		"ko"	"감염된 스카웃"
+	}
+	"Infected Soldier"
+	{
+		"en"	"Infected Soldier"
+		"ko"	"감염된 솔저"
+	}
+	"Infected Spy"
+	{
+		"en"	"Infected Spy"
+		"ko"	"감염된 스파이"
+	}
+	"Pregnant"
+	{
+		"en"	"Pregnant"
+		"ko"	"프레그넌트"
+	}
+	"Plaguebearer"
+	{
+		"en"	"Plaguebearer"
+		"ko"	"역병 전파자"
+	}
+	"The Butcher"
+	{
+		"en"	"The Butcher"
+		"ko"	"도살자"
+	}
+	"Infected Heavy"
+	{
+		"en"	"Infected Heavy"
+		"ko"	"감염된 헤비"
+	}
+	"Colonel Barrage"
+	{
+		"en"	"Colonel Barrage"
+		"ko"	"탄막 대령"
+	}
+	"Major Vulture"
+	{
+		"en"	"Major Vulture"
+		"ko"	"벌쳐 소령"
+	}
+	"The Chicken Kiev"
+	{
+		"en"	"The Chicken Kiev"
+		"ko"	"치킨 키예프"
+	}
+	"ZS Kamrstein"
+	{
+		"en"	"Kamrstein"
+		"ko"	"캄르스타인"
+	}
+	"ZS Worldchi"
+	{
+		"en"	"Worldchi"
+		"ko"	"월드치"
+	}
+	"ZS Kranz"
+	{
+		"en"	"Kranz"
+		"ko"	"크란츠"
+	}
+	"ZS Unspeakable"
+	{
+		"en"	"Unclean One"
+		"ko"	"불결한 존재"
+	}
+	"Infected Huntsman Sniper"
+	{
+		"en"	"Infected Huntsman Sniper"
+		"ko"	"감염된 헌츠맨 스나이퍼"
+	}
+	"Infected Kamikaze Demo"
+	{
+		"en"	"Infected Kamikaze Demo"
+		"ko"	"감염된 카미가제 데모맨"
+	}
+	"Infected Demoknight"
+	{
+		"en"	"Infected Demoknight"
+		"ko"	"감염된 데모나이트"
+	}
+	"Infected Engineer"
+	{
+		"en"	"Infected Engineer"
+		"ko"	"감염된 엔지니어"
+	}
+	"Infected Jarate Sniper"
+	{
+		"en"	"Infected Jarate Sniper"
+		"ko"	"감염된 병수도 스나이퍼"
+	}
+	"ZS Eradicator"
+	{
+		"en"	"Eradicator"
+		"ko"	"말살자"
+	}
+	"ZS Howler"
+	{
+		"en"	"Howler"
+		"ko"	"하울러"
+	}
+	"Infected Fat Spy"
+	{
+		"en"	"Infected Fat Spy"
+		"ko"	"감염된 뚱뚱한 스파이"
+	}
+	"Infected Cleaner"
+	{
+		"en"	"Infected CESCO Level 4 Cleaner"
+		"ko"	"감염된 세스코 4등급 청소부"
+	}
+	"Infected Battle Medic"
+	{
+		"en"	"Infected Battle Medic"
+		"ko"	"감염된 전투 메딕"
+	}
+	"Infected Fat Scout"
+	{
+		"en"	"Infected Fat Scout"
+		"ko"	"감염된 샷비"
+	}
+	"Infected Ninja Spy"
+	{
+		"en"	"Infected Ninja Spy"
+		"ko"	"감염된 닌자 스파이"
+	}
+	"ZS Chaos"
+	{
+		"en"	"Chaos Pyro"
+		"ko"	"카오스 파이로"
+	}
+	"Infected Messenger Soldier"
+	{
+		"en"	"Infected Messenger Soldier"
+		"ko"	"감염된 전령병"
+	}
+	"Infected Hazardous Bio-material Collector"
+	{
+		"en"	"Infected Hazardous Bio-material Collector"
+		"ko"	"감염된 유해환경 생체물질 수집가"
+	}
+	"Infected Fire Fighter"
+	{
+		"en"	"Infected Fire Fighter"
+		"ko"	"감염된 소방관"
+	}
+	"Infected Bread Monster"
+	{
+		"en"	"Infected Bread Monster"
+		"ko"	"감염된 빵괴물"
+	}
+	"Bandit Elite"
+	{
+		"en"	"Bandit Elite"
+		"ko"	"엘리트 밴딧"
+	}
+	"Vile Poison Zombie"
+	{
+		"en"	"Vile Poison Zombie"
+		"ko"	"오염된 포이즌 좀비"
+	}
+	"Red Marrow"
+	{
+		"en"	"Red Marrow"
+		"ko"	"레드 머로우"
+	}
+	"OverHeater"
+	{
+		"en"	"OverHeater"
+		"ko"	"오버히터"
+	}
+	"Bonemesh"
+	{
+		"en"	"Bonemesh"
+		"ko"	"본매쉬"
+	}
+	"Infected Sniper"
+	{
+		"en"	"Infected Sniper"
+		"ko"	"감염된 스나이퍼"
+	}
+	"Das Naggenvatcher Doctor"
+	{
+		"en"	"Captain Quetz"
+		"ko"	"캡틴 퀘츠"
+	}
+	"Stone Age Maker"
+	{
+		"en"	"Stone Age Maker"
+		"ko"	"석기시대 제작자"
+	}
+	"Mass Shooting Lover Marine"
+	{
+		"en"	"Mass Shooting Lover Marine"
+		"ko"	"총 기난사가너무좋아 해병"
+	}
+	"Headcrab Mill Operator"
+	{
+		"en"	"Headcrab Mill Operator"
+		"ko"	"헤드크랩 장수"
+	}
+	"Angry Headcrab"
+	{
+		"en"	"Angry Headcrab"
+		"ko"	"개빡친 헤드크랩"
+	}
+	"Manhattan Parrot"
+	{
+		"en"	"Manhattan Parrot"
+		"ko"	"맨해튼 앵무새"
+	}
+	"Infected Tomislav Main"
+	{
+		"en"	"Infected Tomislav Main"
+		"ko"	"감염된 토미건 메인"
+	}
+	"Pheromone Elemental Damage"
+	{
+		"en"	"Pheromone Elemental Damage"
+		"ko"	"페로몬 원소 피해"
+	}
+	"Pheromone Elemental Damage Desc"
+	{
+		"en"	"Elemental damage gauge full.\nPheromones leaking from your body are attracting nearby infected."
+		"ko"	"원소 피해 게이지가 꽉 차면, 당신의 몸에서 흘러나오는 페로몬으로 인해서\n주변의 감염체들이 몰려옵니다."
+	}
+	
+	"Mecha Loader"
+	{
+		"en"	"Mecha Loader"
+		"ko"	"메카 로더"
+	}
+	"Mecha Duelist"
+	{
+		"en"	"Mecha Duelist"
+		"ko"	"기계 결전자"
+	}
+	"Mecha Heavy Particle Rifle"
+	{
+		"en"	"Mecha Heavy Particle Emitter"
+		"ko"	"중입자 방출자"
+	}
+	"Mecha Airstriker"
+	{
+		"en"	"Mecha Airstriker"
+		"ko"	"기계 공중 폭격수"
+	}
+	"Kommandant Stahlherz"
+	{
+		"en"	"Kommandant Stahlherz"
+		"ko"	"슈탈헤르츠 사령관"
+	}
+	"Mecha Dimension Ripper"
+	{
+		"en"	"Mecha Dimension Ripper"
+		"ko"	"차원 균열 생성자"
+	}
+	"Mecha Base Destroyer Buff"
+	{
+		"en"	"Mecha Base Destroyer - War Cry"
+		"ko"	"기지 파괴자 - 전투 함성"
+	}
+	"Mecha Base Destroyer Backup"
+	{
+		"en"	"Mecha Base Destroyer - Defensive Backup"
+		"ko"	"기지 파괴자 - 수비 지원"
+	}
+	"Mecha Base Destroyer Conch"
+	{
+		"en"	"Mecha Base Destroyer - Ancient Melody"
+		"ko"	"기지 파괴자 - 고대의 멜로디"
+	}
+	"Holy Overlord"
+	{
+		"en"	"Holy Overlord"
+		"ko"	"신성 대군주"
+	}
+	"Holy Golden Collos"
+	{
+		"en"	"Holy Golden Collos"
+		"ko"	"신성 황금 거인"
+	}
+	"Mecha Father Grigori"
+	{
+		"en"	"Mecha Father Grigori"
+		"ko"	"기계 그리고리 신부"
+	}
+	"Mecha Pyro Chef"
+	{
+		"en"	"Mecha Pyro Chef"
+		"ko"	"기계 파이로 셰프"
+	}
+	"Mecha Plunderer Pyro"
+	{
+		"en"	"Mecha Plunderer Pyro"
+		"ko"	"기계 약탈자 파이로"
+	}
+	"Intruso"
+	{
+		"en"	"Intruso"
+		"ko"	"인트루소"
+	}
+	"Sensal?"
+	{
+		"en"	"Sensal?"
+		"ko"	"센살?"
+	}
+	"Mecha Overclocker"
+	{
+		"en"	"Mecha Overclocker"
+		"ko"	"기계 오버클러커"
+	}
+	"Holy DDT"
+	{
+		"en"	"Holy DDT"
+		"ko"	"신성 DDT"
+	}
+	"Mecha Sniper Railgunner"
+	{
+		"en"	"Mecha Sniper Railgunner"
+		"ko"	"기계 레일건 스나이퍼"
+	}
+	"Mecha Conqueror"
+	{
+		"en"	"Mecha Conqueror"
+		"ko"	"기계 정복자"
+	}
+	"Medic Master Mage"
+	{
+		"en"	"Medic Master Mage"
+		"ko"	"대마법사 메딕"
+	}
+	"Mecha Sniper Main"
+	{
+		"en"	"Mecha Sniper Main"
+		"ko"	"기계 스나이퍼 메인"
+	}
+	"Sergeant Charbomb"
+	{
+		"en"	"Sergeant Charbomb"
+		"ko"	"차르봄 병장"
+	}
+	"Mecha Flaregun Main"
+	{
+		"en"	"Mecha Flaregun Main"
+		"ko"	"기계 조명탄 메인"
+	}
+	"Mecha Killing Order Pyro"
+	{
+		"en"	"Mecha Killing Order Pyro"
+		"ko"	"기계 살상 명령 파이로"
+	}
+	"Mecha Kamikaze Demo"
+	{
+		"en"	"Mecha Kamikaze Demo"
+		"ko"	"기계 카미카제 데모맨"
+	}	
+	"Perfected Sensal Clone"
+	{
+		"en"	"Perfected Sensal Clone"
+		"ko"	"완벽해진 센살 클론"
+	}
+	"Mecha Tornado Blitz"
+	{
+		"en"	"Mecha Tornado Blitz"
+		"ko"	"기계 토네이도 블리츠"
+	}
+	"Mecha Wizard Heavy"
+	{
+		"en"	"-"
+		"ko"	"기계 마법사 헤비"
+	}
+	"Mecha Flametail Scout"
+	{
+		"en"	"Mecha Flametail Scout"
+		"ko"	"기계 불꼬리 기사 스카웃"
+	}
+	"Mecha Elite Sniper"
+	{
+		"en"	"Mecha Elite Sniper"
+		"ko"	"기계 엘리트 스나이퍼"
+	}
+	"Mecha Berserker Demo"
+	{
+		"en"	"Mecha Berserker Demo"
+		"ko"	"기계 버서커 데모"
+	}
+	
+	"W.F. Suppressor"
+	{
+		"en"	"W.F. Suppressor"
+		"ko"	"W.F. 제압병"
+	}
+	"W.F. Grenadier"
+	{
+		"en"	"W.F. Grenadier"
+		"ko"	"W.F. 투척병"
+	}
+	"W.F. Marksman"
+	{
+		"en"	"W.F. Marksman"
+		"ko"	"W.F. 명사수"
+	}
+	"W.F. Expert Fighter"
+	{
+		"en"	"W.F. Expert Fighter"
+		"ko"	"W.F. 격투가"
+	}
+	"W.F. Rocketeer"
+	{
+		"en"	"W.F. Rocketeer"
+		"ko"	"W.F. 로켓사수"
+	}
+	"W.F. Pretorian Guard"
+	{
+		"en"	"W.F. Pretorian Guard"
+		"ko"	"W.F. 근위대"
+	}
+	"W.F. Supreme Overlord"
+	{
+		"en"	"W.F. Supreme Overlord"
+		"ko"	"W.F. 최고 대군주"
+	}
+	"Anti Chaos Robot"
+	{
+		"en"	"Anti Chaos Robot"
+		"ko"	"혼돈 섬멸 로봇"
+	}
+	"Captured Anti Chaos Robot"
+	{
+		"en"	"Captured Anti Chaos Robot"
+		"ko"	"노획된 혼돈 섬멸 로봇"
+	}
+	"W.F. Bolt Smasher"
+	{
+		"en"	"W.F. Bolt Smasher"
+		"ko"	"W.F. 볼트 스매셔"
+	}
+	"W.F. Tank Commander"
+	{
+		"en"	"W.F. Tank Commander"
+		"ko"	"W.F. 전차장"
+	}
+	"W.F. Heavy Armored Titan"
+	{
+		"en"	"W.F. Heavy Armored Titan"
+		"ko"	"W.F. 중장갑 거인"
+	}
+	
+	"Knight of the Curtain"
+	{
+		"en"	"Knight of the Curtain"
+		"ko"	"장막의 기사"
+	}
+	"Servant of the Curtain"
+	{
+		"en"	"Servant of the Curtain"
+		"ko"	"장막의 하수인"
+	}
+	"Prescott The Fugitive"
+	{
+		"en"	"Prescott The Fugitive"
+		"ko"	"도망자 '프레스콧'"
+	}
+	
+	"Revived Knight"
+	{
+		"en"	"Revived Knight"
+		"ko"	"되살아난 기사"
+	}
+	
+	"Galahad"
+	{
+		"en"	"Galahad"
+		"ko"	"갤러해드"
+	}
+	
+	"Barracks Lab Combatant"
+	{
+		"en"	"Barracks Lab Combatant"
+		"ko"	"배럭 연구소 투사"
+	}
+	"Barracks Lab Huntsman"
+	{
+		"en"	"Barracks Lab Huntsman"
+		"ko"	"배럭 연구소 헌츠맨"
+	}
+	"Barracks Lab Crusher"
+	{
+		"en"	"Barracks Lab Crusher"
+		"ko"	"배럭 연구소 분쇄자"
+	}
+	
 	"Nothing There"
 	{
 		"en"	"Nothing There"

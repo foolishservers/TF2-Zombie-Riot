@@ -13,6 +13,9 @@ void BoomStick_MapPrecache()
 public void Weapon_Boom_Stick(int client, int weapon, bool crit, int slot)
 {
 	float Ratio = BoomstickAdjustDamageAndAmmoCount(weapon, 4);
+	
+	if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
+		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.25*Ratio);
 
 	if(!TF2_IsPlayerInCondition(client, TFCond_RuneHaste))
 	{
@@ -61,6 +64,9 @@ public void Weapon_Boom_Stick(int client, int weapon, bool crit, int slot)
 public void Weapon_Boom_Stick_Louder(int client, int weapon, bool crit, int slot)
 {
 	float Ratio = BoomstickAdjustDamageAndAmmoCount(weapon, 6);
+	
+	if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
+		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.2*Ratio);
 
 	if(!TF2_IsPlayerInCondition(client, TFCond_RuneHaste))
 	{
@@ -109,6 +115,9 @@ public void Weapon_Boom_Stick_Louder(int client, int weapon, bool crit, int slot
 public void Weapon_Boom_Stick_Loudest(int client, int weapon, bool crit, int slot)
 {
 	float Ratio = BoomstickAdjustDamageAndAmmoCount(weapon, 8);
+	
+	if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
+		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.25*Ratio);
 
 	if(!TF2_IsPlayerInCondition(client, TFCond_RuneHaste))
 	{
@@ -185,6 +194,9 @@ public void Marksman_boom_rifle(int client, int weapon, bool crit, int slot)
 public void Weapon_Boom_Stick_Louder_Laser(int client, int weapon, bool crit, int slot)
 {
 	float Ratio = BoomstickAdjustDamageAndAmmoCount(weapon, 6);
+	
+	if(Store_HasNamedItem(client, "Grigori's Personal 12g Ammo"))
+		Attributes_Set(weapon, Attrib_ArmorOnHitMax, 0.2*Ratio);
 
 	if(!TF2_IsPlayerInCondition(client, TFCond_RuneHaste))
 	{
@@ -242,54 +254,80 @@ public void Weapon_Boom_Stick_Louder_Laser(int client, int weapon, bool crit, in
 
 	Player_Laser_Logic Laser;
 	float Radius = 5.0;
+	if(Inv_SuperFocusLens[client])
+		Radius=2.5;
+	else if(Inv_Slug_Shell_Pouch[client])
+		Radius=10.0;
 	Laser.client = client;
 	Laser.Radius = Radius;
 	Laser.damagetype = DMG_PLASMA;
 
 	int color[4] = {255, 165, 0, 60};
-
 	float Origin[3]; GetClientEyePosition(client, Origin);
-	for (int repeats = 1; repeats <= 6; repeats++)
+	if(Inv_SuperFocusLens[client])
 	{
+		color = {255, 65, 15, 80};
 		float angles[3];
 		GetClientEyeAngles(client, angles);
-		switch(repeats)
-		{
-			case 1:
-			{
-				angles[0] += -extra_accuracy;
-				angles[1] += extra_accuracy*2.0;
-			}
-			case 2:
-			{
-				angles[0] += -extra_accuracy;
-				angles[1] += 0.0;
-			}
-			case 3:
-			{
-				angles[0] += -extra_accuracy;
-				angles[1] += -(extra_accuracy*2.0);
-			}
-			case 4:
-			{
-				angles[0] += extra_accuracy;
-				angles[1] += extra_accuracy*2.0;
-			}
-			case 5:
-			{
-				angles[0] += extra_accuracy;
-				angles[1] += 0.0;
-			}
-			case 6:
-			{
-				angles[0] += extra_accuracy;
-				angles[1] += -(extra_accuracy*2.0);
-			}
-		}
-
-		Laser.DoForwardTrace_Custom(angles, Origin, 1000.0);
-		PlayerLaserDoDamageCombined(Laser, damage, damage*0.75);
+		Laser.DoForwardTrace_Custom(angles, Origin, 250.0);
+		damage*=10.0;
+		PlayerLaserDoDamageCombined(Laser, damage, damage);
 		DoPlayerLaserEffectsBigger(Laser, color);
+	}
+	else if(Inv_Slug_Shell_Pouch[client])
+	{
+		color = {255, 65, 15, 80};
+		float angles[3];
+		GetClientEyeAngles(client, angles);
+		Laser.DoForwardTrace_Custom(angles, Origin, 2000.0);
+		damage*=6.0;
+		PlayerLaserDoDamageCombined(Laser, damage, damage*0.6);
+		DoPlayerLaserEffectsBigger(Laser, color);
+	}
+	else
+	{
+		for (int repeats = 1; repeats <= 6; repeats++)
+		{
+			float angles[3];
+			GetClientEyeAngles(client, angles);
+			switch(repeats)
+			{
+				case 1:
+				{
+					angles[0] += -extra_accuracy;
+					angles[1] += extra_accuracy*2.0;
+				}
+				case 2:
+				{
+					angles[0] += -extra_accuracy;
+					angles[1] += 0.0;
+				}
+				case 3:
+				{
+					angles[0] += -extra_accuracy;
+					angles[1] += -(extra_accuracy*2.0);
+				}
+				case 4:
+				{
+					angles[0] += extra_accuracy;
+					angles[1] += extra_accuracy*2.0;
+				}
+				case 5:
+				{
+					angles[0] += extra_accuracy;
+					angles[1] += 0.0;
+				}
+				case 6:
+				{
+					angles[0] += extra_accuracy;
+					angles[1] += -(extra_accuracy*2.0);
+				}
+			}
+
+			Laser.DoForwardTrace_Custom(angles, Origin, 1000.0);
+			PlayerLaserDoDamageCombined(Laser, damage, damage*0.75);
+			DoPlayerLaserEffectsBigger(Laser, color);
+		}
 	}
 }
 

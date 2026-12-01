@@ -1387,7 +1387,8 @@ stock int HealEntityGlobal(int healer,
     float HealOverThisDuration = 0.0,
 	 int flag_extrarules = HEAL_NO_RULES,
 	  int MaxHealPermitted = 99999999,
-	  float &HealPenalty = 1.0)
+	  float &HealPenalty = 1.0,
+	  float AddUberCharge = 0.0)
 {
 	if(receiver <= 0)
 		return 0;
@@ -1508,6 +1509,18 @@ stock int HealEntityGlobal(int healer,
 						AddHealthToUbersaw(healer, HealingDoneInt, 0.0);
 						HealPointToReinforce(healer, HealingDoneInt, 0.0);
 						GiveRageOnDamage(healer, float(HealingDoneInt) * 2.0);
+						if(AddUberCharge)
+						{
+							int iMedigun = IsValidMedigun(healer);
+							if(IsValidEntity(iMedigun))
+							{
+								float flChargeLevel = GetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel");
+								flChargeLevel += ((float(HealingDoneInt)*AddUberCharge)/MedigunGetUberDuration(healer))/100.0;
+								if(flChargeLevel > 1.0)
+									flChargeLevel = 1.0;
+								SetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel", flChargeLevel);
+							}
+						}
 					}
 				}
 			}
@@ -1530,8 +1543,9 @@ stock int HealEntityGlobal(int healer,
 			pack.WriteCell(0);
 		pack.WriteCell(EntIndexToEntRef(receiver));
 		pack.WriteFloat(HealTotal / HealTotalTimer);
+		pack.WriteFloat(AddUberCharge);
 		pack.WriteCell(Maxhealth);
-		pack.WriteCell(RoundToNearest(HealTotalTimer));		
+		pack.WriteCell(RoundToNearest(HealTotalTimer));
 		return 0; //this is a timer, we cant really quantify this.
 	}
 }
@@ -1582,6 +1596,7 @@ public Action Timer_Healing(Handle timer, DataPack pack)
 	}
 	// Our Current Health + Leftover Float Health + New Health Gained
 	float HealthToGive = pack.ReadFloat();
+	float AddUberCharge = pack.ReadFloat();
 	float HealthMaxPercentage = pack.ReadCell();
 	int HealthHealed = HealEntityViaFloat(entity, HealthToGive, HealthMaxPercentage);
 	if(HealthHealed > 0)
@@ -1596,6 +1611,18 @@ public Action Timer_Healing(Handle timer, DataPack pack)
 				AddHealthToUbersaw(healer, HealthHealed, 0.0);
 				HealPointToReinforce(healer, HealthHealed, 0.0);
 				GiveRageOnDamage(healer, float(HealthHealed) * 2.0);
+				if(AddUberCharge>0.0)
+				{
+					int iMedigun = IsValidMedigun(healer);
+					if(IsValidEntity(iMedigun))
+					{
+						float flChargeLevel = GetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel");
+						flChargeLevel += ((float(HealthHealed)*AddUberCharge)/MedigunGetUberDuration(healer))/100.0;
+						if(flChargeLevel > 1.0)
+							flChargeLevel = 1.0;
+						SetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel", flChargeLevel);
+					}
+				}
 			}
 #endif
 		}
@@ -3248,12 +3275,18 @@ void Projectile_DealElementalDamage(int victim, int attacker, float Scale = 1.0)
 }
 
 //bool OnlyWarnOnceEver = true;
+/**
+ * 
+ * @param client  To get attributes from and to see what is my enemy!
+ * @param entity  Entity that gets forwarded or traced from/Distance checked.
+ * @param weapon  What to get attributes from aswell, if its from an npc, always -1
+ *                Idealy: entity is projectile if its a projectile weapon
+ *                If its happening from an NPC or player itself, set both client and entity to the same thing.
+ */
 stock void Explode_Logic_Custom(float damage,
-int client, //To get attributes from and to see what is my enemy!
-int entity,	//Entity that gets forwarded or traced from/Distance checked.
-int weapon,	//What to get attributes from aswell, if its from an npc, always -1
-//Idealy: entity is projectile if its a projectile weapon
-//If its happening from an NPC or player itself, set both client and entity to the same thing.
+int client,
+int entity,
+int weapon,
 float spawnLoc[3] = {0.0,0.0,0.0},
 float explosionRadius = EXPLOSION_RADIUS,
 float ExplosionDmgMultihitFalloff = EXPLOSION_AOE_DAMAGE_FALLOFF,
@@ -6261,7 +6294,49 @@ int GetPlayerFromShared(Address pShared)
 	return -1;
 }
 
+stock int GetUtf8SafeCutPos(const char[] str, int maxBytes)
+{
+	int len = strlen(str);
+	if (len <= maxBytes)
+		return len;
 
+	int pos = maxBytes;
+	while (pos > 0 && (str[pos] & 0xC0) == 0x80)
+	{
+		pos--;
+	}
+	return pos;
+}
+
+stock void PrintChatChunked(int client, const char[] text, int maxBytes, const char[] prefix)
+{
+	int len = strlen(text);
+	int offset = 0;
+
+	while (offset < len)
+	{
+		int remaining = len - offset;
+		int cutPos;
+
+		if (remaining <= maxBytes)
+		{
+			cutPos = remaining;
+		}
+		else
+		{
+			cutPos = GetUtf8SafeCutPos(text[offset], maxBytes);
+			if (cutPos <= 0)
+				cutPos = maxBytes;
+		}
+
+		char chunk[256];
+		strcopy(chunk, cutPos + 1, text[offset]);
+
+		CPrintToChat(client, "%s%s", prefix, chunk);
+
+		offset += cutPos;
+	}
+}
 
 void UTIL_ScreenFade(int client,int duration,int time,int flags,int r,int g,int b,int a)
 {

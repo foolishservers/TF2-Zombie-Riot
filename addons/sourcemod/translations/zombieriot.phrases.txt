@@ -75,7 +75,7 @@
 		"en"		" \n---Starter Store---\n[Big Sale] in this store!\nStarter Cash: {1}"
 		"ru"		" \nНачальный магазин\n \nCash: {1}"
 		"it"		" \n---Negozio Iniziale---\n[Grandi saldi] in questo negozio! \nContanti Iniziali: {1}"
-		"ko"		" \n---초기 상점---\n이 상점은 [대할인] 중!\n초기 자금: {1}"
+		"ko"		" \n---초기 상점---\n초기 자금: {1}"
 	}
 	"Preview Mode Pap"
 	{
@@ -1583,7 +1583,7 @@
 		"en" 		"Energy Drink! Gain a 20％ cooldown reduction for Weapons & Extra Gear!\nCooldown reduces every second by 0.25s additionally if its below 5.0 seconds"
 		"ru"		"Энергетик! 20％ быстрее перезарядка способности Оружия & Расходников"
 		"it"		"Bevanda energetica! Riduzione del cooldown di 20％ per le armi e gli equipaggiamenti extra!"
-		"ko" 		"에너지 드링크! 무기와 추가 장비들의 능력 쿨타임 20％ 감소!"
+		"ko" 		"에너지 드링크! 무기와 추가 장비들의 능력 쿨타임 20％ 감소!\n무기의 능력 쿨타임이 5초 이하라면 추가로 매초마다 0.25초 감소!"
 	}
 	"Symbiosis Shot"
 	{
@@ -1600,7 +1600,7 @@
 		"en" 		"Energy Drink X! Gain a 40％ cooldown reduction for Weapons & Extra Gear!\nCooldown reduces every second by 0.25s additionally if its below 5.0 seconds"
 		"ru"		"Энергетик X! 40％ быстрее перезарядка способности Оружия & Расходников"
 		"it"		"Bevanda energetica X! Riduzione del cooldown di 40％ per le armi e gli equipaggiamenti extra!"
-		"ko" 		"에너지 드링크 X! 무기와 추가 장비들의 능력 쿨타임 40％ 감소!"
+		"ko" 		"에너지 드링크 X! 무기와 추가 장비들의 능력 쿨타임 40％ 감소!\n무기의 능력 쿨타임이 5초 이하라면 추가로 매초마다 0.25초 감소!"
 	}
 	"Lover's Wine"
 	{
@@ -2393,7 +2393,7 @@
 		"fr" 		"Zombie Riot\nAppuyez TAB pour fermer le menu!\nAppuyez TAB + (H) pour afficher votre arme!"
 		"chi"		"TF2：僵尸暴动\n按Tab开关菜单\nTAB+(H)显示当前武器！"
 		"it"		"Zombie Riot\nPremi di nuovo TAB per chiudere il menu!\nTieni premuto TAB + (H) per mostrare l'arma corrente!"
-		"ko" 		"TF2: 좀비 라이엇\n탭을 다시 눌러 메뉴를 닫으세요!\n상점 메뉴에서 (H) 를 누르면 현재 무기가 표시됩니다!"
+		"ko" 		"Zombie Riot\n탭을 다시 눌러 메뉴를 닫으세요!"
 	}
 	"StatusEffectList"
 	{
@@ -2426,7 +2426,7 @@
 	{
 		"en" 		"The World Machine's Items"
 		"it"		"Gli articoli della Macchina del Mondo"
-		"ko" 		"세상 기계의 아이템"
+		"ko" 		"월드 머신의 아이템"
 	}
 	"Credits After Selling"
 	{
@@ -2469,7 +2469,7 @@
 		"chi"       "所有商品在这都会打8折 {$}\n一件物品打7折 {$$}"
 		"it"		"Tutti gli articoli sono scontati del 10％ qui! {$}\nUn articolo è scontato del 15%! {$$}"
 		"ko"		"$ 표시는 가격이 10％ 쌉니다!\n$$ 표시는 가격이 15％ 쌉니다!"
-	}	
+	}
 	"Your loadout has been equipped!"
 	{
 		"en"		"Your loadout has been equipped!"
@@ -4620,14 +4620,14 @@
 		"en"		"Nightmare Cannon: Heavily reduced Turn speed, Increased damage"
 		"fr"		"Cannon de Cauchemars : Manoeuvrabilité réduite, dégats améliorés"
 		"it"		"Cannone da Incubo: velocità di rotazione fortemente ridotta, danni aumentati"
-		"ko"		"나이트메어 캐논: 회전 속도가 매우 크게 감소하지만, 피해량이 증가합니다"
+		"ko"		"악몽포: 회전 속도가 매우 크게 감소하지만, 피해량이 증가합니다"
 	}
 	"Neuvellete Pulse"
 	{
 		"en"		"Pulse Cannon: Heavily increased turnrate, but beam is only active for 2.5 seconds, shorter recharge period"
 		"fr"		"Cannon Impulsion : Manoeuvrabilité améliorée, mais le rayon dure pour seulement 2.5 secondes. Période de recharge réduite."
 		"it"		"Cannone a impulsi: velocità di rotazione notevolmente aumentata, ma il raggio è attivo solo per 2,5 secondi, periodo di ricarica più breve"
-		"ko"		"펄스 캐논: 회전 속도가 매우 크게 증가하지만, 빔의 지속 시간이 2.5초가 됩니다. 재충전 쿨타임이 더 짧습니다"
+		"ko"		"파동포: 회전 속도가 매우 크게 증가하지만, 빔의 지속 시간이 2.5초가 됩니다. 재충전 쿨타임이 더 짧습니다"
 	}
 	"Neuvellete Feedback"
 	{
@@ -5747,7 +5747,7 @@
 	"Vesta Survival Desc"
 	{
 		"en" 	"During Vesta's war against Ziberia. Ziberia sends out a group of their top guerrilla to hold off this Vestan Outpost, which is led by their Chemical Platoon leader."
-		"ko" 	"한 용병 조직이 베스타 전초기지를 습격합니다: 이 전초기지는 화학 부대 리더에 의해 이끌어지고 있습니다."
+		"ko" 	"베스타의 지베리아 침공 전쟁 중, 지베리아가 화학 부대 리더가 지휘하는 베스타 전초기지를 저지하기 위해 정예 게릴라 그룹을 보냅니다."
 	}
 	"Vesta Raid Desc"
 	{
@@ -5788,7 +5788,7 @@
 	{
 		"en"		"Alright guys...\nProve you're worthy."
 		"it"		"Va bene, ragazzi... \ndimostrate di essere all'altezza."
-		"ko"		"좋아, 친구들...\n너희가 자격이 있다는걸 증명해봐."
+		"ko"		"좋아, 친구들...\n너희의 존재 가치를 증명해봐."
 	}
 	"Need Healing Point"
 	{
@@ -5986,6 +5986,16 @@
 	{
 		"en"	"Simon escaped and gained extra power..."
 		"ko"	"사이먼이 도망쳤습니다. 그의 힘이 더 강해집니다..."
+	}
+	"Zombie Survival Wave Desc"
+	{
+		"en"	"An unknown infection has spread across the globe. You must survive it."
+		"ko"	"정체를 알 수 없는 감염병이 전 세계로 확산되었습니다. 당신은 반드시 살아남아야 합니다."
+	}
+	"zs_survivor01"
+	{
+		"en"	"We found survivors nearby."
+		"ko"	"주변에 있던 생존자를 발견했습니다."
 	}
 	"Outlaws"
 	{
