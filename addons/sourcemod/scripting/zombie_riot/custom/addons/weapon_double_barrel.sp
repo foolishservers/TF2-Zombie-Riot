@@ -4,16 +4,19 @@
 #define SOUND_DOUBLEBARREL		"weapons/scatter_gun_double_shoot.wav"
 #define SOUND_DOUBLEBARREL_CRIT	"weapons/scatter_gun_double_shoot_crit.wav"
 
-int isGodDAMLoudFIX[MAXENTITIES][MAXPLAYERS];
+enum struct DoubleBarrelEnum
+{
+	int target;
+	float damage;
+}
 
 public void Weapon_DoubleBarrel_Precache()
 {
 	PrecacheSound(SOUND_DOUBLEBARREL);
 	PrecacheSound(SOUND_DOUBLEBARREL_CRIT);
-	Zero2(isGodDAMLoudFIX);
 }
 
-public void Weapon_DoubleBarrel_M1(int client, int weapon, bool crit, int slot)
+public void Weapon_DoubleBarrel_M1(int client, int weapon, bool &crit, int slot)
 {
 	float Origin[3], Angles[3];
 	GetClientEyePosition(client, Origin);
@@ -30,25 +33,26 @@ public void Weapon_DoubleBarrel_M1(int client, int weapon, bool crit, int slot)
 	Laser.target_hitfalloff = LASER_AOE_DAMAGE_FALLOFF*0.9;
 	Laser.range_hitfalloff = 1.0;	//nouse
 	
-	int ExtraPellets = 6;
-	
-	ExtraPellets = RoundToCeil(float(ExtraPellets) * Attributes_Get(weapon, 45, 1.0));
+	int ExtraPellets = RoundToCeil(6.0 * Attributes_Get(weapon, 45, 1.0));
 	
 	if(Inv_Slug_Shell_Pouch[client])
 	{
 		ExtraPellets = 1;
-		damage*=0.6;
+		damage *= 0.6;
 		Laser.max_targets = 10;
 	}
+	
+	ArrayList targetList = new ArrayList(sizeof(DoubleBarrelEnum));
 	
 	for(int i = 1; i <= ExtraPellets; i++)
 	{
 		Laser.Damage = damage;
-		float accurate = 1.0;
-		accurate *= Attributes_Get(weapon, 106, 1.0);
-		float x = GetRandomFloat( -0.03*accurate, 0.03*accurate ) + GetRandomFloat( -0.03*accurate, 0.03*accurate );
-		float y = GetRandomFloat( -0.03*accurate, 0.03*accurate ) + GetRandomFloat( -0.03*accurate, 0.03*accurate );
-		if(i==1)
+		float accurate = Attributes_Get(weapon, 106, 1.0);
+		
+		float x = GetRandomFloat( -0.03 * accurate, 0.03 * accurate ) + GetRandomFloat( -0.03 * accurate, 0.03 * accurate );
+		float y = GetRandomFloat( -0.03 * accurate, 0.03 * accurate ) + GetRandomFloat( -0.03 * accurate, 0.03 * accurate );
+		
+		if (i==1)
 		{
 			x=0.0;
 			y=0.0;
@@ -66,21 +70,27 @@ public void Weapon_DoubleBarrel_M1(int client, int weapon, bool crit, int slot)
 		NormalizeVector(vecDir, vecDir);
 		GetVectorAngles(vecDir, vecDir);
 		Laser.DoForwardTrace_Custom(vecDir, vOrigin);
+		
 		float vecNormal[3];
 		MakeVectorFromPoints(Laser.Start_Point, Laser.End_Point, vecNormal);
 		GetVectorAngles(vecNormal, vecNormal);
 		CreateParticle("impact_concrete", Laser.End_Point, vecNormal);
 		Laser.Detect_Targets();
+		
 		for(int loop = 0; loop < sizeof(i_Ruina_Laser_BEAM_HitDetected); loop++)
 		{
 			int victim = i_Ruina_Laser_BEAM_HitDetected[loop];
 			if(!victim)
 				break;
+			
 			accurate = Laser.Damage;
 			bool b_HeadShot;
+			
 			b_LagCompNPC_No_Layers = true;
 			StartLagCompensation_Base_Boss(client);
+			
 			Handle trace = TR_TraceRayFilterEx(Laser.Start_Point, vecNormal, MASK_SHOT, RayType_Infinite, Trace_IsHeadShot, victim);
+			
 			if((f_HeadshotDamageMultiNpc[victim] <= 0.0 || b_CannotBeHeadshot[victim]) && TR_GetHitGroup(trace) == HITGROUP_HEAD)
 			{
 				SniperRifle_HeadShot[client]=false;
@@ -103,9 +113,12 @@ public void Weapon_DoubleBarrel_M1(int client, int weapon, bool crit, int slot)
 				b_IsCrit = true;
 				b_HeadShot = true;
 			}
+			
 			delete trace;
+			
 			FinishLagCompensation_Base_boss(.client = client);
-			if(accurate>0.0)
+			
+			if(accurate > 0.0)
 			{
 				//CalcCorrectCWeaponDMG에서 Falloff를 해줌
 				/*float playerPos[3]; WorldSpaceCenter(victim, playerPos);
@@ -113,29 +126,39 @@ public void Weapon_DoubleBarrel_M1(int client, int weapon, bool crit, int slot)
 
 				float Ratio = Dist / Laser.MaxDist;
 				accurate = accurate + (Laser.range_hitfalloff-accurate) * Ratio;*/
-				accurate=CalcCorrectCWeaponDMG(victim, client, client, accurate,
+				accurate = CalcCorrectCWeaponDMG(victim, client, client, accurate,
 				Laser.damagetype, weapon, _,
 				_, ZR_DAMAGE_NONE, b_HeadShot, b_HeadShot ? 2 : 0, true);
-				isGodDAMLoudFIX[victim][client] += RoundToCeil(accurate);
 				
-				Laser.Damage*=Laser.target_hitfalloff;
+				DoubleBarrelEnum targetEnum;
+				targetEnum.target = victim;
+				targetEnum.damage = accurate;
+				
+				targetList.PushArray(targetEnum);
+				
+				Laser.Damage *= Laser.target_hitfalloff;
 			}
 		}
+		
 		CalcCorrectWeaponShootPosition({ 60.9, 13.1, -15.1 }, vOrigin, vecNormal);
 		TE_Particle(b_IsCrit ? "bullet_tracer01_red_crit" : "bullet_tracer01_red", vOrigin, _, vecNormal, .controlpoint = 1, .controlpointattachment = PATTACH_WORLDORIGIN, .controlpointoffset = Laser.End_Point);
 	}
 	
 	//Fuck
-	for(int entitycount; entitycount<i_MaxcountNpcTotal; entitycount++)
+	DoubleBarrelEnum targetEnum;
+	
+	int length = targetList.Length;
+	for(int i; i < length; i++)
 	{
-		int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[entitycount]);
-		if(IsValidEntity(npc))
-		{
-			if(IsValidEnemy(client, npc, true, true) && isGodDAMLoudFIX[npc][client]>0)
-				SDKHooks_TakeDamage(npc, client, client, float(isGodDAMLoudFIX[npc][client]), Laser.damagetype, weapon, NULL_VECTOR, NULL_VECTOR, false, ZR_DAMAGE_NONE);
-			isGodDAMLoudFIX[npc][client]=0;
-		}
-    }
+		targetList.GetArray(i, targetEnum);
+		
+		int target = targetEnum.target;
+		
+		if(IsValidEntity(target) && IsValidEnemy(client, target, true, true))
+			SDKHooks_TakeDamage(target, client, client, targetEnum.damage, Laser.damagetype, weapon, NULL_VECTOR, NULL_VECTOR, false, ZR_DAMAGE_NONE);
+	}
+	
+	delete targetList;
 	
 	if(HasSpecificBuff(client, "Weapon Overclock"))
 		b_IsCrit=true;

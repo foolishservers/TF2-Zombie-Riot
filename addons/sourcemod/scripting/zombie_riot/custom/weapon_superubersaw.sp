@@ -109,6 +109,7 @@ stock void Superubersaw_OnTakeDamage(int victim, int &attacker, float &damage, i
 		AttributeRate = 1.5;
 		AttributeRate *= Attributes_Get(weapon, 103, 1.0);
 		SensalCauseKnockback(attacker, victim, AttributeRate, .ExtraStun=Attributes_Get(weapon, 73, 1.0));
+		
 		int iMedigun = IsValidMedigun(attacker);
 		if(IsValidEntity(iMedigun))
 		{
@@ -116,7 +117,7 @@ stock void Superubersaw_OnTakeDamage(int victim, int &attacker, float &damage, i
 			if(AttributeRate>0.0)
 			{
 				float flChargeLevel = GetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel");
-				flChargeLevel += AttributeRate/100.0;
+				flChargeLevel += AttributeRate;
 				if(flChargeLevel > 1.0)
 					flChargeLevel = 1.0;
 				SetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel", flChargeLevel);
