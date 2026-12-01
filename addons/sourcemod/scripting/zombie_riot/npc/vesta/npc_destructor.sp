@@ -175,8 +175,10 @@ static void VestaDestructor_ClotThink(int iNPC)
 			float radius = 250.0;
 			float speed = 0.5;
 			if(NpcStats_VestanCallToArms(npc.index))
+			{
 				speed *= 0.5;
 				radius *= 1.5;
+			}
 
 			npc.PlayExplosionSound();
 			spawnRing_Vectors(vecMe, radius, 0.0, 0.0, 50.0, "materials/sprites/laserbeam.vmt", 100, 150, 255, 175, 1, speed, 6.0, 0.1, 1, 640.0);
