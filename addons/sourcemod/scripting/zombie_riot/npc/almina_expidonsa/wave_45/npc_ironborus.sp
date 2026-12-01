@@ -267,7 +267,7 @@ public Action AlminanIronborus_OnTakeDamage(int victim, int &attacker, int &infl
 		npc.m_blPlayHurtAnimation = true;
 	}
 
-	if(npc.m_flArmorCount > 0.0 && npc.m_fbRangedSpecialOn)
+	if(npc.m_fbRangedSpecialOn)
 	{
 		float percentageArmorLeft = npc.m_flArmorCount / npc.m_flArmorCountMax;
 
