@@ -340,18 +340,17 @@ static void LockDown_Wand_Hud(int client, float GameTime)
 	}
 	else
 	{
-		int Mana_Max = RoundToCeil(400.0*Mana_Regen_Level[client]);
+		int Mana_Max = RoundToCeil(max_mana[client]);
 		float Duration = KeyofOrdered_duration[client]-GameTime;
 		Format(HUDText, sizeof(HUDText), "%t", "LockDown Staff Desc AbilityActive");
 		Format(HUDText, sizeof(HUDText), "%s [%.1f]", HUDText, Duration);
 		if(Current_Mana[client] < Mana_Max)
 		{
-			Current_Mana[client]+=RoundToCeil(float(Mana_Max)*0.15);
+			Current_Mana[client]+=RoundToCeil(max_mana[client]*0.15);
 			if(Current_Mana[client] > Mana_Max) Current_Mana[client]=Mana_Max;
 		}
 	}
 	
-
 	PrintHintText(client, HUDText);
 
 	StopSound(client, SNDCHAN_STATIC, "UI/hint.wav");
