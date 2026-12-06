@@ -367,24 +367,24 @@ static void Weapon_Wand_Freeze_SharedAttack(int client, int weapon, int count)
 	
 	delete swingTrace;
 	
-	float castTime = 1.25;
+	float castTime = 1.0;
 	switch (Wand_Freeze_CurrentPap[client])
 	{
 		case 1:
 		{
-			castTime = 1.15;
+			castTime = 0.95;
 		}
 		case 2:
 		{
-			castTime = 1.1;
+			castTime = 0.9;
 		}
 		case 3:
 		{
-			castTime = 1.0;
+			castTime = 0.85;
 		}
 		case 4:
 		{
-			castTime = 0.95;
+			castTime = 0.8;
 		}
 	}
 	
@@ -409,6 +409,9 @@ static void Weapon_Wand_Freeze_SharedAttack(int client, int weapon, int count)
 	// ParticleEffectAt(pos, "utaunt_snowflakesaura_rings", castTime);
 	
 	TE_SetupBeamRingPoint(pos, radius, 0.0, g_Ruina_Laser_BEAM, g_Ruina_Laser_BEAM, 0, 1, castTime, 3.0, 0.1, color, 1, 0);
+	TE_SendToAllExceptClient(client);
+	
+	TE_SetupBeamRingPoint(pos, radius * 2.0, 0.0, g_Ruina_Laser_BEAM, g_Ruina_Laser_BEAM, 0, 1, castTime, 3.0, 0.1, color, 1, 0);
 	TE_SendToClient(client);
 	
 	DataPack pack;
@@ -463,6 +466,9 @@ static void Weapon_Wand_Freeze_Spawn(int client, int weapon, int countMax, int c
 	{
 		// ParticleEffectAt(pos, "utaunt_snowflakesaura_rings", castTime);
 		TE_SetupBeamRingPoint(pos, radius, 0.0, g_Ruina_Laser_BEAM, g_Ruina_Laser_BEAM, 0, 1, castTime, 3.0, 0.1, { 120, 120, 240, 120 }, 1, 0);
+		TE_SendToAllExceptClient(client);
+		
+		TE_SetupBeamRingPoint(pos, radius * 2.0, 0.0, g_Ruina_Laser_BEAM, g_Ruina_Laser_BEAM, 0, 1, castTime, 3.0, 0.1, { 120, 120, 240, 120 }, 1, 0);
 		TE_SendToClient(client);
 		
 		// Increase radius and decrease damage each explode.
@@ -510,7 +516,13 @@ public void Weapon_Wand_Freeze_NPCTakeDamage(int victim, int &attacker, int &inf
 	if(NpcStats_IsEnemyTrueFrozen(victim) && f_TimeFrozenStill[victim] > GetGameTime(victim)) {
 		float bonusDamage = 1.15;
 		if(Wand_Freeze_CurrentPap[attacker] > 3)
+		{
+			bonusDamage = 1.35;
+		}
+		else if(Wand_Freeze_CurrentPap[attacker] > 2)
+		{
 			bonusDamage = 1.25;
+		}
 		
 		damage *= bonusDamage;
 		DisplayCritAboveNpc(victim, attacker, true, _, _, false);
@@ -518,15 +530,63 @@ public void Weapon_Wand_Freeze_NPCTakeDamage(int victim, int &attacker, int &inf
 	}
 	else
 	{
-		if(Wand_Freeze_CurrentPap[attacker] > 2)
+		switch(Wand_Freeze_CurrentPap[attacker])
 		{
-			ApplyStatusEffect(attacker, victim, "Cryo", 1.5);
-			Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.15), 1);
-		}
-		else
-		{
-			ApplyStatusEffect(attacker, victim, "Freeze", 1.5);
-			Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.25), 0);
+			case 0:
+			{
+				ApplyStatusEffect(attacker, victim, "Freeze", 1.5);
+				Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.25), 0);
+			}
+			case 1:
+			{
+				ApplyStatusEffect(attacker, victim, "Freeze", 1.5);
+				Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.275), 0);
+			}
+			case 2:
+			{
+				if(GetGameTime() <= Wand_Freeze_M2_Expire[attacker])
+				{
+					ApplyStatusEffect(attacker, victim, "Cryo", 1.5);
+					Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.3), 1);
+				}
+				else
+				{
+					ApplyStatusEffect(attacker, victim, "Freeze", 1.5);
+					Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.3), 0);
+				}
+			}
+			case 3:
+			{
+				ApplyStatusEffect(attacker, victim, "Cryo", 1.5);
+				Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.3), 1);
+			}
+			case 4:
+			{
+				if(GetGameTime() <= Wand_Freeze_M2_Expire[attacker])
+				{
+					ApplyStatusEffect(attacker, victim, "Near Zero", 1.5);
+					Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.325), 2);
+				}
+				else
+				{
+					ApplyStatusEffect(attacker, victim, "Cryo", 1.5);
+					Elemental_AddCyroDamage(victim, attacker, RoundFloat(damage * 0.325), 1);
+				}
+			}
 		}
 	}
+}
+
+stock void TE_SendToAllExceptClient(int client, float delay=0.0)
+{
+	int total = 0;
+	int[] clients = new int[MaxClients];
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (i != client && IsClientInGame(i))
+		{
+			clients[total++] = i;
+		}
+	}
+	TE_Send(clients, total, delay);
 }
