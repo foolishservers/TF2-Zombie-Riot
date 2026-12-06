@@ -1967,6 +1967,7 @@ public MRESReturn Dhook_PulseFlagBuff(Address pPlayerShared)
 			AncientBannerActivate(client, weapon);
 			BuffBannerActivate(client, weapon);
 			BuffBattilonsActivate(client, weapon);
+			KitSurvivalist_Banner_Activate(client);
 		}
 		RequestFrame(DelayEffectOnHorn, EntIndexToEntRef(client));
 		Attributes_Set(weapon, 698, 0.0); // disable weapon switch

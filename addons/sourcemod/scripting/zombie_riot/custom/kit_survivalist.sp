@@ -420,6 +420,18 @@ public void KitSurvivalist_Banner_R(int client, int weapon, bool crit, int slot)
 	KitSurvivalist_OpenStorageMenu(client);
 }
 
+void KitSurvivalist_Banner_Activate(int client)
+{
+	if(StorageFlags[client] & KIT_SURVIVALIST_HARD_SUPPORT)
+	{
+		int weapon = EntRefToEntIndex(CarbineID[client]);
+		if(IsValidEntity(weapon))
+		{
+			Saga_ChargeReduction(client, weapon, 3.0);
+		}
+	}
+}
+
 static void KitSurvivalist_Banner_Handler(int client)
 {
 	bool hard_support = view_as<bool>(StorageFlags[client] & KIT_SURVIVALIST_HARD_SUPPORT);
@@ -755,6 +767,7 @@ static int KitSurvivalist_MenuHandler(Menu menu, MenuAction action, int client, 
 				{
 					int idx = StrEqual(info, "desc_0") ? 0 : 1;
 					SetGlobalTransTarget(client);
+					CPrintToChat(client, "%t", "Survivalist Kit Item Desc", g_szStorageItemName[tier][idx]);
 					PrintToChat(client, "%t", g_szStorageItemDesc[tier][idx]);
 				}
 				
@@ -864,12 +877,12 @@ static void KitSurvivalist_UpdateMeleeAttrib(int client, int weapon)
 {
 	if(StorageFlags[client] & KIT_SURVIVALIST_SMOKE)
 	{
-		Attributes_Set(weapon, 1, 1.15);
+		//Attributes_Set(weapon, 1, 1.15);
 		Attributes_Set(weapon, 5, 0.7);
 	}
 	else
 	{
-		Attributes_Set(weapon, 1, 1.0);
+		//Attributes_Set(weapon, 1, 1.0);
 		Attributes_Set(weapon, 5, 1.0);
 	}
 }
