@@ -1,7 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 
-#define SELL_AMOUNT 0.9
+#define SELL_AMOUNT 1.0
 
 float SellAmount()
 {
@@ -2174,8 +2174,7 @@ void Store_ResetClient(int client)
 		StarterCashMode[client] = false;
 	}
 	static Item item;
-	// Clients can connect before the store configuration has been loaded.
-	int length = StoreItems ? StoreItems.Length : 0;
+	int length = StoreItems.Length;
 	for(int i; i<length; i++)
 	{
 		StoreItems.GetArray(i, item);
@@ -3057,7 +3056,8 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 
 			for(int c = 1; c <= MaxClients; c++)
 			{
-				if(item.Owned[c] || item.BoughtBefore[c])
+				//if(item.Owned[c] || item.BoughtBefore[c])
+				if(item.Owned[c])
 				{
 					item.NPCSeller = false;
 					break;
@@ -4080,7 +4080,7 @@ static void MenuPage(int client, int section)
 						TranslateItemName(client, item.Name, info.Custom_Name, info.Custom_Name, sizeof(info.Custom_Name));
 						Format(buffer, sizeof(buffer), "%s [$%d]", info.Custom_Name, info.Cost - npcwallet);
 						
-						if(!item.BoughtBefore[client])
+						//if(!item.BoughtBefore[client])
 						{
 							if(Rogue_UnlockStore())
 							{
@@ -4228,7 +4228,8 @@ static void MenuPage(int client, int section)
 					{
 						StrCat(buffer, sizeof(buffer), " {+}");
 					}
-					else if(!item.BoughtBefore[client])
+					//else if(!item.BoughtBefore[client])
+					else
 					{
 						if(Rogue_UnlockStore())
 						{
@@ -7338,6 +7339,7 @@ char[] TranslateItemDescription_Long(int client, const char Desc[256], const cha
 	return buffer;
 }
 */
+
 void ItemCost(int client, Item item, int &cost)
 {
 	bool Setup = !Waves_Started() || (!Rogue_NoDiscount() && !Construction_Mode() && !Dungeon_Mode() && Waves_InSetup());
@@ -7385,7 +7387,7 @@ void ItemCost(int client, Item item, int &cost)
 		//if they are joining late, give them no sales.
 		return;
 	}
-		
+	
 	if(!item.StaleCost)
 	{
 		//int original_cost_With_Sell = RoundToCeil(float(cost) * SellAmount());
@@ -7393,7 +7395,8 @@ void ItemCost(int client, Item item, int &cost)
 		//make sure anything thats additive is on the top, so sales actually help!!
 		if(IsValidEntity(EntRefToEntIndex(SalesmanAlive)))
 		{
-			if(b_SpecialGrigoriStore && !item.BoughtBefore[client])
+			//if(b_SpecialGrigoriStore && !item.BoughtBefore[client])
+			if(b_SpecialGrigoriStore)
 			{
 				//during maps where he alaways sells, always sell!
 				//If the client bought this weapon before, do not offer the discount anymore.
@@ -7409,10 +7412,10 @@ void ItemCost(int client, Item item, int &cost)
 		
 		//allow greg sales here.
 		if(Setup && !GregSale)
+		//if(!GregSale)
 		{
 			cost = RoundToCeil(float(cost) * 0.9);
 		}
-			
 	}
 	
 	//Keep this here, both of these make sure that the item doesnt go into infinite cost, and so it doesnt go below the sell value, no inf money bug!
