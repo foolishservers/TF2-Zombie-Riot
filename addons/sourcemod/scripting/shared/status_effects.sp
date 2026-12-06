@@ -216,6 +216,7 @@ void InitStatusEffects()
 #if defined ZR
 	StatusEffects_Baka();
 	StatusEffects_BlackOak();
+	StatusEffects_Survivalist();
 #endif
 	StatusEffects_Ludo();
 	StatusEffects_Cryo();
@@ -1391,6 +1392,132 @@ stock void NpcStats_RuinaNimblenessStengthen(int victim, float NewBuffValue, boo
 float RuinasNimbleness_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
 {
 	return Apply_StatusEffect.DataForUse;
+}
+
+static int InstinctBuffSpeedPlayerID;
+void StatusEffects_Survivalist()
+{
+	StatusEffect data;
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Survivalist's Vest");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "☗");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	//-1.0 means unused
+	data.DamageTakenMulti 			= 0.9;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount	= false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Survivalist's Instinct");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛏");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.MovementspeedModifPlayer 	= 1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	data.Status_SpeedFunc 			= SurvivalistInstinct_SpeedFunc;
+	InstinctBuffSpeedPlayerID = StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Survivalist's Backup");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛉");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= 0.95;
+	data.DamageDealMulti			= 0.05;
+	data.AttackspeedBuff			= 0.95;
+	data.MovementspeedModif			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Survivalist's Hard Backup");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛉⛉");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= 0.9;
+	data.DamageDealMulti			= 0.1;
+	data.AttackspeedBuff			= 0.9;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+}
+
+/*
+stock void NpcStats_SetSurvivalistInstinctBuff(int victim, float NewBuffValue, bool AddMode = false)
+{
+	if(!E_AL_StatusEffects[victim])
+		return;
+	
+	static StatusEffect Apply_MasterStatusEffect;
+	static E_StatusEffect Apply_StatusEffect;
+	int ArrayPosition = E_AL_StatusEffects[victim].FindValue(InstinctBuffSpeedPlayerID, E_StatusEffect::BuffIndex);
+	if(ArrayPosition != -1)
+	{
+		E_AL_StatusEffects[victim].GetArray(ArrayPosition, Apply_StatusEffect);
+		AL_StatusEffects.GetArray(Apply_StatusEffect.BuffIndex, Apply_MasterStatusEffect);
+		if(Apply_StatusEffect.TimeUntillOver >= GetGameTime())
+		{
+			//Buffs the damgae for casino, and saves it, as its random somewhat
+			if(Apply_StatusEffect.DataForUse == 0.0 || NewBuffValue >= Apply_StatusEffect.DataForUse || AddMode)
+			{
+				if(!AddMode)
+					Apply_StatusEffect.DataForUse = NewBuffValue;
+				else
+					Apply_StatusEffect.DataForUse += NewBuffValue;
+				E_AL_StatusEffects[victim].SetArray(ArrayPosition, Apply_StatusEffect);
+			}
+		}
+	}	
+}
+*/
+
+float SurvivalistInstinct_SpeedFunc(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
+{
+	float fraction = 1.0;
+	float speed_buff = 0.1;
+	
+	// Gives more speed on downed.
+	if (dieingstate[victim] > 0)
+	{
+		fraction = 0.0;
+		speed_buff = 0.25;
+	}
+	else
+	{
+		float health = float(GetClientHealth(victim));
+		float maxhealth = float(ReturnEntityMaxHealth(victim));
+		
+		fraction = (health / maxhealth);
+	}
+	
+	if (fraction < 0.0)
+	{
+		fraction = 0.0;
+	}
+	else if (fraction > 1.0)
+	{
+		fraction = 1.0;
+	}
+	
+	float maxspeed = 1.0 + (speed_buff * (1.0 - fraction));
+	
+	return maxspeed;
+	//return Apply_StatusEffect.DataForUse;
 }
 #endif
 

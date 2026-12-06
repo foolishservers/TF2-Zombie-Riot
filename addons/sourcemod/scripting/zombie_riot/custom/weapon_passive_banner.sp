@@ -35,7 +35,10 @@ int ClientHasBannersWithCD(int client)
 		return Battilons;
 	if(b_ClientHasAncientBanner[client])
 		return AncientBanner;
-
+	
+	if(KitSurvivalist_IsEnabled(client))
+		return Battilons;
+	
 	return 0;
 }
 public void Enable_Management_Banner(int client, int weapon) // Enable management, handle weapons change but also delete the timer if the client have the max weapon
