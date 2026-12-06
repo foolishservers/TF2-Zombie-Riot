@@ -1362,7 +1362,7 @@ static void OmegaRaid_Weapon_Lines(OmegaRaid npc, int client)
 				switch(GetRandomInt(0,1))
 				{
 					case 0:
-						Format(Text_Lines, sizeof(Text_Lines), "정말 고맙다. 네 덕분에 운동 좀 되겠어, {gold}%N{default}.");
+						Format(Text_Lines, sizeof(Text_Lines), "이거 발 마사지 제대로인데? 고맙다, {gold}%N{default}.", client);
 					case 1:
 						Format(Text_Lines, sizeof(Text_Lines), "불 위를 걸어본 적 있나? 이건 나한테는 아무것도 아니다.");
 				}
@@ -1593,7 +1593,7 @@ static void OmegaRaid_Weapon_Lines(OmegaRaid npc, int client)
 					case 0:
 						Format(Text_Lines, sizeof(Text_Lines), "바로 그게 마법이 무서운 이유야. 마법은 그냥 상식을 벗어났거든.");
 					case 1:
-						Format(Text_Lines, sizeof(Text_Lines), "나도 전에 그런 방식으로 사람을 집어드는 게임을 본 적 있어, {gold}%N{default}. 이름은 까먹었지만.");
+						Format(Text_Lines, sizeof(Text_Lines), "나도 전에 그런 방식으로 사람을 집어드는 게임을 본 적 있어, {gold}%N{default}. 이름은 까먹었지만.", client);
 				}
 			}
 			else
