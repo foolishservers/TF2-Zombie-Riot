@@ -721,7 +721,7 @@
 	}
 	"Survivalist's Instinct Desc"
 	{
-		"en"	""
+		"en"	"Your movement speed increases as your health decreases. You move even faster while downed."
 		"ko"	"체력이 감소할 수록 이동 속도가 빨라집니다. 다운 상태에서는 더욱 빨라집니다."
 	}
 	"Survivalist's Backup"
@@ -731,7 +731,7 @@
 	}
 	"Survivalist's Backup Desc"
 	{
-		"en"	""
+		"en"	"Damage resistance, attack speed, reload speed, and damage are increased by 5％. These bonuses do not scale with the number of players."
 		"ko"	"피해 저항, 공격 속도, 재장전 속도, 피해량이 5％ 증가합니다. 이 효과는 플레이어 인원 수에 비례하지 않습니다."
 	}
 	"Survivalist's Hard Backup"
@@ -741,7 +741,7 @@
 	}
 	"Survivalist's Hard Backup Desc"
 	{
-		"en"	""
+		"en"	"Damage resistance, attack speed, reload speed, and damage are increased by 10％. These bonuses do not scale with the number of players."
 		"ko"	"피해 저항, 공격 속도, 재장전 속도, 피해량이 10％ 증가합니다. 이 효과는 플레이어 인원 수에 비례하지 않습니다."
 	}
 	
@@ -1852,6 +1852,13 @@
 		"ko"		"IFAK: 체력 비축분 부족"
 	}
 	
+	"Survivalist Kit Item Desc"
+	{
+		"#format"	"{1:t}"
+		"en"		"{crimson}[ZR]{snow} Item preview for {1}:"
+		"ko"		"{crimson}[ZR]{snow} 아이템 - {1} 미리 보기:"
+	}
+	
 	"Survivalist Kit Armor Piercer"
 	{
 		"en"        "Armor Piercing Bullets"
@@ -1859,8 +1866,8 @@
 	}
 	"Survivalist Kit Armor Piercer Desc"
 	{
-		"en"        "Ammunition salvaged from an abandoned military base.\n10% of rifle damage bypasses armor."
-		"ko"        "버려진 군부대에서 가져온 탄환.\n소총의 피해량 중 10％가 아머를 관통함."
+		"en"        "Ammunition salvaged from an abandoned military base.\n20% of rifle damage bypasses armor."
+		"ko"        "버려진 군부대에서 가져온 탄환.\n소총의 피해량 중 20％가 아머를 관통함."
 	}
 	"Survivalist Kit Army Belt"
 	{
@@ -1889,8 +1896,8 @@
 	}
 	"Survivalist Kit Hard Support Desc"
 	{
-		"en"        "Ensures stable transmissions even under difficult conditions.\nEnhances the effects of banners."
-		"ko"        "여러 상황에서도 안정적인 송신이 가능해졌습니다.\n깃발의 효과가 강화합니다."
+		"en"        "Ensures stable transmissions even under difficult conditions.\nEnhances the effects of banners.\nBlowing horn reduces your grenade cooltime."
+		"ko"        "여러 상황에서도 안정적인 송신이 가능해졌습니다.\n깃발의 효과가 강화합니다.\n나팔을 불 때마다 유탄의 쿨타임이 3초 감소합니다."
 	}
 	"Survivalist Kit Smoke"
 	{
@@ -2594,6 +2601,11 @@
 	{
 		"en"		"Add UberCharge On FullChargeMelee Hit"
 		"ko"		"완전 충전 적중시, 얻는 우버차지"
+	}
+	"TinkerAttrib_FlamethrowerDamage"
+	{
+		"en"		"Direct Damage"
+		"ko"		"직격 피해량"
 	}
 	
 	"Tinker_HasteMage"

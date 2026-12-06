@@ -1783,6 +1783,8 @@ static char[] Query_GetTinkerAttrib(int Attrib, int CustomMode)
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_FlamethrowerAmmoConsumed");
 		case Attrib_ArmorOnHit:
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_ArmorOnHit");
+		case Attrib_FlamethrowerDamageBonus:
+			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_FlamethrowerDamage");
 		case Attrib_MediBag:
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_HPKitCD");
 	}
@@ -2468,17 +2470,17 @@ static void TinkerConcentratedClipInfinite(int rarity, TinkerEnum tinker)
 		case 0:
 		{
 			tinker.Value[0] = 1.2 + ExtraDamage;
-			tinker.Value[1] = 1.15 + AttackspeedLuck;
+			tinker.Value[1] = 1.1 + AttackspeedLuck;
 		}
 		case 1:
 		{
 			tinker.Value[0] = 1.25 + ExtraDamage;
-			tinker.Value[1] = 1.2 + AttackspeedLuck;
+			tinker.Value[1] = 1.15 + AttackspeedLuck;
 		}
 		case 2:
 		{
-			tinker.Value[0] = 1.35 + ExtraDamage;
-			tinker.Value[1] = 1.25 + AttackspeedLuck;
+			tinker.Value[0] = 1.3 + ExtraDamage;
+			tinker.Value[1] = 1.2 + AttackspeedLuck;
 		}
 	}
 }
