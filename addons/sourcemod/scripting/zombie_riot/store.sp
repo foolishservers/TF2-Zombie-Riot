@@ -1824,6 +1824,14 @@ void Store_Reset()
 		item.NPCSeller_Discount = 1.0;
 		for(int c; c<MAXPLAYERS; c++)
 		{
+			ItemInfo info;
+			if(item.GetItemInfo(0, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+			{
+				Call_StartFunction(null, info.FuncOnUnequipOrSell);
+				Call_PushCell(c);
+				Call_Finish();
+			}
+			
 			item.Owned[c] = 0;
 			item.Scaled[c] = 0;
 			item.Equipped[c] = false;
