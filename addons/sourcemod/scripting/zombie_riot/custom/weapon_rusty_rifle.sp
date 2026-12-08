@@ -56,43 +56,35 @@ void Rusty_Rifle_Precache()
 Handle Timer_Rusty[MAXPLAYERS + 1] = { INVALID_HANDLE, ... };
 static float f_NextRustyHUD[MAXPLAYERS + 1] = { 0.0, ... };
 
-public float Rusty_OnNPCDamaged(int victim, int attacker, float damage)
+public void Weapon_Rusty_OnNPCDamaged(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int zr_custom_damage)
 {
-	if (b_thisNpcIsARaid[victim])
+	if(b_thisNpcIsARaid[victim])
 	{
 		damage *= Rusty_RaidMult;
 		//Hard to hit non giant raids!
 		if(!b_IsGiant[victim])
 			damage *= 1.1;
 	}
-
-	return damage;
 }
 
-public void Enable_Rusty_Rifle(int client, int weapon)
+public void Weapon_Rusty_Rifle_Unequip(int client)
 {
-	if (Timer_Rusty[client] != null)
-	{
-		if(i_CustomWeaponEquipLogic[weapon] == WEAPON_RUSTY_RIFLE)
-		{
-			delete Timer_Rusty[client];
-			Timer_Rusty[client] = null;
-			DataPack pack;
-			Timer_Rusty[client] = CreateDataTimer(0.1, Timer_RustyControl, pack, TIMER_REPEAT);
-			pack.WriteCell(client);
-			pack.WriteCell(EntIndexToEntRef(weapon));
-		}
-		return;
-	}
-		
-	if(i_CustomWeaponEquipLogic[weapon] == WEAPON_RUSTY_RIFLE)
-	{
-		DataPack pack;
-		Timer_Rusty[client] = CreateDataTimer(0.1, Timer_RustyControl, pack, TIMER_REPEAT);
-		pack.WriteCell(client);
-		pack.WriteCell(EntIndexToEntRef(weapon));
-		f_NextRustyHUD[client] = 0.0;
-	}
+	Handle later = Timer_Rusty[client];
+	Timer_Rusty[client] = null;
+	if(later != null)
+		delete later;
+}
+
+public void Weapon_Enable_Rusty_Rifle(int client, int weapon)
+{
+	Handle later = Timer_Rusty[client];
+	Timer_Rusty[client] = null;
+	if(later != null)
+		delete later;
+	DataPack pack;
+	Timer_Rusty[client] = CreateDataTimer(0.1, Timer_RustyControl, pack, TIMER_REPEAT);
+	pack.WriteCell(client);
+	pack.WriteCell(EntIndexToEntRef(weapon));
 }
 
 public Action Timer_RustyControl(Handle timer, DataPack pack)
@@ -111,7 +103,7 @@ public Action Timer_RustyControl(Handle timer, DataPack pack)
 	return Plugin_Continue;
 }
 
-public void Rusty_HUD(int client, int weapon, bool forced)
+static void Rusty_HUD(int client, int weapon, bool forced)
 {
 	if(f_NextRustyHUD[client] < GetGameTime() || forced)
 	{
@@ -119,12 +111,11 @@ public void Rusty_HUD(int client, int weapon, bool forced)
 
 		if(weapon_holding == weapon)
 		{
-			if (BigShot_Active[client])
-				PrintHintText(client, "빅 샷 장전됨: 발사하세요!");
+			SetGlobalTransTarget(client);
+			if(BigShot_Active[client])
+				PrintHintText(client, "%t", "Rusty Rifle Big Shot Load Desc");
 			else
-				PrintHintText(client, "빅 샷 장전 대기중...");
-			
-			
+				PrintHintText(client, "%t", "Rusty Rifle Big Shot Not Load Desc");
 		}
 
 		f_NextRustyHUD[client] = GetGameTime() + 0.5;
@@ -135,7 +126,6 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 {
 	if (!BigShot_Active[client])
 		return;
-
 	
 	b_LagCompNPC_ExtendBoundingBox = true;
 	StartLagCompensation_Base_Boss(client);
@@ -160,7 +150,7 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 
 	float baseDMG = BigShot_BaseDMG[BigShot_Tier[client]] * Attributes_Get(weapon, 2, 1.0);
 	float penalizedDMG = baseDMG;
-			 
+	
 	ArrayList victims = new ArrayList(255);
 
 	for (int victim = 1; victim < MAXENTITIES; victim++)
@@ -213,7 +203,7 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 				}
 				delete trace;
 
-				if (headshot)
+				if(headshot)
 				{
 					DisplayCritAboveNpc(victim, client, true);
 
@@ -236,7 +226,36 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 					{
 						dmg *= 1.35;
 					}
-
+					
+					float attrib = Attributes_Get(weapon, Attrib_ExplosiveHeadshot, 1.0);
+					if(attrib > 1.0)
+					{
+						SpawnSmallExplosion(hitPos);
+						SetUp_SniperRifle_ExplodDMG(client, dmg * attrib);
+						Explode_Logic_Custom(0.0, client, client, -1, hitPos, _, _, _, true, _, false, _, Func_ExplosiveHeadshot);
+					}
+					
+					if(i==0)
+					{
+						AP_TakeDamage(victim, client, client, dmg * (BigShot_Tier[client] ? 0.1 : 0.05), DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE);
+						int Armor=0;
+						if(IsValidClient(victim))
+							Armor = Armor_Charge[victim];
+						else
+							Armor = RoundToNearest(view_as<CClotBody>(victim).m_flArmorCount);
+						if(Armor > 0)
+						{
+							Armor -= RoundFloat(dmg * (BigShot_Tier[client] ? 0.1 : 0.05));
+							if(Armor < 0) Armor = 0;
+							
+							if(IsValidClient(victim))
+								Armor_Charge[victim] = Armor;
+							else
+								view_as<CClotBody>(victim).m_flArmorCount = float(Armor);
+						}
+						dmg *= (BigShot_Tier[client] ? 0.9 : 0.95);
+					}
+					
 					SDKHooks_TakeDamage(victim, client, client, dmg, DMG_BULLET, weapon, NULL_VECTOR, vicLoc);
 					baseDMG *= BigShot_PerHeadshotMult[BigShot_Tier[client]];
 					numHeadshots++;
@@ -248,6 +267,27 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 					if(i_HeadshotAffinity[client] == 1)
 					{
 						dmg *= 0.75;
+					}
+					
+					if(i==0)
+					{
+						AP_TakeDamage(victim, client, client, dmg * (BigShot_Tier[client] ? 0.1 : 0.05), DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE);
+						int Armor=0;
+						if(IsValidClient(victim))
+							Armor = Armor_Charge[victim];
+						else
+							Armor = RoundToNearest(view_as<CClotBody>(victim).m_flArmorCount);
+						if(Armor > 0)
+						{
+							Armor -= RoundFloat(dmg * (BigShot_Tier[client] ? 0.1 : 0.05));
+							if(Armor < 0) Armor = 0;
+							
+							if(IsValidClient(victim))
+								Armor_Charge[victim] = Armor;
+							else
+								view_as<CClotBody>(victim).m_flArmorCount = float(Armor);
+						}
+						dmg *= (BigShot_Tier[client] ? 0.9 : 0.95);
 					}
             
 					SDKHooks_TakeDamage(victim, client, client, dmg, DMG_BULLET, weapon, NULL_VECTOR, vicLoc);
@@ -292,7 +332,7 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 	Client_Shake(client, SHAKE_START, 30.0, 150.0, 1.25);
 	Rusty_HUD(client, weapon, true);
 	//doesnt matter which tier, same cooldown
-	Ability_Apply_Cooldown(client, 2, BigShot_Cooldown[1]);
+	Ability_Apply_Cooldown(client, 2, BigShot_Cooldown[1] * Attributes_Get(weapon, 41, 1.0));
 
 	RequestFrame(BigShot_RevertAttribs, EntIndexToEntRef(weapon));
 	FinishLagCompensation_Base_boss(.client = client);
@@ -349,7 +389,7 @@ public void BigShot_RevertAttribs(int ref)
 
 	Attributes_Set(weapon, 305, 0.0);
 	Attributes_Set(weapon, 45, 0.1);
-	Attributes_SetMulti(weapon, 4014, 0.25);
+	Attributes_SetMulti(weapon, 4014, 0.5);
 }
 
 public void BigShot_RemoveForcedReload(int id)
@@ -387,7 +427,7 @@ public void BigShot_AttemptUse(int client, int weapon, bool crit, int tier)
 		{
 			Attributes_Set(weapon, 305, 1.0);
 			Attributes_Set(weapon, 45, 0.0);
-			Attributes_SetMulti(weapon, 4014, 4.0);
+			Attributes_SetMulti(weapon, 4014, 2.0);
 
 			SetEntProp(weapon, Prop_Data, "m_iClip1", 0);
 			SetForceButtonState(client, true, IN_RELOAD);
@@ -402,10 +442,10 @@ public void BigShot_AttemptUse(int client, int weapon, bool crit, int tier)
 	else
 	{
 		float Ability_CD = Ability_Check_Cooldown(client, 2);
-				
+		
 		if(Ability_CD <= 0.0)
 		Ability_CD = 0.0;
-				
+		
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
 		SetDefaultHudPosition(client);
 		SetGlobalTransTarget(client);

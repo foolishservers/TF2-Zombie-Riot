@@ -237,8 +237,10 @@ static void Weapon_Hose_Shoot(int client, int weapon, float speed, float baseHea
 			Laser.Radius = 3.8;
 			Laser.Damage = 0.0;
 			Laser.damagetype = DMG_PLASMA;
+			StartPlayerOnlyLagComp(client, true);
 			Laser.DoForwardTrace_Basic();
 			Laser.Detect_Targets(PlayerLaserDoHoming, RayCastTraceAllys);
+			EndPlayerOnlyLagComp(client);
 		//	}
 		//	else
 		//	{

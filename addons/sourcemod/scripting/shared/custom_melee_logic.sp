@@ -500,7 +500,7 @@ stock int PlayCustomWeaponSoundFromPlayerCorrectly(int client, int target, int w
 			}
 			case WEAPON_SUPERUBERSAW:
 			{
-				if(PlayCustomSoundSuperubersaw(client))
+				if(PlayCustomSoundSuperubersaw(client, weapon))
 					return ZEROSOUND;
 			}
 		}

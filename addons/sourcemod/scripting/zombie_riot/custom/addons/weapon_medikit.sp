@@ -100,7 +100,11 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 	}
 	
 	float cooldown;
-	cooldown = float(Health_To_Max) / 8.0;
+	if(PapNumber==4||PapNumber==6||PapNumber==5||PapNumber==7)
+		cooldown = 15.0;
+	else
+		cooldown = float(Health_To_Max) / 8.0;
+	
 	
 	if(cooldown < 1.0)
 		cooldown = 1.0;
@@ -143,8 +147,10 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 				ApplyStatusEffect(client, target, "Defibrillator", 2.0);
 				cooldown = 15.0;
 			}
-			ApplyStatusEffect(client, target, "Battle StimPacks", 8.0);
-			ApplyStatusEffect(client, client, "Healing Resolve", 8.0);
+			ApplyStatusEffect(client, target, "Battle StimPacks", 10.0);
+			ApplyStatusEffect(client, target, "Healing Resolve", 10.0);
+			ApplyStatusEffect(client, client, "Battle StimPacks", 4.0);
+			ApplyStatusEffect(client, client, "Healing Resolve", 4.0);
 		}
 		case 5,7://Mana Injector
 		{
@@ -168,7 +174,9 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 					cooldown = 15.0;
 				}
 			}
+			ApplyStatusEffect(client, target, "Mana Recharge", 5.0);
 			ApplyStatusEffect(client, target, "Healing Resolve", 5.0);
+			ApplyStatusEffect(client, client, "Mana Recharge", 5.0);
 			ApplyStatusEffect(client, client, "Healing Resolve", 5.0);
 		}
 		case 8,9://Armor Pack
@@ -226,6 +234,7 @@ public void Weapon_Medikit_M1(int client, int weapon, bool crit, int slot)
 	cooldown*=Attributes_Get(weapon, 41, 1.0);
 	cooldown*=CooldownReductionAmount(client);
 	
+	SetGlobalTransTarget(client);
 	ClientCommand(client, "playgamesound items/smallmedkit1.wav");
 	if(target <= MaxClients)
 	{
@@ -394,6 +403,15 @@ public void Weapon_Medikit_M2(int client, int weapon, bool crit, int slot)
 
 public void Weapon_Medikit_ManaInjector_M2(int client, int weapon, bool crit, int slot)
 {
+	if(Ability_Check_Cooldown(client, slot) > 0.0 && !CvarInfiniteCash.BoolValue)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
+		return;
+	}
+
 	bool MaxPap = (RoundToCeil(Attributes_Get(weapon, Attrib_PapNumber, 1.0))==7);
 	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0));
 	if(Current_Mana[client] > mana_cost)

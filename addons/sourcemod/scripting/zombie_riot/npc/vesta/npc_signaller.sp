@@ -348,7 +348,7 @@ static void VestanSignaller_ClotThink(int iNPC)
 		{
 			for(int client = 1; client <= MaxClients; client++)
 			{
-				if(IsClientInGame(client) && IsValidAlly(npc.index, entity))
+				if(IsClientInGame(client) && IsValidAlly(npc.index, client))
 					ApplyStatusEffect(npc.index, client, "Call To Vesta", 2.0);
 			}
 		}

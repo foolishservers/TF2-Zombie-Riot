@@ -266,7 +266,16 @@ public void GiveMedigunBuffUber(int medigun, int owner, int receiver)
 					else
 						SetEntityHealth(receiver,  GetClientHealth(receiver) + 3);
 					if(dieingstate[owner] > 0)
-						dieingstate[receiver] -= RoundToNearest(float(Adaptive_FastRevive(owner))*0.65);
+					{
+						int savelive = dieingstate[receiver];
+						if(savelive > 10)
+						{
+							savelive -= RoundToNearest(float(Adaptive_FastRevive(owner))*0.65);
+							if(savelive < 10)
+								savelive = 10;
+							dieingstate[receiver] = savelive;
+						}
+					}
 				}
 			}
 			ApplyStatusEffect(owner, receiver, "Inspire", UBERCHARGE_BUFFDURATION);

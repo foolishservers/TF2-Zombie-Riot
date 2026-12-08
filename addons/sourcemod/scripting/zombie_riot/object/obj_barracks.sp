@@ -983,6 +983,7 @@ void Barracks_BuildingThink(int entity)
 	}
 		
 	bool mounted = (Building_Mounted[client] == i_PlayerToCustomBuilding[client]);
+	bool CarringOrMounted = IsPlayerCarringOrMounted(client, entity);
 	SummonerRenerateResources(client, 1.0);
 	//used to be 1.0, but we think 2x as much, ill still buff it abit.
 
@@ -1187,7 +1188,7 @@ void Barracks_BuildingThink(int entity)
 			DoHealingOcean(entity, entity, (500.0 * 500.0), 0.5, true);
 		}
 	}
-	if(Barracks_ModeManager(npc, client, mounted, pos, GameTime) && IsValidEnemy(client, ValidEnemyToTarget))
+	if(Barracks_ModeManager(npc, client, mounted, pos, GameTime, CarringOrMounted) && IsValidEnemy(client, ValidEnemyToTarget))
 	{
 		if(npc.m_flNextMeleeAttack < GameTime)
 		{
@@ -1222,7 +1223,7 @@ void Barracks_BuildingThink(int entity)
 			{
 				ArrowDamage *= 1.25;
 			}
-			if(mounted) //mounted its half as strong.
+			if(CarringOrMounted) //mounted its half as strong.
 			{
 				ArrowDamage *= 0.5;
 			}
@@ -1328,22 +1329,22 @@ void Barracks_BuildingThink(int entity)
 	}
 }
 
-static bool Barracks_ModeManager(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+static bool Barracks_ModeManager(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime, bool CarringOrMounted)
 {
 	if(Store_HasNamedItem(client, "Modern Defense"))
 	{
-		Barracks_ModernDefense_Mode(npc, client, mounted, SelfPos, GameTime);
+		Barracks_ModernDefense_Mode(npc, client, mounted, SelfPos, GameTime, CarringOrMounted);
 		return false;
 	}
 	if(Store_HasNamedItem(client, "Mortar Support"))
 	{
-		Barracks_MortarSupport_Mode(npc, client, mounted, SelfPos, GameTime);
+		Barracks_MortarSupport_Mode(npc, client, mounted, SelfPos, GameTime, CarringOrMounted);
 		return false;
 	}
 	return true;
 }
 
-static void Barracks_MortarSupport_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+static void Barracks_MortarSupport_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime, bool CarringOrMounted)
 {
 	int MortarLeveL = 0;
 	float BlastDamage = 500.0;
@@ -1390,7 +1391,7 @@ static void Barracks_MortarSupport_Mode(BarrackBody npc, int client, bool mounte
 	
 	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
 		BlastDamage *= 1.25;
-	if(mounted)
+	if(CarringOrMounted)
 		BlastDamage *= 0.5;
 	else
 		SelfPos[2]+=45.0;
@@ -1521,7 +1522,7 @@ static void HE_StrikeThink(DataPack pack)
 	return Plugin_Handled;
 }*/
 
-static void Barracks_ModernDefense_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime)
+static void Barracks_ModernDefense_Mode(BarrackBody npc, int client, bool mounted, float SelfPos[3], float GameTime, bool CarringOrMounted)
 {
 	int ModernLeveL = 0;
 	int MaxAmmo = 13;
@@ -1592,7 +1593,7 @@ static void Barracks_ModernDefense_Mode(BarrackBody npc, int client, bool mounte
 	
 	if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
 		BulletDamage *= 1.25;
-	if(mounted)
+	if(CarringOrMounted)
 		BulletDamage *= 0.5;
 	else
 		SelfPos[2]+=45.0;
@@ -1661,7 +1662,7 @@ static void Barracks_ModernDefense_Mode(BarrackBody npc, int client, bool mounte
 		
 		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_CHEMISTY)
 			BulletDamage *= 1.25;
-		if(mounted)
+		if(CarringOrMounted)
 			BulletDamage *= 0.5;
 		AttackDelay = 10.0;
 		if(i_NormalBarracks_HexBarracksUpgrades[client] & ZR_BARRACKS_UPGRADES_STRONGHOLDS)

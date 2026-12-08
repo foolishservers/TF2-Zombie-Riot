@@ -525,11 +525,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Major Steam's Launcher Resistance");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= 0.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount	= false;
 	data.Slot						= 0;
@@ -545,11 +547,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Subjective Time Dilation");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "↓");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= 0.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -565,11 +569,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Slowdown");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "<");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= 0.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -585,11 +591,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Power Slowdown");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "<<");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= 0.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -605,11 +613,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Cybergrind EX-Hard Enemy Buff");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛡");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= 0.0;
 	data.DamageDealMulti				= 0.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= 0.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -633,6 +643,8 @@ void StatusEffects_Baka()
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -648,11 +660,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Barricade Stabilizer");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛉");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= 0.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -668,11 +682,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Chaos Coil Speed");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "✧");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= 0.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -688,11 +704,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Taunt");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⫘");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -708,11 +726,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Depot Transfer");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "➡]");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -728,11 +748,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Eye for an Eye");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⌫");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= 0.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -748,11 +770,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Defibrillator");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "↻");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -768,11 +792,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Skill Aura");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⏣");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -788,11 +814,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Support Weapon License");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⚔");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -808,11 +836,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Inspire");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "✚");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -828,11 +858,13 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Barracks Prepare Siege");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "◘");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= -1.0;
 	data.AttackspeedBuff				= -1.0;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
@@ -848,12 +880,144 @@ void StatusEffects_Baka()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Battle StimPacks");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛊");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	//-1.0 means unused
+	
 	data.DamageTakenMulti 			= 0.85;
 	data.DamageDealMulti				= 0.25;
 	data.AttackspeedBuff				= 0.8;
 	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Almina BuffBanner");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛨");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	
+	data.DamageTakenMulti 			= 0.5;
+	data.DamageDealMulti				= -1.0;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Expidonsan and Almina BuffBanner");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "↖");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= 0.5;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Guln BuffBanner");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⍫");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	
+	data.DamageTakenMulti 			= 0.8;
+	data.DamageDealMulti				= -1.0;
+	data.AttackspeedBuff				= (1.0 / 1.25);
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Blitzkrieg BuffBanner");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ω");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= 1.2;
+	data.AttackspeedBuff				= (1.0 / 1.2);
+	data.MovementspeedModif			= 1.25;
+	data.MovementspeedModifPlayer		= 1.25;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "God Alaxios BuffBanner");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ß");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= 0.8;
+	data.DamageDealMulti				= 0.125;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= 1.5;
+	data.MovementspeedModifPlayer		= 1.15;
+	data.JumpBoostModifPlayer			= 1.15;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Sticky Chemical");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "▼");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "▼");
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= 0.75;
+	data.AttackspeedBuff				= 1.35;
+	data.MovementspeedModif			= 0.5;
+	data.MovementspeedModifPlayer		= 0.5;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
 	data.SlotPriority					= 0;

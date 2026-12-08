@@ -988,6 +988,26 @@ public Action NPC_TraceAttack(int victim, int& attacker, int& inflictor, float& 
 					damage *= 1.35;
 				}
 				
+				float attrib = Attributes_Get(weapon, Attrib_ExplosiveHeadshot, 1.0);
+				if(attrib > 1.0 && (i_CustomWeaponEquipLogic[weapon] != WEAPON_URANIUM_RIFLE || i_CustomWeaponEquipLogic[weapon] != WEAPON_DMR))
+				{
+					float damagePosition[3];
+					damagePosition[0]=0.0;
+					view_as<CClotBody>(victim).GetAttachment("head", damagePosition, {0.0, 0.0, 0.0});
+					if(damagePosition[0]==0.0)
+					{
+						WorldSpaceCenter(victim, damagePosition);
+						if(b_BoundingBoxVariant[victim] == BBV_Giant)
+							damagePosition[2] += 77.0;
+						else
+							damagePosition[2] += 55.0;
+					}
+					SetUp_SniperRifle_IgnoreTarget(attacker, victim);
+					SpawnSmallExplosion(damagePosition);
+					SetUp_SniperRifle_ExplodDMG(attacker, damage * attrib);
+					Explode_Logic_Custom(0.0, attacker, attacker, -1, damagePosition, _, _, _, true, _, false, _, Func_ExplosiveHeadshot);
+				}
+				
 				int pitch = GetRandomInt(90, 110);
 				int random_case = GetRandomInt(1, 2);
 				float volume = 0.7;

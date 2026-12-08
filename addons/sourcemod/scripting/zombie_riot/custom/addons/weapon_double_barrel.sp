@@ -39,7 +39,7 @@ public void Weapon_DoubleBarrel_M1(int client, int weapon, bool &crit, int slot)
 	{
 		ExtraPellets = 1;
 		damage *= 0.6;
-		Laser.max_targets = 10;
+		Laser.Radius = 0.5;
 	}
 	
 	ArrayList targetList = new ArrayList(sizeof(DoubleBarrelEnum));
