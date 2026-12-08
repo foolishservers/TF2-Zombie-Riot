@@ -1,7 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 
-#define SELL_AMOUNT 0.9
+#define SELL_AMOUNT 1.0
 
 float SellAmount()
 {
@@ -321,10 +321,10 @@ enum struct ItemInfo
 	//	kv.GetString(buffer, this.WeaponSoundOverrideString, sizeof(buffer));
 
 		Format(buffer, sizeof(buffer), "%smodel_weapon_override", prefix);
-		kv.GetString(buffer, this.WeaponModelOverride, sizeof(buffer));
+		kv.GetString(buffer, this.WeaponModelOverride, sizeof(this.WeaponModelOverride));
 
 		Format(buffer, sizeof(buffer), "%sweapon_hud_extra", prefix);
-		kv.GetString(buffer, this.WeaponHudExtra, sizeof(buffer));
+		kv.GetString(buffer, this.WeaponHudExtra, sizeof(this.WeaponHudExtra));
 		
 		Format(buffer, sizeof(buffer), "%sweapon_vmt_setting", prefix);
 		this.WeaponVMTExtraSetting	= view_as<bool>(kv.GetNum(buffer, -1));
@@ -513,6 +513,10 @@ enum struct ItemInfo
 
 		Format(buffer, sizeof(buffer), "%sweapon_archetype", prefix);
 		this.WeaponArchetype			= kv.GetNum(buffer, 0);
+		if(this.WeaponArchetype < 0 || this.WeaponArchetype >= sizeof(ItemArchetype))
+		{
+			this.WeaponArchetype = 0;
+		}
 
 		Format(buffer, sizeof(buffer), "%sweapon_faction", prefix);
 		this.WeaponFaction1 = kv.GetNum(buffer);
@@ -1201,6 +1205,8 @@ void Store_ConfigSetup()
 	if(buffer[0])
 		whitecount = ExplodeString(buffer, ",", whitelist, sizeof(whitelist), sizeof(whitelist[]));
 	
+	HasBlacklistOrWhitelist = (whitecount > 0 || blackcount > 0);
+	
 	kv.GotoFirstSubKey();
 	do
 	{
@@ -1222,7 +1228,7 @@ static Action AutoSaveTime(Handle timer, int client)
 {
 	int user = client + 1;
 	if(user > MaxClients)
-		user = client;
+		user = 1;
 	
 	AutoSaveTimer = CreateTimer(10.0, AutoSaveTime, user);
 
@@ -1239,8 +1245,6 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	
 	char buffer[128], buffers[12][32];
 	
-	HasBlacklistOrWhitelist = false;
-
 	Item item;
 	item.Section = section;
 	item.Level = kv.GetNum("level");
@@ -1290,8 +1294,6 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 				}
 			}
 		}
-		
-		HasBlacklistOrWhitelist = true;
 	}
 
 	item.Starter = view_as<bool>(kv.GetNum("starter"));
@@ -1822,6 +1824,14 @@ void Store_Reset()
 		item.NPCSeller_Discount = 1.0;
 		for(int c; c<MAXPLAYERS; c++)
 		{
+			ItemInfo info;
+			if(item.GetItemInfo(0, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+			{
+				Call_StartFunction(null, info.FuncOnUnequipOrSell);
+				Call_PushCell(c);
+				Call_Finish();
+			}
+			
 			item.Owned[c] = 0;
 			item.Scaled[c] = 0;
 			item.Equipped[c] = false;
@@ -2174,8 +2184,7 @@ void Store_ResetClient(int client)
 		StarterCashMode[client] = false;
 	}
 	static Item item;
-	// Clients can connect before the store configuration has been loaded.
-	int length = StoreItems ? StoreItems.Length : 0;
+	int length = StoreItems.Length;
 	for(int i; i<length; i++)
 	{
 		StoreItems.GetArray(i, item);
@@ -3057,7 +3066,8 @@ void Store_RandomizeNPCStore(int StoreFlags, int addItem = 0, float override = -
 
 			for(int c = 1; c <= MaxClients; c++)
 			{
-				if(item.Owned[c] || item.BoughtBefore[c])
+				//if(item.Owned[c] || item.BoughtBefore[c])
+				if(item.Owned[c])
 				{
 					item.NPCSeller = false;
 					break;
@@ -4080,7 +4090,7 @@ static void MenuPage(int client, int section)
 						TranslateItemName(client, item.Name, info.Custom_Name, info.Custom_Name, sizeof(info.Custom_Name));
 						Format(buffer, sizeof(buffer), "%s [$%d]", info.Custom_Name, info.Cost - npcwallet);
 						
-						if(!item.BoughtBefore[client])
+						//if(!item.BoughtBefore[client])
 						{
 							if(Rogue_UnlockStore())
 							{
@@ -4228,7 +4238,8 @@ static void MenuPage(int client, int section)
 					{
 						StrCat(buffer, sizeof(buffer), " {+}");
 					}
-					else if(!item.BoughtBefore[client])
+					//else if(!item.BoughtBefore[client])
+					else
 					{
 						if(Rogue_UnlockStore())
 						{
@@ -7336,6 +7347,7 @@ char[] TranslateItemDescription_Long(int client, const char Desc[256], const cha
 	return buffer;
 }
 */
+
 void ItemCost(int client, Item item, int &cost)
 {
 	bool Setup = !Waves_Started() || (!Rogue_NoDiscount() && !Construction_Mode() && !Dungeon_Mode() && Waves_InSetup());
@@ -7383,7 +7395,7 @@ void ItemCost(int client, Item item, int &cost)
 		//if they are joining late, give them no sales.
 		return;
 	}
-		
+	
 	if(!item.StaleCost)
 	{
 		//int original_cost_With_Sell = RoundToCeil(float(cost) * SellAmount());
@@ -7391,7 +7403,8 @@ void ItemCost(int client, Item item, int &cost)
 		//make sure anything thats additive is on the top, so sales actually help!!
 		if(IsValidEntity(EntRefToEntIndex(SalesmanAlive)))
 		{
-			if(b_SpecialGrigoriStore && !item.BoughtBefore[client])
+			//if(b_SpecialGrigoriStore && !item.BoughtBefore[client])
+			if(b_SpecialGrigoriStore)
 			{
 				//during maps where he alaways sells, always sell!
 				//If the client bought this weapon before, do not offer the discount anymore.
@@ -7407,10 +7420,10 @@ void ItemCost(int client, Item item, int &cost)
 		
 		//allow greg sales here.
 		if(Setup && !GregSale)
+		//if(!GregSale)
 		{
 			cost = RoundToCeil(float(cost) * 0.9);
 		}
-			
 	}
 	
 	//Keep this here, both of these make sure that the item doesnt go into infinite cost, and so it doesnt go below the sell value, no inf money bug!

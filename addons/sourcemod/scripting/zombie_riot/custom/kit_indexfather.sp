@@ -569,9 +569,10 @@ static void KitHudShow(int client)
 {
 	if(HudCooldown[client] > GetGameTime())
 		return;
+	
 	HudCooldown[client] = GetGameTime() + 0.4;
-	char WeaponHud[128];
-
+	
+	char WeaponHud[256];
 	if(IndexFather_BlockPrescripts())
 	{
 		PrescriptPunishPlayerIgnoring[client] = GetGameTime() + 60.0;

@@ -153,10 +153,9 @@ public void BuildingMortarAction(int client, int mortar)
 		color[0] = 0;
 	}
 	GetAttachment(client, "effect_hand_R", eyePos, eyeAng);
-	int SPRITE_INT = PrecacheModel("materials/sprites/laserbeam.vmt", false);
 	float amp = 0.2;
 	float life = 0.1;
-	TE_SetupBeamPoints(eyePos, spawnLoc, SPRITE_INT, 0, 0, 0, life, 2.0, 2.2, 1, amp, color, 0);
+	TE_SetupBeamPoints(eyePos, spawnLoc, g_Ruina_BEAM_Laser, 0, 0, 0, life, 2.0, 2.2, 1, amp, color, 0);
 	TE_SendToAll();
 	
 	delete trace;

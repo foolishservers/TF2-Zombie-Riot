@@ -1098,7 +1098,7 @@ public bool PassfilterGlobal(int ent1, int ent2, bool result)
 		}
 		else if (b_Is_Player_Projectile_Through_Npc[entity1])
 		{
-			if(!b_NpcHasDied[entity2] && GetTeam(entity2) != GetTeam(entity2))
+			if(!b_NpcHasDied[entity2] && GetTeam(entity2) != GetTeam(entity1))
 			{
 				return false;
 			}
@@ -1967,6 +1967,7 @@ public MRESReturn Dhook_PulseFlagBuff(Address pPlayerShared)
 			AncientBannerActivate(client, weapon);
 			BuffBannerActivate(client, weapon);
 			BuffBattilonsActivate(client, weapon);
+			KitSurvivalist_Banner_Activate(client);
 		}
 		RequestFrame(DelayEffectOnHorn, EntIndexToEntRef(client));
 		Attributes_Set(weapon, 698, 0.0); // disable weapon switch

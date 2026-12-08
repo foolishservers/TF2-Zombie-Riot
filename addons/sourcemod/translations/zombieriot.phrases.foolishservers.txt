@@ -769,6 +769,47 @@
 		"ko"	"플레이어와 NPC의 이동 속도가 일정한 수치만큼 변경됩니다."
 	}
 	
+	"Survivalist's Vest"
+	{
+		"en"	"Survivalist's Vest"
+		"ko"	"생존주의자의 방탄복"
+	}
+	"Survivalist's Vest Desc"
+	{
+		"en"	"Reduces the damage received by 10％."
+		"ko"	"받는 피해가 10％ 감소합니다."
+	}
+	"Survivalist's Instinct"
+	{
+		"en"	"Survivalist's Instinct"
+		"ko"	"생존주의자의 본능"
+	}
+	"Survivalist's Instinct Desc"
+	{
+		"en"	"Your movement speed increases as your health decreases. You move even faster while downed."
+		"ko"	"체력이 감소할 수록 이동 속도가 빨라집니다. 다운 상태에서는 더욱 빨라집니다."
+	}
+	"Survivalist's Backup"
+	{
+		"en"	"Survivalist's Backup"
+		"ko"	"생존주의자의 지원"
+	}
+	"Survivalist's Backup Desc"
+	{
+		"en"	"Damage resistance, attack speed, reload speed, and damage are increased by 5％. These bonuses do not scale with the number of players."
+		"ko"	"피해 저항, 공격 속도, 재장전 속도, 피해량이 5％ 증가합니다. 이 효과는 플레이어 인원 수에 비례하지 않습니다."
+	}
+	"Survivalist's Hard Backup"
+	{
+		"en"	"Survivalist's Hard Backup"
+		"ko"	"생존주의자의 견고한 지원"
+	}
+	"Survivalist's Hard Backup Desc"
+	{
+		"en"	"Damage resistance, attack speed, reload speed, and damage are increased by 10％. These bonuses do not scale with the number of players."
+		"ko"	"피해 저항, 공격 속도, 재장전 속도, 피해량이 10％ 증가합니다. 이 효과는 플레이어 인원 수에 비례하지 않습니다."
+	}
+	
 	//무기 이름
 	"Chaos Infected Launcher"
 	{
@@ -847,10 +888,15 @@
 		"en"		"Survivalist's Carbine"
 		"ko"		"생존주의자의 소총"
 	}
-	"Survivalist's Knife"
+	"Survivalist's Field Shovel"
 	{
-		"en"		"Survivalist's Knife"
-		"ko"		"생존주의자의 칼"
+		"en"		"Survivalist's Field Shovel"
+		"ko"		"생존주의자의 야전삽"
+	}
+	"Survivalist's Backpack"
+	{
+		"en"		"Survivalist's Backpack"
+		"ko"		"생존주의자의 배낭"
 	}
 	
 	"Custom Mini Semi Gun: Overheating FeedBack"
@@ -1206,7 +1252,7 @@
 		"en"		"-Fast-reload but low clip size"
 		"ko"		"-재장전이 빠르지만, 탄창이 작음"
 	}
-	"Survivalist's Knife Desc"
+	"Survivalist's Field Shovel Desc"
 	{
 		"en"		"-High-damage but slow attack rate"
 		"ko"		"-피해량이 높지만, 공격 속도가 느림"
@@ -1214,43 +1260,43 @@
 	
 	"Survivalist Kit Desc"
 	{
-		"en"		"One gun and one knife. That should be enough to survive.\n-Provides an fast-reload carbine, high-damage knife"
-		"ko"		"총 한 자루와 칼 하나. 살아남기엔 충분할 겁니다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
+		"en"		"One gun and one shovel. You didn't bring the food. But it will be enough to survive.\n-Provides an fast-reload carbine, high-damage shovel"
+		"ko"		"총 한 자루와 삽 하나. 살아남기엔 충분할 겁니다.\n-재장전이 빠른 카빈과 높은 피해를 주는 삽을 보유"
 	}
 	"Survivalist Kit Pap 1 Desc"
 	{
-		"en"		"New melee alt-fire ability - Reserved Health:\nAttacking with melee will reserve health and consume via M2\nImproved stats."
-		"ko"		"근접 무기 우클릭 능력 해금 - 체력 비축:\n적을 근접 무기로 타격 시, 체력을 모으고 우클릭으로 소모하여 회복할 수 있음.\n다운된 상태에서 적 처치 시, 소생 게이지가 차오르고, 다 채울 경우 부활함\n전반적인 능력치 증가"
+		"en"		"-New Weapon Unlocked: Survivalist's Backpack\nDeal damage and blow a horn to buff nearby allies.\n-Increased overall stats"
+		"ko"		"-새 무기 해금: 생존주의자의 배낭\n피해를 주고, 나팔을 불어 주변 아군에게 버프를 부여합니다.\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 2 Desc"
 	{
-		"en"		"New primary alt-fire ability - Fire Grenade:\nFire aoe attack immediately\nImproved stats."
-		"ko"		"주무기 우클릭 능력 해금 - 유탄 발사:\n우클릭 시 즉각 유탄이 발사됨.\n전반적인 능력치 증가"
+		"en"		"-Backpack Capacity +1: Equip your melee weapon and press R to use it.\n-Primary Weapon Ability Unlocked - Grenade Launcher:\nFire a grenade instantly with right-click.\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1: 근접 무기를 들고 R를 누르면 사용할 수 있습니다.\n-주무기 능력 해금 - 유탄 발사:\n우클릭 시 즉각 유탄이 발사.\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 3 Desc"
 	{
-		"en"		"New ability - Revive:\nIf damage is higher than your health, consume all reserved health and gives uber.\nOnly one chance on wave/raid.\nIncreased attack rate and damage, Decreased reload speed."
-		"ko"		"능력 해금 - 소생:\n만약 죽을 피해를 받으면, 모은 체력을 전부 소모하고 우버를 잠깐 받음.\n레이드/웨이브 당 한 번만 사용 가능\n공격 속도와 피해량 증가, 재장전 속도 감소"
+		"en"		"-Backpack Capacity +1\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 4 Desc"
 	{
-		"en"		"Improved stats.\nReduce knife ability cooltime"
-		"ko"		"전반적인 능력치 증가\n체력 비축분 소모 쿨타임 감소"
+		"en"		"-Backpack Capacity +1\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 5 Desc"
 	{
-		"en"		"Improved stats."
-		"ko"		"전반적인 능력치 증가"
+		"en"		"-Backpack Capacity +1\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 6 Desc"
 	{
-		"en"		"Improved stats.\nReduce grenade and knife ability cooltime."
-		"ko"		"전반적인 능력치 증가\n유탄 발사와 체력 비축분 소모 쿨타임 감소"
+		"en"		"-Increased overall stats"
+		"ko"		"-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 7 Desc"
 	{
-		"en"		"Improved stats."
-		"ko"		"전반적인 능력치 증가"
+		"en"		"-Increased overall stats"
+		"ko"		"-전반적인 능력치 증가"
 	}
 	
 	"Custom Mini Semi Gun: Overheating FeedBack Desc"
@@ -1917,32 +1963,148 @@
 		"en"		"You need to Reload by {1}"
 		"ko"		"최소 {1}이상 장전 해야합니다"
 	}
+	
 	"Survivalist Kit Reserved Health"
 	{
 		"#format"	"{1:d}"
-		"en"		"Reserved Health [+{1}]"
-		"ko"		"비축된 체력 [+{1}]"
+		"en"		"IFAK Charge: [+{1}]"
+		"ko"		"IFAK 요구량: [+{1}]"
 	}
 	"Survivalist Kit Can Revive"
 	{
-		"en"		"Revive: Ready"
-		"ko"		"소생: 준비 완료"
+		"en"		"IFAK: Ready"
+		"ko"		"IFAK: 준비 완료"
 	}
 	"Survivalist Kit Disabled"
 	{
-		"en"		"Revive: Disabled"
-		"ko"		"소생: 비활성화"
+		"en"		"IFAK: Disabled"
+		"ko"		"IFAK: 비활성화"
 	}
 	"Survivalist Kit Cooltime"
 	{
 		"#format"	"{1:.1f}"
-		"en"		"Revive: {1} (s)"
-		"ko"		"소생: {1}초 남음"
+		"en"		"IFAK: {1} (s)"
+		"ko"		"IFAK: {1}초 남음"
 	}
 	"Survivalist Kit Not Enough Health"
 	{
-		"en"		"Revive: More Health to Use"
-		"ko"		"소생: 체력 비축분 부족"
+		"en"		"IFAK: More Health to Use"
+		"ko"		"IFAK: 체력 비축분 부족"
+	}
+	
+	"Survivalist Kit Item Desc"
+	{
+		"#format"	"{1:t}"
+		"en"		"{crimson}[ZR]{snow} Item preview for {1}:"
+		"ko"		"{crimson}[ZR]{snow} 아이템 - {1} 미리 보기:"
+	}
+	
+	"Survivalist Kit Armor Piercer"
+	{
+		"en"        "Armor Piercing Bullets"
+		"ko"        "철갑탄"
+	}
+	"Survivalist Kit Armor Piercer Desc"
+	{
+		"en"        "Ammunition salvaged from an abandoned military base.\n20% of rifle damage bypasses armor."
+		"ko"        "버려진 군부대에서 가져온 탄환.\n소총의 피해량 중 20％가 아머를 관통함."
+	}
+	"Survivalist Kit Army Belt"
+	{
+		"en"        "Army Belt"
+		"ko"        "군용 벨트"
+	}
+	"Survivalist Kit Army Belt Desc"
+	{
+		"en"        "A somewhat worn, but still functional belt.\nIncreases rifle reload speed by 20% and reduces grenade cooldown by 5 seconds."
+		"ko"        "다소 낡았지만, 사용 가능한 벨트.\n소총의 재장전 속도 20％ 증가 및 유탄 쿨타임 5초 감소"
+	}
+	"Survivalist Kit IFAK"
+	{
+		"en"        "IFAK"
+		"ko"        "IFAK"
+	}
+	"Survivalist Kit IFAK Desc"
+	{
+		"en"        "Equipment saved for emergencies.\nCharge it by hitting enemies with melee attacks.\nWhen fully charged, it allows you to survive one otherwise fatal hit."
+		"ko"        "응급 상황을 위해 아껴둔 장비.\n밀리로 적을 타격해 충전합니다.\n충전이 다 된 상태에서 치명적인 피해를 받으면 1회 버텨냅니다."
+	}
+	"Survivalist Kit Hard Support"
+	{
+		"en"        "Enhanced Transmission Equipment"
+		"ko"        "강화된 송신 설비"
+	}
+	"Survivalist Kit Hard Support Desc"
+	{
+		"en"        "Ensures stable transmissions even under difficult conditions.\nEnhances the effects of banners.\nBlowing horn reduces your grenade cooltime."
+		"ko"        "여러 상황에서도 안정적인 송신이 가능해졌습니다.\n깃발의 효과가 강화합니다.\n나팔을 불 때마다 유탄의 쿨타임이 3초 감소합니다."
+	}
+	"Survivalist Kit Smoke"
+	{
+		"en"        "A Pack of Cigarettes"
+		"ko"        "담배 한 갑"
+	}
+	"Survivalist Kit Smoke Desc"
+	{
+		"en"        "A luxury that's hard to come by during wartime.\nIncreases melee attack speed by 30%."
+		"ko"        "전시에는 구하기 어려운 기호품.\n근접 무기의 공격 속도 30％ 증가."
+	}
+	"Survivalist Kit Heavy Vest"
+	{
+		"en"        "Heavy Vest"
+		"ko"        "중장갑 방탄복"
+	}
+	"Survivalist Kit Heavy Vest Desc"
+	{
+		"en"        "Riot gear brought home after discharge.\nIncreases resistance to all damage by 10%."
+		"ko"        "전역할 때 가져온 폭동 진압용 장비.\n모든 피해 저항이 10％ 증가"
+	}
+	"Survivalist Kit Instinct"
+	{
+		"en"        "Adrenaline Syringe"
+		"ko"        "아드레날린 주사기"
+	}
+	"Survivalist Kit Instinct Desc"
+	{
+		"en"        "Pushes your survival instincts to their limits.\nIncreases movement speed as your health gets lower.\nKilling an enemy while downed revives you."
+		"ko"        "생존 본능을 극대화해준다.\n체력이 낮아질 수록 이동 속도 증가.\n다운 중에 적 처치 시 부활."
+	}
+	"Survivalist Kit Fresh Food"
+	{
+		"en"        "Sharpened Field Shovel"
+		"ko"        "날카롭게 간 야전삽"
+	}
+	"Survivalist Kit Fresh Food Desc"
+	{
+		"en"        "Sharpened to make tearing through fragile skin easier.\nEvery third melee hit is guaranteed to make the target drop a body part."
+		"ko"        "연약한 피부를 찢기 쉽도록.\n근접 무기로 3번째 적중 시, 무조건 시체 조각을 떨어트림."
+	}
+	
+	"Survivalist Kit Menu"
+	{
+		"#format"	"{1:d}"
+		"en"		"Survivalist's Backpack - Storage: {1}"
+		"ko"		"생존주의자의 배낭 - 남은 공간: {1}"
+	}
+	"Survivalist Kit Undo"
+	{
+		"en"		"Retrieve Previous Item"
+		"ko"		"이전 아이템 꺼내기"
+	}
+	"Survivalist Kit Undo Disabled"
+	{
+		"en"		"Retrieve Previous Item (Only available during setup)"
+		"ko"		"이전 아이템 꺼내기 (준비 시간에만 가능)"
+	}
+	"Survivalist Kit View Selected"
+	{
+		"en"		"Backpack Items"
+		"ko"		"배낭 속 아이템"
+	}
+	"Survivalist Kit Selected Empty"
+	{
+		"en"		"Not Selected"
+		"ko"		"선택하지 않음"
 	}
 	
 	//Store
@@ -2579,6 +2741,11 @@
 	{
 		"en"		"Add UberCharge On FullChargeMelee Hit"
 		"ko"		"완전 충전 적중시, 얻는 우버차지"
+	}
+	"TinkerAttrib_FlamethrowerDamage"
+	{
+		"en"		"Direct Damage"
+		"ko"		"직격 피해량"
 	}
 	
 	"Tinker_HasteMage"
