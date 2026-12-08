@@ -506,7 +506,7 @@ static void SignallerRingEffect(int entity, float range)
 {
 	float ProjectileLoc[3];
 	GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", ProjectileLoc);
-	spawnRing_Vectors(ProjectileLoc, range * 2.0, 0.0, 0.0, 10.0, "materials/sprites/laserbeam.vmt", 100, 150, 255, 150, 1, 0.1, 5.0, 0.1, 3);	
+	spawnRing_Vectors(ProjectileLoc, range * 2.0, 0.0, 0.0, 10.0, "materials/sprites/laserbeam.vmt", 100, 150, 255, 150, 1, 0.2, 5.0, 0.1, 3);	
 }
 
 static int VestanSignaller_Work(VestanSignaller npc, float gameTime, float distance)
