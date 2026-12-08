@@ -1063,6 +1063,7 @@ void Barracks_BuildingThink(int entity)
 					view_as<BarrackBody>(mounted ? client : entity).PlaySpawnSound();
 					int npc2 = NPC_CreateById(GetSData(CivType[client], TrainingIndex[client], NPCIndex), client, pos, ang, TFTeam_Red);
 					view_as<BarrackBody>(npc2).m_iSupplyCount = GetSData(CivType[client], TrainingIndex[client], SupplyCost);
+					Custom_Barrack_Reset(npc2);
 					Barracks_UpdateEntityUpgrades(client, npc2, true, true); //make sure upgrades if spawned, happen on full health!
 
 					

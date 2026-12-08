@@ -156,11 +156,9 @@ static Action Timer_Barracks(Handle timer, DataPack pack)
 		length = HitEntitiesSphereExplosionTrace.Length;
 		if(length > 0)
 		{
-			for(int repeatloop = 0; repeatloop < 100 && length > 0; repeatloop++)
+			for(int i = 0; i < length; i++)
 			{
-				int Target = HitEntitiesSphereExplosionTrace.Get(repeatloop);
-				HitEntitiesSphereExplosionTrace.Erase(repeatloop);
-				length--;
+				int Target = HitEntitiesSphereExplosionTrace.Get(i);
 			
 				switch(WhatCiv(clientindx))
 				{

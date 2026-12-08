@@ -2298,8 +2298,11 @@ void Barracks_UpdateEntityUpgrades(int entity, int client, bool firstbuild = fal
 		if(!Inv_Golden_Crown[entity] && Inv_Golden_Crown[client])
 		{
 			Inv_Golden_Crown[entity] = true;
-			SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(float(GetEntProp(entity, Prop_Data, "m_iHealth")) * 1.15));
-			SetEntProp(entity, Prop_Data, "m_iMaxHealth", RoundToCeil(float(ReturnEntityMaxHealth(entity)) * 1.15));
+			if(BarracksUpgrade)
+			{
+				SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(float(GetEntProp(entity, Prop_Data, "m_iHealth")) * 1.15));
+				SetEntProp(entity, Prop_Data, "m_iMaxHealth", RoundToCeil(float(ReturnEntityMaxHealth(entity)) * 1.15));
+			}
 		}
 		if(Inv_Golden_Crown[entity] && !Inv_Golden_Crown[client])
 		{
@@ -2310,12 +2313,11 @@ void Barracks_UpdateEntityUpgrades(int entity, int client, bool firstbuild = fal
 		if(!Inv_Barrack_Backup[entity] && Inv_Barrack_Backup[client])
 		{
 			Inv_Barrack_Backup[entity] = true;
-			SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(float(ReturnEntityMaxHealth(entity)) * 1.5));
+			if(BarracksUpgrade)
+				SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(float(ReturnEntityMaxHealth(entity)) * 1.5));
 		}
-		if(Inv_Barrack_Backup[entity] && !Inv_Barrack_Backup[client])
-		{
+		if(Inv_Barrack_Backup[entity] && !Inv_Barrack_Backup[client]){
 			Inv_Barrack_Backup[entity] = false;
-			SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(float(ReturnEntityMaxHealth(entity)) / 1.5));
 		}
 		if(!Inv_Leaders_Belt[entity] && Inv_Leaders_Belt[client])
 		{

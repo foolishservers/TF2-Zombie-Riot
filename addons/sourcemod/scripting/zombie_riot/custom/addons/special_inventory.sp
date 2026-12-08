@@ -32,6 +32,16 @@ int Inv_Box_Office_Max[MAXPLAYERS];
 
 static float PreventSameFrameGivearmor[MAXPLAYERS];
 
+public void Custom_Barrack_Reset(int entity)
+{
+	if(IsValidEntity(entity))
+	{
+		Inv_Golden_Crown[entity] = false;
+		Inv_Barrack_Backup[entity] = false;
+		Inv_Leaders_Belt[entity] = false;
+	}
+}
+
 public void Custom_Inventory_Reset(int client)
 {
 	/*초기화*/
