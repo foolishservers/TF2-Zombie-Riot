@@ -6928,7 +6928,6 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 		Enable_Trash_Cannon(client, entity);
 		Enable_Raigeki(client, entity);
 		Enable_TornadoBlitz(client, entity);
-		Enable_Rusty_Rifle(client, entity);
 		Enable_Blitzkrieg_Kit(client, entity);
 		Activate_Fractal_Kit(client, entity);
 		Enable_Quibai(client, entity);
@@ -6942,7 +6941,6 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 		Enable_Management_GrenadeHud(client, entity);
 		Enable_HHH_Axe_Ability(client, entity);
 		Enable_Messenger_Launcher_Ability(client, entity);
-		WeaponNailgun_Enable(client, entity);
 		Blacksmith_Enable(client, entity);
 		Enable_West_Weapon(client, entity);
 		Enable_Vestan_Launcher(client, entity);

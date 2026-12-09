@@ -1494,11 +1494,6 @@ static stock float NPC_OnTakeDamage_Equipped_Weapon_Logic(int victim, int &attac
 			if(!CheckInHud())
 				Merchant_GunTakeDamage(victim, attacker, damage);
 		}
-		case WEAPON_RUSTY_RIFLE:
-		{
-			if(!CheckInHud())
-				return Rusty_OnNPCDamaged(victim, attacker, damage);
-		}
 		case WEAPON_FLAMETAIL:
 		{
 			if(!CheckInHud())

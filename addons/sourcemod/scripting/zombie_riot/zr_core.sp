@@ -364,6 +364,7 @@ enum
 	WEAPON_KIT_FRACTAL_ISOMER_LANCE = 1013,
 	WEAPON_KIT_FRACTAL_ISOMER_CANNON = 1014,
 	WEAPON_Medikit = 1015,
+	WEAPON_DMR = 1016
 };
 
 enum
@@ -1102,7 +1103,6 @@ void ZR_MapStart()
 	Wand_Chlorophite_Map_Precache();
 	MagicRestore_MapStart();
 	Wind_Staff_MapStart();
-	Nailgun_Map_Precache();
 	OnMapStart_NPC_Base();
 	Gb_Ball_Map_Precache();
 	Map_Precache_Zombie_Drops_Gift();

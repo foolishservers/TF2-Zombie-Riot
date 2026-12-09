@@ -799,7 +799,10 @@ public void Skull_MoveToTargetPosition(int ent, int client)
 	float dist = GetVectorDistance(DroneLoc, Skull_MoveTarget[ent]);
 	
 	float fVecFinal[3], fFinalPos[3], DummyAngles[3];
-	GetClientEyeAngles(client, DummyAngles);
+	if(IsValidClient(client))
+		GetClientEyeAngles(client, DummyAngles);
+	else
+		GetEntPropVector(client, Prop_Data, "m_angRotation", DummyAngles);
 		
 	AddInFrontOf(Skull_MoveTarget[ent], DummyAngles, 7.0, fVecFinal);
 	MakeVectorFromPoints(DroneLoc, fVecFinal, fFinalPos);
@@ -815,8 +818,11 @@ public void Skull_MoveToTargetPosition(int ent, int client)
 		
 	float FinalVelScale = Skull_CurrentSpeed[ent] * mult;
 	ScaleVector(Velocity, FinalVelScale);
-		
-	GetClientEyeAngles(client, Angles);
+	
+	if(IsValidClient(client))
+		GetClientEyeAngles(client, Angles);
+	else
+		GetEntPropVector(client, Prop_Data, "m_angRotation", Angles);
 	Angles[0] = 0.0;
 		
 	TeleportEntity(ent, NULL_VECTOR, Angles, Velocity);

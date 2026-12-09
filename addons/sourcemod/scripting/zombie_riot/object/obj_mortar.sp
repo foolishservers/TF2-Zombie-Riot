@@ -8,6 +8,8 @@
 
 #define MORTAR_RELOAD	"vehicles/tank_readyfire1.wav"
 
+#define MORTAR_COOLDOWN	10.0
+
 static const char g_ShootingSound[] = "weapons/sentry_shoot_mini.wav";
 
 void ObjectMortar_MapStart()
@@ -173,6 +175,13 @@ public void BuildingMortarAction(int client, int mortar)
 	position[2] = spawnLoc[2];
 	
 	position[2] += 3000.0;
+	
+	spawnLoc[2]+= 2.0;
+	float AOE_range = 350.0 * Attributes_GetOnPlayer(client, 344, true, true);	
+	TE_SetupBeamRingPoint(spawnLoc, AOE_range, AOE_range+0.5, g_Ruina_BEAM_Laser, g_Ruina_BEAM_Laser, 0, 1, 2.0, 3.0, 0.1, color, 1, 0);
+	TE_SendToClient(client);
+	TE_SetupBeamRingPoint(spawnLoc, AOE_range, 0.0, g_Ruina_BEAM_Laser, g_Ruina_BEAM_Laser, 0, 1, 2.0, 3.0, 0.1, color, 1, 0);
+	TE_SendToClient(client);
 
 	int particle = ParticleEffectAt(position, "kartimpacttrail", 2.0);
 	SetEdictFlags(particle, (GetEdictFlags(particle) | FL_EDICT_ALWAYS));
@@ -181,10 +190,17 @@ public void BuildingMortarAction(int client, int mortar)
 	CreateTimer(1.7, MortarFire_Falling_Shot, EntIndexToEntRef(particle), TIMER_FLAG_NO_MAPCHANGE);	
 	GetEntPropVector(mortar, Prop_Send, "m_vecOrigin", pos_obj);
 	pos_obj[2] += 100.0;
-	CClotBody npcstats = view_as<CClotBody>(mortar);
-	npcstats.m_flAttackHappens = GetGameTime() + 10.0;
-	f_BuildingIsNotReady[client] = GetGameTime() + 10.0;
 	ParticleEffectAt(pos_obj, "skull_island_embers", 2.0);
+	
+	float fCoolDown = MORTAR_COOLDOWN;
+	fCoolDown *= Attributes_GetOnPlayer(client, 343, true);	
+	fCoolDown *= CooldownReductionAmount(client);
+	if(fCoolDown < 0.0)
+		fCoolDown = 0.0;
+	
+	CClotBody npcstats = view_as<CClotBody>(mortar);
+	npcstats.m_flAttackHappens = GetGameTime() + fCoolDown;
+	f_BuildingIsNotReady[client] = GetGameTime() + fCoolDown;
 }
 
 public Action MortarFire_Falling_Shot(Handle timer, int ref)
@@ -242,20 +258,11 @@ public Action MortarFire(Handle timer, DataPack pack)
 	{
 		if(IsValidEntity(Building))
 		{
-			float damage = 7.0;
-							
-			damage *= 30.0;
+			float damage = 210.0;
 			
-			float attack_speed;
-			float sentry_range;
-
-			attack_speed = 1.0 / Attributes_GetOnPlayer(client, 343, true, true); //Sentry attack speed bonus
-				
-			damage = attack_speed * damage * Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
+			damage = damage * Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
 			
-			sentry_range = Attributes_GetOnPlayer(client, 344, true, true);			//Sentry Range bonus
-			
-			float AOE_range = 350.0 * sentry_range;
+			float AOE_range = 350.0 * Attributes_GetOnPlayer(client, 344, true, true);	
 
 			Explode_Logic_Custom(damage, client, client, -1, ParticlePos, AOE_range, 0.75, _, false);
 			

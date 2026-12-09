@@ -55,7 +55,16 @@ static void OnKritzkriegDeployed(Event event, const char[] name, bool dontBroadc
 			if(IsValidClient(target) && IsPlayerAlive(target))
 			{
 				if(dieingstate[target] > 0)
-					dieingstate[target] = 1;
+				{
+					int savelive = dieingstate[target];
+					if(savelive > 10)
+					{
+						savelive -= 200;
+						if(savelive < 10)
+							savelive = 10;
+						dieingstate[target] = savelive;
+					}
+				}
 				else
 					HealEntityGlobal(client, target, (float(SDKCall_GetMaxHealth(target))*0.2)+Healing_Value, 1.25*Attributes_Get(medigun, 4002, 1.0), 1.0, HEAL_ABSOLUTE);
 			}
@@ -63,8 +72,17 @@ static void OnKritzkriegDeployed(Event event, const char[] name, bool dontBroadc
 			if(dieingstate[client] > 0)
 			{
 				SetEntityHealth(client, GetClientHealth(client) + 200);
-				if (dieingstate[client] > 1)
-					dieingstate[client] = 1;
+				if(dieingstate[client] > 1)
+				{
+					int savelive = dieingstate[client];
+					if(savelive > 10)
+					{
+						savelive -= 200;
+						if(savelive < 10)
+							savelive = 10;
+						dieingstate[client] = savelive;
+					}
+				}
 			}
 			else
 				HealEntityGlobal(client, client, (float(SDKCall_GetMaxHealth(client))*0.2)+Healing_Value, 1.25*Attributes_Get(medigun, 4002, 1.0), 1.0, HEAL_SELFHEAL);

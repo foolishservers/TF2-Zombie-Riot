@@ -17,6 +17,8 @@
 
 #define RAILGUN_FIRE "weapons/sentry_shoot_mini.wav"
 
+#define RAILGUN_COOLDOWN	15.0
+
 void ObjectRailgun_MapStart()
 {
 	PrecacheModel("models/zombie_riot/buildings/mortar_2.mdl");
@@ -122,8 +124,16 @@ public void BuildingRailgunShot(int client, int Railgun)
 	CreateDataTimer(0.75, RailgunFire, pack, TIMER_FLAG_NO_MAPCHANGE);
 	pack.WriteCell(EntIndexToEntRef(Railgun));
 	pack.WriteCell(EntIndexToEntRef(client));
+	
 	CreateTimer(9.5, RailgunFire_DeleteSound, Railgun, TIMER_FLAG_NO_MAPCHANGE);
-	f_BuildingIsNotReady[client] = GetGameTime() + 10.0;
+	
+	float fCoolDown = RAILGUN_COOLDOWN;
+	fCoolDown *= Attributes_GetOnPlayer(client, 343, true);	
+	fCoolDown *= CooldownReductionAmount(client);
+	if(fCoolDown < 0.0)
+		fCoolDown = 0.0;
+	fl_Charge_delay[Railgun] = fCoolDown;
+	f_BuildingIsNotReady[client] = GetGameTime() + fCoolDown + 0.75;
 }
 
 
@@ -153,10 +163,12 @@ public Action RailgunFire(Handle timer, DataPack pack)
 	//	flAng[1] += 33.0;
 		TE_Particle("halloween_boss_axe_hit_sparks", flPos, NULL_VECTOR, NULL_VECTOR, -1, _, _, _, _, _, _, _, _, _, 0.0);
 		ParticleEffectAt(flPos, "eotl_pyro_pool_explosion_streaks", 1.0);
+		
 		DataPack pack2;
-		CreateDataTimer(1.5, RailgunFire_ReloadStart, pack2, TIMER_FLAG_NO_MAPCHANGE);
+		CreateDataTimer(fl_Charge_delay[obj] * 0.1, RailgunFire_ReloadStart, pack2, TIMER_FLAG_NO_MAPCHANGE);
 		pack2.WriteCell(EntIndexToEntRef(obj));
 		pack2.WriteCell(EntIndexToEntRef(client));
+		fl_Charge_Duration[obj] = fl_Charge_delay[obj] * 0.1;
 	}		
 	return Plugin_Stop;
 }	
@@ -172,10 +184,11 @@ public Action RailgunFire_ReloadStart(Handle timer, DataPack pack)
 
 		CClotBody npc = view_as<CClotBody>(obj);
 		DataPack pack2;
-		CreateDataTimer(9.0, RailgunFire_ReloadMiddle, pack2, TIMER_FLAG_NO_MAPCHANGE);
+		CreateDataTimer(fl_Charge_delay[obj] * 0.6, RailgunFire_ReloadMiddle, pack2, TIMER_FLAG_NO_MAPCHANGE);
 		pack2.WriteCell(EntIndexToEntRef(obj));
 		pack2.WriteCell(EntIndexToEntRef(client));
 		npc.SetActivity("RAIL_IDLE");		
+		fl_Charge_delay[obj] -= fl_Charge_Duration[obj] + (fl_Charge_delay[obj] * 0.6);
 	}
 	return Plugin_Stop;
 }
@@ -189,8 +202,11 @@ public Action RailgunFire_ReloadMiddle(Handle timer, DataPack pack)
 		EmitSoundToAll(RAILGUN_READY, obj, _, 90, _, 0.8);
 		EmitSoundToAll(RAILGUN_READY, obj, _, 90, _, 0.8);
 		
+		fl_Charge_delay[obj] -= 0.2;
+		if(fl_Charge_delay[obj] < 0.0)
+			fl_Charge_delay[obj] = 0.0;
 		DataPack pack2;
-		CreateDataTimer(3.5, RailgunFire_ReloadEnd, pack2, TIMER_FLAG_NO_MAPCHANGE);
+		CreateDataTimer(fl_Charge_delay[obj], RailgunFire_ReloadEnd, pack2, TIMER_FLAG_NO_MAPCHANGE);
 		pack2.WriteCell(EntIndexToEntRef(obj));
 		pack2.WriteCell(EntIndexToEntRef(client));
 	}
@@ -237,11 +253,8 @@ static void Railgun_Boom(int client, int obj)
 	
 	if(Arena_Mode())
 		Strength *= 0.75;
-	float attack_speed;
-
-	attack_speed = 1.0 / Attributes_GetOnPlayer(client, 343, true, true); //Sentry attack speed bonus
 	
-	Strength = attack_speed * Strength * Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
+	Strength = Strength * Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
 	
 	float sentry_range;
 	

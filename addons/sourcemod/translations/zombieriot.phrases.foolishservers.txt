@@ -682,6 +682,71 @@
 		"it"	"Diminuisce i danni subiti di 15％\nAumenta i danni inflitti di 25％\nAumenta la velocità di attacco/ricarica e la velocità di guarigione di 20％."
 		"ko"	"받는 피해량이 15％ 감소합니다.\n공격 피해량이 25％ 증가합니다.\n공격 속도, 재장전 속도, 치유 속도가 20％ 증가합니다."
 	}
+	"Almina BuffBanner"
+	{
+		"en"	"Almina Defensive Backup"
+		"ko"	"알미나 수비 지원"
+	}
+	"Almina BuffBanner Desc"
+	{
+		"en"	"Decreases damage taken by 50％"
+		"it"	"Diminuisce i danni subiti di 50％"
+		"ko"	"받는 피해량이 50％ 감소합니다."
+	}
+	"Expidonsan and Almina BuffBanner"
+	{
+		"en"	"Expidonsan Battle Backup"
+		"ko"	"엑스피돈사 전투 지원"
+	}
+	"Expidonsan and Almina BuffBanner Desc"
+	{
+		"en"	"Increases damage dealt by 50％"
+		"it"	"Aumenta i danni inflitti di 50％"
+		"ko"	"공격 피해량이 50％ 증가합니다."
+	}
+	"Guln BuffBanner"
+	{
+		"en"	"Combine Backup"
+		"ko"	"콤바인 지원"
+	}
+	"Guln BuffBanner Desc"
+	{
+		"en"	"Decreases damage taken by 20％\nIncreases attack/reload speed & healrate by 25％"
+		"it"	"Diminuisce i danni subiti di 20％\nAumenta la velocità di attacco/ricarica e la velocità di guarigione di 25％"
+		"ko"	"받는 피해량이 20％ 감소합니다.\n공격 속도, 재장전 속도, 치유 속도가 25％ 증가합니다."
+	}
+	"Blitzkrieg BuffBanner"
+	{
+		"en"	"Energy Overdrive"
+		"ko"	"에너지 오버드라이브"
+	}
+	"Blitzkrieg BuffBanner Desc"
+	{
+		"en"	"Increases damage dealt by 20％\nIncreases attack/reload speed & healrate by 20％\nIncreases NPC'S movement speed by 20％"
+		"it"	"Aumenta i danni inflitti di 20％\nAumenta la velocità di attacco/ricarica e la velocità di guarigione di 20％\nAumenta la velocità di movimento degli NPC di 20％"
+		"ko"	"공격 피해량이 20％ 증가합니다.\n공격 속도, 재장전 속도, 치유 속도가 20％ 증가합니다.\nNPC의 이동 속도가 20％ 증가합니다."
+	}
+	"God Alaxios BuffBanner"
+	{
+		"en"	"Battlecry"
+		"ko"	"전투 함성"
+	}
+	"God Alaxios BuffBanner Desc"
+	{
+		"en"	"Increases damage dealt by 12.5％\nDecreases damage taken by 20％\nIncreases NPC'S movement speed by 50％\nIncreases attack/reload speed & healrate by 15％"
+		"it"	"Aumenta i danni inflitti di 12,5％\nDiminuisce i danni subiti di 20％\nAumenta la velocità di movimento degli NPC di 50％\nAumenta la velocità di attacco/ricarica e la velocità di guarigione di 15％"
+		"ko"	"공격 피해량이 12.5％ 증가합니다.\n받는 피해량이 20％ 감소합니다.\nNPC의 이동 속도가 50％ 증가합니다.\n공격 속도, 재장전 속도, 치유 속도가 15％ 증가합니다."
+	}
+	"Sticky Chemical"
+	{
+		"en"	"Sticky Chemical"
+		"ko"	"끈적이는 화학 물질"
+	}
+	"Sticky Chemical Desc"
+	{
+		"en"	"Movement speed reduced by 50％\nDecreases damage dealt by 25％\nDecreases attack/reload speed & healrate by 35％"
+		"ko"	"이동 속도 50％ 감소\n공격 피해량이 25％ 감소합니다.\n공격 속도, 재장전 속도, 치유 속도가 35％ 감소합니다."
+	}
 	
 	"Crystal Shield"
 	{
@@ -893,6 +958,16 @@
 		"en"		"Protethia"
 		"ko"		"프로테시아"
 	}
+	"Protethia Invitus"
+	{
+		"en"		"Protethia Invitus"
+		"ko"		"프로테시아 인비투스"
+	}
+	"Protethia SoulLink"
+	{
+		"en"		"Protethia SoulLink"
+		"ko"		"프로테시아 소울링크"
+	}
 	
 	"Icicle Staff"
 	{
@@ -946,6 +1021,11 @@
 	{
 		"en"		"Composite Medicinal Cannon"
 		"ko"		"복합 약물 대포"
+	}
+	"CMC - Special Medicine Shell"
+	{
+		"en"		"Special Medicine Shell"
+		"ko"		"특수 약품 포탄"
 	}
 	
 	//무기 설명
@@ -1290,8 +1370,33 @@
 	
 	"Protethia Desc"
 	{
-		"en"		"WIP"
-		"ko"		"WIP"
+		"en"		"Support your allies using a sword and defensive magic\nPrimary attack consumes mana to launch a sword, striking up to 3 enemies\nSecondary attack converts a portion of incoming damage into mana consumption; this effect drains mana continuously."
+		"ko"		"검과 방어 마법으로 아군을 서포트 합니다\n주 공격은 마나를 소모해 검을 날려 최대 3명의 적을 타격합니다\n보조 공격으로 받는 피해 일부를 마나 소모로 전환합니다, 지속적으로 마나를 소모합니다"
+	}
+	"Protethia - Invitus Pap 1 Desc"
+	{
+		"en"		"Boosts Defensive magic to its Maximum Output.\nConverts all incoming damage into mana consumption.\nIncreases Damage and Mana cost"
+		"ko"		"방어 마법을 최대 성능으로 끌어올립니다\n받는 모든 피해를 마나 소모로 전환합니다\n피해량 증가, 마나 소모량 증가"
+	}
+	"Protethia - SoulLink Pap 1 Desc"
+	{
+		"en"		"Delicately adjusted the incantation to cast a Defensive magic on Allies.\nUse the R key to toggle Defensive magic. It does not consume mana continuously.\nPress M2 to Grant a Defensive magic to the ally you are looking at. this effect drains mana continuously."
+		"ko"		"아군에게 방어 마법을 사용하기 위해 섬세하게 술식을 조정했습니다\nR키로 방어 마법을 토글 합니다, 지속적으로 마나가 소모하지 않습니다\nM2를 눌러 바라보는 아군에게 방어 마법을 부여합니다, 지속적으로 마나를 소모합니다"
+	}
+	"Protethia - Shared Desc"
+	{
+		"en"		"Increases Damage and Mana cost"
+		"ko"		"피해량 증가, 마나 소모량 증가"
+	}
+	"Protethia - Need Sword Desc"
+	{
+		"en"		"Need Sword Magic!!"
+		"ko"		"검 마법이 필요합니다!!"
+	}
+	"Protethia - Need Shield Desc"
+	{
+		"en"		"Need Shield Magic!!"
+		"ko"		"방어 마법이 필요합니다!!"
 	}
 	
 	"Quad Launcher Desc"
@@ -1524,8 +1629,49 @@
 	
 	"Composite Medicinal Cannon Desc"
 	{
-		"en"		"WIP"
-		"ko"		"WIP"
+		"en"		"It is a howitzer that fires shells heal allies and inflict damage on enemies."
+		"ko"		"아군에겐 치료를, 적에겐 피해를 주는 포탄을 발사하는 곡사포입니다."
+	}
+	"Composite Medicinal Cannon Pap 1 Desc"
+	{
+		"en"		"Gain energy by healing or damage\nUse the R key to switch the type of projectile fired via M2\nUse M2 to consume all energy and fire a healing or damage projectile\nHealing: Creates an area that continuously heals allies\nDamage: Creates an area that continuously inflicts damage and debuffs on enemies"
+		"ko"		"치유 및 공격으로 에너지를 채움\nR키로 M2로 발사될 포탄을 변경할 수 있음\nM2로 에너지를 모두 소모하고 치유/공격 포탄을 발사함\n치유: 지속적으로 아군을 치료하는 장판을 생성\n공격: 지속적으로 적에게 디버프및 피해를 주는 장판 생성"
+	}
+	"CMC Healing Mode"
+	{
+		"en"		"Special Shell: Healing"
+		"ko"		"특수 포탄: 치유"
+	}
+	"CMC Damage Mode"
+	{
+		"en"		"Special Shell: Damage"
+		"ko"		"특수 포탄: 공격"
+	}
+	"CMC Full Charge"
+	{
+		"en"		"Full Charge"
+		"ko"		"완전 충전"
+	}
+	"CMC AnyPer Charge"
+	{
+		"en"		"Charge"
+		"ko"		"충전량"
+	}
+	"CMC SpecialShot Load"
+	{
+		"en"		"Special Shell LOAD!"
+		"ko"		"특수 포탄 장전됨!"
+	}
+	
+	"Rusty Rifle Big Shot Load Desc"
+	{
+		"en"		"Big Shot is loaded: fire!"
+		"ko"		"빅 샷 장전됨: 발사하세요!"
+	}
+	"Rusty Rifle Big Shot Not Load Desc"
+	{
+		"en"		"Big Shot is not loaded."
+		"ko"		"빅 샷 장전 대기중..."
 	}
 	
 	//추가 장비 이름
@@ -1698,13 +1844,7 @@
 		"en"	"Final Max Armor +300\n-Max Armor -20％"
 		"ko"	"-최종 최대 아머 +300\n-최대 아머 20％ 감소"
 	}
-	"Passive Hardened Stance"
-	{
-		"en"		"Hardened Stance"
-		"ru"		"Закаленная стойка"
-		"ko"		"단단한 골격"
-	}
-	"Building Sniper Sentry"
+	"Building Sniper Sentry Perks"
 	{
 		"en"		"Sniper Sentry"
 		"fr"		"Mitrailleuse de Sniper"
@@ -1716,7 +1856,7 @@
 		"it"		"Sentinella cecchino"
 		"ko"		"저격 센트리"
 	}
-	"Building Minigun Sentry"
+	"Building Minigun Sentry Perks"
 	{
 		"en"		"Minigun Sentry"
 		"fr"		"Mitrailleuse Minigun"
@@ -2910,6 +3050,12 @@
 	{
 		"en"		"Reserve Medical Supplies"
 		"ko"		"예비 의약품"
+	}
+	
+	"Tinker_RustyRifle_BigShot"
+	{
+		"en"		"Big Shot"
+		"ko"		"빅 샷"
 	}
 	
 	// Wave Vote.

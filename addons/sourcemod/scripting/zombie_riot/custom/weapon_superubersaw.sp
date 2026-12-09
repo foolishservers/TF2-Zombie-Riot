@@ -42,7 +42,6 @@ void AddHealthToUbersaw(int client, int healthvalue, float autoscale = 0.0)
 
 	if(f_PercentageHealTillUbersaw[client] >= 1.0)
 		f_PercentageHealTillUbersaw[client] = 1.0;
-
 }
 
 public bool SuperUbersaw_Existant(int client)
@@ -67,7 +66,7 @@ void SuperUbersaw_Mapstart()
 	Zero(f_PercentageHealTillUbersaw);
 }
 
-bool PlayCustomSoundSuperubersaw(int client)
+bool PlayCustomSoundSuperubersaw(int client, int weapon)
 {
 	float Ratio = SuperUbersawPercentage(client);
 	if(Ratio >= 1.0)
@@ -76,6 +75,24 @@ bool PlayCustomSoundSuperubersaw(int client)
 		float partnerPos[3];
 		GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", partnerPos);
 		CreateEarthquake(partnerPos, 0.5, 350.0, 16.0, 255.0);
+		
+		if(Store_HasNamedItem(client, "Inv UberSaw Armor Booster"))
+			GiveArmorViaPercentage(client, 0.5, 1.0);
+		
+		int iMedigun = IsValidMedigun(client);
+		if(IsValidEntity(iMedigun))
+		{
+			float AttributeRate = Attributes_Get(weapon, 9, 1.0)-1.0;
+			if(AttributeRate>0.0)
+			{
+				float flChargeLevel = GetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel");
+				flChargeLevel += AttributeRate;
+				if(flChargeLevel > 1.0)
+					flChargeLevel = 1.0;
+				SetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel", flChargeLevel);
+			}
+		}
+		
 		return true;
 	}
 	return false;
@@ -95,10 +112,7 @@ stock void Superubersaw_OnTakeDamage(int victim, int &attacker, float &damage, i
 	if(Ratio >= 1.0)
 	{
 		if(Store_HasNamedItem(attacker, "Inv UberSaw Armor Booster"))
-		{
 			damage*=0.33;
-			GiveArmorViaPercentage(attacker, 0.5, 1.0);
-		}
 	
 		if (b_thisNpcIsARaid[victim])
 		{
@@ -109,20 +123,6 @@ stock void Superubersaw_OnTakeDamage(int victim, int &attacker, float &damage, i
 		AttributeRate = 1.5;
 		AttributeRate *= Attributes_Get(weapon, 103, 1.0);
 		SensalCauseKnockback(attacker, victim, AttributeRate, .ExtraStun=Attributes_Get(weapon, 73, 1.0));
-		
-		int iMedigun = IsValidMedigun(attacker);
-		if(IsValidEntity(iMedigun))
-		{
-			AttributeRate = Attributes_Get(weapon, 9, 1.0)-1.0;
-			if(AttributeRate>0.0)
-			{
-				float flChargeLevel = GetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel");
-				flChargeLevel += AttributeRate;
-				if(flChargeLevel > 1.0)
-					flChargeLevel = 1.0;
-				SetEntPropFloat(iMedigun, Prop_Send, "m_flChargeLevel", flChargeLevel);
-			}
-		}
 	}
 	AttributeRate = Attributes_GetOnPlayer(attacker, 8, true, true);
 	AttributeRate *= Attributes_Get(weapon, 7, 1.0); //Extra damage

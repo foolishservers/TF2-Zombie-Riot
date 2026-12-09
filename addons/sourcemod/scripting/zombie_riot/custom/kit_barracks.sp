@@ -16,8 +16,7 @@ static float ReDash[MAXPLAYERS];							// For the 5s window of the Chain Hit
 static int WeaponSMGID[MAXPLAYERS];
 static int WeaponReconstructiveShotgunID[MAXPLAYERS];
 static int WeaponBarracksItalianID[MAXPLAYERS];
-static float WeaponReconstructiveShotgunBuffTime[MAXPLAYERS];	
-static float GlobalReconstructiveShotgunSoundTime;	
+static float WeaponReconstructiveShotgunBuffTime[MAXPLAYERS];
 bool BR_Precached = false;
 
 /*
@@ -68,7 +67,6 @@ static void Barracks_Reset()
 	Zero(WeaponReconstructiveShotgunID);
 	Zero(WeaponBarracksItalianID);
 	ZeroFloat(WeaponReconstructiveShotgunBuffTime);
-	GlobalReconstructiveShotgunSoundTime=0.0;
 	
 	for (int client = 1; client <= MaxClients; client++)
 		CommanderKit_Unequip(client);
@@ -135,95 +133,71 @@ static Action Timer_Barracks(Handle timer, DataPack pack)
 		position[2]+=3.0;
 		spawnRing_Vectors(position, 1430.0, 0.0, 0.0, 5.0, LASERBEAM, 200, 50, 50, 125, 1, 0.11, 5.0, 1.1, 5, _, client);
 		position[2]-=3.0;
-		for(int entitycount; entitycount<i_MaxcountNpcTotal; entitycount++)
+		ArrayList HitEntitiesSphereExplosionTrace = new ArrayList();
+		DoAllysExlosionTraceCheck(position, 715.0, clientindx, false, HitEntitiesSphereExplosionTrace);
+		int length = HitEntitiesSphereExplosionTrace.Length;
+		if(length > 0)
 		{
-			int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[entitycount]);
-			if(IsValidEntity(npc) && GetTeam(npc) == TFTeam_Red && (npc <= MaxClients || !b_NpcHasDied[npc]))
+			static float distance[MAXENTITIES];
+			static float VicPos[MAXENTITIES][3];
+			for(int i = length - 1; i >= 0; i--)
 			{
-				float position2[3], distance;
-				GetEntPropVector(npc, Prop_Send, "m_vecOrigin", position2);
-				distance = GetVectorDistance(position, position2, true);
-				if(distance<511225.0)
+				int entity_traced = HitEntitiesSphereExplosionTrace.Get(i);
+				
+				WorldSpaceCenter(entity_traced, VicPos[entity_traced]);
+				distance[entity_traced] = GetVectorDistance(VicPos[entity_traced], position, true);
+				if(distance[entity_traced] > 511225.0 || clientindx==entity_traced)
 				{
-					switch(WhatCiv(clientindx))
-					{
-						case Almina_Thorns, Almina_Thornless:{
-							ApplyStatusEffect(clientindx, npc, "Very Defensive Backup", 1.0);
-						}
-						case Thorns:{
-							ApplyStatusEffect(clientindx, npc, "Expidonsan War Cry", 1.0);
-						}
-						case Combine:{
-							ApplyStatusEffect(clientindx, npc, "Ancient Melodies", 1.0);
-							ApplyStatusEffect(clientindx, npc, "Healing Adaptiveness All", 1.0);
-						}
-						case Alternative:{
-							ApplyStatusEffect(clientindx, npc, "Weapon Clocking", 1.0);
-							ApplyStatusEffect(clientindx, npc, "Weapon Overclock", 1.0);
-						}
-						default:{
-							ApplyStatusEffect(clientindx, npc, "Godly Motivation", 1.0);
-						}
+					HitEntitiesSphereExplosionTrace.Erase(i);
+					continue;
+				}
+			}
+		}
+		length = HitEntitiesSphereExplosionTrace.Length;
+		if(length > 0)
+		{
+			for(int i = 0; i < length; i++)
+			{
+				int Target = HitEntitiesSphereExplosionTrace.Get(i);
+			
+				switch(WhatCiv(clientindx))
+				{
+					case Almina_Thorns, Almina_Thornless:{
+						ApplyStatusEffect(clientindx, Target, "Almina BuffBanner", 1.0);
+					}
+					case Thorns:{
+						ApplyStatusEffect(clientindx, Target, "Expidonsan and Almina BuffBanner", 1.0);
+					}
+					case Combine:{
+						ApplyStatusEffect(clientindx, Target, "Guln BuffBanner", 1.0);
+					}
+					case Alternative:{
+						ApplyStatusEffect(clientindx, Target, "Blitzkrieg BuffBanner", 1.0);
+					}
+					default:{
+						ApplyStatusEffect(clientindx, Target, "God Alaxios BuffBanner", 1.0);
 					}
 				}
 			}
 		}
-		for(int target=1; target<=MaxClients; target++)
-		{
-			if(IsValidClient(target) && IsPlayerAlive(target) && target!=clientindx && TeutonType[target] != TEUTON_WAITING)
-			{
-				float position2[3], distance;
-				WorldSpaceCenter(target, position2);
-				distance = GetVectorDistance(position, position2, true);
-				if(distance<511225.0)
-				{
-					if(TeutonType[target] != TEUTON_NONE)
-					{
-						TF2_RemoveCondition(target, TFCond_SpeedBuffAlly);
-						TF2_AddCondition(target, TFCond_SpeedBuffAlly, 1.0);
-					}
-					
-					switch(WhatCiv(clientindx))
-					{
-						case Almina_Thorns, Almina_Thornless:{
-							ApplyStatusEffect(clientindx, target, "Very Defensive Backup", 1.0);
-						}
-						case Thorns:{
-							ApplyStatusEffect(clientindx, target, "Expidonsan War Cry", 1.0);
-						}
-						case Combine:{
-							ApplyStatusEffect(clientindx, target, "Weapon Clocking", 1.0);
-							ApplyStatusEffect(clientindx, target, "Weapon Overclock", 1.0);
-						}
-						case Alternative:{
-							ApplyStatusEffect(clientindx, target, "War Cry", 1.0);
-							ApplyStatusEffect(clientindx, target, "Defensive Backup", 1.0);
-						}
-						default:{
-							ApplyStatusEffect(clientindx, target, "Godly Motivation", 1.0);
-						}
-					}
-				}
-			}
-		}
+		delete HitEntitiesSphereExplosionTrace;
+
 		switch(WhatCiv(clientindx))
 		{
 			case Almina_Thorns, Almina_Thornless:{
-				ApplyStatusEffect(clientindx, clientindx, "Very Defensive Backup", 1.0);
+				ApplyStatusEffect(clientindx, clientindx, "Almina BuffBanner", 1.0);
 			}
 			case Thorns:{
-				ApplyStatusEffect(clientindx, clientindx, "Expidonsan War Cry", 1.0);
+				ApplyStatusEffect(clientindx, clientindx, "Expidonsan and Almina BuffBanner", 1.0);
 			}
 			case Combine:{
-				ApplyStatusEffect(clientindx, clientindx, "Ancient Melodies", 1.0);
-				ApplyStatusEffect(clientindx, clientindx, "Healing Adaptiveness All", 1.0);
+				ApplyStatusEffect(clientindx, clientindx, "Guln BuffBanner", 1.0);
 			}
 			case Alternative:{
-				ApplyStatusEffect(clientindx, clientindx, "Weapon Clocking", 1.0);
-				ApplyStatusEffect(clientindx, clientindx, "Weapon Overclock", 1.0);
+				ApplyStatusEffect(clientindx, clientindx, "Blitzkrieg BuffBanner", 1.0);
 			}
 			default:{
-				ApplyStatusEffect(clientindx, clientindx, "Godly Motivation", 1.0);
+				ApplyStatusEffect(clientindx, clientindx, "God Alaxios BuffBanner", 1.0);
 			}
 		}
 	}
@@ -317,13 +291,13 @@ public void Weapon_Hunter_M2(int client, int weapon, bool crit, int slot)
 	}
 	Rogue_OnAbilityUse(client, weapon);
 	Ability_Apply_Cooldown(client, slot, 90.0);
+	EmitSoundToAll("mvm/mvm_tank_horn.wav", client, SNDCHAN_STATIC, 80, _, 0.45);
 	if(b_AlaxiosBuffItem[client])
 	{
 		int r = 200;
 		int g = 200;
 		int b = 255;
 		int a = 200;
-		EmitSoundToAll("mvm/mvm_tank_horn.wav", client, SNDCHAN_STATIC, 80, _, 0.45);
 		
 		spawnRing(client, 50.0 * 2.0, 0.0, 0.0, 5.0, "materials/sprites/laserbeam.vmt", r, g, b, a, 1, 0.5, 6.0, 6.1, 1);
 		spawnRing(client, 50.0 * 2.0, 0.0, 0.0, 25.0, "materials/sprites/laserbeam.vmt", r, g, b, a, 1, 0.4, 6.0, 6.1, 1);
@@ -332,37 +306,6 @@ public void Weapon_Hunter_M2(int client, int weapon, bool crit, int slot)
 		spawnRing(client, 50.0 * 2.0, 0.0, 0.0, 85.0, "materials/sprites/laserbeam.vmt", r, g, b, a, 1, 0.1, 6.0, 6.1, 1);
 	}
 	
-	int AllyCount;
-	float position[3]; WorldSpaceCenter(client, position);
-	for(int entitycount; entitycount<i_MaxcountNpcTotal; entitycount++)
-	{
-		int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[entitycount]);
-		if(IsValidEntity(npc) && GetTeam(npc) == TFTeam_Red && (npc <= MaxClients || !b_NpcHasDied[npc]))
-		{
-			float position2[3], distance;
-			GetEntPropVector(npc, Prop_Send, "m_vecOrigin", position2);
-			distance = GetVectorDistance(position, position2, true);
-			if(distance<511225.0)
-				AllyCount++;
-		}
-	}
-	for(int target=1; target<=MaxClients; target++)
-	{
-		if(IsValidClient(target) && IsPlayerAlive(target) && TeutonType[target] != TEUTON_WAITING)
-		{
-			float position2[3], distance;
-			WorldSpaceCenter(target, position2);
-			distance = GetVectorDistance(position, position2, true);
-			if(distance<511225.0)
-				AllyCount++;
-		}
-	}
-	//너무 씨그러운www
-	if(GlobalReconstructiveShotgunSoundTime < GetGameTime() && AllyCount > 2)
-	{
-		EmitSoundToAll("items/samurai/tf_conch.wav", client, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL , _, 0.5, GetRandomInt(80,110));
-		GlobalReconstructiveShotgunSoundTime = GetGameTime() + 15.0;
-	}
 	TF2_RemoveCondition(client, TFCond_SpeedBuffAlly);
 	TF2_AddCondition(client, TFCond_SpeedBuffAlly, 3.0);
 	WeaponReconstructiveShotgunBuffTime[client] = GetGameTime() + 8.0 + (float(WeaponPap[client]) * 2.0);
@@ -417,6 +360,8 @@ public void Barracks_OnTakeDamage_CastleSiege(int victim, int &attacker, int &in
 	if(HasSpecificBuff(victim, "Marked"))
 		damage*=1.0+(float(WeaponPap[attacker]) * 0.2);
 	ApplyStatusEffect(attacker, victim, "Marked", 4.0 + (WeaponPap[attacker] * 2));
+	if(HasSpecificBuff(victim, "Barracks Prepare Siege"))
+		SummonerRenerateResources(attacker, 0.55, 0.0, true);
 	SummonerRenerateResources(attacker, 0.1, 0.0, true);
 }
 public void Barracks_CastleSiegeMode(int client, int weapon, bool crit, int slot)

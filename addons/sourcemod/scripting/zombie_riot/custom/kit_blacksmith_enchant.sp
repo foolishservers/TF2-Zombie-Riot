@@ -102,7 +102,13 @@ enum {
 	
 	TinkerEnchant_MediKit_ReserveMedicalSupplies,
 	TinkerEnchant_MediKit_BurstHeal,
-	TinkerEnchant_MediKit_GlassyKit
+	TinkerEnchant_MediKit_GlassyKit,
+	
+	TinkerEnchant_RustyRifle_ExplosiveHeadshot,
+	TinkerEnchant_RustyRifle_DepletedUranium,
+	TinkerEnchant_RustyRifle_HighSpeedFeedMechanism,
+	TinkerEnchant_RustyRifle_HollowPointBullets,
+	TinkerEnchant_RustyRifle_BigShot,
 };
 
 #define ENCHANT_ROLL_COUNT	4
@@ -411,6 +417,14 @@ static const int Enchant_MediKit[] = {
 	TinkerEnchant_MediKit_GlassyKit,
 };
 
+static const int Enchant_Rusty_Rifle[] = {
+	TinkerEnchant_RustyRifle_ExplosiveHeadshot,
+	TinkerEnchant_RustyRifle_DepletedUranium,
+	TinkerEnchant_RustyRifle_HighSpeedFeedMechanism,
+	TinkerEnchant_RustyRifle_HollowPointBullets,
+	TinkerEnchant_RustyRifle_BigShot,
+};
+
 // 유효한 롤이 없거나 대장장이 레벨이 달라졌으면 새로 굴려서 roll에 담아 반환한다.
 static void EnchantRoll_GetOrCreate(int account, int storeIndex, int weapon, int smithLevel, EnchantRollEnum roll) {
 	int index = EnchantRoll_Find(account, storeIndex);
@@ -478,6 +492,9 @@ static int Query_Enchantment(int weapon) {
 		}
 		case WEAPON_Medikit: {
 			return Enchant_MediKit[GetURandomInt() % sizeof(Enchant_MediKit)];
+		}
+		case WEAPON_RUSTY_RIFLE: {
+			return Enchant_Rusty_Rifle[GetURandomInt() % sizeof(Enchant_Rusty_Rifle)];
 		}
 	}
 	
@@ -984,6 +1001,17 @@ static char[] Query_GetTransList(int SelectInt) {
 			FormatEx(buffer, sizeof(buffer), "Tinker_MediKit_ReserveMedicalSupplies");
 		case TinkerEnchant_MediKit_GlassyKit:
 			FormatEx(buffer, sizeof(buffer), "Tinker_SharedGlassy");
+			
+		case TinkerEnchant_RustyRifle_ExplosiveHeadshot:
+			FormatEx(buffer, sizeof(buffer), "Tinker_SR_ExplosiveHeadshot");
+		case TinkerEnchant_RustyRifle_DepletedUranium:
+			FormatEx(buffer, sizeof(buffer), "Tinker_SR_DepletedUranium");
+		case TinkerEnchant_RustyRifle_HighSpeedFeedMechanism:
+			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HighSpeedFeedMechanism");
+		case TinkerEnchant_RustyRifle_HollowPointBullets:
+			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HollowPointBullets");
+		case TinkerEnchant_RustyRifle_BigShot:
+			FormatEx(buffer, sizeof(buffer), "Tinker_RustyRifle_BigShot");
 	}
 	return buffer;
 }
@@ -1437,6 +1465,17 @@ static void OnTinkerAnvilUsed(int client, int owner, int anvil, int id, TinkerEn
 				TinkerMediKit_ReserveMedicalSupplies(tinker.Rarity, tinker);
 			case TinkerEnchant_MediKit_GlassyKit:
 				TinkerMediKit_GlassyKit(tinker.Rarity, tinker);
+				
+			case TinkerEnchant_RustyRifle_ExplosiveHeadshot:
+				Tinker_RustyRifle_ExplosiveHeadshot(tinker.Rarity, tinker);
+			case TinkerEnchant_RustyRifle_DepletedUranium:
+				Tinker_RustyRifle_DepletedUranium(tinker.Rarity, tinker);
+			case TinkerEnchant_RustyRifle_HighSpeedFeedMechanism:
+				Tinker_RustyRifle_HighSpeedFeedMechanism(tinker.Rarity, tinker);
+			case TinkerEnchant_RustyRifle_HollowPointBullets:
+				Tinker_RustyRifle_HollowPointBullets(tinker.Rarity, tinker);
+			case TinkerEnchant_RustyRifle_BigShot:
+				Tinker_RustyRifle_BigShot(tinker.Rarity, tinker);
 		}
 		
 		SetGlobalTransTarget(client);
@@ -1626,6 +1665,8 @@ static char[] Query_GetTinkerAttrib(int Attrib, int CustomMode)
 		{
 			if(CustomMode==1)
 				FormatEx(buffer, sizeof(buffer), "TinkerAttrib_BaseDamage");
+			else
+				FormatEx(buffer, sizeof(buffer), "TinkerAttrib_HealingRate");
 		}
 		case 8:
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_HealingRate");
@@ -1774,7 +1815,7 @@ static char[] Query_GetTinkerAttrib(int Attrib, int CustomMode)
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_ExplosiveHeadshot");
 		case Attrib_DamageBonusFullCharge:
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_FullChargeDamage");
-		case 390:
+		case 390, Attrib_HeadshotBonus:
 			FormatEx(buffer, sizeof(buffer), "TinkerAttrib_HeadshotDamage");
 		
 		case 71:
@@ -2839,25 +2880,25 @@ static void Tinker_SR_ExplosiveHeadshot(int rarity, TinkerEnum tinker)
 	tinker.Attrib[0] = Attrib_ExplosiveHeadshot;
 	tinker.Attrib[1] = 2;
 	tinker.Attrib[2] = 6;
-	float EHSLuck = (0.25 * (tinker.Luck[0]));
+	float EHSLuck = (0.1 * (tinker.Luck[0]));
 	float DamageLuck = (0.1 * (tinker.Luck[1]));
 	float AttackSpeedLuck = (0.1 * (tinker.Luck[2]));
 
 	switch(rarity)
 	{
 		case 0:{
-			tinker.Value[0] = 1.0 + EHSLuck;
+			tinker.Value[0] = 1.01 + EHSLuck;
 			tinker.Value[1] = 0.6 + DamageLuck;
 			tinker.Value[2] = 2.0 - AttackSpeedLuck;
 		}
 		case 1:{
-			tinker.Value[0] = 1.25 + EHSLuck;
-			tinker.Value[1] = 0.7 + DamageLuck;
+			tinker.Value[0] = 1.15 + EHSLuck;
+			tinker.Value[1] = 0.65 + DamageLuck;
 			tinker.Value[2] = 1.75 - AttackSpeedLuck;
 		}
 		case 2:{
-			tinker.Value[0] = 1.5 + EHSLuck;
-			tinker.Value[1] = 0.8 + DamageLuck;
+			tinker.Value[0] = 1.2 + EHSLuck;
+			tinker.Value[1] = 0.7 + DamageLuck;
 			tinker.Value[2] = 1.5 - AttackSpeedLuck;
 		}
 	}
@@ -2866,21 +2907,21 @@ static void Tinker_SR_KillerFocus(int rarity, TinkerEnum tinker)
 {
 	tinker.Attrib[0] = 41;
 	tinker.Attrib[1] = 2;
-	float ChargeRate = (0.2 * (tinker.Luck[0]));
+	float ChargeRate = (0.1 * (tinker.Luck[0]));
 	float DamageLuck = (0.2 * (tinker.Luck[1]));
 
 	switch(rarity)
 	{
 		case 0:{
-			tinker.Value[0] = 1.0 + ChargeRate;
+			tinker.Value[0] = 1.2 + ChargeRate;
 			tinker.Value[1] = 0.7 + DamageLuck;
 		}
 		case 1:{
-			tinker.Value[0] = 1.1 + ChargeRate;
+			tinker.Value[0] = 1.3 + ChargeRate;
 			tinker.Value[1] = 0.75 + DamageLuck;
 		}
 		case 2:{
-			tinker.Value[0] = 1.2 + ChargeRate;
+			tinker.Value[0] = 1.4 + ChargeRate;
 			tinker.Value[1] = 0.85 + DamageLuck;
 		}
 	}
@@ -2891,25 +2932,25 @@ static void Tinker_SR_SuperCoolingChamber(int rarity, TinkerEnum tinker)
 	tinker.Attrib[0] = Attrib_DamageBonusFullCharge;
 	tinker.Attrib[1] = 6;
 	tinker.Attrib[2] = 41;
-	float FullChargeDMGLuck = (0.5 * (tinker.Luck[0]));
-	float AttackSpeedLuck = (0.25 * (1.0 + (-1.0*(tinker.Luck[1]))));
-	float ChargeRate = (0.35 * (1.0 + (-1.0*(tinker.Luck[2]))));
+	float FullChargeDMGLuck = (0.15 * (tinker.Luck[0]));
+	float AttackSpeedLuck = (0.1 *(tinker.Luck[1]));
+	float ChargeRate = (0.15 *(tinker.Luck[2]));
 
 	switch(rarity)
 	{
 		case 0:{
-			tinker.Value[0] = 1.3 + FullChargeDMGLuck;
-			tinker.Value[1] = 1.4 + AttackSpeedLuck;
+			tinker.Value[0] = 1.75 + FullChargeDMGLuck;
+			tinker.Value[1] = 1.5 - AttackSpeedLuck;
 			tinker.Value[2] = 0.7 - ChargeRate;
 		}
 		case 1:{
-			tinker.Value[0] = 1.5 + FullChargeDMGLuck;
-			tinker.Value[1] = 1.5 + AttackSpeedLuck;
+			tinker.Value[0] = 1.85 + FullChargeDMGLuck;
+			tinker.Value[1] = 1.6 - AttackSpeedLuck;
 			tinker.Value[2] = 0.7 - ChargeRate;
 		}
 		case 2:{
-			tinker.Value[0] = 1.7 + FullChargeDMGLuck;
-			tinker.Value[1] = 1.6 + AttackSpeedLuck;
+			tinker.Value[0] = 2.0 + FullChargeDMGLuck;
+			tinker.Value[1] = 1.7 - AttackSpeedLuck;
 			tinker.Value[2] = 0.7 - ChargeRate;
 		}
 	}
@@ -2920,24 +2961,24 @@ static void Tinker_SR_DepletedUranium(int rarity, TinkerEnum tinker)
 	tinker.Attrib[0] = 2;
 	tinker.Attrib[1] = 6;
 	tinker.Attrib[2] = 41;
-	float DamageLuck = (0.3 * (tinker.Luck[0]));
-	float AttackSpeedLuck = (0.25 * (tinker.Luck[1]));
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float AttackSpeedLuck = (0.1 * (tinker.Luck[1]));
 
 	switch(rarity)
 	{
 		case 0:{
-			tinker.Value[0] = 1.25 + DamageLuck;
-			tinker.Value[1] = 1.3 - AttackSpeedLuck;
+			tinker.Value[0] = 1.3 + DamageLuck;
+			tinker.Value[1] = 1.35 - AttackSpeedLuck;
 			tinker.Value[2] = 0.0;
 		}
 		case 1:{
-			tinker.Value[0] = 1.3 + DamageLuck;
-			tinker.Value[1] = 1.25 - AttackSpeedLuck;
+			tinker.Value[0] = 1.4 + DamageLuck;
+			tinker.Value[1] = 1.45 - AttackSpeedLuck;
 			tinker.Value[2] = 0.0;
 		}
 		case 2:{
-			tinker.Value[0] = 1.4 + DamageLuck;
-			tinker.Value[1] = 1.15 - AttackSpeedLuck;
+			tinker.Value[0] = 1.5 + DamageLuck;
+			tinker.Value[1] = 1.55 - AttackSpeedLuck;
 			tinker.Value[2] = 0.0;
 		}
 	}
@@ -2947,22 +2988,22 @@ static void Tinker_SR_HighSpeedFeedMechanism(int rarity, TinkerEnum tinker)
 {
 	tinker.Attrib[0] = 2;
 	tinker.Attrib[1] = 6;
-	float DamageLuck = (0.325 * (1.0 + (-1.0*(tinker.Luck[0]))));
-	float AttackSpeedLuck = (0.25 * (tinker.Luck[1]));
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float AttackSpeedLuck = (0.15 * (tinker.Luck[1]));
 
 	switch(rarity)
 	{
 		case 0:{
-			tinker.Value[0] = 0.9 - DamageLuck;
+			tinker.Value[0] = 0.85 + DamageLuck;
 			tinker.Value[1] = 0.9 - AttackSpeedLuck;
 		}
 		case 1:{
-			tinker.Value[0] = 0.95 - DamageLuck;
+			tinker.Value[0] = 0.8 + DamageLuck;
 			tinker.Value[1] = 0.8 - AttackSpeedLuck;
 		}
 		case 2:{
-			tinker.Value[0] = 1.0 - DamageLuck;
-			tinker.Value[1] = 0.75 - AttackSpeedLuck;
+			tinker.Value[0] = 0.75 + DamageLuck;
+			tinker.Value[1] = 0.7 - AttackSpeedLuck;
 		}
 	}
 }
@@ -2970,15 +3011,15 @@ static void Tinker_SR_HighSpeedFeedMechanism(int rarity, TinkerEnum tinker)
 static void Tinker_SR_HollowPointBullets(int rarity, TinkerEnum tinker)
 {
 	tinker.Attrib[0] = 2;
-	tinker.Attrib[1] = 390;
-	float DamageLuck = (0.25 * (tinker.Luck[0]));
-	float HeadDMGLuck = (0.3 * (tinker.Luck[1]));
+	tinker.Attrib[1] = Attrib_HeadshotBonus;
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float HeadDMGLuck = (0.15 * (tinker.Luck[1]));
 
 	switch(rarity)
 	{
 		case 0:{
 			tinker.Value[0] = 0.75 + DamageLuck;
-			tinker.Value[1] = 1.35 + HeadDMGLuck;
+			tinker.Value[1] = 1.4 + HeadDMGLuck;
 		}
 		case 1:{
 			tinker.Value[0] = 0.7 + DamageLuck;
@@ -3539,6 +3580,9 @@ static void Tinker_UberSaw_GlassySaw(int rarity, TinkerEnum tinker)
 	tinker.Attrib[1] = 6; 
 	tinker.Attrib[2] = 205;
 	tinker.Attrib[3] = 206;
+	
+	tinker.CustomMode[0] = 1;
+	
 	float DamageLuck = (0.1 * (tinker.Luck[0]));
 	float AttackRateLuck = (0.1 * (tinker.Luck[1]));
 	float RangedDmgVulLuck = (0.1 * (1.0 + (-1.0*(tinker.Luck[2]))));
@@ -3671,6 +3715,149 @@ static void TinkerMediKit_GlassyKit(int rarity, TinkerEnum tinker)
 			tinker.Value[1] = 0.84 - CooldownRateLuck;
 			tinker.Value[2] = 1.10 + RangedDmgVulLuck;
 			tinker.Value[3] = 1.10 + MeleeDmgVulLuck;
+		}
+	}
+}
+
+static void Tinker_RustyRifle_ExplosiveHeadshot(int rarity, TinkerEnum tinker)
+{
+	tinker.Attrib[0] = Attrib_ExplosiveHeadshot;
+	tinker.Attrib[1] = 2;
+	tinker.Attrib[2] = 6;
+	tinker.Attrib[3] = 97;
+	float EHSLuck = (0.1 * (tinker.Luck[0]));
+	float DamageLuck = (0.1 * (tinker.Luck[1]));
+	float AttackSpeedLuck = (0.1 * (tinker.Luck[2]));
+	float ReloadSpeedLuck = (0.1 * (tinker.Luck[3]));
+
+	switch(rarity)
+	{
+		case 0:{
+			tinker.Value[0] = 1.01 + EHSLuck;
+			tinker.Value[1] = 0.6 + DamageLuck;
+			tinker.Value[2] = 2.0 - AttackSpeedLuck;
+			tinker.Value[3] = 2.0 - ReloadSpeedLuck;
+		}
+		case 1:{
+			tinker.Value[0] = 1.15 + EHSLuck;
+			tinker.Value[1] = 0.65 + DamageLuck;
+			tinker.Value[2] = 1.75 - AttackSpeedLuck;
+			tinker.Value[3] = 1.75 - ReloadSpeedLuck;
+		}
+		case 2:{
+			tinker.Value[0] = 1.2 + EHSLuck;
+			tinker.Value[1] = 0.7 + DamageLuck;
+			tinker.Value[2] = 1.5 - AttackSpeedLuck;
+			tinker.Value[3] = 1.5 - ReloadSpeedLuck;
+		}
+	}
+}
+
+static void Tinker_RustyRifle_DepletedUranium(int rarity, TinkerEnum tinker)
+{
+	tinker.Attrib[0] = 2;
+	tinker.Attrib[1] = 6;
+	tinker.Attrib[2] = 97;
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float AttackSpeedLuck = (0.1 * (tinker.Luck[1]));
+	float ReloadSpeedLuck = (0.1 * (tinker.Luck[2]));
+
+	switch(rarity)
+	{
+		case 0:{
+			tinker.Value[0] = 1.3 + DamageLuck;
+			tinker.Value[1] = 1.35 - AttackSpeedLuck;
+			tinker.Value[2] = 1.35 - ReloadSpeedLuck;
+		}
+		case 1:{
+			tinker.Value[0] = 1.4 + DamageLuck;
+			tinker.Value[1] = 1.45 - AttackSpeedLuck;
+			tinker.Value[2] = 1.45 - ReloadSpeedLuck;
+		}
+		case 2:{
+			tinker.Value[0] = 1.5 + DamageLuck;
+			tinker.Value[1] = 1.55 - AttackSpeedLuck;
+			tinker.Value[2] = 1.55 - ReloadSpeedLuck;
+		}
+	}
+}
+
+static void Tinker_RustyRifle_HighSpeedFeedMechanism(int rarity, TinkerEnum tinker)
+{
+	tinker.Attrib[0] = 2;
+	tinker.Attrib[1] = 6;
+	tinker.Attrib[2] = 97;
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float AttackSpeedLuck = (0.1 * (tinker.Luck[1]));
+	float ReloadSpeedLuck = (0.1 * (tinker.Luck[2]));
+
+	switch(rarity)
+	{
+		case 0:{
+			tinker.Value[0] = 0.85 + DamageLuck;
+			tinker.Value[1] = 0.9 - AttackSpeedLuck;
+			tinker.Value[2] = 0.9 - ReloadSpeedLuck;
+		}
+		case 1:{
+			tinker.Value[0] = 0.8 + DamageLuck;
+			tinker.Value[1] = 0.85 - AttackSpeedLuck;
+			tinker.Value[2] = 0.85 - ReloadSpeedLuck;
+		}
+		case 2:{
+			tinker.Value[0] = 0.75 + DamageLuck;
+			tinker.Value[1] = 0.8 - AttackSpeedLuck;
+			tinker.Value[2] = 0.8 - ReloadSpeedLuck;
+		}
+	}
+}
+
+static void Tinker_RustyRifle_HollowPointBullets(int rarity, TinkerEnum tinker)
+{
+	tinker.Attrib[0] = 2;
+	tinker.Attrib[1] = Attrib_HeadshotBonus;
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float HeadDMGLuck = (0.15 * (tinker.Luck[1]));
+
+	switch(rarity)
+	{
+		case 0:{
+			tinker.Value[0] = 0.75 + DamageLuck;
+			tinker.Value[1] = 1.4 + HeadDMGLuck;
+		}
+		case 1:{
+			tinker.Value[0] = 0.7 + DamageLuck;
+			tinker.Value[1] = 1.5 + HeadDMGLuck;
+		}
+		case 2:{
+			tinker.Value[0] = 0.675 + DamageLuck;
+			tinker.Value[1] = 1.672 + HeadDMGLuck;
+		}
+	}
+}
+
+static void Tinker_RustyRifle_BigShot(int rarity, TinkerEnum tinker)
+{
+	tinker.Attrib[0] = 2;
+	tinker.Attrib[1] = 41;
+	
+	tinker.CustomMode[1]=2;
+	
+	float DamageLuck = (0.1 * (tinker.Luck[0]));
+	float CooldownRateLuck = (0.1 * (tinker.Luck[1]));
+
+	switch(rarity)
+	{
+		case 0:{
+			tinker.Value[0] = 0.9 + DamageLuck;
+			tinker.Value[1] = 0.9 + CooldownRateLuck;
+		}
+		case 1:{
+			tinker.Value[0] = 0.85 + DamageLuck;
+			tinker.Value[1] = 0.85 + CooldownRateLuck;
+		}
+		case 2:{
+			tinker.Value[0] = 0.8 + DamageLuck;
+			tinker.Value[1] = 0.8 + CooldownRateLuck;
 		}
 	}
 }

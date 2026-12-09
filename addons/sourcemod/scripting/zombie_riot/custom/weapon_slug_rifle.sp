@@ -10,15 +10,30 @@ static float SniperRifle_Charge[MAXPLAYERS];
 static float SniperRifle_RestTime[MAXPLAYERS];
 static float SniperRifle_SpreadTime[MAXPLAYERS];
 
-static int SniperRifle_DMR_AIMBOT[MAXPLAYERS];
 static float SniperRifle_AIMBOTTime[MAXPLAYERS];
+
+stock float SetUp_SniperRifle_ExplodDMG(int client, float ExplodDMG = -1.0)
+{
+	if(!IsValidClient(client))
+		return 0.0;
+	if(ExplodDMG != -1.0)
+		SniperRifle_ExplodDMG[client] = ExplodDMG;
+	return SniperRifle_ExplodDMG[client];
+}
+stock int SetUp_SniperRifle_IgnoreTarget(int client, int target = -1)
+{
+	if(!IsValidClient(client))
+		return -1;
+	if(target != -1.0 && IsValidEnemy(client, target, true, true))
+		SniperRifle_Ignore[client] = EntIndexToEntRef(target);
+	return EntRefToEntIndex(SniperRifle_Ignore[client]);
+}
 
 void Uranium_MapStart()
 {
 	Zero2(Uranium_TimeTillBigHit);
 	Zero(SniperRifle_HeadShot);
 	Zero(SniperRifle_Ignore);
-	Zero(SniperRifle_DMR_AIMBOT);
 	ZeroFloat(SniperRifle_ExplodDMG);
 	ZeroFloat(SniperRifle_Charge);
 	ZeroFloat(SniperRifle_RestTime);
@@ -55,7 +70,7 @@ public void Weapon_SniperRifle_M1(int client, int weapon, bool crit, int slot)
 		if(charge<150.0 || !TF2_IsPlayerInCondition(client, TFCond_Zoomed))
 			EmitSoundToAll("weapons/sniper_shoot.wav", client, SNDCHAN_STATIC, 80, _, 1.0);
 	}
-	if(Attributes_Get(weapon, 390, 0.0) != 1.0)
+	if(Attributes_Get(weapon, Attrib_HeadshotBonus, 1.0) != 1.0)
 		CheckHitBox=true;
 	if(CheckHitBox)
 	{
@@ -110,7 +125,7 @@ public void SniperRifle_NPCTakeDamage(int victim, int &attacker, int &inflictor,
 				SniperRifle_ExplodDMG[attacker] = damage * attrib;
 				Explode_Logic_Custom(0.0, attacker, attacker, -1, damagePosition, _, _, _, true, _, false, _, Func_ExplosiveHeadshot);
 			}
-			attrib = Attributes_Get(weapon, 390, 1.0);
+			attrib = Attributes_Get(weapon, Attrib_HeadshotBonus, 1.0);
 			if(attrib != 1.0)
 				damage*=attrib;
 			SniperRifle_HeadShot[attacker]=false;
@@ -130,13 +145,16 @@ public void SniperRifle_NPCTakeDamage(int victim, int &attacker, int &inflictor,
 			b_DoGibThisNpc[victim] = true;
 	}
 }
-static void Func_ExplosiveHeadshot(int entity, int victim, float damage, int weapon)
+public void Func_ExplosiveHeadshot(int entity, int victim, float damage, int weapon)
 {
 	if(IsValidEntity(entity) && IsValidEntity(victim) && GetTeam(entity) != GetTeam(victim))
 	{
 		int Ignore = EntRefToEntIndex(SniperRifle_Ignore[entity]);
 		if(Ignore != victim)
+		{
 			SDKHooks_TakeDamage(victim, entity, entity, SniperRifle_ExplodDMG[entity], DMG_BLAST|DMG_PREVENT_PHYSICS_FORCE);
+			SniperRifle_ExplodDMG[entity] *= EXPLOSION_AOE_DAMAGE_FALLOFF;
+		}
 	}
 }
 
@@ -217,7 +235,6 @@ public void Weapon_SniperRifle_DMR_R(int client, int weapon, bool crit, int slot
 	Ability_Apply_Cooldown(client, slot, 65.0);
 	MakePlayerGiveResponseVoice(client, 1);
 	ApplyStatusEffect(client, client, "Aimbot", 2.0);
-	SniperRifle_DMR_AIMBOT[client] = EntIndexToEntRef(target);
 	SniperRifle_AIMBOTTime[client] = GameTime + 2.0;	
 	TF2_AddCondition(client, TFCond_HalloweenCritCandy, 2.0, client);
 	//SDKUnhook(client, SDKHook_PreThink, Weapon_SniperRifle_DMR_M1_PreThink);
@@ -287,7 +304,7 @@ public void Weapon_SniperRifle_DMR_M1(int client, int weapon, bool crit, int slo
 	float accurate = 1.0;
 	accurate *= Attributes_Get(weapon, 106, 1.0);
 	
-	if(SniperRifle_SpreadTime[client]==0.0 || SniperRifle_AIMBOTTime[client]!=0.0)
+	if(SniperRifle_SpreadTime[client]==0.0 || SniperRifle_AIMBOTTime[client] > GameTime)
 		accurate=0.0;
 	else
 	{
@@ -359,14 +376,14 @@ public void Weapon_SniperRifle_DMR_M1(int client, int weapon, bool crit, int slo
 			}
 			else
 			{
-				if(!i_NpcIsABuilding[target] && f_HeadshotDamageMultiNpc[target] > 0.0 && !b_CannotBeHeadshot[target] && (SniperRifle_AIMBOTTime[client]!=0.0 || TR_GetHitGroup(trace) == HITGROUP_HEAD))
+				if(!i_NpcIsABuilding[target] && f_HeadshotDamageMultiNpc[target] > 0.0 && !b_CannotBeHeadshot[target] && (SniperRifle_AIMBOTTime[client] > GameTime || TR_GetHitGroup(trace) == HITGROUP_HEAD))
 				{
 					SniperRifle_Ignore[client]=EntIndexToEntRef(target);
 					SniperRifle_HeadShot[client]=true;
 					b_HeadShot=true;
 				}
 			}
-			if(SniperRifle_RestTime[client] < GameTime || SniperRifle_AIMBOTTime[client]!=0.0)
+			if(SniperRifle_RestTime[client] < GameTime || SniperRifle_AIMBOTTime[client] > GameTime)
 				accurate *= Attributes_Get(weapon, Attrib_DamageBonusFullCharge, 1.0);
 			CalculateBulletDamageForce(vecRight, 1.0, vecUp);
 			CalcCorrectCWeaponDMG(target, client, client, accurate,
@@ -425,7 +442,7 @@ const float damagePosition[3]=NULL_VECTOR, int ZRCustom_DMGType = 0, bool headsh
 	if(headshot)
 	{
 		if(AlreadyValidEntity)
-			damage *= Attributes_Get(weapon, 390, 1.0);
+			damage *= Attributes_Get(weapon, Attrib_HeadshotBonus, 1.0);
 	
 		if(i_HeadshotAffinity[attacker] == 1)
 			damage *= 1.42;
