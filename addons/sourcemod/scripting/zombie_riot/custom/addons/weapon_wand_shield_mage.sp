@@ -8,6 +8,12 @@ static int SwordLaserID[MAXPLAYERS];
 static int ArmorWearableID[MAXPLAYERS];
 static float ShieldMage_HudTime[MAXPLAYERS];
 static float ShieldMage_CrystalShieldTime[MAXPLAYERS];
+static float ShieldMage_ChargeUp[MAXPLAYERS];
+static float ShieldMage_ChargeUpMax[MAXPLAYERS];
+
+static bool InstantSummonSword[MAXPLAYERS];
+static float SwordValidFailure[MAXPLAYERS];
+
 int Armor_WearableModelIndex;
 
 static const char SwordHit_Sound[][] = {
@@ -31,6 +37,9 @@ public void Wand_ShieldMage_MapStart()
 	Zero(ArmorWearableID);
 	ZeroFloat(ShieldMage_HudTime);
 	ZeroFloat(ShieldMage_CrystalShieldTime);
+	ZeroFloat(ShieldMage_ChargeUp);
+	ZeroFloat(InstantSummonSword);
+	ZeroFloat(SwordValidFailure);
 }
 
 public void Wand_ShieldMage_Deploy(int client, int weapon)
@@ -162,7 +171,7 @@ public void Wand_ShieldMage_M2(int client, int weapon, bool crit, int slot)
 		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_CD);
 		return;
 	}
-	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0)*2.0);
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0)*1.5);
 	if(mana_cost > Current_Mana[client])
 	{
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
@@ -232,7 +241,7 @@ public void Wand_ShieldMage_M2_SoulLink(int client, int weapon, bool crit, int s
 	}
 	else
 	{
-		int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0)*2.0);
+		int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0)*1.5);
 		if(mana_cost > Current_Mana[client])
 		{
 			ClientCommand(client, "playgamesound items/medshotno1.wav");
@@ -269,7 +278,7 @@ public void Wand_ShieldMage_M2_SoulLink(int client, int weapon, bool crit, int s
 			Rogue_OnAbilityUse(client, weapon);
 			Current_Mana[client] -= mana_cost;
 			SDKhooks_SetManaRegenDelayTime(client, 3.0);
-			ShieldMage_CrystalShieldTime[client] = GetGameTime() + 30.0;
+			ShieldMage_CrystalShieldTime[client] = GetGameTime() + 10.0;
 			int Wearable = EntRefToEntIndex(ArmorWearableID[client]);
 			if(IsValidEntity(Wearable))
 				RemoveEntity(Wearable);
@@ -512,7 +521,6 @@ public void Wand_ShieldMage_M1(int client, int weapon, bool crit, int slot)
 	float Attackspeed = 2.0;
 	Attackspeed *= Attributes_Get(weapon, 6, 1.0);
 	Attackspeed *= Attributes_Get(weapon, 5, 1.0);
-	float WorldSpaceVec[3]; WorldSpaceCenter(client, WorldSpaceVec);
 	int SwordMage = EntRefToEntIndex(SwordMageID[client]);
 	if(!IsValidEntity(SwordMage))
 	{
@@ -527,57 +535,14 @@ public void Wand_ShieldMage_M1(int client, int weapon, bool crit, int slot)
 		}
 		Current_Mana[client] -= mana_cost;
 		SDKhooks_SetManaRegenDelayTime(client, 1.25);
-		SwordMage = Wand_Projectile_Spawn(client, 0.0, 0.0, 0.0, 0, weapon, "rockettrail_RocketJumper");
-		int particle = EntRefToEntIndex(i_WandParticle[SwordMage]);
-		if(IsValidEntity(particle))
-			RemoveEntity(particle);
-		WandProjectile_ApplyFunctionToEntity(SwordMage, NoClipSwordFunction);
-		SetEntityMoveType(SwordMage, MOVETYPE_NOCLIP);
-		TeleportEntity(SwordMage, NULL_VECTOR, {0.0, 0.0, 0.0}, NULL_VECTOR);
-		i_State[SwordMage]=0;
-		fl_Charge_delay[SwordMage]=0.0;
-		fl_JumpCooldown[SwordMage]=0.0;
-		b_FUCKYOU[SwordMage]=false;
-		SwordMageID[client]=EntIndexToEntRef(SwordMage);
-		SwordMage=ApplyCustomModelToWandProjectile(SwordMage, "models/zombie_riot/weapons/ruina_models_2_5.mdl", 1.25, "");
-		SetVariantInt(64);
-		AcceptEntityInput(SwordMage, "SetBodyGroup");
-		TeleportEntity(SwordMage, NULL_VECTOR, {0.0, 0.0, 0.0}, NULL_VECTOR);
-		
-		particle = EntRefToEntIndex(SwordLaserID[client]);
-		if(IsValidEntity(particle))
+		SwordMage = SpawnSwordMage(client, weapon);
+		if(IsValidEntity(SwordMage))
 		{
-			int Wearable = view_as<CClotBody>(particle).m_iWearable1;
-			if(IsValidEntity(Wearable))
-				RemoveEntity(Wearable);
-			RemoveEntity(particle);
+			SwordValidFailure[client] = GetGameTime() + 10.0;
+			Ability_Apply_Cooldown(client, slot, Attackspeed, .ignoreCooldown=true);
 		}
-		particle = CreateEntityByName("prop_dynamic");
-		if(IsValidEntity(particle))
-		{
-			static float vAngles[3], vOrigin[3];
-			GetClientEyePosition(client, vOrigin);
-			GetClientEyeAngles(client, vAngles);
-			DispatchKeyValue(particle, "model", "models/weapons/w_models/w_drg_ball.mdl");
-			DispatchKeyValue(particle, "solid", "0");
-			TeleportEntity(particle, vOrigin, NULL_VECTOR, NULL_VECTOR);
-			DispatchSpawn(particle);
-			
-			AddEntityToOwnerTransitMode(client, particle);
-			SwordLaserID[client]=EntIndexToEntRef(particle);
-			SetVariantString("1.5");
-			AcceptEntityInput(particle, "SetModelScale");
-			SetEntPropEnt(particle, Prop_Data, "m_hOwnerEntity", client);
-			SetEntityRenderMode(particle, RENDER_TRANSCOLOR);
-			SetEntityRenderColor(particle, 255, 0, 0, 254);
-			SwordMage = ConnectWithBeam(SwordMage, particle, 50, 0, 0, 3.0, 0.1, 0.0, LASERBEAM);
-			SetEntityRenderColor(SwordMage, 50, 0, 0, 255);
-			AddEntityToOwnerTransitMode(client, SwordMage);
-			view_as<CClotBody>(particle).m_iWearable1 = SwordMage;
-		}
-		ClientCommand(client, "playgamesound misc/halloween/spell_teleport.wav");
-		ParticleEffectAt(WorldSpaceVec, "eyeboss_death_vortex", 1.5);
-		Ability_Apply_Cooldown(client, slot, Attackspeed, .ignoreCooldown=true);
+		else
+			Current_Mana[client] += mana_cost;
 		return;
 	}
 	else
@@ -598,10 +563,9 @@ public void Wand_ShieldMage_M1(int client, int weapon, bool crit, int slot)
 			ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Protethia - Need Sword Desc");
 			return;
 		}
-		SDKhooks_SetManaRegenDelayTime(client, 3.0);
-		Current_Mana[client] -= mana_cost;
 		fl_AbilityOrAttack[SwordMage][0] = 65.0 * Attributes_Get(weapon, 410, 1.0);
 		fl_AbilityOrAttack[SwordMage][1] = fl_AbilityOrAttack[SwordMage][0]*0.2;
+		fl_AbilityOrAttack[SwordMage][2] = float(mana_cost)/3.0;
 		
 		SDKUnhook(client, SDKHook_PreThink, Wand_ShieldMage_M1_PreThink);
 		SDKHook(client, SDKHook_PreThink, Wand_ShieldMage_M1_PreThink);
@@ -635,28 +599,56 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 		return Plugin_Stop;
 	}
 	float GameTime = GetGameTime();
-	weapon = EntRefToEntIndex(SwordMageID[client]);
-	if(IsValidEntity(weapon))
+	int SwordMage = EntRefToEntIndex(SwordMageID[client]);
+	
+	if(InstantSummonSword[client])
 	{
-		if(fl_JumpCooldown[weapon] < GameTime && !b_FUCKYOU[weapon])
+		if(IsValidEntity(SwordMage))
+			SwordValidFailure[client] = GameTime + 10.0;
+		else if(!Waves_InSetup())
+		{
+			if(!IsValidEntity(SwordMage))
+			{
+				if(fl_NextTeleport[weapon] < GameTime)
+				{
+					SwordMage = SpawnSwordMage(client, weapon);
+					if(IsValidEntity(SwordMage))
+					{
+						fl_NextTeleport[weapon] = GameTime + 1.0;
+						SwordValidFailure[client] = GameTime + 10.0;
+					}
+					else
+						fl_NextTeleport[weapon] = GameTime + 0.5;
+				}
+			}
+			else if(fl_NextTeleport[weapon] < GameTime)
+				fl_NextTeleport[weapon] = GameTime + 0.5;
+		}
+		else if(SwordValidFailure[client] < GameTime)
+			InstantSummonSword[client] = false;
+	}
+	
+	if(IsValidEntity(SwordMage))
+	{
+		if(fl_JumpCooldown[SwordMage] < GameTime && !b_FUCKYOU[SwordMage])
 		{
 			float Swordvec[3], Pathing[3], SwordAng[3];
 			int TooFal;
 			GetClientEyePosition(client, SwordAng);
 			GetClientEyeAngles(client, Swordvec);
 			CalcCorrectWeaponShootPosition({ -60.9, -13.1, 30.1 }, SwordAng, Swordvec);
-			GetAbsOrigin(weapon, Swordvec);
+			GetAbsOrigin(SwordMage, Swordvec);
 			float Dist = GetVectorDistance(SwordAng, Swordvec, true);
 			if(Dist > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 22.0))
 			{
-				TeleportEntity(weapon, SwordAng, NULL_VECTOR, NULL_VECTOR);
+				TeleportEntity(SwordMage, SwordAng, NULL_VECTOR, NULL_VECTOR);
 				for(int help=1 ; help<=3 ; help++)
 				{	
 					Lanius_Teleport_Effect(RUINA_BALL_PARTICLE_RED, 0.25, Swordvec, SwordAng);
 					Swordvec[2] += 12.5;
 					SwordAng[2] += 12.5;
 				}
-				EmitSoundToAll("weapons/bison_main_shot.wav", weapon, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, 0.8);
+				EmitSoundToAll("weapons/bison_main_shot.wav", SwordMage, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, 0.8);
 			}
 			else
 			{
@@ -674,7 +666,7 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 				GetAngleVectors(SwordAng, Pathing, NULL_VECTOR, NULL_VECTOR);
 				SwordAng[2]=0.0;
 				SwordAng[0]=0.0;
-				SetEntPropVector(weapon, Prop_Data, "m_angRotation", SwordAng);
+				SetEntPropVector(SwordMage, Prop_Data, "m_angRotation", SwordAng);
 				switch(TooFal)
 				{
 					case 1:TooFal=50;
@@ -685,19 +677,19 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 				Swordvec[0]=Pathing[0]*float(TooFal);
 				Swordvec[1]=Pathing[1]*float(TooFal);
 				Swordvec[2]=Pathing[2]*float(TooFal);
-				SetEntPropVector(weapon, Prop_Data, "m_vInitialVelocity", Swordvec);
-				Custom_SetAbsVelocity(weapon, Swordvec);	
-				fl_JumpCooldown[weapon] = GameTime + (TooFal==5 ? 1.0 : 0.1);
+				SetEntPropVector(SwordMage, Prop_Data, "m_vInitialVelocity", Swordvec);
+				Custom_SetAbsVelocity(SwordMage, Swordvec);	
+				fl_JumpCooldown[SwordMage] = GameTime + (TooFal==5 ? 1.0 : 0.1);
 			}
 		}
-		int Model = EntRefToEntIndex(iref_PropAppliedToRocket[weapon]);
+		int Model = EntRefToEntIndex(iref_PropAppliedToRocket[SwordMage]);
 		if(IsValidEntity(Model))
 		{
 			float Range = 500.0;
-			Range *= Attributes_Get(weapon, 101, 1.0);
-			Range *= Attributes_Get(weapon, 102, 1.0);
+			Range *= Attributes_Get(SwordMage, 101, 1.0);
+			Range *= Attributes_Get(SwordMage, 102, 1.0);
 			CClotBody OBJ_Model = view_as<CClotBody>(Model);
-			if(fl_Charge_delay[weapon] < GameTime && !b_FUCKYOU[weapon])
+			if(fl_Charge_delay[SwordMage] < GameTime && !b_FUCKYOU[SwordMage])
 			{
 				Handle swingTrace;
 				float vecSwingForward[3];
@@ -709,7 +701,7 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 				OBJ_Model.FaceTowards(vecSwingForward, 15000.0);
 				float eyePitch[3], subPitch[3];
 				GetEntPropVector(Model, Prop_Data, "m_angRotation", subPitch);
-				GetEntPropVector(weapon, Prop_Data, "m_angRotation", eyePitch);
+				GetEntPropVector(SwordMage, Prop_Data, "m_angRotation", eyePitch);
 				subPitch[2] = fixAngle(OBJ_Model.UTIL_AngleDiff(subPitch[2], eyePitch[2])+3.0);
 				//subPitch[0] = fixAngle(OBJ_Model.UTIL_AngleDiff(subPitch[0], eyePitch[0]));
 				subPitch[1] = fixAngle(OBJ_Model.UTIL_AngleDiff(subPitch[1], eyePitch[1]));
@@ -734,7 +726,7 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 				{
 					float vOrigin[3], SwordOrigin[3], Pathing[3];
 					GetAbsOrigin(Pointer, vOrigin);
-					GetAbsOrigin(weapon, SwordOrigin);
+					GetAbsOrigin(SwordMage, SwordOrigin);
 					OBJ_Model.FaceTowards(vOrigin, 15000.0);
 					SubtractVectors(vOrigin, SwordOrigin, Pathing);
 					NormalizeVector(Pathing, Pathing);
@@ -742,12 +734,12 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 					GetAngleVectors(vOrigin, Pathing, NULL_VECTOR, NULL_VECTOR);
 					vOrigin[2]=0.0;
 					vOrigin[0]=0.0;
-					SetEntPropVector(weapon, Prop_Data, "m_angRotation", vOrigin);
+					SetEntPropVector(SwordMage, Prop_Data, "m_angRotation", vOrigin);
 					Pathing[0]=Pathing[0]*1300.0;
 					Pathing[1]=Pathing[1]*1300.0;
 					Pathing[2]=Pathing[2]*1300.0;
-					SetEntPropVector(weapon, Prop_Data, "m_vInitialVelocity", Pathing);
-					Custom_SetAbsVelocity(weapon, Pathing);
+					SetEntPropVector(SwordMage, Prop_Data, "m_vInitialVelocity", Pathing);
+					Custom_SetAbsVelocity(SwordMage, Pathing);
 					GetEntPropVector(Model, Prop_Data, "m_angRotation", SwordOrigin);
 					vOrigin[2] = fixAngle(OBJ_Model.UTIL_AngleDiff(vOrigin[2], SwordOrigin[2]));
 					vOrigin[0] = fixAngle(OBJ_Model.UTIL_AngleDiff(vOrigin[0], SwordOrigin[0]));
@@ -782,7 +774,7 @@ static void Wand_ShieldMage_M1_PreThink(int client)
 		{
 			switch(i_State[Sword])
 			{
-				case 0, 1, 2:
+				case 0, 1, 2, 3:
 				{
 					i_State[Sword]++;
 					GetOtherTargets=true;
@@ -798,11 +790,23 @@ static void Wand_ShieldMage_M1_PreThink(int client)
 			}
 			if(GetOtherTargets)
 			{
+				b_LagCompNPC_No_Layers = true;
+				StartLagCompensation_Base_Boss(client);
 				int GetTarget = SonOfOsiris_GetClosestTargetNotAffectedByLightning(client, PropPos, true);
+				FinishLagCompensation_Base_boss(.client = client);
 				if(IsValidEntity(GetTarget))
 				{
 					float WorldSpaceVec[3]; WorldSpaceCenter(GetTarget, WorldSpaceVec);
 					TeleportEntity(Prop, WorldSpaceVec, NULL_VECTOR, NULL_VECTOR);
+					/*GetEntPropVector(Sword, Prop_Send, "m_angRotation", WorldSpaceVec);
+					Initiate_HomingProjectile(Sword,
+						client,
+						120.0,
+						1.0,
+						true,
+						false,
+						WorldSpaceVec,
+						GetTarget);*/
 				}
 				return;
 			}
@@ -894,6 +898,7 @@ public void Wand_ShieldMage_PlayerTakeDamage(int victim, int &attacker, int &inf
 					b_FUCKYOU_move_anim[equipped_weapon]=false;
 				}
 				damage*=0.7;
+				
 			}
 			if(Current_Mana[victim] < mana_cost)
 			{
@@ -956,6 +961,12 @@ static void NoClipSwordFunction(int entity, int target)
 				fl_AbilityOrAttack[entity][0]=fl_AbilityOrAttack[entity][1];
 			else
 				fl_AbilityOrAttack[entity][0]*=0.67;
+			if(i_State[entity]<4)
+			{
+				SDKhooks_SetManaRegenDelayTime(owner, 2.25);
+				Current_Mana[owner] -= RoundToCeil(fl_AbilityOrAttack[entity][2]);
+				fl_AbilityOrAttack[entity][2]*=0.8;
+			}
 			Set_HitDetectionCooldown(entity, target, GetGameTime() + 0.5);
 		}
 	}
@@ -1098,6 +1109,68 @@ static void SpawnCrystalShield(int client, int Spawn = 3)
 	}
 }
 
+static int SpawnSwordMage(int client, int weapon)
+{
+	if(!IsValidEntity(weapon) || !IsValidClient(client))
+		return -1;
+	float WorldSpaceVec[3]; WorldSpaceCenter(client, WorldSpaceVec);
+	int SwordMage = Wand_Projectile_Spawn(client, 0.0, 0.0, 0.0, 0, weapon, "rockettrail_RocketJumper");
+	int particle = EntRefToEntIndex(i_WandParticle[SwordMage]);
+	if(IsValidEntity(particle))
+		RemoveEntity(particle);
+	WandProjectile_ApplyFunctionToEntity(SwordMage, NoClipSwordFunction);
+	SetEntityMoveType(SwordMage, MOVETYPE_NOCLIP);
+	TeleportEntity(SwordMage, NULL_VECTOR, {0.0, 0.0, 0.0}, NULL_VECTOR);
+	i_State[SwordMage]=0;
+	fl_Charge_delay[SwordMage]=0.0;
+	fl_JumpCooldown[SwordMage]=0.0;
+	b_FUCKYOU[SwordMage]=false;
+	SwordMageID[client]=EntIndexToEntRef(SwordMage);
+	SwordMage=ApplyCustomModelToWandProjectile(SwordMage, "models/zombie_riot/weapons/ruina_models_2_5.mdl", 1.25, "");
+	SetVariantInt(64);
+	AcceptEntityInput(SwordMage, "SetBodyGroup");
+	TeleportEntity(SwordMage, NULL_VECTOR, {0.0, 0.0, 0.0}, NULL_VECTOR);
+	
+	particle = EntRefToEntIndex(SwordLaserID[client]);
+	if(IsValidEntity(particle))
+	{
+		int Wearable = view_as<CClotBody>(particle).m_iWearable1;
+		if(IsValidEntity(Wearable))
+			RemoveEntity(Wearable);
+		RemoveEntity(particle);
+	}
+	particle = CreateEntityByName("prop_dynamic");
+	if(IsValidEntity(particle))
+	{
+		static float vAngles[3], vOrigin[3];
+		GetClientEyePosition(client, vOrigin);
+		GetClientEyeAngles(client, vAngles);
+		DispatchKeyValue(particle, "model", "models/weapons/w_models/w_drg_ball.mdl");
+		DispatchKeyValue(particle, "solid", "0");
+		TeleportEntity(particle, vOrigin, NULL_VECTOR, NULL_VECTOR);
+		DispatchSpawn(particle);
+		
+		AddEntityToOwnerTransitMode(client, particle);
+		SwordLaserID[client]=EntIndexToEntRef(particle);
+		SetVariantString("1.5");
+		AcceptEntityInput(particle, "SetModelScale");
+		SetEntPropEnt(particle, Prop_Data, "m_hOwnerEntity", client);
+		SetEntityRenderMode(particle, RENDER_TRANSCOLOR);
+		SetEntityRenderColor(particle, 255, 0, 0, 254);
+		SwordMage = ConnectWithBeam(SwordMage, particle, 50, 0, 0, 3.0, 0.1, 0.0, LASERBEAM);
+		SetEntityRenderColor(SwordMage, 50, 0, 0, 255);
+		AddEntityToOwnerTransitMode(client, SwordMage);
+		view_as<CClotBody>(particle).m_iWearable1 = SwordMage;
+	}
+	if(IsValidEntity(SwordMage))
+	{
+		ClientCommand(client, "playgamesound misc/halloween/spell_teleport.wav");
+		ParticleEffectAt(WorldSpaceVec, "eb_tp_vortex04", 1.5);
+		return SwordMage;
+	}
+	return -1;
+}
+
 static Action Wand_ShieldMage_Target_OnTakeDamage(int client, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
 	if(!IsValidEntity(client))
@@ -1148,10 +1221,11 @@ static Action Wand_ShieldMage_Target_OnTakeDamage(int client, int &attacker, int
 								CreateTimer(0.25, Timer_RemoveEntity, EntIndexToEntRef(Beam), TIMER_FLAG_NO_MAPCHANGE);
 							}
 						}
-						if(fl_NextHurtSound[ShieldMage] <= GetGameTime())
+						if(fl_NextHurtSound[ShieldMage] <= GetGameTime() && f_AniSoundSpam[client] < GetGameTime())
 						{
 							EmitSoundToAll("items/powerup_pickup_reflect.wav", client, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, 0.8, 90, .soundtime = GetGameTime() - 0.123);
 							fl_NextHurtSound[ShieldMage] = GetGameTime() + 0.5;
+							f_AniSoundSpam[ShieldMage] = GetGameTime() + 0.2;
 						}
 					}
 				}

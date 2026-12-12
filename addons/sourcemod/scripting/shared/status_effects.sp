@@ -900,7 +900,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Almina BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛨");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "۝");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	
 	data.DamageTakenMulti 			= 0.5;
@@ -922,7 +922,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Expidonsan and Almina BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "↖");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ᕗ");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	
 	data.DamageTakenMulti 			= -1.0;
@@ -966,7 +966,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Blitzkrieg BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ω");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "≼");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	//-1.0 means unused
 	data.DamageTakenMulti 			= -1.0;
@@ -988,7 +988,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "God Alaxios BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ß");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ⱉ");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	data.DamageTakenMulti 			= 0.8;
 	data.DamageDealMulti				= 0.125;
@@ -1010,7 +1010,7 @@ void StatusEffects_Baka()
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Sticky Chemical");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "▼");
-	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "▼");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "X");
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= 0.75;
 	data.AttackspeedBuff				= 1.35;
@@ -1018,6 +1018,27 @@ void StatusEffects_Baka()
 	data.MovementspeedModifPlayer		= 0.5;
 	data.JumpBoostModifPlayer			= -1.0;
 	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Soul Link");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "𒁃");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= -1.0;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount 	= false;
 	data.Slot						= 0;
 	data.SlotPriority					= 0;
@@ -2206,7 +2227,7 @@ void ExplainBuffToClient(int client, StatusEffect Apply_MasterStatusEffect, bool
 	DisplayChatBuffCD[client] = GetGameTime() + 5.0;
 	
 	SetGlobalTransTarget(client);
- 	char buffer[400];
+ 	char buffer[1024];
 	DisplayBuffHintToClient[client][index] = true;
 	FormatEx(buffer, sizeof(buffer), "%s Desc", Apply_MasterStatusEffect.BuffName);
 	if(!TranslationPhraseExists(buffer))
@@ -2217,13 +2238,24 @@ void ExplainBuffToClient(int client, StatusEffect Apply_MasterStatusEffect, bool
 	Format(DisplayToChat, sizeof(DisplayToChat), "%s%t\n", DisplayToChat, Apply_MasterStatusEffect.BuffName);
 	if(AppliedOntoOthers)
 		Format(DisplayToChat, sizeof(DisplayToChat), "%s%t\n", DisplayToChat, "Applied Onto Others");
-	if(!Apply_MasterStatusEffect.Positive)
-		Format(DisplayToChat, sizeof(DisplayToChat), "%s%s", DisplayToChat, "{crimson}");
-	else
-		Format(DisplayToChat, sizeof(DisplayToChat), "%s%s", DisplayToChat, "{green}");
-		
-	Format(DisplayToChat, sizeof(DisplayToChat), "%s%t", DisplayToChat, buffer);
 	CPrintToChat(client,"%s",DisplayToChat);
+	if(!Apply_MasterStatusEffect.Positive)
+		Format(DisplayToChat, sizeof(DisplayToChat), "%s", "{crimson}");
+	else
+		Format(DisplayToChat, sizeof(DisplayToChat), "%s", "{green}");
+	FormatEx(buffer, sizeof(buffer), "%t", buffer);
+	if(StrContains(buffer, "\n") != -1)
+	{
+		static char countext[10][1024];
+		int count = ExplodeString(buffer, "\n", countext, sizeof(countext), sizeof(countext[]));
+		for(int i = 0; i < count; i++)
+		{
+			if(i>=count)break;
+			CPrintToChat(client, "%s%s", DisplayToChat, countext[i]);
+		}
+	}
+	else
+		CPrintToChat(client, "%s%s", DisplayToChat, buffer);
 	if(Apply_MasterStatusEffect.ShouldScaleWithPlayerCount)
 	{
 		CPrintToChat(client,"%t","Scale With Player");
