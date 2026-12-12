@@ -809,6 +809,36 @@
 		"en"	"Damage resistance, attack speed, reload speed, and damage are increased by 10％. These bonuses do not scale with the number of players."
 		"ko"	"피해 저항, 공격 속도, 재장전 속도, 피해량이 10％ 증가합니다. 이 효과는 플레이어 인원 수에 비례하지 않습니다."
 	}
+	"Steak V1 Indicator"
+	{
+		"en"	"Steak V1"
+		"ko"	"스테이크 V1"
+	}
+	"Pleasure of Slaughter"
+	{
+		"en"	"Pleasure of Slaughter"
+		"ko"	"살육 쾌감"
+	}
+	"Pleasure of Slaughter Desc"
+	{
+		"en"	"Attack speed and reload speed are increased by 40％."
+		"ko"	"공격 속도와 재장전 속도가 40％ 증가합니다."
+	}
+	"Survivalist's Strength"
+	{
+		"en"	"Strength"
+		"ko"	"힘"
+	}
+	"Survivalist's Pain Killer"
+	{
+		"en"	"Survivalist's Pain Killer"
+		"ko"	"생존주의자의 진통제"
+	}
+	"Survivalist's Pain Killer Desc"
+	{
+		"en"	"Reduces the damage received by 50％."
+		"ko"	"받는 피해가 50％ 감소합니다."
+	}
 	
 	//무기 이름
 	"Chaos Infected Launcher"
@@ -1992,11 +2022,22 @@
 		"ko"		"IFAK: 체력 비축분 부족"
 	}
 	
+	"Survivalist Kit No Steak"
+	{
+		"en"		"No more Steak V1!"
+		"ko"		"스테이크 V1가 부족합니다!"
+	}
+	
 	"Survivalist Kit Item Desc"
 	{
 		"#format"	"{1:t}"
 		"en"		"{crimson}[ZR]{snow} Item preview for {1}:"
 		"ko"		"{crimson}[ZR]{snow} 아이템 - {1} 미리 보기:"
+	}
+	"Survivalist Kit Confirm"
+	{
+		"en"		"Put this item to Backpack"
+		"ko"		"배낭에 넣기"
 	}
 	
 	"Survivalist Kit Armor Piercer"
@@ -2036,8 +2077,8 @@
 	}
 	"Survivalist Kit Hard Support Desc"
 	{
-		"en"        "Ensures stable transmissions even under difficult conditions.\nEnhances the effects of banners.\nBlowing horn reduces your grenade cooltime."
-		"ko"        "여러 상황에서도 안정적인 송신이 가능해졌습니다.\n깃발의 효과가 강화합니다.\n나팔을 불 때마다 유탄의 쿨타임이 3초 감소합니다."
+		"en"        "Ensures stable transmissions even under difficult conditions.\nEnhances the effects of banners."
+		"ko"        "여러 상황에서도 안정적인 송신이 가능해졌습니다.\n깃발의 효과가 강화합니다."
 	}
 	"Survivalist Kit Smoke"
 	{
@@ -2067,7 +2108,7 @@
 	"Survivalist Kit Instinct Desc"
 	{
 		"en"        "Pushes your survival instincts to their limits.\nIncreases movement speed as your health gets lower.\nKilling an enemy while downed revives you."
-		"ko"        "생존 본능을 극대화해준다.\n체력이 낮아질 수록 이동 속도 증가.\n다운 중에 적 처치 시 부활."
+		"ko"        "극한 상황에서도 집중력을 잃지 않게 해준다.\n체력이 낮아질 수록 이동 속도 증가.\n다운 중에 적 처치 시 부활."
 	}
 	"Survivalist Kit Fresh Food"
 	{
@@ -2078,6 +2119,76 @@
 	{
 		"en"        "Sharpened to make tearing through fragile skin easier.\nEvery third melee hit is guaranteed to make the target drop a body part."
 		"ko"        "연약한 피부를 찢기 쉽도록.\n근접 무기로 3번째 적중 시, 무조건 시체 조각을 떨어트림."
+	}
+	"Survivalist Kit Extended Barrel"
+	{
+		"en"		"Extended Barrel"
+		"ko"		"연장 총열"
+	}
+	"Survivalist Kit Extended Barrel Desc"
+	{
+		"en"		"An inconvenience to carry, but you won't be putting it away anytime soon.\n+15％ bullet spread accuracy\n+10％ headshot damage"
+		"ko"		"휴대하기엔 불편해지지만, 집어넣을 일은 없으리라.\n집탄도 15％ 증가\n헤드샷 피해량 10％ 증가"
+	}
+	"Survivalist Kit Steak V1"
+	{
+		"en"		"Steak V1"
+		"ko"		"스테이크 V1"
+	}
+	"Survivalist Kit Steak V1 Desc"
+	{
+		"en"		"You can't live on salad alone.\nAlt-fire with a melee weapon to restore health over 3 seconds. (Healing increased when upgraded)\nCan be used up to twice per wave\nUsing a refrigerator resets the usage limit"
+		"ko"		"샐러드만 먹을 순 없다.\n근접 무기 우클릭 시, 체력을 3초에 걸쳐 회복함. (강화 시 회복량 증가)\n한 웨이브에 2번까지 사용 가능\n냉장고 사용 시 제한 초기화"
+	}
+	"Survivalist Kit Base Construct"
+	{
+		"en"		"Base Construction Kit"
+		"ko"		"진지 공사 키트"
+	}
+	"Survivalist Kit Base Construct Desc"
+	{
+		"en"		"You're the quartermaster now.\nGain a minor structure upgrade (effect increased when upgraded)"
+		"ko"		"이제 당신이 행보관이다.\n낮은 구조물 개선 획득 (강화 시 수치가 증가)"
+	}
+	"Survivalist Kit Pain Killer"
+	{
+		"en"		"Painkiller"
+		"ko"		"진통제"
+	}
+	"Survivalist Kit Pain Killer Desc"
+	{
+		"en"		"It gives you the strength to keep going, even through the pain.\n+50% revive speed while holding a melee weapon\nReviving an ally grants both of you high damage resistance and gives the ally a speed boost"
+		"ko"		"고통에도 잠깐 걸어나갈 힘을 준다.\n근접 무기를 들고 있을 때, 아군 소생 속도 50％ 증가\n아군 소생 시 둘 다 높은 저항을 받고, 아군에게 속도 증진 부여"
+	}
+	"Survivalist Kit Caffeine"
+	{
+		"en"		"Caffeine?"
+		"ko"		"카페인?"
+	}
+	"Survivalist Kit Caffeine Desc"
+	{
+		"en"		"Is this... really caffeine?\nMelee damage increases as your number of remain downs decreases"
+		"ko"		"이거.. 카페인 맞지?\n남은 다운 횟수가 줄어들수록 밀리 피해량 증가"
+	}
+	"Survivalist Kit Explosive Pack"
+	{
+		"en"		"Explosive Pack"
+		"ko"		"폭발물 꾸러미"
+	}
+	"Survivalist Kit Explosive Pack Desc"
+	{
+		"en"		"Explosives stolen from the Vestan military.\nGrenade cooldown reduced by 5 seconds\nTemporarily increases attack speed when firing a grenade"
+		"ko"		"베스타 군에서 훔쳐온 폭발물들.\n유탄 쿨타임 5초 감소\n유탄 발사 시, 공격 속도가 잠시 증가"
+	}
+	"Survivalist Kit Passive Banner"
+	{
+		"en"		"Backup Battery"
+		"ko"		"여분 배터리"
+	}
+	"Survivalist Kit Passive Banner Desc"
+	{
+		"en"		"There's no room for radio silence.\nBanner effects are permanently active."
+		"ko"		"무전이 끊기는 날은 없어야 한다.\n깃발의 효과가 상시 지속됨."
 	}
 	
 	"Survivalist Kit Menu"

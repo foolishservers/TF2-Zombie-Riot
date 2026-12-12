@@ -166,7 +166,9 @@ enum struct ItemInfo
 	Function FuncOnUnequipOrSell;
 	int PackBranches;
 	int PackSkip;
-
+	
+	Function FuncOnReset;
+	
 	void Self(ItemInfo info)
 	{
 		info = this;
@@ -534,7 +536,11 @@ enum struct ItemInfo
 		Format(buffer, sizeof(buffer), "%sfunc_onunequip", prefix);
 		kv.GetString(buffer, buffer, sizeof(buffer));
 		this.FuncOnUnequipOrSell = GetFunctionByName(null, buffer);
-
+		
+		Format(buffer, sizeof(buffer), "%sfunc_onreset", prefix);
+		kv.GetString(buffer, buffer, sizeof(buffer));
+		this.FuncOnReset = GetFunctionByName(null, buffer);
+		
 		/*Format(buffer, sizeof(buffer), "%stier", prefix);
 		this.Tier = kv.GetNum(buffer, -1);
 		
@@ -1822,14 +1828,25 @@ void Store_Reset()
 		item.NPCSeller = false;
 		item.NPCSeller_WaveStart = 0;
 		item.NPCSeller_Discount = 1.0;
+		
+		ItemInfo info;
+		
 		for(int c; c<MAXPLAYERS; c++)
 		{
-			ItemInfo info;
-			if(item.GetItemInfo(0, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+			if(c > 0 && c <= MaxClients && IsClientInGame(c))
 			{
-				Call_StartFunction(null, info.FuncOnUnequipOrSell);
-				Call_PushCell(c);
-				Call_Finish();
+				// Purchased item cleanup
+				if(item.Owned[c] > 0)
+				{
+					int level = item.ParentKit ? 0 : item.Owned[c] - 1;
+
+					if(item.GetItemInfo(level, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+					{
+						Call_StartFunction(null, info.FuncOnUnequipOrSell);
+						Call_PushCell(c);
+						Call_Finish();
+					}
+				}
 			}
 			
 			item.Owned[c] = 0;
@@ -1843,7 +1860,15 @@ void Store_Reset()
 			item.CurrentClipSaved[c] = 0;
 			item.m_flNextPrimaryAttack[c] = 0.0;
 		}
+		
 		StoreItems.SetArray(i, item);
+		
+		// Always execute reset callback
+		if(item.GetItemInfo(0, info) && info.FuncOnReset != INVALID_FUNCTION)
+		{
+			Call_StartFunction(null, info.FuncOnReset);
+			Call_Finish();
+		}
 	}
 	for(int c; c<MAXPLAYERS; c++)
 	{
@@ -8020,13 +8045,16 @@ void TryAndSellOrUnequipItem(int index, Item item, int client, bool ForceUneqip,
 			GetEntityClassname(active_weapon, buffer, sizeof(buffer));
 			if(IgnoreRestriction || (GetEntPropFloat(active_weapon, Prop_Send, "m_flNextPrimaryAttack") < GetGameTime() || GetEntPropFloat(active_weapon, Prop_Send, "m_flNextPrimaryAttack") >= FAR_FUTURE) && TF2_GetClassnameSlot(buffer, active_weapon) != TFWeaponSlot_PDA)
 			{
-				
+				// Disabled. because Store_Unequip already call this function..
+				/*
 				if(info.FuncOnUnequipOrSell != INVALID_FUNCTION)
 				{
 					Call_StartFunction(null, info.FuncOnUnequipOrSell);
 					Call_PushCell(client);
 					Call_Finish();
 				}
+				*/
+				
 				Store_Unequip(client, index);
 				Store_RemoveFromClientAutoPapList(client, index);
 				

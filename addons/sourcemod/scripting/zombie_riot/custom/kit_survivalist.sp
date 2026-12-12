@@ -1,6 +1,12 @@
 #pragma semicolon 1
 #pragma newdecls required
 
+/**
+ * Welcome to Hell.
+ * 
+ * Simple weapon kit but it provides complex additional build..
+ */
+
 enum {
 	Survivalist_Revive_None,
 	Survivalist_Revive_Cooltime,
@@ -55,38 +61,62 @@ enum struct BasicTraceLogic {
 
 #define KIT_SURVIVALIST_ARMOR_PIERCER	(1 << 0)
 #define KIT_SURVIVALIST_SMOKE			(1 << 1)
-
 #define KIT_SURVIVALIST_ARMY_BELT		(1 << 2)
-#define KIT_SURVIVALIST_HEAVY_VEST		(1 << 3)
 
+#define KIT_SURVIVALIST_HEAVY_VEST		(1 << 3)
 #define KIT_SURVIVALIST_IFAK			(1 << 4)
 #define KIT_SURVIVALIST_INSTINCT		(1 << 5)
 
 #define KIT_SURVIVALIST_HARD_SUPPORT	(1 << 6)
 #define KIT_SURVIVALIST_FRESH_FOOD		(1 << 7)
+#define KIT_SURVIVALIST_BASE_CONSTRUCT	(1 << 8)
 
-#define KIT_SURVIVALIST_MAX_TIER 4
+#define KIT_SURVIVALIST_PASSIVE_BANNER	(1 << 9)
+#define KIT_SURVIVALIST_EXTENDED_BARREL (1 << 10)
+#define KIT_SURVIVALIST_STEAK_V1		(1 << 11)
 
-static const char g_szStorageItemName[KIT_SURVIVALIST_MAX_TIER][2][64] = {
-	{ "Survivalist Kit Armor Piercer", "Survivalist Kit Smoke" },
-	{ "Survivalist Kit Army Belt",     "Survivalist Kit Heavy Vest" },
-	{ "Survivalist Kit Hard Support",  "Survivalist Kit Fresh Food" },
-	{ "Survivalist Kit IFAK",          "Survivalist Kit Instinct" }
+#define KIT_SURVIVALIST_PAIN_KILLER		(1 << 12)
+#define KIT_SURVIVALIST_CAFFEINE		(1 << 13)
+#define KIT_SURVIVALIST_EXPLOSIVE		(1 << 14)
+
+#define KIT_SURVIVALIST_MAX_TIER 5
+#define KIT_SURVIVALIST_TIER_CHOICES 3
+
+static const char g_szStorageItemName[KIT_SURVIVALIST_MAX_TIER][3][64] = {
+	{ "Survivalist Kit Extended Barrel", "Survivalist Kit Steak V1",   "Survivalist Kit Base Construct" },
+	{ "Survivalist Kit Armor Piercer",   "Survivalist Kit Smoke",      "Survivalist Kit Pain Killer"    },
+	{ "Survivalist Kit Army Belt",       "Survivalist Kit Caffeine",   "Survivalist Kit Heavy Vest"     },
+	{ "Survivalist Kit Explosive Pack",  "Survivalist Kit Fresh Food", "Survivalist Kit Hard Support"   },
+	{ "Survivalist Kit IFAK",            "Survivalist Kit Instinct",   "Survivalist Kit Passive Banner" }
 };
 
-static const char g_szStorageItemDesc[KIT_SURVIVALIST_MAX_TIER][2][64] = {
-	{ "Survivalist Kit Armor Piercer Desc", "Survivalist Kit Smoke Desc" },
-	{ "Survivalist Kit Army Belt Desc",     "Survivalist Kit Heavy Vest Desc" },
-	{ "Survivalist Kit Hard Support Desc",  "Survivalist Kit Fresh Food Desc" },
-	{ "Survivalist Kit IFAK Desc",          "Survivalist Kit Instinct Desc" }
+static const char g_szStorageItemDesc[KIT_SURVIVALIST_MAX_TIER][3][64] = {
+	{ "Survivalist Kit Extended Barrel Desc", "Survivalist Kit Steak V1 Desc",   "Survivalist Kit Base Construct Desc" },
+	{ "Survivalist Kit Armor Piercer Desc",   "Survivalist Kit Smoke Desc",      "Survivalist Kit Pain Killer Desc"    },
+	{ "Survivalist Kit Army Belt Desc",       "Survivalist Kit Caffeine Desc",   "Survivalist Kit Heavy Vest Desc"     },
+	{ "Survivalist Kit Explosive Pack Desc",  "Survivalist Kit Fresh Food Desc", "Survivalist Kit Hard Support Desc"   },
+	{ "Survivalist Kit IFAK Desc",            "Survivalist Kit Instinct Desc",   "Survivalist Kit Passive Banner Desc" }
 };
 
-static const int g_iStorageItemFlag[KIT_SURVIVALIST_MAX_TIER][2] = {
-	{ KIT_SURVIVALIST_ARMOR_PIERCER, KIT_SURVIVALIST_SMOKE },
-	{ KIT_SURVIVALIST_ARMY_BELT,     KIT_SURVIVALIST_HEAVY_VEST },
-	{ KIT_SURVIVALIST_HARD_SUPPORT,  KIT_SURVIVALIST_FRESH_FOOD },
-	{ KIT_SURVIVALIST_IFAK,          KIT_SURVIVALIST_INSTINCT }
+static const int g_iStorageItemFlag[KIT_SURVIVALIST_MAX_TIER][3] = {
+	{ KIT_SURVIVALIST_EXTENDED_BARREL, KIT_SURVIVALIST_STEAK_V1,   KIT_SURVIVALIST_BASE_CONSTRUCT },
+	{ KIT_SURVIVALIST_ARMOR_PIERCER,   KIT_SURVIVALIST_SMOKE,      KIT_SURVIVALIST_PAIN_KILLER },
+	{ KIT_SURVIVALIST_ARMY_BELT,       KIT_SURVIVALIST_CAFFEINE,   KIT_SURVIVALIST_HEAVY_VEST  },
+	{ KIT_SURVIVALIST_EXPLOSIVE,       KIT_SURVIVALIST_FRESH_FOOD, KIT_SURVIVALIST_HARD_SUPPORT },
+	{ KIT_SURVIVALIST_IFAK,            KIT_SURVIVALIST_INSTINCT,   KIT_SURVIVALIST_PASSIVE_BANNER }
 };
+
+/**
+ * 95: Repair Rate
+ * 286: Building Health
+ * 287: Building Damage
+ * 4036: Attrib_ReduceMetalCost
+ * 4046: Attrib_BuildingStatus_PreventAbuse
+ */
+
+static const int   SupportBuildings[] = { 1, 1, 3, 5, 7, 9, 11, 13 };
+static const float BuildingHealthAttrib[] = { 1.0, 1.25, 2.25, 3.5, 5.0, 6.25, 6.25, 10.0};
+static const float BuildingCostAttrib[] = { 1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65 };
 
 static Handle WeaponTimer[MAXPLAYERS + 1];
 static float  UpdateHudAt[MAXPLAYERS + 1];
@@ -101,11 +131,15 @@ static bool   ReviveRaid[MAXPLAYERS + 1];
 static int    StoragePoint[MAXPLAYERS + 1];
 static int    StoragePointUsed[MAXPLAYERS + 1];
 static int    StorageFlags[MAXPLAYERS + 1];
+static int    StorageOldFlags[MAXPLAYERS + 1];
 
 static int    CarbineID[MAXPLAYERS + 1] = { -1, ... };
 static int    ShovelID[MAXPLAYERS + 1] = { -1, ... };
 
 static int    FreshFoodCounter[MAXPLAYERS + 1];
+static int    SteakCounter[MAXPLAYERS + 1];
+
+static int    PendingStorageChoice[MAXPLAYERS + 1] = { -1, ... };
 
 static int    TracerIndex;
 
@@ -123,8 +157,11 @@ public void KitSurvivalist_MapStart()
 	Zero(StoragePoint);
 	Zero(StoragePointUsed);
 	Zero(StorageFlags);
+	Zero(StorageOldFlags);
 	Zero(FreshFoodCounter);
+	Zero(SteakCounter);
 	
+	ResetArrayValue(PendingStorageChoice, sizeof(PendingStorageChoice), -1);
 	ResetArrayValue(CarbineID, sizeof(CarbineID), -1);
 	ResetArrayValue(ShovelID, sizeof(ShovelID), -1);
 }
@@ -141,16 +178,18 @@ public void KitSurvivalist_Enable(int client, int weapon)
 	
 	switch(WeaponLevel[client])
 	{
-		case 0, 1:
+		case 0:
 			point = 0;
-		case 2:
+		case 1:
 			point = 1;
-		case 3:
+		case 2:
 			point = 2;
-		case 4:
+		case 3:
 			point = 3;
-		default:
+		case 4:
 			point = 4;
+		default:
+			point = 5;
 	}
 	
 	StoragePoint[client] = point;
@@ -176,7 +215,7 @@ bool KitSurvivalist_IsEnabled(int client)
 
 void KitSurvivalist_LastmanBuff(int client)
 {
-	ClientCommand(client, "playgamesound items/smallmedkit1.wav");
+	ClientCommand(client, "playgamesound hl1/fvox/health_critical.wav");
 	
 	float maxhealth = float(ReturnEntityMaxHealth(client));
 	float healing = maxhealth - float(GetClientHealth(client));
@@ -191,12 +230,39 @@ void KitSurvivalist_LastmanBuff(int client)
 	}
 }
 
+int KitSurvivalist_SupportBuildings(int client)
+{
+	if(WeaponTimer[client] == null)
+		return 0;
+	
+	if(!(StorageFlags[client] & KIT_SURVIVALIST_BASE_CONSTRUCT))
+		return 0;
+	
+	return SupportBuildings[WeaponLevel[client]];
+}
+
 public void KitSurvivalist_Unequip(int client)
 {
 	StorageFlags[client] = 0;
+	StorageOldFlags[client] = 0;
+	StoragePoint[client] = 0;
 	StoragePointUsed[client] = 0;
 	FreshFoodCounter[client] = 0;
 	delete WeaponTimer[client];
+	
+	PendingStorageChoice[client] = -1;
+}
+
+public void KitSurvivalist_RoundReset()
+{
+	Zero(StorageFlags);
+	Zero(StorageOldFlags);
+	Zero(StoragePoint);
+	Zero(StoragePointUsed);
+	Zero(FreshFoodCounter);
+	Zero(SteakCounter);
+	
+	ResetArrayValue(PendingStorageChoice, sizeof(PendingStorageChoice), -1);
 }
 
 static Action KitSurvivalist_Timer(Handle timer, DataPack pack)
@@ -218,7 +284,17 @@ static Action KitSurvivalist_Timer(Handle timer, DataPack pack)
 	if (StorageFlags[client] & KIT_SURVIVALIST_INSTINCT)
 	{	
 		ApplyStatusEffect(client, client, "Survivalist's Instinct", 0.2);
-		//KitSurvivalist_UpdatePlayerSpeed(client);
+	}
+	
+	if (StorageFlags[client] & KIT_SURVIVALIST_CAFFEINE)
+	{
+		ApplyStatusEffect(client, client, "Survivalist's Strength", 0.2);
+		
+		int downed = i_AmountDowned[client];
+		if (downed > 2)
+			downed = 2;
+		
+		StatusEffects_General_Strength_Set(client, downed);
 	}
 	
 	// Handle buffs.
@@ -269,42 +345,27 @@ static void KitSurvivalist_UpdateHud(int client, bool immediate = false)
 	UpdateHudAt[client] = GetGameTime() + 0.5;
 }
 
-/*
-static void KitSurvivalist_UpdatePlayerSpeed(int client)
+void KitSurvivalist_ReviveAlly(int client, int ally)
 {
-	float fraction = 1.0;
-	float speed_buff = 0.15;
+	if (client == ally || client > MaxClients)
+		return;
 	
-	// Gives more speed on downed.
-	if (dieingstate[client] > 0)
-	{
-		fraction = 0.0;
-		speed_buff = 0.4;
-	}
-	else
-	{
-		float health = float(GetClientHealth(client));
-		float maxhealth = float(ReturnEntityMaxHealth(client));
-		
-		fraction = (health / maxhealth);
-	}
+	if (WeaponTimer[client] == null)
+		return;
 	
-	if (fraction < 0.0)
-	{
-		fraction = 0.0;
-	}
-	else if (fraction > 1.0)
-	{
-		fraction = 1.0;
-	}
+	if (!(StorageFlags[client] & KIT_SURVIVALIST_PAIN_KILLER))
+		return;
 	
-	float maxspeed = 1.0 + (speed_buff * (1.0 - fraction));
+	TF2_AddCondition(ally, TFCond_SpeedBuffAlly, 3.0);
 	
-	NpcStats_SetSurvivalistInstinctBuff(client, maxspeed, false);
-	StatusEffect_ApplySpeedPlayer(client);
+	f_AntiStuckPhaseThrough[ally] = GetGameTime() + 3.0 + 0.5;
+	f_AntiStuckPhaseThroughFirstCheck[ally] = GetGameTime() + 3.0 + 0.5;
+	
+	ApplyStatusEffect(client, ally, "Intangible", 3.0);
+	
+	ApplyStatusEffect(client, client, "Survivalist's Pain Killer", 3.0);
+	ApplyStatusEffect(client, ally, "Survivalist's Pain Killer", 3.0);
 }
-*/
-
 
 /**
  * Primary.
@@ -333,12 +394,19 @@ public void KitSurvivalist_M2_Primary(int client, int weapon, bool crit, int slo
 	float cooltime = 35.0;
 	if (StorageFlags[client] & KIT_SURVIVALIST_ARMY_BELT)
 	{
-		cooltime = 30.0;
+		cooltime -= 5.0;
+	}
+	
+	if (StorageFlags[client] & KIT_SURVIVALIST_EXPLOSIVE)
+	{
+		cooltime -= 5.0;
+		
+		ApplyStatusEffect(client, client, "Pleasure of Slaughter", 3.0);
 	}
 	
 	if (LastMann)
 	{
-		cooltime = 25.0;
+		cooltime -= 5.0;
 	}
 	
 	Rogue_OnAbilityUse(client, weapon);
@@ -410,7 +478,6 @@ static void KitSurvivalist_Deal_ArmorPierce(DataPack pack)
 		AP_TakeDamage(victim, inflictor, attacker, damage, DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE, weapon);
 }
 
-
 /**
  * Banner.
  */
@@ -420,6 +487,13 @@ public void KitSurvivalist_Banner_R(int client, int weapon, bool crit, int slot)
 	KitSurvivalist_OpenStorageMenu(client);
 }
 
+/*
+public void KitSurvivalist_Enable_Banner(int client, int weapon)
+{
+	KitSurvivalist_Enable(client, weapon);
+}
+*/
+
 void KitSurvivalist_Banner_Activate(int client)
 {
 	if(StorageFlags[client] & KIT_SURVIVALIST_HARD_SUPPORT)
@@ -427,7 +501,7 @@ void KitSurvivalist_Banner_Activate(int client)
 		int weapon = EntRefToEntIndex(CarbineID[client]);
 		if(IsValidEntity(weapon))
 		{
-			Saga_ChargeReduction(client, weapon, 3.0);
+			Saga_ChargeReduction(client, weapon, 6.0);
 		}
 	}
 }
@@ -435,8 +509,9 @@ void KitSurvivalist_Banner_Activate(int client)
 static void KitSurvivalist_Banner_Handler(int client)
 {
 	bool hard_support = view_as<bool>(StorageFlags[client] & KIT_SURVIVALIST_HARD_SUPPORT);
+	bool passive = view_as<bool>(StorageFlags[client] & KIT_SURVIVALIST_PASSIVE_BANNER);
 	
-	if(f_BannerDurationActive[client] > GetGameTime())
+	if(passive || f_BannerDurationActive[client] > GetGameTime())
 	{
 		float BannerPos[3];
 		float targPos[3];
@@ -479,13 +554,124 @@ static void KitSurvivalist_Banner_Handler(int client)
  * Melee.
  */
 
+void KitSurvivalist_WaveEnd()
+{
+	Zero(SteakCounter);
+}
+
+void KitSurvivalist_ResetSteakCount(int client)
+{
+	SteakCounter[client] = 0;
+}
+
 public void KitSurvivalist_Enable_Melee(int client, int weapon)
 {
 	KitSurvivalist_Enable(client, weapon);
 	
 	ShovelID[client] = EntIndexToEntRef(weapon);
 	
+	if(StorageFlags[client] & KIT_SURVIVALIST_STEAK_V1)
+	{
+		ApplyStatusEffect(client, client, "Steak V1 Indicator", 99999.0);
+	}
+	
 	KitSurvivalist_UpdateMeleeAttrib(client, weapon);
+}
+
+public void KitSurvivalist_M2_Melee(int client, int weapon, bool crit, int slot)
+{
+	if(!(StorageFlags[client] & KIT_SURVIVALIST_STEAK_V1))
+		return;
+	
+	if (Ability_Check_Cooldown(client, slot) > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
+		return;
+	}
+	
+	if (SteakCounter[client] > 1)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Survivalist Kit No Steak");
+		return;
+	}
+	
+	float healing = 0.15;
+	float cooltime = 60.0;
+	switch (WeaponLevel[client])
+	{
+		case 2, 3:
+		{
+			healing = 0.2;
+		}
+		case 4, 5:
+		{
+			healing = 0.25;
+			cooltime = 55.0;
+		}
+		case 6, 7:
+		{
+			healing = 0.3;
+			cooltime = 50.0;
+		}
+	}
+	
+	if (LastMann) {
+		healing = 0.4;
+		cooltime = 30.0;
+	}
+	
+	// Use different logic when dieing state.
+	if (dieingstate[client] > 0)
+	{
+		int health = GetClientHealth(client);
+		int maxhealth = Rogue_Rift_VialityThing() ? 300 : 200;
+		
+		float missing = float(maxhealth - health);
+		if (missing <= 0)
+		{
+			ClientCommand(client, "playgamesound items/medshotno1.wav");
+			return;
+		}
+		
+		healing *= float(maxhealth);
+		
+		if (healing > missing)
+			healing = missing;
+		
+		KitSurvivalist_ReviveSelf(client, healing, 3.0);
+	}
+	else
+	{
+		int health = GetClientHealth(client);
+		int maxhealth = SDKCall_GetMaxHealth(client);
+		
+		float missing = float(maxhealth - health);
+		if (missing <= 0.0)
+		{
+			ClientCommand(client, "playgamesound items/medshotno1.wav");
+			return;
+		}
+		
+		healing *= float(maxhealth);
+		
+		if (healing > missing)
+			healing = missing;
+		
+		HealEntityGlobal(client, client, healing, 1.0, 3.0);
+	}
+	
+	ClientCommand(client, "playgamesound items/smallmedkit1.wav");
+	
+	SteakCounter[client]++;
+	
+	Rogue_OnAbilityUse(client, weapon);
+	Ability_Apply_Cooldown(client, slot, cooltime);
 }
 
 public void KitSurvivalist_OnDealDamage_Melee(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int zr_custom_damage)
@@ -511,6 +697,12 @@ public void KitSurvivalist_OnDealDamage_Melee(int victim, int &attacker, int &in
 	{
 		KitSurvivalist_GiveReservedHealth(attacker);
 		KitSurvivalist_UpdateHud(attacker, true);
+	}
+	
+	if(StorageFlags[attacker] & KIT_SURVIVALIST_CAFFEINE)
+	{
+		float damage_boost = 1.0 + (0.01 * StatusEffects_General_Strength_Get(attacker));
+		damage *= damage_boost;
 	}
 }
 
@@ -684,32 +876,29 @@ static void KitSurvivalist_OpenStorageMenu(int client)
 	
 	menu.SetTitle("%t\n ", "Survivalist Kit Menu", left_point);
 	
+	char info[16];
 	char buffer[256];
 	
 	if (tier < KIT_SURVIVALIST_MAX_TIER)
 	{
-		int pickStyle = (left_point > 0) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED;
-		
-		FormatEx(buffer, sizeof(buffer), "%t", g_szStorageItemName[tier][0]);
-		menu.AddItem("pick_0", buffer, pickStyle);
-		
-		FormatEx(buffer, sizeof(buffer), "%t\n ", "Extra Description");
-		menu.AddItem("desc_0", buffer);
-		
-		FormatEx(buffer, sizeof(buffer), "%t", g_szStorageItemName[tier][1]);
-		menu.AddItem("pick_1", buffer, pickStyle);
-		
-		if (tier > 0)
-			FormatEx(buffer, sizeof(buffer), "%t\n ", "Extra Description");
-		else
-			FormatEx(buffer, sizeof(buffer), "%t", "Extra Description");
-		
-		menu.AddItem("desc_1", buffer);
+		for (int i = 0; i < KIT_SURVIVALIST_TIER_CHOICES; i++)
+		{
+			FormatEx(info, sizeof(info), "pick_%d", i);
+			
+			// 마지막 선택지 아래에 빈 줄 추가 (꺼내기/보기 버튼이 있을 때만)
+			if (i == KIT_SURVIVALIST_TIER_CHOICES - 1 && tier > 0)
+				FormatEx(buffer, sizeof(buffer), "%t\n ", g_szStorageItemName[tier][i]);
+			else
+				FormatEx(buffer, sizeof(buffer), "%t", g_szStorageItemName[tier][i]);
+			
+			// 저장 공간이 0이어도 설명을 확인할 수 있게 항상 활성화
+			menu.AddItem(info, buffer, ITEMDRAW_DEFAULT);
+		}
 	}
 	
 	if (tier > 0)
 	{
-		if (Waves_InSetup())
+		if (Waves_InSetup() || Waves_InMidWaiting())
 		{
 			FormatEx(buffer, sizeof(buffer), "%t", "Survivalist Kit Undo");
 			menu.AddItem("undo", buffer, ITEMDRAW_DEFAULT);
@@ -744,34 +933,14 @@ static int KitSurvivalist_MenuHandler(Menu menu, MenuAction action, int client, 
 			menu.GetItem(choice, info, sizeof(info));
 			
 			int tier = StoragePointUsed[client];
-			int left_point = StoragePoint[client] - tier;
 			
-			if (StrEqual(info, "pick_0") || StrEqual(info, "pick_1"))
+			if (strncmp(info, "pick_", 5) == 0)
 			{
-				if (tier < KIT_SURVIVALIST_MAX_TIER && left_point > 0)
+				int idx = StringToInt(info[5]);
+				if (tier < KIT_SURVIVALIST_MAX_TIER && idx >= 0 && idx < KIT_SURVIVALIST_TIER_CHOICES)
 				{
-					int idx = StrEqual(info, "pick_0") ? 0 : 1;
-					StorageFlags[client] |= g_iStorageItemFlag[tier][idx];
-					StoragePointUsed[client]++;
-					
-					KitSurvivalist_UpdateWeaponAttrib(client);
+					KitSurvivalist_OpenConfirmPanel(client, idx);
 				}
-				
-				KitSurvivalist_OpenStorageMenu(client);
-				
-				ClientCommand(client, "playgamesound ui/item_light_gun_pickup.wav");
-			}
-			else if (StrEqual(info, "desc_0") || StrEqual(info, "desc_1"))
-			{
-				if (tier < KIT_SURVIVALIST_MAX_TIER)
-				{
-					int idx = StrEqual(info, "desc_0") ? 0 : 1;
-					SetGlobalTransTarget(client);
-					CPrintToChat(client, "%t", "Survivalist Kit Item Desc", g_szStorageItemName[tier][idx]);
-					PrintToChat(client, "%t", g_szStorageItemDesc[tier][idx]);
-				}
-				
-				KitSurvivalist_OpenStorageMenu(client);
 			}
 			else if (StrEqual(info, "undo"))
 			{
@@ -780,20 +949,101 @@ static int KitSurvivalist_MenuHandler(Menu menu, MenuAction action, int client, 
 					StoragePointUsed[client]--;
 					int prevTier = StoragePointUsed[client];
 					
-					StorageFlags[client] &= ~(g_iStorageItemFlag[prevTier][0] | g_iStorageItemFlag[prevTier][1]);
+					StorageOldFlags[client] = StorageFlags[client];
+					
+					int clearMask = 0;
+					for (int i = 0; i < KIT_SURVIVALIST_TIER_CHOICES; i++)
+					{
+						clearMask |= g_iStorageItemFlag[prevTier][i];
+					}
+					StorageFlags[client] &= ~clearMask;
 					
 					KitSurvivalist_UpdateWeaponAttrib(client);
+					ClientCommand(client, "playgamesound ui/item_bag_drop.wav");
 				}
 				
 				KitSurvivalist_OpenStorageMenu(client);
-				
-				ClientCommand(client, "playgamesound ui/item_bag_drop.wav");
 			}
 			else if (StrEqual(info, "view"))
 			{
 				KitSurvivalist_OpenSelectedPanel(client);
 			}
 		}
+	}
+	
+	return 0;
+}
+
+static void KitSurvivalist_OpenConfirmPanel(int client, int idx)
+{
+	if (!IsValidClient(client))
+		return;
+	
+	int tier = StoragePointUsed[client];
+	if (tier >= KIT_SURVIVALIST_MAX_TIER || idx < 0 || idx >= KIT_SURVIVALIST_TIER_CHOICES)
+		return;
+	
+	PendingStorageChoice[client] = idx;
+	
+	int left_point = StoragePoint[client] - tier;
+	
+	Panel panel = new Panel();
+	SetGlobalTransTarget(client);
+	
+	char buffer[512];
+	FormatEx(buffer, sizeof(buffer), "%t", g_szStorageItemName[tier][idx]);
+	panel.SetTitle(buffer);
+	
+	panel.DrawText(" ");
+	
+	// 아이템 설명 출력
+	FormatEx(buffer, sizeof(buffer), "%t", g_szStorageItemDesc[tier][idx]);
+	panel.DrawText(buffer);
+	
+	panel.DrawText(" ");
+	
+	// 1. 배낭에 넣기 (저장 공간이 남아있을 때만 선택 가능)
+	panel.CurrentKey = 1;
+	FormatEx(buffer, sizeof(buffer), "%t", "Survivalist Kit Confirm");
+	panel.DrawItem(buffer, (left_point > 0) ? ITEMDRAW_DEFAULT : ITEMDRAW_DISABLED);
+	
+	// 2. 뒤로 가기 (1번 비활성화 시에도 2번 키로 고정)
+	panel.CurrentKey = 2;
+	FormatEx(buffer, sizeof(buffer), "%t", "Back");
+	panel.DrawItem(buffer, ITEMDRAW_DEFAULT);
+	
+	panel.Send(client, KitSurvivalist_ConfirmPanelHandler, MENU_TIME_FOREVER);
+	delete panel;
+}
+
+static int KitSurvivalist_ConfirmPanelHandler(Menu menu, MenuAction action, int client, int choice)
+{
+	if (action != MenuAction_Select || !IsValidClient(client))
+		return 0;
+	
+	if (choice == 1)
+	{
+		int tier = StoragePointUsed[client];
+		int left_point = StoragePoint[client] - tier;
+		int idx = PendingStorageChoice[client];
+		
+		if (tier < KIT_SURVIVALIST_MAX_TIER && left_point > 0 && idx >= 0 && idx < KIT_SURVIVALIST_TIER_CHOICES)
+		{
+			StorageOldFlags[client] = StorageFlags[client];
+			StorageFlags[client] |= g_iStorageItemFlag[tier][idx];
+			StoragePointUsed[client]++;
+			
+			KitSurvivalist_UpdateWeaponAttrib(client);
+			ClientCommand(client, "playgamesound ui/item_light_gun_pickup.wav");
+		}
+		
+		PendingStorageChoice[client] = -1;
+		KitSurvivalist_OpenStorageMenu(client);
+	}
+	else if (choice == 2)
+	{
+		PendingStorageChoice[client] = -1;
+		KitSurvivalist_OpenStorageMenu(client);
 	}
 	
 	return 0;
@@ -814,7 +1064,7 @@ static void KitSurvivalist_OpenSelectedPanel(int client)
 	bool found = false;
 	for (int tier = 0; tier < KIT_SURVIVALIST_MAX_TIER; tier++)
 	{
-		for (int idx = 0; idx < 2; idx++)
+		for (int idx = 0; idx < KIT_SURVIVALIST_TIER_CHOICES; idx++)
 		{
 			if (StorageFlags[client] & g_iStorageItemFlag[tier][idx])
 			{
@@ -854,35 +1104,131 @@ static void KitSurvivalist_UpdateWeaponAttrib(int client)
 {
 	int weapon = EntRefToEntIndex(CarbineID[client]);
 	if (IsValidEntity(weapon))
-		KitSurvivalist_UpdatePrimaryAttrib(client, weapon);
+		KitSurvivalist_UpdatePrimaryAttrib(client, weapon, false);
 	
 	weapon = EntRefToEntIndex(ShovelID[client]);
 	if (IsValidEntity(weapon))
-		KitSurvivalist_UpdateMeleeAttrib(client, weapon);
+		KitSurvivalist_UpdateMeleeAttrib(client, weapon, false);
 }
 
-static void KitSurvivalist_UpdatePrimaryAttrib(int client, int weapon)
+static void KitSurvivalist_UpdatePrimaryAttrib(int client, int weapon, bool create = true)
 {
-	if(StorageFlags[client] & KIT_SURVIVALIST_ARMY_BELT)
+	int added   = create ? StorageFlags[client] : (StorageFlags[client] & ~StorageOldFlags[client]);
+	int removed = create ? 0 : (StorageOldFlags[client] & ~StorageFlags[client]);
+	
+	if (added & KIT_SURVIVALIST_EXTENDED_BARREL)
 	{
-		Attributes_SetMulti(weapon, 96, 0.8);
+		Attributes_SetMulti(weapon, 106, 0.85);
+		Attributes_SetMulti(weapon, Attrib_HeadshotBonus, 1.1);
 	}
-	else
+	else if (removed & KIT_SURVIVALIST_EXTENDED_BARREL)
 	{
-		Attributes_Set(weapon, 96, 1.0);
+		Attributes_SetMulti(weapon, 106, (1.0 / 0.85));
+		Attributes_SetMulti(weapon, Attrib_HeadshotBonus, (1.0 / 1.1));
+	}
+	
+	if (added & KIT_SURVIVALIST_ARMY_BELT)
+	{
+		Attributes_SetMulti(weapon, 97, 0.8);
+	}
+	else if (removed & KIT_SURVIVALIST_ARMY_BELT)
+	{
+		Attributes_SetMulti(weapon, 97, (1.0 / 0.8));
 	}
 }
 
-static void KitSurvivalist_UpdateMeleeAttrib(int client, int weapon)
+static void KitSurvivalist_UpdateMeleeAttrib(int client, int weapon, bool create = true)
 {
-	if(StorageFlags[client] & KIT_SURVIVALIST_SMOKE)
+	int added   = create ? StorageFlags[client] : (StorageFlags[client] & ~StorageOldFlags[client]);
+	int removed = create ? 0 : (StorageOldFlags[client] & ~StorageFlags[client]);
+	
+	if (added & KIT_SURVIVALIST_SMOKE)
 	{
-		//Attributes_Set(weapon, 1, 1.15);
-		Attributes_Set(weapon, 5, 0.7);
+		Attributes_SetMulti(weapon, 6, 0.7);
 	}
-	else
+	else if (removed & KIT_SURVIVALIST_SMOKE)
 	{
-		//Attributes_Set(weapon, 1, 1.0);
-		Attributes_Set(weapon, 5, 1.0);
+		Attributes_SetMulti(weapon, 6, (1.0 / 0.7));
+	}
+	
+	if (added & KIT_SURVIVALIST_BASE_CONSTRUCT)
+	{
+		Attributes_Set(weapon, 286, BuildingHealthAttrib[WeaponLevel[client]]);
+		Attributes_Set(weapon, 4046, BuildingCostAttrib[WeaponLevel[client]]);
+	}
+	else if (removed & KIT_SURVIVALIST_BASE_CONSTRUCT)
+	{
+		Attributes_Set(weapon, 286, 1.0);
+		Attributes_Set(weapon, 4046, 1.0);
+	}
+	
+	if(added & KIT_SURVIVALIST_STEAK_V1)
+	{
+		ApplyStatusEffect(client, client, "Steak V1 Indicator", 99999.0);
+	}
+	else if(added & KIT_SURVIVALIST_BASE_CONSTRUCT)
+	{
+		RemoveSpecificBuff(client, "Steak V1 Indicator");
+	}
+	
+	if (added & KIT_SURVIVALIST_PAIN_KILLER)
+	{
+		Attributes_SetMulti(weapon, Attrib_ReviveSpeedBonus, 1.5);
+	}
+	else if (removed & KIT_SURVIVALIST_PAIN_KILLER)
+	{
+		Attributes_SetMulti(weapon, Attrib_ReviveSpeedBonus, 1.0);
+	}
+}
+
+static void KitSurvivalist_ReviveSelf(int client, float flHealth, float flDuration)
+{
+	float healTotalDuration = flDuration / 0.1;
+	DataPack pack;
+	CreateDataTimer(0.1, KitSurvivalist_ReviveTimer, pack, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+	pack.WriteCell(GetClientUserId(client));
+	pack.WriteFloat(flHealth / healTotalDuration);
+	pack.WriteCell(RoundToNearest(healTotalDuration));
+}
+
+static Action KitSurvivalist_ReviveTimer(Handle timer, DataPack pack) {
+	pack.Reset();
+	int client = GetClientOfUserId(pack.ReadCell());
+	if (!client || !IsPlayerAlive(client) || TeutonType[client] != TEUTON_NONE || dieingstate[client] <= 0) {
+		return Plugin_Stop;
+	}
+	
+	int HealthToGive = RoundFloat(pack.ReadFloat());
+	SetEntityHealth(client, GetClientHealth(client) + HealthToGive);
+	dieingstate[client] -= HealthToGive;
+	
+	if(dieingstate[client] < 1)
+	{
+		dieingstate[client] = 1;
+	}
+	
+	int current = pack.ReadCell();
+	if(current <= 1) {
+		return Plugin_Stop;
+	}
+	
+	pack.Position--;
+	pack.WriteCell(current - 1, false);
+	
+	return Plugin_Continue;
+}
+
+/**
+ * Status Callback.
+ */
+void KitSurvivalist_SteakAmount_Display(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+{
+	Format(HudToDisplay, SizeOfChar, "STEAK(%d)", 2 - SteakCounter[victim]);
+	
+	if(WeaponTimer[victim] == null)
+	{
+		int ArrayPosition = E_AL_StatusEffects[victim].FindValue(Apply_StatusEffect.BuffIndex, E_StatusEffect::BuffIndex);
+		Apply_StatusEffect.TimeUntillOver = 0.0;
+		E_AL_StatusEffects[victim].SetArray(ArrayPosition, Apply_StatusEffect);
 	}
 }

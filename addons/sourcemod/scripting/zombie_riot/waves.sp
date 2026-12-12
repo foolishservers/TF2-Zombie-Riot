@@ -162,6 +162,8 @@ static float Freeplay_CashTimeLeft;
 static int RelayCurrentRound = -1;
 static float OverrideScalingManually;
 
+static float MidWaitingTime;
+
 public Action Waves_ProgressTimer(Handle timer)
 {
 	if(Classic_Mode() && ProgressTimerType)
@@ -225,6 +227,11 @@ bool Waves_InSetup()
 	return (InSetup || !Waves_Started());
 }
 
+bool Waves_InMidWaiting()
+{
+	return (MidWaitingTime && MidWaitingTime > GetGameTime());
+}
+
 void Waves_MapStart()
 {
 	for(int DeleteLoop ; DeleteLoop < sizeof(Rounds); DeleteLoop++)
@@ -249,6 +256,8 @@ void Waves_MapStart()
 	Waves_UpdateMvMStats();
 	Freeplay_TimeCash = 0.0;
 	Freeplay_CashTimeLeft = 0.0;
+	
+	MidWaitingTime = 0.0;
 }
 
 int Waves_MapSeed()
@@ -2285,6 +2294,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 					CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime", WaitingTimeGive);
 					GiveProgressDelay(WaitingTimeGive);
 					f_DelaySpawnsForVariousReasons = GetGameTime() + WaitingTimeGive;
+					MidWaitingTime = GetGameTime() + 30.0;
 					SpawnTimer(WaitingTimeGive);
 				}
 				
@@ -2297,6 +2307,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 							CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_RaidBoss_LastMann");
 							GiveProgressDelay(45.0);
 							f_DelaySpawnsForVariousReasons = GetGameTime() + 45.0;
+							MidWaitingTime = GetGameTime() + 45.0;
 							SpawnTimer(45.0);
 						}
 						else if(WaitingTimeGive <= 0.0)
@@ -2304,6 +2315,7 @@ bool Waves_Progress(bool donotAdvanceRound = false,
 							CPrintToChatAll("%s%t", STORE_PREFIX, "Wave_WaitingTime_RaidBoss");
 							GiveProgressDelay(30.0);
 							f_DelaySpawnsForVariousReasons = GetGameTime() + 30.0;
+							MidWaitingTime = GetGameTime() + 30.0;
 							SpawnTimer(30.0);
 						}
 						Citizen_SetupStart();

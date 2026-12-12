@@ -4010,6 +4010,9 @@ void FullyReviveClient(int target, int client, int extralogic = 0, bool teleport
 		GiveArmorViaPercentage(target, 0.1, 1.0, false);
 		IncreaseEntityDamageTakenBy(target, 0.85, 5.0);
 	}
+	
+	KitSurvivalist_ReviveAlly(client, target);
+	
 	CreateTimer(0.25, ReviveDisplayMessageDelay, EntIndexToEntRef(target), TIMER_FLAG_NO_MAPCHANGE);
 	CheckLastMannStanding(0);
 }

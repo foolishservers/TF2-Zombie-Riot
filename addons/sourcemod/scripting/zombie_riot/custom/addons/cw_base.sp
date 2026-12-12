@@ -155,6 +155,7 @@ void Weapon_AddonsCustom_WaveEnd()
 {
 	/*웨이브 끝나면 트리거됨*/
 	MajorSteam_Launcher_WaveEnd();
+	KitSurvivalist_WaveEnd();
 }
 
 void Weapon_AddonsCustom_OnKill(int attacker)
