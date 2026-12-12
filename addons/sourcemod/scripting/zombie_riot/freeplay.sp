@@ -2067,19 +2067,20 @@ void Freeplay_SpawnEnemy(int entity)
 			{
 				fl_Extra_MeleeArmor[entity] *= 0.8;
 				fl_Extra_RangedArmor[entity] *= 0.8;
-				SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(GetEntProp(entity, Prop_Data, "m_iHealth") * 1.15));
+				SetEntProp(entity, Prop_Data, "m_iHealth", RoundToCeil(GetEntProp(entity, Prop_Data, "m_iHealth") * 1.20));
 			}
 			case 2:
 			{
-				fl_Extra_Damage[entity] *= 1.35;
+				f_AttackSpeedNpcIncrease[entity] *= (1.0 / 1.35);
 			}
 			case 3:
 			{
-				fl_Extra_Damage[entity] *= 1.15;
+				fl_Extra_Damage[entity] *= 1.25;
 			}
 			case 4:
 			{
-				ApplyStatusEffect(entity, entity, "Fluid Movement", 999999.0);		
+				ApplyStatusEffect(entity, entity, "Fluid Movement", 999999.0);
+				fl_Extra_Speed[entity] *= 1.25;
 			}
 		}
 		fl_Extra_Speed[entity] *= SpeedMult;
@@ -2291,7 +2292,7 @@ void Freeplay_OnEndWave(int &cash)
 	}
 
 	Freeplay_SetRemainingCash(550.0);
-	Freeplay_SetCashTime(GetGameTime() + 20.0);
+	Freeplay_SetCashTime(GetGameTime() + 26.0);
 }
 
 float Freeplay_SetupValues()
@@ -2362,6 +2363,8 @@ void Freeplay_SetupStart(bool extra = false)
 		CPrintToChatAll("{strange}--==({gold}레이드 룰렛!!{strange})==--");
 		CPrintToChatAll("{gold}--==({strange}네 운명을 마주하라...{gold})==--");
 		CPrintToChatAll("{green}-=({lime}이 웨이브를 클리어하면 추가 자금 5000 을 얻습니다.{green})=-");
+		CPrintToChatAll("{yellow}-(이 웨이브 이후로 해골이 추가됩니다!)-");
+		ExtraSkulls++;
 		CreateTimer(5.0, Freeplay_RouletteMessage, _, TIMER_FLAG_NO_MAPCHANGE);
 
 		switch(GetRandomInt(1, 12))
@@ -2567,7 +2570,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}이제 모든 적들이 옵시디언 호프 퍽을 사용하여, 저항력이 +20% 증가하고 최대 체력이 +15% 증가!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 옵시디언 호프 퍽을 사용하여, 저항력이 +20% 증가하고 최대 체력이 +20% 증가!");
 				PerkMachine = 1;
 			}
 			case 17:
@@ -2578,7 +2581,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}이제 모든 적들이 모닝 커피 퍽을 사용하여, 피해량이 35% 증가!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 모닝 커피 퍽을 사용하여, 공격 속도가 35% 증가!");
 				PerkMachine = 2;
 			}
 			case 18: // YOUR ATTEMPTS AT DEATH ARE IN, VAIN
@@ -2589,7 +2592,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}이제 모든 적들이 명사수 맥주 퍽을 사용하여, 피해량이 15% 증가!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 명사수 맥주 퍽을 사용하여, 피해량이 25% 증가!");
 				PerkMachine = 3;
 			}
 			case 19:
@@ -2600,7 +2603,7 @@ void Freeplay_SetupStart(bool extra = false)
 					return;
 				}
 	
-				strcopy(message, sizeof(message), "{red}이제 모든 적들이 신속 홉 퍽을 사용하여, 둔화 효과에 면역이 되었습니다!");
+				strcopy(message, sizeof(message), "{red}이제 모든 적들이 신속 홉 퍽을 사용하여, 둔화 효과에 면역이 되고, 이동 속도가 25% 빨라집니다!");
 				PerkMachine = 4;
 			}
 			case 20:

@@ -76,10 +76,10 @@ void PrecacheBarracksMusic()
 {
 	if(!BR_Precached)
 	{
-		PrecacheSoundCustom("#zombiesurvival/medieval_raid/kazimierz_boss.mp3", _, 1);
 		PrecacheSoundCustom("#zombiesurvival/altwaves_and_blitzkrieg/music/wave60_2.mp3", _, 1);
 		PrecacheSoundCustom("#zombiesurvival/iberia/wave_30.mp3", _, 1);
 		PrecacheSoundCustom("#zombiesurvival/xeno_raid/xeno_shared_bossmusic.mp3", _, 1);
+		PrecacheSoundCustom("#zombiesurvival/medieval_raid/god_alaxios_1.mp3", _, 1);
 		BR_Precached = true;
 	} 
 }
@@ -92,6 +92,7 @@ static int PlayerState(int client)
 }
 public void Enable_Barracks(int client, int weapon)
 {
+	ObjShared_KitEquipDestroyUnique(client);
 	DataPack pack = new DataPack();
 	if(h_Barrack_Timer[client] != null)
 	{

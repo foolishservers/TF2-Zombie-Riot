@@ -309,15 +309,16 @@ methodmap Whiteflower_Boss < CClotBody
 			}
 		}
 		RaidModeTime = GetGameTime() + ((200.0) * (1.0 + (MultiGlobalEnemy * 0.4)));
+		
 		MusicEnum music;
 		strcopy(music.Path, sizeof(music.Path), "#rpg_fortress/music/combine_elite_iberia_grandpabard.mp3");
 		music.Time = 187;
 		music.Volume = 1.0;
 		music.Custom = true;
 		strcopy(music.Name, sizeof(music.Name), "The Traitor, Whiteflower");
-		strcopy(music.Artist, sizeof(music.Artist), "Grandpa Bard");
+		strcopy(music.Artist, sizeof(music.Artist), "Grandpa Bard {crimson}(ZR Original)");
 		Music_SetRaidMusic(music);
-
+		
 		char buffers[3][64];
 		ExplodeString(data, ";", buffers, sizeof(buffers), sizeof(buffers[]));
 		//the very first and 2nd char are SC for scaling

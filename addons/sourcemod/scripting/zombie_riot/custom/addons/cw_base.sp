@@ -97,7 +97,7 @@ stock bool Weapon_AddonsStartCustomSoundForLastMan(int client, int WhatSoundPlay
 					SetMusicTimer(client, GetTime() + 320);
 				}
 				default:{
-					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
+					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/god_alaxios_1.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
 					SetMusicTimer(client, GetTime() + 189);
 				}
 			}
