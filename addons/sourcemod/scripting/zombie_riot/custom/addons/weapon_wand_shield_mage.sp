@@ -16,6 +16,13 @@ static float SwordValidFailure[MAXPLAYERS];
 
 int Armor_WearableModelIndex;
 
+public int Wand_ShieldMage_ChargeUpPer(int client)
+{
+	if(!IsValidClient(client))
+		return 0;
+	return	RoundToCeil((ShieldMage_ChargeUp[client]/ShieldMage_ChargeUpMax[client])*100.0);
+}
+
 static const char SwordHit_Sound[][] = {
 	"weapons/samurai/tf_katana_slice_01.wav",
 	"weapons/samurai/tf_katana_slice_02.wav",
@@ -193,6 +200,8 @@ public void Wand_ShieldMage_M2(int client, int weapon, bool crit, int slot)
 	SpawnShieldModel(client);
 	SDKhooks_SetManaRegenDelayTime(client, 3.0);
 	ShieldMage_CrystalShieldTime[client] = GetGameTime() + 10.0;
+	ShieldMage_ChargeUp[client] = 0.0;
+	ShieldMage_ChargeUpMax[client] = float(ReturnEntityMaxHealth(client)) * 3.0;
 	SDKUnhook(client, SDKHook_PreThink, Wand_ShieldMage_M2_PreThink);
 	SDKHook(client, SDKHook_PreThink, Wand_ShieldMage_M2_PreThink);
 }
@@ -308,6 +317,10 @@ static void Wand_ShieldMage_M2_PreThink(int client)
 			{
 				if(!Skulls_PlayerHasNoSkulls(client))
 				{
+					int PapNumber = RoundToCeil(Attributes_Get(ShieldMage, Attrib_PapNumber, 1.0));
+					if(PapNumber==1||PapNumber==2||PapNumber==4)
+						ApplyStatusEffect(client, client, "Protethia Charge Burst", 0.2);
+					ApplyStatusEffect(client, client, "Protethia Soul Link", 0.2);
 					Skulls_OrbitAngle[client] += 2.0;
 					if(Skulls_OrbitAngle[client] > 360.0)
 						Skulls_OrbitAngle[client] = 0.0;
@@ -338,6 +351,11 @@ static void Wand_ShieldMage_M2_PreThink(int client)
 		}
 		else
 			Ability_Apply_Cooldown(client, 2, 30.0-(ShieldMage_CrystalShieldTime[client] - GetGameTime()), ShieldMage);
+	}
+	if(ShieldMage_ChargeUp[client] > 0.0)
+	{
+		float POS[3]; WorldSpaceCenter(client, POS);
+		Explode_Logic_Custom(ShieldMage_ChargeUp[client], client, client, ShieldMage, POS, EXPLOSION_RADIUS, .maxtargetshit = 6);
 	}
 	b_FUCKYOU[ShieldMage]=false;
 	ShieldMage_CrystalShieldTime[client]=0.0;
@@ -375,7 +393,7 @@ static void Wand_ShieldMage_R_SoulLink_PreThink(int client)
 				
 			if(!IsValidEntity(GotoTarget))
 				GotoTarget = client;
-			
+			ApplyStatusEffect(client, GotoTarget, "Protethia Soul Link", 0.2);
 			if(!Skulls_PlayerHasNoSkulls(client))
 			{
 				Skulls_OrbitAngle[client] += 2.0;
@@ -565,7 +583,7 @@ public void Wand_ShieldMage_M1(int client, int weapon, bool crit, int slot)
 		}
 		fl_AbilityOrAttack[SwordMage][0] = 65.0 * Attributes_Get(weapon, 410, 1.0);
 		fl_AbilityOrAttack[SwordMage][1] = fl_AbilityOrAttack[SwordMage][0]*0.2;
-		fl_AbilityOrAttack[SwordMage][2] = float(mana_cost)/3.0;
+		fl_AbilityOrAttack[SwordMage][2] = float(mana_cost)/2.0;
 		
 		SDKUnhook(client, SDKHook_PreThink, Wand_ShieldMage_M1_PreThink);
 		SDKHook(client, SDKHook_PreThink, Wand_ShieldMage_M1_PreThink);
@@ -600,7 +618,6 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 	}
 	float GameTime = GetGameTime();
 	int SwordMage = EntRefToEntIndex(SwordMageID[client]);
-	
 	if(InstantSummonSword[client])
 	{
 		if(IsValidEntity(SwordMage))
@@ -878,6 +895,13 @@ public void Wand_ShieldMage_PlayerTakeDamage(int victim, int &attacker, int &inf
 		{
 			int mana_cost = RoundToCeil(damage-(damage*0.7));
 			int PapNumber = RoundToCeil(Attributes_Get(equipped_weapon, Attrib_PapNumber, 1.0));
+			if(PapNumber==1||PapNumber==2||PapNumber==4)
+			{
+				ShieldMage_ChargeUp[victim] += damage;
+				if(ShieldMage_ChargeUp[victim] > ShieldMage_ChargeUpMax[victim])
+					ShieldMage_ChargeUp[victim] = ShieldMage_ChargeUpMax[victim];
+			}
+			
 			if(PapNumber==2||PapNumber==4)
 			{
 				mana_cost = RoundToCeil((damage));
@@ -1164,6 +1188,7 @@ static int SpawnSwordMage(int client, int weapon)
 	}
 	if(IsValidEntity(SwordMage))
 	{
+		InstantSummonSword[client] = true;
 		ClientCommand(client, "playgamesound misc/halloween/spell_teleport.wav");
 		ParticleEffectAt(WorldSpaceVec, "eb_tp_vortex04", 1.5);
 		return SwordMage;

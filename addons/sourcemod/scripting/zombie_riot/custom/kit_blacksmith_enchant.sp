@@ -940,8 +940,6 @@ static char[] Query_GetTransList(int SelectInt) {
 			FormatEx(buffer, sizeof(buffer), "Tinker_SR_DepletedUranium");
 		case TinkerEnchant_SR_HighSpeedFeedMechanism:
 			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HighSpeedFeedMechanism");
-		case TinkerEnchant_SR_HollowPointBullets:
-			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HollowPointBullets");
 		
 		case TinkerEnchant_FT_HighPressureInjectionUnit:
 			FormatEx(buffer, sizeof(buffer), "Tinker_FT_HighPressureInjectionUnit");
@@ -1003,8 +1001,6 @@ static char[] Query_GetTransList(int SelectInt) {
 			FormatEx(buffer, sizeof(buffer), "Tinker_SR_DepletedUranium");
 		case TinkerEnchant_RustyRifle_HighSpeedFeedMechanism:
 			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HighSpeedFeedMechanism");
-		case TinkerEnchant_RustyRifle_HollowPointBullets:
-			FormatEx(buffer, sizeof(buffer), "Tinker_SR_HollowPointBullets");
 		case TinkerEnchant_RustyRifle_BigShot:
 			FormatEx(buffer, sizeof(buffer), "Tinker_RustyRifle_BigShot");
 	}
@@ -1408,8 +1404,6 @@ static void OnTinkerAnvilUsed(int client, int owner, int anvil, int id, TinkerEn
 				Tinker_SR_DepletedUranium(tinker.Rarity, tinker);
 			case TinkerEnchant_SR_HighSpeedFeedMechanism:
 				Tinker_SR_HighSpeedFeedMechanism(tinker.Rarity, tinker);
-			case TinkerEnchant_SR_HollowPointBullets:
-				Tinker_SR_HollowPointBullets(tinker.Rarity, tinker);
 			
 			case TinkerEnchant_FT_FaceMelter:
 				Tinker_FT_FaceMelter(tinker.Rarity, tinker);
@@ -1467,8 +1461,6 @@ static void OnTinkerAnvilUsed(int client, int owner, int anvil, int id, TinkerEn
 				Tinker_RustyRifle_DepletedUranium(tinker.Rarity, tinker);
 			case TinkerEnchant_RustyRifle_HighSpeedFeedMechanism:
 				Tinker_RustyRifle_HighSpeedFeedMechanism(tinker.Rarity, tinker);
-			case TinkerEnchant_RustyRifle_HollowPointBullets:
-				Tinker_RustyRifle_HollowPointBullets(tinker.Rarity, tinker);
 			case TinkerEnchant_RustyRifle_BigShot:
 				Tinker_RustyRifle_BigShot(tinker.Rarity, tinker);
 		}
@@ -3003,30 +2995,6 @@ static void Tinker_SR_HighSpeedFeedMechanism(int rarity, TinkerEnum tinker)
 	}
 }
 
-static void Tinker_SR_HollowPointBullets(int rarity, TinkerEnum tinker)
-{
-	tinker.Attrib[0] = 2;
-	tinker.Attrib[1] = Attrib_HeadshotBonus;
-	float DamageLuck = (0.1 * (tinker.Luck[0]));
-	float HeadDMGLuck = (0.15 * (tinker.Luck[1]));
-
-	switch(rarity)
-	{
-		case 0:{
-			tinker.Value[0] = 0.75 + DamageLuck;
-			tinker.Value[1] = 1.4 + HeadDMGLuck;
-		}
-		case 1:{
-			tinker.Value[0] = 0.7 + DamageLuck;
-			tinker.Value[1] = 1.5 + HeadDMGLuck;
-		}
-		case 2:{
-			tinker.Value[0] = 0.675 + DamageLuck;
-			tinker.Value[1] = 1.672 + HeadDMGLuck;
-		}
-	}
-}
-
 /**
  * Note: Don't use attribute #2 on flamethrower.
  * It will be increase overall damage include afterburn damage!!!
@@ -3802,30 +3770,6 @@ static void Tinker_RustyRifle_HighSpeedFeedMechanism(int rarity, TinkerEnum tink
 			tinker.Value[0] = 0.75 + DamageLuck;
 			tinker.Value[1] = 0.8 - AttackSpeedLuck;
 			tinker.Value[2] = 0.8 - ReloadSpeedLuck;
-		}
-	}
-}
-
-static void Tinker_RustyRifle_HollowPointBullets(int rarity, TinkerEnum tinker)
-{
-	tinker.Attrib[0] = 2;
-	tinker.Attrib[1] = Attrib_HeadshotBonus;
-	float DamageLuck = (0.1 * (tinker.Luck[0]));
-	float HeadDMGLuck = (0.15 * (tinker.Luck[1]));
-
-	switch(rarity)
-	{
-		case 0:{
-			tinker.Value[0] = 0.75 + DamageLuck;
-			tinker.Value[1] = 1.4 + HeadDMGLuck;
-		}
-		case 1:{
-			tinker.Value[0] = 0.7 + DamageLuck;
-			tinker.Value[1] = 1.5 + HeadDMGLuck;
-		}
-		case 2:{
-			tinker.Value[0] = 0.675 + DamageLuck;
-			tinker.Value[1] = 1.672 + HeadDMGLuck;
 		}
 	}
 }
