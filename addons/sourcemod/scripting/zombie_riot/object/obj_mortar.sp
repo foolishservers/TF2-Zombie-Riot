@@ -161,7 +161,9 @@ public void BuildingMortarAction(int client, int mortar)
 	delete trace;
 	EmitSoundToAll("weapons/drg_wrench_teleport.wav", client, SNDCHAN_AUTO, 70);
 	static float pos[3];
-	
+	float damage = 210.0;
+	damage = damage * Attributes_GetOnPlayer(client, 287, true);
+	float AOE_range = 350.0 * Attributes_GetOnPlayer(client, 344, true, true);	
 	DataPack pack;
 	CreateDataTimer(1.0, MortarFire_Anims, pack, TIMER_FLAG_NO_MAPCHANGE);
 	pack.WriteCell(EntIndexToEntRef(mortar));
@@ -169,6 +171,8 @@ public void BuildingMortarAction(int client, int mortar)
 	pack.WriteFloat(spawnLoc[0]);
 	pack.WriteFloat(spawnLoc[1]);
 	pack.WriteFloat(spawnLoc[2]);
+	pack.WriteFloat(damage);
+	pack.WriteFloat(AOE_range);
 	float position[3];
 	position[0] = spawnLoc[0];
 	position[1] = spawnLoc[1];
@@ -177,7 +181,6 @@ public void BuildingMortarAction(int client, int mortar)
 	position[2] += 3000.0;
 	
 	spawnLoc[2]+= 2.0;
-	float AOE_range = 350.0 * Attributes_GetOnPlayer(client, 344, true, true);	
 	TE_SetupBeamRingPoint(spawnLoc, AOE_range, AOE_range+0.5, g_Ruina_BEAM_Laser, g_Ruina_BEAM_Laser, 0, 1, 2.0, 3.0, 0.1, color, 1, 0);
 	TE_SendToClient(client);
 	TE_SetupBeamRingPoint(spawnLoc, AOE_range, 0.0, g_Ruina_BEAM_Laser, g_Ruina_BEAM_Laser, 0, 1, 2.0, 3.0, 0.1, color, 1, 0);
@@ -225,6 +228,8 @@ public Action MortarFire_Anims(Handle timer, DataPack pack)
 	ParticlePos[0] = pack.ReadFloat();
 	ParticlePos[1] = pack.ReadFloat();
 	ParticlePos[2] = pack.ReadFloat();
+	float damage = pack.ReadFloat();
+	float AOE_range = pack.ReadFloat();
 
 	if(IsClientInGame(client) && IsPlayerAlive(client))
 	{
@@ -241,6 +246,8 @@ public Action MortarFire_Anims(Handle timer, DataPack pack)
 			pack2.WriteFloat(ParticlePos[0]);
 			pack2.WriteFloat(ParticlePos[1]);
 			pack2.WriteFloat(ParticlePos[2]);
+			pack2.WriteFloat(damage);
+			pack2.WriteFloat(AOE_range);
 		}	
 	}	
 	return Plugin_Handled;
@@ -254,16 +261,12 @@ public Action MortarFire(Handle timer, DataPack pack)
 	ParticlePos[0] = pack.ReadFloat();
 	ParticlePos[1] = pack.ReadFloat();
 	ParticlePos[2] = pack.ReadFloat();
+	float damage = pack.ReadFloat();
+	float AOE_range = pack.ReadFloat();
 	if(IsClientInGame(client) && IsPlayerAlive(client))
 	{
 		if(IsValidEntity(Building))
 		{
-			float damage = 210.0;
-			
-			damage = damage * Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
-			
-			float AOE_range = 350.0 * Attributes_GetOnPlayer(client, 344, true, true);	
-
 			Explode_Logic_Custom(damage, client, client, -1, ParticlePos, AOE_range, 0.75, _, false);
 			
 			CreateEarthquake(ParticlePos, 0.5, 350.0, 16.0, 255.0);

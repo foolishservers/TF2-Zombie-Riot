@@ -111,6 +111,8 @@ public void Weapon_Nailgun_SMG(DataPack pack)
 		float Extra_Clip;
 		
 		Extra_Clip = Attributes_GetOnPlayer(client, 344, true); 
+		if(Store_HasNamedItem(client, "Building Sniper Sentry Perks"))Extra_Clip /= 4.0;
+		else if(Store_HasNamedItem(client, "Building Minigun Sentry Perks"))Extra_Clip *= 4.0;
 		Extra_Clip *= 2.0;
 		Attributes_Set(weapon, 4, Extra_Clip);
 
@@ -120,7 +122,9 @@ public void Weapon_Nailgun_SMG(DataPack pack)
 		Attributes_Set(weapon, 2, damage);
 
 		attack_speed = 1.6;
-		attack_speed *= 1.0+(Attributes_GetOnPlayer(client, 95, true) * 0.075);
+		Extra_Clip = Attributes_GetOnPlayer(client, 95, true);
+		if(Extra_Clip != 1.0)
+			attack_speed *= 1.0/(1.0 + (Extra_Clip * 0.025));
 		Attributes_Set(weapon, 97, attack_speed);
 	}
 	delete pack;
@@ -148,15 +152,23 @@ public void Weapon_Nailgun_Shotgun(DataPack pack)
 		}
 		
 		attack_speed = Attributes_GetOnPlayer(client, 343, true); //Sentry attack speed bonus
-		attack_speed *= 1.0+(Attributes_GetOnPlayer(client, 95, true) * 0.075);
+		
+		float Extra_Clip = Attributes_GetOnPlayer(client, 95, true);
+		if(Extra_Clip != 1.0)
+			attack_speed *= 1.0/(1.0 + (Extra_Clip * 0.02));
 		Attributes_Set(weapon, 6, attack_speed);
-		if(Inv_Mini_Shell[client])attack_speed *= 1.05;
+		if(Inv_Mini_Shell[client])attack_speed *= 0.95;
+		attack_speed *= 0.9;
 		Attributes_Set(weapon, 97, attack_speed);//reload speed too for shotgun
-		float Extra_Clip;
+		
 		
 		Extra_Clip = Attributes_GetOnPlayer(client, 344, true);
 		if(Inv_Mini_Shell[client])Extra_Clip *= 1.5;
-		Extra_Clip *= 1.0+(Attributes_GetOnPlayer(client, 286, true) * 0.1);
+		if(Store_HasNamedItem(client, "Building Sniper Sentry Perks"))Extra_Clip /= 2.0;
+		else if(Store_HasNamedItem(client, "Building Minigun Sentry Perks"))Extra_Clip *= 2.5;
+		attack_speed = Attributes_GetOnPlayer(client, 286, true);
+		if(attack_speed != 1.0)
+			Extra_Clip *= 1.0 + (attack_speed * 0.1);
 		Attributes_Set(weapon, 4, Extra_Clip);
 
 		float damage = Attributes_GetOnPlayer(client, 287, true);			//Sentry damage bonus
@@ -209,7 +221,7 @@ public void Weapon_Nailgun_Shotgun_Deal(int victim, int &attacker, int &inflicto
 	{
 		int MetalGain = RoundToCeil(damage*0.05);
 		if(MetalGain < 10) MetalGain = 10;
-		if(MetalGain > 500) MetalGain = 500;
+		if(MetalGain > 250) MetalGain = 250;
 		SetAmmo(attacker, Ammo_Metal, GetAmmo(attacker, Ammo_Metal) + MetalGain);
 		CurrentAmmo[attacker][Ammo_Metal] = GetAmmo(attacker, Ammo_Metal);
 	}

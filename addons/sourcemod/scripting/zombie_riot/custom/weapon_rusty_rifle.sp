@@ -237,7 +237,7 @@ public void Weapon_Rusty_Rifle_Fire(int client, int weapon, bool crit)
 					
 					if(i==0)
 					{
-						AP_TakeDamage(victim, client, client, dmg * (BigShot_Tier[client] ? 0.1 : 0.05), DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE);
+						AP_TakeDamage(victim, client, client, dmg * (BigShot_Tier[client] ? 0.1 : 0.05), DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE, weapon);
 						int Armor=0;
 						if(IsValidClient(victim))
 							Armor = Armor_Charge[victim];

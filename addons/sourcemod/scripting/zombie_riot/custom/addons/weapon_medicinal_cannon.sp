@@ -344,31 +344,25 @@ static Action Timer_CMC_SpecialAoE(Handle timer, DataPack pack)
 						{
 							if(i_CurrentEquippedPerk[client] & PERK_REGENE)
 							{
-								SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 20);
+								SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 2);
 								int savelive = dieingstate[LowHPTarget];
-								savelive -= 10;
+								savelive -= 1;
 								if(savelive < 1)
 									savelive = 1;
 								dieingstate[LowHPTarget] = savelive;
 							}
 							else
-							{
-								SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 10);
-								int savelive = dieingstate[LowHPTarget];
-								savelive -= 5;
-								if(savelive < 1)
-									savelive = 1;
-								dieingstate[LowHPTarget] = savelive;
-							}
+								SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 1);
 						}
 						else if(IsValidAlly(client, LowHPTarget))
 						{
 							float TotalHeal = CMCDamage;
+							TotalHeal *= 0.5;
 							float HPer = float(GetEntProp(LowHPTarget, Prop_Data, "m_iHealth"))/float(ReturnEntityMaxHealth(LowHPTarget));
-							if(HPer<0.35)
-								TotalHeal *= 1.25;
+							if(HPer<0.25)
+								TotalHeal *= 1.0;
 							else
-								TotalHeal *= 0.8;
+								TotalHeal *= 0.75;
 							if(f_TimeUntillNormalHeal[LowHPTarget] - 2.0 > GetGameTime())
 								TotalHeal *= 0.5;
 							TotalHeal *= damage_reduction;
@@ -468,44 +462,23 @@ static void MedicinalBombTouch(int entity, int target)
 			
 			if(IsValidEntity(LowHPTarget))
 			{
-				if(LowHPTarget <= MaxClients && dieingstate[LowHPTarget] > 0)
-				{
-					if(i_CurrentEquippedPerk[owner] & PERK_REGENE)
-					{
-						SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 20);
-						int savelive = dieingstate[LowHPTarget];
-						savelive -= 10;
-						if(savelive < 1)
-							savelive = 1;
-						dieingstate[LowHPTarget] = savelive;
-					}
-					else
-					{
-						SetEntityHealth(LowHPTarget,  GetClientHealth(LowHPTarget) + 10);
-						int savelive = dieingstate[LowHPTarget];
-						savelive -= 5;
-						if(savelive < 1)
-							savelive = 1;
-						dieingstate[LowHPTarget] = savelive;
-					}
-				}
-				else if(IsValidAlly(owner, LowHPTarget))
+				if(IsValidAlly(owner, LowHPTarget))
 				{
 					float TotalHeal = f_WandDamage[entity];
 					float HPer = float(GetEntProp(LowHPTarget, Prop_Data, "m_iHealth"))/float(ReturnEntityMaxHealth(LowHPTarget));
-					if(HPer<0.35)
-						TotalHeal *= 1.25;
+					if(HPer<0.25)
+						TotalHeal *= 1.0;
 					else
-						TotalHeal *= 0.8;
-					if(f_TimeUntillNormalHeal[LowHPTarget] - 2.0 > GetGameTime())
 						TotalHeal *= 0.5;
+					if(f_TimeUntillNormalHeal[LowHPTarget] - 2.0 > GetGameTime())
+						TotalHeal *= 0.2;
 					TotalHeal *= damage_reduction;
 					TotalHeal = float(HealEntityGlobal(owner, LowHPTarget, TotalHeal, 1.0, 0.0,
 					.AddUberCharge = Attributes_GetOnWeapon(owner, weapon, Attrib_AddUberChargeOnHeal, true)));
-					if(TotalHeal > 0.0)	
+					if(TotalHeal > 0.0)
 					{
 						if(RoundToCeil(Attributes_Get(weapon, Attrib_PapNumber, 0.0))==1)
-							Medicinal_Cannon_Charge[owner] += RoundToCeil(TotalHeal * (Ability_Check_Cooldown(entity, 2, weapon) > 0.0 && !CvarInfiniteCash.BoolValue ? 0.025 : 0.05));
+							Medicinal_Cannon_Charge[owner] += RoundToCeil(TotalHeal * (Ability_Check_Cooldown(owner, 2, weapon) > 0.0 && !CvarInfiniteCash.BoolValue ? 0.05 : 0.075));
 					}
 					ApplyStatusEffect(owner, LowHPTarget, "Healing Resolve", 3.0);
 					damage_reduction *= EXPLOSION_AOE_DAMAGE_FALLOFF;
@@ -531,7 +504,7 @@ static void CMC_ADDCharge(int entity, int victim, float damage, int weapon)
 static void CMC_AoEDamage(int entity, int victim, float damage, int weapon)
 {
 	ApplyStatusEffect(entity, victim, "Silenced", 3.0);
-	ApplyStatusEffect(entity, victim, "Sticky chemical", 3.0);
+	ApplyStatusEffect(entity, victim, "Sticky Chemical", 3.0);
 }
 
 public void DoAllysExlosionTraceCheck(const float pos1[3], float radius, int entity, bool BuildingDetection, ArrayList HitEntitiesSphereExplosionTrace)

@@ -901,7 +901,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Almina BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⛨");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "۝");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	
 	data.DamageTakenMulti 			= 0.5;
@@ -923,7 +923,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Expidonsan and Almina BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "↖");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ᕗ");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	
 	data.DamageTakenMulti 			= -1.0;
@@ -967,7 +967,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Blitzkrieg BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ω");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "≼");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	//-1.0 means unused
 	data.DamageTakenMulti 			= -1.0;
@@ -989,7 +989,7 @@ void StatusEffects_Baka()
 	StatusEffect_AddGlobal(data);
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "God Alaxios BuffBanner");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ß");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ⱉ");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
 	data.DamageTakenMulti 			= 0.8;
 	data.DamageDealMulti				= 0.125;
@@ -1011,7 +1011,7 @@ void StatusEffects_Baka()
 
 	strcopy(data.BuffName, sizeof(data.BuffName), "Sticky Chemical");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "▼");
-	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "▼");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "X");
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti				= 0.75;
 	data.AttackspeedBuff				= 1.35;
@@ -1029,9 +1029,51 @@ void StatusEffects_Baka()
 	data.Status_SpeedFunc 			= INVALID_FUNCTION;
 	data.HudDisplay_Func 				= INVALID_FUNCTION;
 	StatusEffect_AddGlobal(data);
+
+	strcopy(data.BuffName, sizeof(data.BuffName), "Protethia Soul Link");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⚛");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= -1.0;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Protethia Charge Burst");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "𑄝");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti				= -1.0;
+	data.AttackspeedBuff				= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.MovementspeedModifPlayer		= -1.0;
+	data.JumpBoostModifPlayer			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount 	= false;
+	data.Slot						= 0;
+	data.SlotPriority					= 0;
+	data.OnTakeDamage_TakenFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostVictim		= INVALID_FUNCTION;
+	data.OnTakeDamage_PostAttacker		= INVALID_FUNCTION;
+	data.Status_SpeedFunc 			= INVALID_FUNCTION;
+	data.HudDisplay_Func 				= Protethia_ChargeBurst_Func;
+	StatusEffect_AddGlobal(data);
 }
 
-float AOESlowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
+static float AOESlowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
 {
 	float f_Speed = 0.1;
 	if(b_thisNpcIsARaid[victim])f_Speed = 0.05;
@@ -1040,7 +1082,7 @@ float AOESlowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_Stat
 	return f_Speed;
 }
 
-float Slowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
+static float Slowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
 {
 	float f_Speed = 0.15;
 	if(b_thisNpcIsARaid[victim])f_Speed = 0.05;
@@ -1049,7 +1091,7 @@ float Slowdown_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusE
 	return f_Speed;
 }
 
-float SubjectiveTimeDilation_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
+static float SubjectiveTimeDilation_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
 {
 	float f_Speed = 0.35;
 	if(b_thisNpcIsARaid[victim])f_Speed = 0.1;
@@ -1058,12 +1100,12 @@ float SubjectiveTimeDilation_Func(int victim, StatusEffect Apply_MasterStatusEff
 	return f_Speed;
 }
 
-float MajorSteam_Launcher_ResistanceFunc(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype)
+static float MajorSteam_Launcher_ResistanceFunc(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype)
 {
 	return f_MajorSteam_Launcher_Resistance(victim);
 }
 
-float Barricade_Stabilizer_ResistanceFunc(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype, float &basedamage, float DamageBuffExtraScaling)
+static float Barricade_Stabilizer_ResistanceFunc(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype, float &basedamage, float DamageBuffExtraScaling)
 {
 	float f_Resistance = 1.0;
 	int building = EntRefToEntIndex(i2_MountedInfoAndBuilding[1][victim]);
@@ -1123,7 +1165,7 @@ float Barricade_Stabilizer_ResistanceFunc(int attacker, int victim, StatusEffect
 	return f_Resistance;
 }
 
-void Barricade_Stabilizer_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+static void Barricade_Stabilizer_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
 {
 	if(!Inv_Barricade_Stabilizer[victim])
 		RemoveSpecificBuff(victim, "Barricade Stabilizer");
@@ -1149,7 +1191,7 @@ void Barricade_Stabilizer_Hud_Func(int attacker, int victim, StatusEffect Apply_
 	#endif
 }
 
-void Taunt_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+static void Taunt_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
 {
 	static float Delay = 0.0;
 	float GameTime = GetGameTime();
@@ -1172,7 +1214,7 @@ void Taunt_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEff
 	Format(HudToDisplay, SizeOfChar, "[⫘ %is]", RoundToCeil(Delay - GameTime));
 }
 
-float Eye_For_Eye_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype, float damage)
+static float Eye_For_Eye_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int damagetype, float damage)
 {
 	if(!CheckInHud())
 	{
@@ -1185,7 +1227,7 @@ float Eye_For_Eye_Func(int attacker, int victim, StatusEffect Apply_MasterStatus
 	return 1.0;
 }
 
-void Defibrillator_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+static void Defibrillator_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
 {
 	if(dieingstate[victim] > 159 || (dieingstate[victim] > 0 && !b_LeftForDead[victim]))
 	{
@@ -1197,7 +1239,7 @@ void Defibrillator_Func(int attacker, int victim, StatusEffect Apply_MasterStatu
 	Format(HudToDisplay, SizeOfChar, "↻");
 }
 
-void SupportWeapon_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+static void SupportWeapon_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
 {
 	static const char SupportWeaponList[][] =
 	{
@@ -1217,6 +1259,11 @@ void SupportWeapon_Func(int attacker, int victim, StatusEffect Apply_MasterStatu
 		RemoveSpecificBuff(victim, "Support Weapon License");
 	}
 	Format(HudToDisplay, SizeOfChar, "[⚔ %is]", i_GetTime);
+}
+
+static void Protethia_ChargeBurst_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+{
+	Format(HudToDisplay, SizeOfChar, "[💥 %i％]", Wand_ShieldMage_ChargeUpPer(victim));
 }
 
 static void Delayd_payback_DMG(DataPack pack)
@@ -2399,7 +2446,7 @@ void ExplainBuffToClient(int client, StatusEffect Apply_MasterStatusEffect, bool
 	DisplayChatBuffCD[client] = GetGameTime() + 5.0;
 	
 	SetGlobalTransTarget(client);
- 	char buffer[400];
+ 	char buffer[1024];
 	DisplayBuffHintToClient[client][index] = true;
 	FormatEx(buffer, sizeof(buffer), "%s Desc", Apply_MasterStatusEffect.BuffName);
 	if(!TranslationPhraseExists(buffer))
@@ -2410,13 +2457,24 @@ void ExplainBuffToClient(int client, StatusEffect Apply_MasterStatusEffect, bool
 	Format(DisplayToChat, sizeof(DisplayToChat), "%s%t\n", DisplayToChat, Apply_MasterStatusEffect.BuffName);
 	if(AppliedOntoOthers)
 		Format(DisplayToChat, sizeof(DisplayToChat), "%s%t\n", DisplayToChat, "Applied Onto Others");
-	if(!Apply_MasterStatusEffect.Positive)
-		Format(DisplayToChat, sizeof(DisplayToChat), "%s%s", DisplayToChat, "{crimson}");
-	else
-		Format(DisplayToChat, sizeof(DisplayToChat), "%s%s", DisplayToChat, "{green}");
-		
-	Format(DisplayToChat, sizeof(DisplayToChat), "%s%t", DisplayToChat, buffer);
 	CPrintToChat(client,"%s",DisplayToChat);
+	if(!Apply_MasterStatusEffect.Positive)
+		Format(DisplayToChat, sizeof(DisplayToChat), "%s", "{crimson}");
+	else
+		Format(DisplayToChat, sizeof(DisplayToChat), "%s", "{green}");
+	FormatEx(buffer, sizeof(buffer), "%t", buffer);
+	if(StrContains(buffer, "\n") != -1)
+	{
+		static char countext[10][1024];
+		int count = ExplodeString(buffer, "\n", countext, sizeof(countext), sizeof(countext[]));
+		for(int i = 0; i < count; i++)
+		{
+			if(i>=count)break;
+			CPrintToChat(client, "%s%s", DisplayToChat, countext[i]);
+		}
+	}
+	else
+		CPrintToChat(client, "%s%s", DisplayToChat, buffer);
 	if(Apply_MasterStatusEffect.ShouldScaleWithPlayerCount)
 	{
 		CPrintToChat(client,"%t","Scale With Player");

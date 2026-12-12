@@ -784,24 +784,24 @@ static void Gasleader_ExplodePost(int attacker, int victim, float damage, int we
 	AP_TakeDamage(victim, attacker, attacker, 3.0, DMG_TRUEDAMAGE|DMG_PREVENT_PHYSICS_FORCE);
 }
 
-stock void AP_TakeDamage(int entity = 0, int inflictor = 0, int attacker = 0, float damage = 0.0, int damageType = DMG_GENERIC)
+stock void AP_TakeDamage(int entity = 0, int inflictor = 0, int attacker = 0, float damage = 0.0, int damageType = DMG_GENERIC, int weapon = -1)
 {
-	int PreviousArmor = 0;
-	if(IsValidClient(entity))
-	{
-		PreviousArmor = Armor_Charge[entity];
-		Armor_Charge[entity] = 0;
-		SDKHooks_TakeDamage(entity, inflictor, attacker, damage, damageType, -1);
-		Armor_Charge[entity] = PreviousArmor;
-	}
-	else
-	{
-		CClotBody npcenemy = view_as<CClotBody>(entity);
-		PreviousArmor = RoundToNearest(npcenemy.m_flArmorCount);
-		npcenemy.m_flArmorCount = 0.0;
-		SDKHooks_TakeDamage(entity, inflictor, attacker, damage, damageType, -1);
-		npcenemy.m_flArmorCount = float(PreviousArmor);
-	}
+    int PreviousArmor = 0;
+    if(IsValidClient(entity))
+    {
+        PreviousArmor = Armor_Charge[entity];
+        Armor_Charge[entity] = 0;
+        SDKHooks_TakeDamage(entity, inflictor, attacker, damage, damageType, weapon);
+        Armor_Charge[entity] = PreviousArmor;
+    }
+    else
+    {
+        CClotBody npcenemy = view_as<CClotBody>(entity);
+        PreviousArmor = RoundToNearest(npcenemy.m_flArmorCount);
+        npcenemy.m_flArmorCount = 0.0;
+        SDKHooks_TakeDamage(entity, inflictor, attacker, damage, damageType, weapon);
+        npcenemy.m_flArmorCount = float(PreviousArmor);
+    }
 }
 
 /*

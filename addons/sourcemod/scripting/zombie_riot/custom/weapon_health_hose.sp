@@ -560,11 +560,13 @@ public void Weapon_Syringe_Gun_Fire_M1(int client, int weapon, bool crit, int sl
 		Laser.client = client;
 		Laser.weapon = weapon;
 		Laser.max_targets = 2;
-		Laser.Radius = 5.0;
+		Laser.Radius = 10.0;
 		Laser.Damage = 1.0;
 		Laser.damagetype = DMG_PLASMA;
+		StartPlayerOnlyLagComp(client, true);
 		Laser.DoForwardTrace_Basic();
 		Laser.Detect_Targets(PlayerLaserDoHealCombined, RayCastTraceAllys);
+		EndPlayerOnlyLagComp(client);
 		if(Laser.trace_hit_enemy)
 		{
 			ClientCommand(client, "playgamesound items/smallmedkit1.wav");

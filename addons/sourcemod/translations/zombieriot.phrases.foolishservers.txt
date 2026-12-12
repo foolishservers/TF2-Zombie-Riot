@@ -840,6 +840,27 @@
 		"ko"	"받는 피해가 50％ 감소합니다."
 	}
 	
+	"Protethia Soul Link"
+	{
+		"en"	"Protethia Crystal"
+		"ko"	"프로테시아 크리스탈"
+	}
+	"Protethia Soul Link Desc"
+	{
+		"en"	"A portion of the damage taken is converted\ninto mana cost for the target affected by the effect."
+		"ko"	"받는 피해 일부를 효과 적용자의 마나 소모로 전환 합니다."
+	}
+	"Protethia Charge Burst"
+	{
+		"en"	"Charge Burst"
+		"ko"	"차지 버스트"
+	}
+	"Protethia Charge Burst Desc"
+	{
+		"en"	"Accumulates damage taken (up to x3 your maximum HP)\nWhen the Defensive magic ends, it releases the accumulated energy into the surrounding area."
+		"ko"	"받은 피해를 축적 합니다 (자신의 최대 체력의 3배)\n보호 마법 종료시 축적된 에너지를 주변에 방출 합니다"
+	}
+	
 	//무기 이름
 	"Chaos Infected Launcher"
 	{
@@ -1702,6 +1723,12 @@
 	{
 		"en"		"Big Shot is not loaded."
 		"ko"		"빅 샷 장전 대기중..."
+	}
+	
+	"Custom Grenade Pap Desc"
+	{
+		"en"	"Massively increased damage\nExtra Damage scales with Money Spend"
+		"ko"	"피해량 대폭 증가\n추가 피해량은 총합 자금 사용량에 비례하여 증가"
 	}
 	
 	//추가 장비 이름

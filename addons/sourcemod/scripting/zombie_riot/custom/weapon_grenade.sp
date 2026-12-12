@@ -185,6 +185,41 @@ public void Weapon_Pipebomb(int client, int weapon, bool crit, int slot)
 	}
 }
 
+public void Weapon_Pipebomb_Enable(int client, int weapon)
+{
+	DataPack pack = new DataPack();
+	RequestFrame(Weapon_Pipebomb_CashUp, pack);
+	pack.WriteCell(EntIndexToEntRef(client));
+	pack.WriteCell(EntIndexToEntRef(weapon));
+}
+
+public void Weapon_Pipebomb_CashUp(DataPack pack)
+{
+	pack.Reset();
+	int client = EntRefToEntIndex(pack.ReadCell());
+	int weapon = EntRefToEntIndex(pack.ReadCell());
+	if(!IsValidClient(client) || !IsValidEntity(weapon))
+	{
+		delete pack;
+		return;
+	}
+	
+	float DamageMulti = float(CashSpentTotal[client]);
+	if(DamageMulti >= 7400.0)
+		DamageMulti = 9.6;
+	else if(DamageMulti >= 7400.0)
+		DamageMulti = 9.6;
+	else if(DamageMulti >= 2400.0)
+		DamageMulti = 2.24;
+	else
+		DamageMulti = 1.0;
+	
+	DamageMulti *= 1.1;
+	
+	Attributes_SetMulti(weapon, 2, DamageMulti);
+	delete pack;
+}
+
 public void Weapon_Pipebomb_Flash(int client, int weapon, bool crit, int slot)
 {
 	if(weapon >= MaxClients)
