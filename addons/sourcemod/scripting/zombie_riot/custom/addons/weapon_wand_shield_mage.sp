@@ -103,7 +103,7 @@ public void Wand_ShieldMage_R_SoulLink(int client, int weapon, bool crit, int sl
 		RemoveEntity(Wearable);
 	if(b_healing[weapon])
 	{
-		SpawnCrystalShield(client);
+		SpawnCrystalShield(client, (CountPlayersOnRed(0) <= 20) ? 3 : 0);
 		SpawnShieldModel(client);
 		EmitSoundToAll("items/powerup_pickup_resistance.wav", client, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 90, .soundtime = GetGameTime() - 0.219);
 		SDKUnhook(client, SDKHook_PreThink, Wand_ShieldMage_R_SoulLink_PreThink);
@@ -315,12 +315,12 @@ static void Wand_ShieldMage_M2_PreThink(int client)
 			int mana_cost = 2;
 			if(mana_cost <= Current_Mana[client] && ShieldMage_CrystalShieldTime[client] > GetGameTime())
 			{
+				int PapNumber = RoundToCeil(Attributes_Get(ShieldMage, Attrib_PapNumber, 1.0));
+				if(PapNumber==1||PapNumber==2||PapNumber==4)
+					ApplyStatusEffect(client, client, "Protethia Charge Burst", 0.2);
+				ApplyStatusEffect(client, client, "Protethia Soul Link", 0.2);
 				if(!Skulls_PlayerHasNoSkulls(client))
 				{
-					int PapNumber = RoundToCeil(Attributes_Get(ShieldMage, Attrib_PapNumber, 1.0));
-					if(PapNumber==1||PapNumber==2||PapNumber==4)
-						ApplyStatusEffect(client, client, "Protethia Charge Burst", 0.2);
-					ApplyStatusEffect(client, client, "Protethia Soul Link", 0.2);
 					Skulls_OrbitAngle[client] += 2.0;
 					if(Skulls_OrbitAngle[client] > 360.0)
 						Skulls_OrbitAngle[client] = 0.0;
@@ -726,6 +726,7 @@ static Action Management_ShieldMage(Handle timer, DataPack pack)
 				GetClientEyeAngles(client, eyePitch);
 				subPitch[0] = fixAngle(-1.0*eyePitch[0]);
 				SDKCall_SetLocalAngles(Model, subPitch);
+				
 				Model = EntRefToEntIndex(SwordLaserID[client]);
 				if(IsValidEntity(Model))
 				{
@@ -849,20 +850,18 @@ public void Wand_ShieldMage_SoulLink_PlayerTakeDamage(int victim, int &attacker,
 		
 	if(b_FUCKYOU[equipped_weapon])
 	{
+		int mana_cost = RoundToCeil(damage-(damage*0.8));
+		mana_cost = RoundToCeil(float(mana_cost)*0.5);
+		damage*=0.8;
+		if(Current_Mana[victim] < mana_cost)
+		{
+			mana_cost = Current_Mana[victim];
+			b_healing[equipped_weapon] = false;
+		}
+		Current_Mana[victim] -= mana_cost;
+		SDKhooks_SetManaRegenDelayTime(victim, 3.0);
 		if(!Skulls_PlayerHasNoSkulls(victim))
 		{
-			int mana_cost = RoundToCeil(damage-(damage*0.8));
-			mana_cost = RoundToCeil(float(mana_cost)*0.5);
-			damage*=0.8;
-			
-			if(Current_Mana[victim] < mana_cost)
-			{
-				mana_cost = Current_Mana[victim];
-				b_healing[equipped_weapon] = false;
-			}
-			Current_Mana[victim] -= mana_cost;
-			SDKhooks_SetManaRegenDelayTime(victim, 3.0);
-		
 			for(int a; a < Skulls_ArrayStack[victim].Length; a++)
 			{
 				int ent = EntRefToEntIndex(Skulls_ArrayStack[victim].Get(a));
@@ -891,52 +890,51 @@ public void Wand_ShieldMage_PlayerTakeDamage(int victim, int &attacker, int &inf
 	
 	if(b_FUCKYOU[equipped_weapon])
 	{
-		if(!Skulls_PlayerHasNoSkulls(victim))
+		int mana_cost = RoundToCeil(damage-(damage*0.7));
+		int PapNumber = RoundToCeil(Attributes_Get(equipped_weapon, Attrib_PapNumber, 1.0));
+		if(PapNumber==1||PapNumber==2||PapNumber==4)
 		{
-			int mana_cost = RoundToCeil(damage-(damage*0.7));
-			int PapNumber = RoundToCeil(Attributes_Get(equipped_weapon, Attrib_PapNumber, 1.0));
-			if(PapNumber==1||PapNumber==2||PapNumber==4)
+			ShieldMage_ChargeUp[victim] += damage;
+			if(ShieldMage_ChargeUp[victim] > ShieldMage_ChargeUpMax[victim])
+				ShieldMage_ChargeUp[victim] = ShieldMage_ChargeUpMax[victim];
+		}
+		
+		if(PapNumber==2||PapNumber==4)
+		{
+			mana_cost = RoundToCeil((damage));
+			if(b_FUCKYOU_move_anim[equipped_weapon] &&
+			ShieldMage_CrystalShieldTime[victim] && ShieldMage_CrystalShieldTime[victim] > GetGameTime() + 9.2)
 			{
-				ShieldMage_ChargeUp[victim] += damage;
-				if(ShieldMage_ChargeUp[victim] > ShieldMage_ChargeUpMax[victim])
-					ShieldMage_ChargeUp[victim] = ShieldMage_ChargeUpMax[victim];
+				mana_cost = RoundToCeil(float(mana_cost)*0.75);
+				b_FUCKYOU_move_anim[equipped_weapon]=false;
 			}
+			damage *= 0.0;
+		}
+		else
+		{
+			if(b_FUCKYOU_move_anim[equipped_weapon] &&
+			ShieldMage_CrystalShieldTime[victim] && ShieldMage_CrystalShieldTime[victim] > GetGameTime() + 9.2)
+			{
+				damage*=0.5;
+				b_FUCKYOU_move_anim[equipped_weapon]=false;
+			}
+			damage*=0.7;
 			
+		}
+		if(Current_Mana[victim] < mana_cost)
+		{
 			if(PapNumber==2||PapNumber==4)
 			{
-				mana_cost = RoundToCeil((damage));
-				if(b_FUCKYOU_move_anim[equipped_weapon] &&
-				ShieldMage_CrystalShieldTime[victim] && ShieldMage_CrystalShieldTime[victim] > GetGameTime() + 9.2)
-				{
-					mana_cost = RoundToCeil(float(mana_cost)*0.75);
-					b_FUCKYOU_move_anim[equipped_weapon]=false;
-				}
-				damage *= 0.0;
+				int Mana_Max = RoundToCeil(max_mana[victim] * 2.0);
+				if(mana_cost > Mana_Max)
+					mana_cost = Mana_Max;
 			}
 			else
-			{
-				if(b_FUCKYOU_move_anim[equipped_weapon] &&
-				ShieldMage_CrystalShieldTime[victim] && ShieldMage_CrystalShieldTime[victim] > GetGameTime() + 9.2)
-				{
-					damage*=0.5;
-					b_FUCKYOU_move_anim[equipped_weapon]=false;
-				}
-				damage*=0.7;
-				
-			}
-			if(Current_Mana[victim] < mana_cost)
-			{
-				if(PapNumber==2||PapNumber==4)
-				{
-					int Mana_Max = RoundToCeil(max_mana[victim] * 2.0);
-					if(mana_cost > Mana_Max)
-						mana_cost = Mana_Max;
-				}
-				else
-					mana_cost = Current_Mana[victim];
-			}
-			Current_Mana[victim] -= mana_cost;
-		
+				mana_cost = Current_Mana[victim];
+		}
+		Current_Mana[victim] -= mana_cost;
+		if(!Skulls_PlayerHasNoSkulls(victim))
+		{
 			for(int a; a < Skulls_ArrayStack[victim].Length; a++)
 			{
 				int ent = EntRefToEntIndex(Skulls_ArrayStack[victim].Get(a));
@@ -946,10 +944,11 @@ public void Wand_ShieldMage_PlayerTakeDamage(int victim, int &attacker, int &inf
 					CreateTimer(0.25, Timer_RemoveEntity, EntIndexToEntRef(Beam), TIMER_FLAG_NO_MAPCHANGE);
 				}
 			}
-			if(fl_NextHurtSound[equipped_weapon] <= GetGameTime())
+			if(fl_NextHurtSound[equipped_weapon] <= GetGameTime() && f_AniSoundSpam[victim] < GetGameTime())
 			{
-				EmitSoundToAll("items/powerup_pickup_reflect.wav", victim, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 90, .soundtime = GetGameTime() - 0.123);
+				EmitSoundToAll("items/powerup_pickup_reflect.wav", victim, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, 0.8, 90, .soundtime = GetGameTime() - 0.123);
 				fl_NextHurtSound[equipped_weapon] = GetGameTime() + 0.5;
+				f_AniSoundSpam[victim] = GetGameTime() + 0.2;
 			}
 		}
 	}
@@ -979,7 +978,11 @@ static void NoClipSwordFunction(int entity, int target)
 			GetAngleVectors(SwordRight, SwordPos, SwordRight, NULL_VECTOR);
 			GetAbsOrigin(entity, SwordPos);
 			Weapon_Sigil_Blade_Hit_Target_Effect(target, SwordPos, SwordRight, SwordPos);
-			EmitSoundToAll(SwordHit_Sound[GetRandomInt(0, sizeof(SwordHit_Sound) - 1)], entity, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 90);
+			if(f_AniSoundSpam[weapon] < GetGameTime())
+			{
+				EmitSoundToAll(SwordHit_Sound[GetRandomInt(0, sizeof(SwordHit_Sound) - 1)], entity, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 90);
+				f_AniSoundSpam[weapon] = GetGameTime() + 0.2;
+			}
 			SDKHooks_TakeDamage(target, owner, owner, fl_AbilityOrAttack[entity][0], DMG_CLUB, weapon, _, SwordPos);
 			if(fl_AbilityOrAttack[entity][0]<fl_AbilityOrAttack[entity][1])
 				fl_AbilityOrAttack[entity][0]=fl_AbilityOrAttack[entity][1];
@@ -1181,10 +1184,10 @@ static int SpawnSwordMage(int client, int weapon)
 		SetEntPropEnt(particle, Prop_Data, "m_hOwnerEntity", client);
 		SetEntityRenderMode(particle, RENDER_TRANSCOLOR);
 		SetEntityRenderColor(particle, 255, 0, 0, 254);
-		SwordMage = ConnectWithBeam(SwordMage, particle, 50, 0, 0, 3.0, 0.1, 0.0, LASERBEAM);
+		/*SwordMage = ConnectWithBeam(SwordMage, particle, 50, 0, 0, 3.0, 0.1, 0.0, LASERBEAM);
 		SetEntityRenderColor(SwordMage, 50, 0, 0, 255);
 		AddEntityToOwnerTransitMode(client, SwordMage);
-		view_as<CClotBody>(particle).m_iWearable1 = SwordMage;
+		view_as<CClotBody>(particle).m_iWearable1 = SwordMage;*/
 	}
 	if(IsValidEntity(SwordMage))
 	{
@@ -1250,7 +1253,7 @@ static Action Wand_ShieldMage_Target_OnTakeDamage(int client, int &attacker, int
 						{
 							EmitSoundToAll("items/powerup_pickup_reflect.wav", client, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, 0.8, 90, .soundtime = GetGameTime() - 0.123);
 							fl_NextHurtSound[ShieldMage] = GetGameTime() + 0.5;
-							f_AniSoundSpam[ShieldMage] = GetGameTime() + 0.2;
+							f_AniSoundSpam[client] = GetGameTime() + 0.2;
 						}
 					}
 				}
