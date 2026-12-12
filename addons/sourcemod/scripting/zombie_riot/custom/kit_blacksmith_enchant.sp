@@ -71,7 +71,6 @@ enum {
 	TinkerEnchant_SR_SuperCoolingChamber,
 	TinkerEnchant_SR_DepletedUranium,
 	TinkerEnchant_SR_HighSpeedFeedMechanism,
-	TinkerEnchant_SR_HollowPointBullets,
 	
 	TinkerEnchant_FT_HighPressureInjectionUnit,
 	TinkerEnchant_FT_LooseValve,
@@ -107,7 +106,6 @@ enum {
 	TinkerEnchant_RustyRifle_ExplosiveHeadshot,
 	TinkerEnchant_RustyRifle_DepletedUranium,
 	TinkerEnchant_RustyRifle_HighSpeedFeedMechanism,
-	TinkerEnchant_RustyRifle_HollowPointBullets,
 	TinkerEnchant_RustyRifle_BigShot,
 };
 
@@ -336,8 +334,7 @@ static const int Enchant_SniperRifle[] = {
 	TinkerEnchant_SR_KillerFocus,
 	TinkerEnchant_SR_SuperCoolingChamber,
 	TinkerEnchant_SR_DepletedUranium,
-	TinkerEnchant_SR_HighSpeedFeedMechanism,
-	TinkerEnchant_SR_HollowPointBullets
+	TinkerEnchant_SR_HighSpeedFeedMechanism
 };
 
 static const int Enchant_DMR[] = {
@@ -345,8 +342,7 @@ static const int Enchant_DMR[] = {
 	TinkerEnchant_ConcentratedClip,
 	TinkerEnchant_HeavyTrigger,
 	TinkerEnchant_SR_ExplosiveHeadshot,
-	TinkerEnchant_SR_HighSpeedFeedMechanism,
-	TinkerEnchant_SR_HollowPointBullets
+	TinkerEnchant_SR_HighSpeedFeedMechanism
 };
 
 static const int Enchant_FlameThrower[] = {
@@ -376,7 +372,7 @@ static const int Enchant_Crusader_CrossbowPAP[] = {
 	TinkerEnchant_CC_QuickFix,
 	TinkerEnchant_CC_SpeedTrigger,
 	TinkerEnchant_CC_LightWeight,
-	TinkerEnchant_CC_MedicBag,
+	TinkerEnchant_CC_MedicBag
 };
 
 static const int Enchant_Health_Hose[] = {
@@ -386,7 +382,7 @@ static const int Enchant_Health_Hose[] = {
 	TinkerEnchant_CC_LightWeight,
 	TinkerEnchant_HH_RescueRanger,
 	TinkerEnchant_HH_FastProjectile,
-	TinkerEnchant_HH_SlowHeavyProjectile,
+	TinkerEnchant_HH_SlowHeavyProjectile
 };
 
 static const int Enchant_Health_HoseUber[] = {
@@ -399,7 +395,7 @@ static const int Enchant_Health_HoseUber[] = {
 	TinkerEnchant_HH_SlowHeavyProjectile,
 	TinkerEnchant_HH_SuperCharger,
 	TinkerEnchant_HH_HighCapacitor,
-	TinkerEnchant_HH_UberBalancer,
+	TinkerEnchant_HH_UberBalancer
 };
 
 static const int Enchant_Super_UberSaw[] = {
@@ -407,22 +403,21 @@ static const int Enchant_Super_UberSaw[] = {
 	TinkerEnchant_UberSaw_FEInverter,
 	TinkerEnchant_UberSaw_LongMelee,
 	TinkerEnchant_UberSaw_HeavySmash,
-	TinkerEnchant_UberSaw_GlassySaw,
+	TinkerEnchant_UberSaw_GlassySaw
 };
 
 static const int Enchant_MediKit[] = {
 	TinkerEnchant_MediKit_BurstHeal,
 	TinkerEnchant_Overhealer,
 	TinkerEnchant_MediKit_ReserveMedicalSupplies,
-	TinkerEnchant_MediKit_GlassyKit,
+	TinkerEnchant_MediKit_GlassyKit
 };
 
 static const int Enchant_Rusty_Rifle[] = {
 	TinkerEnchant_RustyRifle_ExplosiveHeadshot,
 	TinkerEnchant_RustyRifle_DepletedUranium,
 	TinkerEnchant_RustyRifle_HighSpeedFeedMechanism,
-	TinkerEnchant_RustyRifle_HollowPointBullets,
-	TinkerEnchant_RustyRifle_BigShot,
+	TinkerEnchant_RustyRifle_BigShot
 };
 
 // 유효한 롤이 없거나 대장장이 레벨이 달라졌으면 새로 굴려서 roll에 담아 반환한다.

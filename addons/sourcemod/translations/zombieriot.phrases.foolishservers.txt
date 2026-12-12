@@ -1628,6 +1628,12 @@
 		"ko"		"빅 샷 장전 대기중..."
 	}
 	
+	"Custom Grenade Pap Desc"
+	{
+		"en"	"Massively increased damage\nExtra Damage scales with Money Spend"
+		"ko"	"피해량 대폭 증가\n추가 피해량은 총합 자금 사용량에 비례하여 증가"
+	}
+	
 	//추가 장비 이름
 	"Boyo's Mysterious Brew"
 	{
