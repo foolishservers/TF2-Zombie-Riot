@@ -701,7 +701,7 @@ public void KitSurvivalist_OnDealDamage_Melee(int victim, int &attacker, int &in
 	
 	if(StorageFlags[attacker] & KIT_SURVIVALIST_CAFFEINE)
 	{
-		float damage_boost = 1.0 + (0.01 * StatusEffects_General_Strength_Get(attacker));
+		float damage_boost = 1.0 + (0.1 * StatusEffects_General_Strength_Get(attacker));
 		damage *= damage_boost;
 	}
 }
@@ -1177,7 +1177,7 @@ static void KitSurvivalist_UpdateMeleeAttrib(int client, int weapon, bool create
 	}
 	else if (removed & KIT_SURVIVALIST_PAIN_KILLER)
 	{
-		Attributes_SetMulti(weapon, Attrib_ReviveSpeedBonus, 1.0);
+		Attributes_SetMulti(weapon, Attrib_ReviveSpeedBonus, (1.0 / 1.5));
 	}
 }
 
