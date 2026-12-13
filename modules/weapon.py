@@ -39,6 +39,7 @@ try:
     import f3d
     # https://github.com/f3d-app/f3d/blob/master/examples/libf3d/python/offscreen-thumbnail/offscreen_thumbnail.py
     f3d.Engine.autoload_plugins()
+    f3d.Log.set_verbose_level(f3d.Log.QUIET)
     eng = f3d.Engine.create(True)
     eng.window.size = 128,128
     opt = eng.options
@@ -54,11 +55,10 @@ try:
 
     # Slightly stronger lighting so assets read well at small sizes
     opt["render.light.intensity"] = 1.2
-    opt["model.color.rgb"] = (.7,.7,.7)
+    opt["model.color.rgb"] = (.8,.8,.8)
 
     # Post-processing: AA + AO for better thumbnails
-    opt["render.effect.antialiasing.enable"] = True
-    opt["render.effect.antialiasing.mode"] = "ssaa"
+    opt["render.effect.antialiasing.mode"] = "fxaa"
     opt["render.effect.ambient_occlusion"] = True
 except Exception as _f3d_err:
     eng = None # type: ignore[assignment]

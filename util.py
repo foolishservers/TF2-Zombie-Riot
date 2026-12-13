@@ -9,6 +9,7 @@ from re import sub
 #from bs4.formatter import Formatter
 from typing import Any
 from ruamel.yaml import YAML
+from dotenv import load_dotenv
 type TypeSourceObject = list[list[int] | str | int ]
 
 # https://stackoverflow.com/questions/3768895/how-to-make-a-class-json-serializable
@@ -21,10 +22,15 @@ JSONEncoder.original_default = JSONEncoder.default # type: ignore[all]
 JSONEncoder.default = wrapped_default # type: ignore[all]
 
 # --------------------------- ENV ---------------------------
+load_dotenv()
 
 DEBUG = [x.lower() for x in os.environ["DEBUG"].split(",")] if "DEBUG" in os.environ else []
 WAVESETS_FILESCOPE = [x.lower() for x in os.environ["FILESCOPE"].split(",")] if "FILESCOPE" in os.environ else []
 WAVESETS_TYPESCOPE = [x.title() for x in os.environ["TYPESCOPE"].split(",")] if "TYPESCOPE" in os.environ else ["Setup", "Custom", "Rogue", "Betting", "Construction"]
+FILEEND = ".html" if "LOCAL" in os.environ else ""
+HOSTNAME = "https://foolishservers.github.io/TF2-Zombie-Riot/" if "HOSTNAME" not in os.environ else os.environ["HOSTNAME"]
+REPO_URL = "https://github.com/foolishservers/TF2-Zombie-Riot"
+PROJECT_URL = "https://github.com/foolishservers/TF2-Zombie-Riot/tree/wiki_gen"
 SUPPORTED_LANGUAGES = ["en", "ko"]
 LANGUAGES = [x.lower().strip() for x in os.environ["LANGS"].split(",") if x.lower().strip() in SUPPORTED_LANGUAGES] if "LANGS" in os.environ else SUPPORTED_LANGUAGES.copy()
 CURRENT_LANG = "en"
@@ -91,8 +97,9 @@ def musicmodal_to_html(modal: dict[str,str]) -> str:
     """
     context=modal.copy()
     file_exists = context.pop("file_exists")
-    context["musictitle"] = apply_morecolors(context["musictitle"]).replace("|","") # remove pipes (only the case for red sun songs)
-    context["musicartist"] = apply_morecolors(context["musicartist"])
+    # only display morecolors in frontend. audioplayer.js removes morecolors formatting so it should be fine to leave it in element data components
+    context["d_title"] = apply_morecolors(context["musictitle"])
+    context["d_artist"] = apply_morecolors(context["musicartist"])
     return render_template(f"templates/music/music_modal{"_missing"*int(not file_exists)}.html", context)
 
 def cfgtoint(val: str, default: int=0) -> int:
@@ -158,7 +165,7 @@ def normalize_whitespace(string: str) -> str:
 def absolute_link(filename: str, waveset: str) -> str:
     """
     Generates a name for a filename+waveset.
-    absolute_link(".../classic.cfg", "Blitz's Army") -> "classic_blitz-s-army"
+    absolute_link(".../classic.cfg", "Blitzkrieg's Army") -> "classic_blitzkriegsarmy"
     """
     return f"{filename.split("/")[-1].replace(".cfg","")}{"_"*int(waveset!="")}{to_section_link(waveset)}"
 
@@ -178,10 +185,10 @@ def format_num(num: str) -> str:
 
 def to_section_link(string: str) -> str:
     """
-    Replaces everything outside of A-Z a-z 0-9 to "-"
-    "Blitz's Army" -> "blitz-s-army"
+    Removes everything outside of A-Z a-z 0-9
+    "Blitzkrieg's Army" -> "blitzkriegsarmy"
     """
-    return sub(r'[^a-z0-9]', '-', string.lower())
+    return sub(r'[^a-z0-9]', '', string.lower())
 
 
 def remove_multiline_comments(code: str, newline:bool=False) -> str:
@@ -362,6 +369,8 @@ def render_template(template_path: str, context: dict[str, str] | None = None) -
             tpl = tpl.replace(token, ui(ui_key))
     if context:
         tpl = fill_template(tpl, context)
+    if FILEEND == "":
+        tpl = sub(r'(href="[^"?#]+)\.html', r'\1', tpl)
     return tpl
 
 def get_key(key: str, silent: bool = False, empty_on_fail: bool = False, lang: str | None = None) -> str:
@@ -405,15 +414,15 @@ def apply_morecolors(string:str):
     Applies CSS MoreColors classes to a given string.
     e.g. {white}foobar -> <span class="mc_white">foobar</span>
     """
-    new=f"<span>{string}</span>"
-    has_replaced = False
+    new=f"<span>{normalize_whitespace(string)}</span>"
     for colorname in MORECOLORS_JSON.keys():
         new=new.replace(f"{{{colorname}}}", f'</span><span class="mc_{colorname}">')
-        if f"{{{colorname}}}" in string:
-            has_replaced=True
     new=new.replace("<span></span>","") # remove empty divs
-    if has_replaced:
-        return new.replace("-"," - ")
+    return new
+
+def remove_morecolors(string:str):
+    for colorname in MORECOLORS_JSON.keys():
+        string = string.replace(f"{{{colorname}}}","")
     return string
 
 def divfornewline(string:str):

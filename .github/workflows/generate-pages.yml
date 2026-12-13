@@ -82,6 +82,7 @@ jobs:
         run: |
           Xvfb :0 -screen 0 1024x768x16 &
           export DISPLAY=:0
+          export HOSTNAME="https://foolishservers.github.io/TF2-Zombie-Riot/"
           ./venv/bin/python main.py
 
       - name: Upload static files as artifact

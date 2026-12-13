@@ -48,6 +48,11 @@ MODULES: dict[str, dict[str, str | list[str]]] = {
         "shared_paths": ["gh-pages/icons"],
         "lang_paths": ["data"]
     },
+    "embeds": {
+        "file": "modules.embeds",
+        "dependencies": ["items"],
+        "lang_paths": ["embed"]
+    },
     "skilltree": {
         "file": "modules.skilltree",
         "dependencies": [

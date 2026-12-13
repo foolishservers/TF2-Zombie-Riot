@@ -295,8 +295,9 @@ function parse_main(data, x, y, px, py, sw_id) {
       "args": [data],
       "func": function(data) {
         // copy link
-        let source_url = window.location.href.split('?')[0]; // get url w/o params
-        navigator.clipboard.writeText(`${source_url}?wid=${swr_item.wid}&swid=${sw_id}`);
+        let base_url = window.location.href.split('?')[0].replace(/\/[^/]*$/, '');
+        let embed_id = sw_id === "a" ? swr_item.wid : `${swr_item.wid}+${sw_id}`;
+        navigator.clipboard.writeText(`${base_url}/embed/${embed_id}`);
         particles.push({
           "pos": [mousepos[0]-campos[0], mousepos[1]-32-campos[1]],
           "start": Date.now(),

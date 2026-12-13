@@ -26,7 +26,7 @@ async function parse_items(goto = true) {
     let atfxlist = document.body.appendChild(create_element("ul", "fx_container"));
     artifact_data.forEach(artifact => {
         const srcKey = artifact.from_key || artifact.from;
-        if (srcKey === filter_from || filter_from===null) {
+        if (filter_from===null || srcKey.split(", ").includes(filter_from)) {
             atfxobject(atfxlist, artifact, true)
         }
     })
@@ -36,17 +36,18 @@ async function parse_items(goto = true) {
 function atfxobject(parent_element, artifact, root) {
     let atfxitem = parent_element.appendChild(create_element("li", "item_instance atfx_instance"));
     atfxitem.tabIndex = "0";
-    atfxitem.appendChild(create_element_adv("span", {"innerHTML": artifact.name, "class": "atfx_name"}));
-    let atfxtooltip = atfxitem.appendChild(create_element("div", "item_tooltip"));
-    atfxtooltip.appendChild(create_element("div", "secondary", t("from_source", {src: artifact.from})));
+    atfxitem.appendChild(create_element_adv("h2", {"innerHTML": artifact.name, "class": "atfx_name"}));
+    let info_container = create_element("div", "info_container");
     if ("shopcost" in artifact) {
-        atfxtooltip.appendChild(create_element("div", "secondary", t("cost_triangle", {cost: artifact.shopcost})));
+        info_container.appendChild(create_element("div", "secondary", t("cost_triangle", {cost: artifact.shopcost})));
     }
     if ("dropchance" in artifact) {
-        atfxtooltip.appendChild(create_element("div", "secondary", t("dropchance", {chance: artifact.dropchance})));
+        info_container.appendChild(create_element("div", "secondary", t("dropchance", {chance: artifact.dropchance})));
     }
+    info_container.appendChild(create_element("div", "secondary", t("from_source", {src: artifact.from})));
+    atfxitem.appendChild(info_container);
     artifact.description.split("\n").forEach(line => {
-        atfxtooltip.appendChild(create_element_adv("div", {"innerHTML": apply_morecolors(line)}))
+        atfxitem.appendChild(create_element_adv("div", {"innerHTML": apply_morecolors(line)}))
     });
 
     atfxitem.dataset.id = artifact.id;
@@ -73,32 +74,6 @@ function atfxobject(parent_element, artifact, root) {
             }, 1000, notification)
         });
     }
-
-    /* Prevent tooltips from going outside of viewport */
-    atfxitem.addEventListener("mouseover", event => {
-        if (event.target.classList.contains("item_instance")) {
-            let item_tooltip = event.target.getElementsByClassName("item_tooltip")[0];
-
-            item_tooltip.classList.remove("item_tooltip_toright");
-            item_tooltip.classList.remove("item_tooltip_toleft");
-            item_tooltip.offsetHeight;
-
-            tooltip_bbox = item_tooltip.getBoundingClientRect();
-
-            if (tooltip_bbox.left < 0) {
-                item_tooltip.classList.add("notr-right");item_tooltip.offsetHeight;item_tooltip.classList.remove("notr-right");
-                item_tooltip.classList.add("item_tooltip_toright");
-            } else if (tooltip_bbox.right > window.innerWidth) {
-                item_tooltip.classList.add("notr-left");item_tooltip.offsetHeight;item_tooltip.classList.remove("notr-left");
-                item_tooltip.classList.add("item_tooltip_toleft");
-            } else {
-                item_tooltip.classList.add("notr-default");item_tooltip.offsetHeight;item_tooltip.classList.remove("notr-default");
-                item_tooltip.classList.remove("item_tooltip_toright");
-                item_tooltip.classList.remove("item_tooltip_toleft");
-            }
-            item_tooltip.offsetHeight;
-        }
-    })
     return atfxitem
 }
 
@@ -207,15 +182,13 @@ async function search(event) {
 
     if (idxs != null && idxs.length > 0) {
         let info = uf.info(idxs, haystack, needle);
-        let order = uf.sort(info, haystack, needle).slice(0,30);
+        let order = uf.sort(info, haystack, needle).slice(0,5);
 
         order.forEach((element, element_index) => {
             let idx = info.idx[element];
             let item = artifact_by_contents[haystack[idx]];
             const item_el = atfxobject(results_container, item, false);
             item_el.style["cursor"] = "pointer";
-            const item_tooltip = item_el.getElementsByClassName("item_tooltip")[0]
-            item_tooltip.appendChild(create_element("div", "secondary item_notice", t("click_to_artifact")));
             item_el.addEventListener("click", (event) => {
                 document.getElementById("search_modal").remove();
                 interface_goto(event.target.dataset.id);

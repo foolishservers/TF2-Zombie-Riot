@@ -8,9 +8,6 @@ let loop=false;
 let max_songs=0;
 
 function set_audio_resource(obj) {
-    if (document.body.classList.contains("inspectmode")) {
-        return;
-    };
     if (max_songs>0) {
         if (last_song_id!==-1) { document.getElementById(last_song_id).classList.remove("music_playing") };
         obj.classList.add("music_playing");
@@ -35,8 +32,8 @@ function set_audio_resource(obj) {
     document.getElementsByTagName("audio")[0].volume = last_vol;
 
     navigator.mediaSession.metadata = new MediaMetadata({
-        title: obj.dataset.title,
-        artist: obj.dataset.artist.replace(" - ","").replace("- ",""),
+        title: remove_morecolors(obj.dataset.title),
+        artist: remove_morecolors(obj.dataset.artist.replace(" - ","").replace("- ","")),
     });
 }
 

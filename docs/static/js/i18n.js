@@ -135,7 +135,7 @@ function t(key, params = {}) {
 
 function get_lang_url(targetLang) {
     const parts = window.location.pathname.split("/");
-    const fileName = parts[parts.length - 1] || "index.html";
+    const fileName = parts[parts.length - 1] || (location.protocol !== "https:" ? "index.html" : "");
     const suffix = `${window.location.search}${window.location.hash}`;
     if (targetLang === CURRENT_LANG) {
         return `${fileName}${suffix}`;

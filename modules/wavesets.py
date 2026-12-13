@@ -51,7 +51,7 @@ NPCS_BY_CATEGORY: dict[str, list[modules.shared.BaseNPC]] = {}
 DEFAULT_CASH_BY_WAVE: list[str] = []
 DEFAULT_MISSION_CLIENT: str = ""
 MUSIC_BY_TITLE: dict[str, Any] = {}
-ARTIFACTS: list[dict[str, Any]] = []
+ARTIFACTS: dict[str, dict[str, Any]] = {}
 COMPLETE_ITEM_MAP: dict[str, dict[str, Any]] = {}
 
 def parse_all_npcs() -> tuple[dict[str, modules.shared.BaseNPC], dict[str, list[modules.shared.BaseNPC]]]:
@@ -431,7 +431,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
                 if obt["item"] not in COMPLETE_ITEM_MAP:
                     COMPLETE_ITEM_MAP[obt["item"]] = {
                         "name": f"{util.abslink_to_display(abslink,name)}|{obt["npc_name"]}",
-                        "file": f"{abslink}.json&wv={wave_idx}",
+                        "file": f"{abslink}&wv={wave_idx}",
                         "context": {
                             "match": match_key,
                             "wave_idx": wave_idx
@@ -442,7 +442,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
                     if item_context and item_context["match"]==match_key and item_context["wave_idx"] < wave_idx:
                         COMPLETE_ITEM_MAP[obt["item"]] = {
                             "name": f"{util.abslink_to_display(abslink,name)}|{obt["npc_name"]}",
-                            "file": f"{abslink}.json&wv={wave_idx}",
+                            "file": f"{abslink}&wv={wave_idx}",
                             "context": {
                                 "match": match_key,
                                 "wave_idx": wave_idx
@@ -515,12 +515,12 @@ def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
         wavesetlist_html += "<ul>\n"
         for waveset_name in wavesets:
             display_wname = util.get_key(waveset_name, silent=True)
-            link = f"{util.absolute_link(filename,waveset_name)}.json"
-            wavesetlist_html += f"<li><a href=\"waveset_viewer.html?w={link}\">{display_wname}</a></li>\n"
+            link = util.absolute_link(filename, waveset_name)
+            wavesetlist_html += f"<li><a href=\"waveset_viewer{util.FILEEND}?w={link}\">{display_wname}</a></li>\n"
         wavesetlist_html += "</ul>\n"
         if map_mode:
             n = filename.split("/")[-1].replace(".cfg","")
-            html_mapsets += f"<li><a href=\"{n}.html\">{n}</a></li>"
+            html_mapsets += f"<li><a href=\"{n}{util.FILEEND}\">{n}</a></li>"
 
         # Modifier outline
         if "Modifiers" in waveset_list:
@@ -597,7 +597,7 @@ def parse_betting(name: str, data_raw: str, html_mapsets:str) -> tuple[str, str]
 
     n = name.split("/")[-1].replace(".cfg","")
     util.write(f"{util.out_dir()}/wavesets/{n}.json",json.dumps(output,indent=2))
-    html_mapsets += f"<li><a href=\"{n}.html\">{n}</a></li>"
+    html_mapsets += f"<li><a href=\"{n}{util.FILEEND}\">{n}</a></li>"
 
     mm = util.music_modal(data["Betting"]["BetWars"]["music_background"])
     assert mm is not None
@@ -629,7 +629,7 @@ def parse_rogue(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact, a_data, rogue_key, rogue_label))
+        add_artifact(artifact, a_data, rogue_key, rogue_label)
 
     # Curses
     info_html += f"<h2>{util.ui('CURSES')}</h2>\n"
@@ -668,7 +668,7 @@ def parse_rogue(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[str
 
     # List in rogue.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - {rogue_label}</a></li>"
+    html_link = f"<li><a href=\"{n}{util.FILEEND}\">{n} - {rogue_label}</a></li>"
     if rogue_num == 1:
         html_mapsets = html_link + html_mapsets
     else:
@@ -698,15 +698,21 @@ def rogue_item_modal(name: str, obj: dict[str, str] | str | None = None):
     }
     return util.render_template("templates/rogue/rogue_item.html", context)
 
-def artifact_json(name: str, obj: dict[str,str], a_from_key: str, a_from_display: str):
-    return obj | {
-        "name": util.get_key(name),
-        "raw_name": util.get_key(name, lang="en"),
-        "description": util.get_key(f"{name} Desc"),
-        "from": a_from_display,
-        "from_key": a_from_key,
-        "id": util.id_from_str(name + a_from_key)
-    }
+def add_artifact(name: str, obj: dict[str,str], a_from_key: str, a_from_display: str):
+    a_id = util.id_from_str(name)
+    if a_id in ARTIFACTS:
+        if a_from_key not in ARTIFACTS[a_id]["from_key"].split(", "):
+            ARTIFACTS[a_id]["from"] += f", {a_from_display}"
+            ARTIFACTS[a_id]["from_key"] += f", {a_from_key}"
+    else:
+        ARTIFACTS[a_id] = obj | {
+            "name": util.get_key(name),
+            "raw_name": util.get_key(name, lang="en"),
+            "description": util.get_key(f"{name} Desc"),
+            "from": a_from_display,
+            "from_key": a_from_key,
+            "id": a_id
+        }
 
 def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name: str, floor_name_raw: str, floor_name_display: str, rogue_num: int, rogue_label: str) -> str:
     sdesc=util.get_key(snameraw + " Desc",empty_on_fail=True,silent=True)
@@ -734,14 +740,14 @@ def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name
         output = parse_waveset(sdata["wave"], WAVESET_DATA, absl, fullname, "")
         output["name"]=fullname
         util.write(f"{util.out_dir()}/wavesets/{absl}.json",json.dumps(output,indent=2))
-        enc_suffix = f' <a class="secondary" href="encounters.html?id={enc_id}">[{util.ui("ENC_VIEW_ENCOUNTER")}]</a>' if enc_id else ""
+        enc_suffix = f' <a class="secondary" href="encounters{util.FILEEND}?id={enc_id}">[{util.ui("ENC_VIEW_ENCOUNTER")}]</a>' if enc_id else ""
         context = {
-            "name": f'<a href="waveset_viewer.html?w={absl}.json">{sname}</a>{enc_suffix}',
+            "name": f'<a href="waveset_viewer{util.FILEEND}?w={absl}">{sname}</a>{enc_suffix}',
             "desc": f'{key_text}\n{sdesc}'
         }
     elif enc_id:
         context = {
-            "name": f'<a href="encounters.html?id={enc_id}">{sname}</a>',
+            "name": f'<a href="encounters{util.FILEEND}?id={enc_id}">{sname}</a>',
             "desc": f'{key_text}\n{sdesc}'
         }
     else:
@@ -783,7 +789,7 @@ def parse_const_stage(info_html: str, cfgfile: str, keyonwin: str, attacknum: st
     output["name"]=fullname
     util.write(f"{util.out_dir()}/wavesets/{absl}.json",json.dumps(output,indent=2))
     context = {
-        "name": f'<a href="waveset_viewer.html?w={absl}.json">{stage_short}</a>',
+        "name": f'<a href="waveset_viewer{util.FILEEND}?w={absl}">{stage_short}</a>',
         "desc": f'{key_text}'
     }
 
@@ -829,7 +835,7 @@ def parse_const1(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact,a_data, const_key, const_label))
+        add_artifact(artifact, a_data, const_key, const_label)
     info_html += "</ul>\n"
 
     # All Research
@@ -874,7 +880,7 @@ def parse_const1(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
 
     # List in construction.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - {const_label}</a></li>"
+    html_link = f"<li><a href=\"{n}{util.FILEEND}\">{n} - {const_label}</a></li>"
     if "zr_const2_headquarters" not in html_mapsets:
         html_mapsets += html_link
     else:
@@ -940,7 +946,7 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
         if defaultdict(str, a_data)["hidden"]=="1":
             continue
         info_html += rogue_item_modal(artifact,a_data)
-        ARTIFACTS.append(artifact_json(artifact, a_data, const_key, const_label))
+        add_artifact(artifact, a_data, const_key, const_label)
     info_html += "</ul>\n"
 
     # Random music
@@ -984,7 +990,7 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
             rkey = rdata.get("key", "").strip()
             key_text = f"<div>{util.ui('ONLY_WITH_KEY', key=util.get_key(rkey, silent=True))}</div>\n" if rkey else ""
             desc_html = f"{key_text}<div>{rdesc}</div>" if rdesc else key_text
-            ctx = {"name": f'<a href="encounters.html?id={eid}">{rname}</a>', "desc": desc_html}
+            ctx = {"name": f'<a href="encounters{util.FILEEND}?id={eid}">{rname}</a>', "desc": desc_html}
             tpl = "templates/rogue/rogue_encounter.html" if len(desc_html) > 1 else "templates/rogue/rogue_encounter_nodesc.html"
             enc_items_html += util.render_template(tpl, ctx)
     if enc_items_html:
@@ -992,8 +998,8 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
 
     # List in construction.html
     n = name.split("/")[-1].replace(".cfg","")
-    html_link = f"<li><a href=\"{n}.html\">{n} - {const_label}</a></li>"
-    if "zr_construction.html" in html_mapsets:
+    html_link = f"<li><a href=\"{n}{util.FILEEND}\">{n} - {const_label}</a></li>"
+    if "zr_construction" in html_mapsets:
         html_mapsets += html_link
     else:
         html_mapsets = html_link + html_mapsets
@@ -1018,7 +1024,7 @@ def build():
     out = util.out_dir()
     waveset_cache = {}
     MUSIC_BY_TITLE = {}
-    ARTIFACTS = []
+    ARTIFACTS = {}
     COMPLETE_ITEM_MAP = {}
 
     util.log(f"[{util.CURRENT_LANG}] Fetching base data...")
@@ -1045,7 +1051,7 @@ def build():
 
     util.write(f"{out}/data/npcs_by_category.json", json.dumps(NPCS_BY_CATEGORY,indent=2))
     util.write(f"{out}/data/music_by_title.json", json.dumps(MUSIC_BY_TITLE,indent=2))
-    util.write(f"{out}/data/artifacts.json", json.dumps(ARTIFACTS,indent=2))
+    util.write(f"{out}/data/artifacts.json", json.dumps(list(ARTIFACTS.values()),indent=2))
     util.write(f"{out}/data/complete_item_map.json", json.dumps(COMPLETE_ITEM_MAP,indent=2))
 
     # Get current commit SHA for TF2-Zombie-Riot

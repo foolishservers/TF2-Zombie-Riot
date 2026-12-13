@@ -40,7 +40,7 @@ function render_effects_block(parent, block) {
                 const suffix = eff.text.slice(prefix.length + eff.artifact.name.length);
                 if (prefix) mainLine.appendChild(document.createTextNode(prefix));
                 const a = document.createElement("a");
-                a.href = `artifacts.html?id=${eff.artifact.artifact_id}`;
+                a.href = `artifacts${(location.protocol !== "https:" ? ".html" : "")}?id=${eff.artifact.artifact_id}`;
                 a.textContent = eff.artifact.name;
                 mainLine.appendChild(a);
                 if (suffix) mainLine.appendChild(document.createTextNode(suffix));
@@ -58,7 +58,7 @@ function render_effects_block(parent, block) {
                 eff.pool.forEach((p) => {
                     if (p.artifact_id) {
                         const a = create_el("a", "enc_pool_item", p.name);
-                        a.href = `artifacts.html?id=${p.artifact_id}`;
+                        a.href = `artifacts${(location.protocol !== "https:" ? ".html" : "")}?id=${p.artifact_id}`;
                         poolEl.appendChild(a);
                     } else {
                         poolEl.appendChild(create_el("span", "enc_pool_item", p.name));
@@ -168,7 +168,7 @@ function render_encounter_card(enc) {
     titleGroup.appendChild(create_el("h2", "enc_card_title", enc.name));
 
     const modeLink = create_el("a", "enc_badge enc_badge_mode", enc.from);
-    modeLink.href = `${enc.map_slug}.html`;
+    modeLink.href = `${enc.map_slug}${location.protocol !== "https:" ? ".html" : ""}`;
     titleGroup.appendChild(modeLink);
 
     const copyBtn = create_el("button", "enc_copy_btn", t("enc_copy_link"));

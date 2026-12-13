@@ -292,7 +292,7 @@ function iter_item(parent_element, item, sw_opt) {
 
             item_el.addEventListener("click", (event) => {
                 item = item_by_id[event.target.dataset.id];
-                let url = `waveset_viewer.html?w=${item.to_obtain.file}`
+                let url = `waveset_viewer${(location.protocol !== "https:" ? ".html" : "")}?w=${item.to_obtain.file}` // local: http ci: https
                 window.open(url, "_blank");
             });
         }
@@ -300,8 +300,8 @@ function iter_item(parent_element, item, sw_opt) {
         /* Item selector clipboard shortcut (disable if in search modal) */
         item_el.addEventListener("contextmenu", (event) => {
             event.preventDefault();
-            let source_url = window.location.href.split('?')[0]; // get url w/o params
-            navigator.clipboard.writeText(`${source_url}?wid=${event.target.dataset.id}`);
+            let base_url = window.location.href.split('?')[0].replace(/\/[^/]*$/, '');
+            navigator.clipboard.writeText(`${base_url}/embed/${event.target.dataset.id}`);
 
             let notification = create_element("div","notify_copied",t("link_copied"));
             notification.style.setProperty("--top",`${event.clientY + window.scrollY - 32}px`);
