@@ -833,3 +833,62 @@ stock float RpgConfig_GetWeaponDamage(int weapon)
 	return data.Damage;
 }
 #endif
+
+static StringMap ActiveSectionCaseMap;
+
+static void Configs_ToAsciiLower(const char[] input, char[] output, int maxlen)
+{
+	int i = 0;
+	for (; input[i] != '\0' && i < maxlen - 1; i++)
+	{
+		char c = input[i];
+		if (c >= 'A' && c <= 'Z')
+			c += ('a' - 'A');
+		output[i] = c;
+	}
+	output[i] = '\0';
+}
+
+public SMCResult Configs_OnCaseMapEnterSection(SMCParser smc, const char[] name, bool opt_quotes)
+{
+	if (ActiveSectionCaseMap != null && name[0])
+	{
+		char lowerKey[128];
+		Configs_ToAsciiLower(name, lowerKey, sizeof(lowerKey));
+		ActiveSectionCaseMap.SetString(lowerKey, name, false);
+	}
+	return SMCParse_Continue;
+}
+
+stock StringMap Configs_BuildSectionCaseMap(const char[] path)
+{
+	StringMap caseMap = new StringMap();
+	ActiveSectionCaseMap = caseMap;
+	
+	SMCParser smc = new SMCParser();
+	smc.OnEnterSection = Configs_OnCaseMapEnterSection;
+	
+	int line, col;
+	SMCError err = smc.ParseFile(path, line, col);
+	if (err != SMCError_Okay)
+	{
+		char error[256];
+		smc.GetErrorString(err, error, sizeof(error));
+		LogError("[Config] SMCParser failed on '%s' at line %d, col %d: %s", path, line, col, error);
+	}
+	
+	delete smc;
+	ActiveSectionCaseMap = null;
+	return caseMap;
+}
+
+stock void Configs_RestoreSectionCase(StringMap caseMap, char[] name, int maxlen)
+{
+	if (caseMap == null || !name[0])
+		return;
+	
+	char lowerKey[128], exactName[128];
+	Configs_ToAsciiLower(name, lowerKey, sizeof(lowerKey));
+	if (caseMap.GetString(lowerKey, exactName, sizeof(exactName)))
+		strcopy(name, maxlen, exactName);
+}

@@ -1195,6 +1195,7 @@ void Store_ConfigSetup()
 	
 	char buffer[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons");
+	StringMap sectionCaseMap = Configs_BuildSectionCaseMap(buffer);
 	KeyValues kv = new KeyValues("Weapons");
 	kv.SetEscapeSequences(true);
 	kv.ImportFromFile(buffer);
@@ -1216,10 +1217,11 @@ void Store_ConfigSetup()
 	kv.GotoFirstSubKey();
 	do
 	{
-		ConfigSetup(-1, kv, 0, false, false, whitelist, whitecount, blacklist, blackcount);
+		ConfigSetup(-1, kv, 0, false, false, whitelist, whitecount, blacklist, blackcount, sectionCaseMap);
 	} while(kv.GotoNextKey());
 
 	delete kv;
+	delete sectionCaseMap;
 
 	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
 	StoreBalanceLog = new KeyValues("UsageLog");
@@ -1244,7 +1246,7 @@ static Action AutoSaveTime(Handle timer, int client)
 	return Plugin_Continue;
 }
 
-static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, bool rogueSell, const char[][] whitelist, int whitecount, const char[][] blacklist, int blackcount)
+static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, bool rogueSell, const char[][] whitelist, int whitecount, const char[][] blacklist, int blackcount, StringMap sectionCaseMap = null)
 {
 	int cost = hiddenType == 2 ? 0 : kv.GetNum("cost", -1);
 	bool isItem = cost >= 0;
@@ -1314,6 +1316,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	item.GiftId = item.Name[0] ? Items_NameToId(item.Name) : -1;
 	kv.GetSectionName(item.Name, sizeof(item.Name));
 	item.Name[0] = CharToUpper(item.Name[0]);
+	Configs_RestoreSectionCase(sectionCaseMap, item.Name, sizeof(item.Name));
 	
 	// VSript Table
 	kv.SetNum("parent", item.Section);
@@ -1369,7 +1372,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 				
 				do
 				{
-					ConfigSetup(sec, kv, 2, item.NoKit, item.RogueAlwaysSell, whitelist, 0, blacklist, 0);
+					ConfigSetup(sec, kv, 2, item.NoKit, item.RogueAlwaysSell, whitelist, 0, blacklist, 0, sectionCaseMap);
 				}
 				while(kv.GotoNextKey());
 				kv.GoBack();
@@ -1399,7 +1402,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 		
 		do
 		{
-			ConfigSetup(sec, kv, item.Hidden ? 1 : 0, item.NoKit, item.RogueAlwaysSell, whitelist, whitecount, blacklist, blackcount);
+			ConfigSetup(sec, kv, item.Hidden ? 1 : 0, item.NoKit, item.RogueAlwaysSell, whitelist, whitecount, blacklist, blackcount, sectionCaseMap);
 		}
 		while(kv.GotoNextKey());
 		kv.GoBack();
@@ -8425,7 +8428,19 @@ public int Store_MenuItemDescription(Menu menu, MenuAction action, int client, i
 
 int Store_GetItemIndexByName(const char[] name)
 {
-	return StoreItems.FindString(name, Item::Name);
+	int index = StoreItems.FindString(name, Item::Name);
+	if (index != -1)
+		return index;
+	
+	int length = StoreItems.Length;
+	for (int i = 0; i < length; i++)
+	{
+		Item item;
+		StoreItems.GetArray(i, item);
+		if (StrEqual(item.Name, name, false))
+			return i;
+	}
+	return -1;
 }
 
 void Store_GetItemByIndex(int index, Item item)
@@ -8437,7 +8452,10 @@ void Store_GetTranslatedItemNameByIndex(int client, int index, char[] buffer, in
 {
 	Item item;
 	StoreItems.GetArray(index, item);
-	FormatEx(buffer, maxlen, "%T", item.Name, client);
+	if (TranslationPhraseExists(item.Name))
+		FormatEx(buffer, maxlen, "%T", item.Name, client);
+	else
+		strcopy(buffer, maxlen, item.Name);
 }
 
 void Store_SellAutoBoughtItems(int client)
