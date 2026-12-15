@@ -1,0 +1,688 @@
+#pragma semicolon 1
+#pragma newdecls required
+
+static char wand_plasma_shoot_sound[][] = {
+	"ui/hitsound_vortex1.wav",
+	"ui/hitsound_vortex2.wav",
+};
+
+static char wand_plasma_m2_sound[] = "ui/killsound_vortex.wav";
+
+static int  wand_plasma_current_pap[MAXPLAYERS + 1];
+
+methodmap WandPlasmaProjectile < CClotBody
+{
+	property int m_iPenetrateCount
+	{
+		public get()			{ return i_GunAmmo[this.index]; }
+		public set(int value) 	{ i_GunAmmo[this.index] = value; }
+	}
+	
+	property float m_flPlasmaDamage
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][0]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][0] = value; }
+	}
+	
+	property float m_flHealingAmount
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][1]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][1] = value; }
+	}
+	
+	property float m_flSelfTouchAllowTime
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][2]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][2] = value; }
+	}
+	
+	property float m_flProjectileSpeed
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][3]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][3] = value; }
+	}
+	
+	property float m_flProjectileThinkTime
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][4]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][4] = value; }
+	}
+}
+
+public void Weapon_Wand_Plasma_MapStart()
+{
+	Zero(wand_plasma_current_pap);
+	
+	PrecacheSoundArray(wand_plasma_shoot_sound);
+	PrecacheSound(wand_plasma_m2_sound);
+}
+
+public void Weapon_Wand_Plasma_Enable(int client, int weapon)
+{
+	wand_plasma_current_pap[client] = RoundFloat(Attributes_Get(weapon, 122, 0.0));
+	
+	if(wand_plasma_current_pap[client] < 0)
+		wand_plasma_current_pap[client] = 0;
+}
+
+/**
+ * Normal Version.
+ */
+
+public void Weapon_Wand_Plasma_M1(int client, int weapon, bool crit, int slot)
+{
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		float damage = 65.0;
+		damage *= Attributes_Get(weapon, 410, 1.0);
+		
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+			
+		float speed = 1600.0;
+		speed *= Attributes_Get(weapon, 103, 1.0);
+		speed *= Attributes_Get(weapon, 104, 1.0);
+		speed *= Attributes_Get(weapon, 475, 1.0);
+		
+		float time = 1600.0 / speed;
+		time *= Attributes_Get(weapon, 101, 1.0);
+		time *= Attributes_Get(weapon, 102, 1.0);
+		
+		EmitSoundToAll(wand_plasma_shoot_sound[GetRandomInt(0, sizeof(wand_plasma_shoot_sound) - 1)], client, SNDCHAN_WEAPON, 55, _, 0.75);
+		
+		int entity = Wand_Projectile_Spawn(client, speed, time, damage, 0, weapon, "unusual_playful_purple_baseglow");
+		if (entity > -1)
+		{
+			WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_ProjectileTouch);
+			
+			WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+			projectile.m_iPenetrateCount = 1;
+			projectile.m_flPlasmaDamage = damage * (0.25 + ((4 - wand_plasma_current_pap[client]) * 0.05));
+		}
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+public void Weapon_Wand_Plasma_M2(int client, int weapon, bool crit, int slot)
+{
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	int mana_cost = RoundToCeil(20.0 * Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		float damage = 100.0;
+		damage *= Attributes_Get(weapon, 410, 1.0);
+		
+		float healing = float(wand_plasma_current_pap[client]);
+		healing *= Attributes_Get(weapon, Attrib_DummyValue1, 1.0);
+		
+		float armor = float(wand_plasma_current_pap[client]) * 0.1;
+		
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		Rogue_OnAbilityUse(client, weapon);
+		Ability_Apply_Cooldown(client, slot, 20.0);
+		
+		float radius = 750.0;
+		radius *= Attributes_Get(weapon, 103, 1.0);
+		radius *= Attributes_Get(weapon, 104, 1.0);
+		radius *= Attributes_Get(weapon, 475, 1.0);
+		radius *= Attributes_Get(weapon, 101, 1.0);
+		radius *= Attributes_Get(weapon, 102, 1.0);
+		
+		EmitSoundToAll(wand_plasma_m2_sound, client, SNDCHAN_WEAPON, 65, _, 0.75);
+		
+		float pos[3];
+		GetClientAbsOrigin(client, pos);
+		
+		Cheese_BeamEffect(pos, 1.0, radius * 2.0, 0.35, 10.0);
+		Cheese_BeamEffect(pos, 1.0, radius * 2.0, 1.05, 7.5);
+		Cheese_BeamEffect(pos, 1.0, radius * 2.0, 1.4, 5.0);
+		
+		Explode_Logic_Custom(damage, client, client, weapon, pos, radius, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_ElementalPulse);
+		
+		Weapon_Wand_Plasma_HealingPulse(client, pos, radius * radius, healing, armor);
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+public void Weapon_Wand_Plasma_R(int client, int weapon, bool crit, int slot)
+{
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	int mana_cost = RoundToCeil(35.0 * Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		ApplyStatusEffect(client, client, "Plasmatic Rampage", 10.0);
+		
+		EmitSoundToAll("items/powerup_pickup_haste.wav", client, SNDCHAN_WEAPON);
+		
+		float pos[3];
+		GetClientAbsOrigin(client, pos);
+		
+		int particle = ParticleEffectAt(pos, "utaunt_arcane_purple_base", 10.0);
+		if(IsValidEntity(particle))
+		{
+			SetParent(client, particle);
+		}
+		
+		Rogue_OnAbilityUse(client, weapon);
+		Ability_Apply_Cooldown(client, slot, 35.0);
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+
+/**
+ * Alt version.
+ */
+
+public void Weapon_Wand_Plasma_Alt_M1(int client, int weapon, bool crit, int slot)
+{
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		float damage = 100.0;
+		damage *= Attributes_Get(weapon, 410, 1.0);
+		
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		float speed = 1250.0;
+		speed *= Attributes_Get(weapon, 103, 1.0);
+		speed *= Attributes_Get(weapon, 104, 1.0);
+		speed *= Attributes_Get(weapon, 475, 1.0);
+		
+		float time = 1250.0 / speed;
+		time *= Attributes_Get(weapon, 101, 1.0);
+		time *= Attributes_Get(weapon, 102, 1.0);
+		
+		EmitSoundToAll(wand_plasma_shoot_sound[GetRandomInt(0, sizeof(wand_plasma_shoot_sound) - 1)], client, SNDCHAN_WEAPON, 55, _, 0.75);
+		
+		int entity = Wand_Projectile_Spawn(client, speed, time, damage, 0, weapon, "unusual_breaker_purple_parent");
+		if (entity > -1)
+		{
+			WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_ProjectileTouch);
+			
+			WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+			projectile.m_iPenetrateCount = (wand_plasma_current_pap[client] + 1);
+			projectile.m_flPlasmaDamage = damage * (0.1 + ((5 - wand_plasma_current_pap[client]) * 0.05));
+		}
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+public void Weapon_Wand_Plasma_Alt_M2(int client, int weapon, bool crit, int slot)
+{
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		return;
+	}
+	
+	int mana_cost = RoundToCeil(1.5 * Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		float damage = 50.0;
+		damage *= Attributes_Get(weapon, 410, 1.0);
+		
+		float healing = float(wand_plasma_current_pap[client]);
+		healing *= Attributes_Get(weapon, Attrib_DummyValue1, 1.0);
+		
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		float speed = 1600.0;
+		speed *= Attributes_Get(weapon, 103, 1.0);
+		speed *= Attributes_Get(weapon, 104, 1.0);
+		speed *= Attributes_Get(weapon, 475, 1.0);
+		
+		float time = 1200.0 / speed;
+		time *= Attributes_Get(weapon, 101, 1.0);
+		time *= Attributes_Get(weapon, 102, 1.0);
+		
+		EmitSoundToAll(wand_plasma_shoot_sound[GetRandomInt(0, sizeof(wand_plasma_shoot_sound) - 1)], client, SNDCHAN_WEAPON, 55, _, 0.75);
+		
+		int entity = Wand_Projectile_Spawn(client, speed, time, damage, 0, weapon, "eyeboss_projectile");
+		if (entity > -1)
+		{
+			// Turning on this variable will allow projectile touch ally..
+			b_NpcIsTeamkiller[entity] = true;
+			
+			WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_Alt_ProjectileTouch);
+			
+			WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+			projectile.m_iPenetrateCount = 1;
+			projectile.m_flHealingAmount = healing;
+			projectile.m_flProjectileSpeed = speed;
+			projectile.m_flSelfTouchAllowTime = GetGameTime() + 0.8;
+			projectile.m_flProjectileThinkTime = GetGameTime() + 0.5;
+			
+			func_NPCThink[entity] = Weapon_Wand_Plasma_Alt_ProjectileThink;
+		}
+		
+		// Fire rate base.
+		cooldown = 0.8;
+		cooldown *= Attributes_Get(weapon, 5, 1.0);
+		cooldown *= Attributes_Get(weapon, 6, 1.0);
+		cooldown *= Attributes_Get(weapon, 348, 1.0);
+		cooldown *= Attributes_Get(weapon, 394, 1.0);
+		cooldown *= Attributes_Get(weapon, 396, 1.0);
+		
+		Ability_Apply_Cooldown(client, slot, cooldown, _, true);
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+public void Weapon_Wand_Plasma_Alt_R(int client, int weapon, bool crit, int slot)
+{
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	int mana_cost = RoundToCeil(25.0 * Attributes_Get(weapon, 733, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		EmitSoundToAll("items/powerup_pickup_haste.wav", client, SNDCHAN_WEAPON);
+		
+		float radius = 750.0;
+		radius *= Attributes_Get(weapon, 103, 1.0);
+		radius *= Attributes_Get(weapon, 104, 1.0);
+		radius *= Attributes_Get(weapon, 475, 1.0);
+		radius *= Attributes_Get(weapon, 101, 1.0);
+		radius *= Attributes_Get(weapon, 102, 1.0);
+		
+		float pos[3];
+		GetClientAbsOrigin(client, pos);
+		
+		Cheese_BeamEffect(pos, 1.0, radius * 2.0, 0.35, 15.0);
+		
+		int particle = ParticleEffectAt(pos, "utaunt_arcane_purple_base", 10.0);
+		if(IsValidEntity(particle))
+		{
+			SetParent(client, particle);
+		}
+		
+		ApplyStatusEffect(client, client, "Cold Plasma", 10.0);
+		
+		Weapon_Wand_Plasma_BuffPulse(client, pos, radius * radius, 10.0);
+		
+		Rogue_OnAbilityUse(client, weapon);
+		Ability_Apply_Cooldown(client, slot, 40.0);
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+
+/**
+ * Shared Callback.
+ */
+
+static void Weapon_Wand_Plasma_ProjectileTouch(int entity, int target)
+{
+	if(target > 0)
+	{
+		if(!IsIn_HitDetectionCooldown(entity, target))
+		{
+			Set_HitDetectionCooldown(entity, target, FAR_FUTURE);
+			
+			float angles[3];
+			GetEntPropVector(entity, Prop_Send, "m_angRotation", angles);
+			
+			float vecForward[3];
+			GetAngleVectors(angles, vecForward, NULL_VECTOR, NULL_VECTOR);
+			
+			float vecTarget[3];
+			WorldSpaceCenter(target, vecTarget);
+			
+			int owner = EntRefToEntIndex(i_WandOwner[entity]);
+			int weapon = EntRefToEntIndex(i_WandWeapon[entity]);
+			
+			float vecDamageForce[3];
+			CalculateDamageForce(vecForward, 10000.0, vecDamageForce);
+			
+			float damage = f_WandDamage[entity];
+			
+			SDKHooks_TakeDamage(target, owner, owner, damage, DMG_PLASMA, weapon, vecDamageForce, vecTarget);	// 2048 is DMG_NOGIB?
+			
+			f_WandDamage[entity] *= LASER_AOE_DAMAGE_FALLOFF;
+			
+			WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+			
+			Elemental_AddPlasmicDamage(target, owner, RoundToNearest(projectile.m_flPlasmaDamage), weapon);
+			
+			projectile.m_flPlasmaDamage *= LASER_AOE_DAMAGE_FALLOFF;
+			
+			projectile.m_iPenetrateCount--;
+			
+			if(projectile.m_iPenetrateCount > 0)
+				return;
+			
+			int particle = EntRefToEntIndex(i_WandParticle[entity]);
+			if(IsValidEntity(particle))
+				RemoveEntity(particle);
+			
+			RemoveEntity(entity);
+		}
+	}
+	else
+	{
+		int particle = EntRefToEntIndex(i_WandParticle[entity]);
+		if(IsValidEntity(particle))
+			RemoveEntity(particle);
+		
+		RemoveEntity(entity);
+	}
+}
+
+static void Weapon_Wand_Plasma_Alt_ProjectileTouch(int entity, int target)
+{
+	if(target > 0)
+	{
+		WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+		
+		int owner = EntRefToEntIndex(i_WandOwner[entity]);
+		if(projectile.m_flSelfTouchAllowTime > GetGameTime() && owner == target)
+			return;
+		
+		int weapon = EntRefToEntIndex(i_WandWeapon[entity]);
+		
+		if(GetTeam(owner) == GetTeam(target))
+		{
+			HealEntityGlobal(owner, target, projectile.m_flHealingAmount, 1.5, 3.0);
+		}
+		else
+		{
+			float angles[3];
+			GetEntPropVector(entity, Prop_Send, "m_angRotation", angles);
+			
+			float vecForward[3];
+			GetAngleVectors(angles, vecForward, NULL_VECTOR, NULL_VECTOR);
+			
+			float vecTarget[3];
+			WorldSpaceCenter(target, vecTarget);
+			
+			float vecDamageForce[3];
+			CalculateDamageForce(vecForward, 10000.0, vecDamageForce);
+			
+			float damage = f_WandDamage[entity];
+			
+			Elemental_AddPlasmicDamage(target, owner, RoundToNearest(damage), weapon);
+			
+			if(wand_plasma_current_pap[owner] > 1)
+				ApplyStatusEffect(owner, target, "Plasma Oscillation", 2.0);
+		}
+	}
+	
+	int particle = EntRefToEntIndex(i_WandParticle[entity]);
+	if(IsValidEntity(particle))
+		RemoveEntity(particle);
+	
+	RemoveEntity(entity);
+}
+
+static void Weapon_Wand_Plasma_Alt_ProjectileThink(int entity)
+{
+	WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+	
+	float gameTime = GetGameTime();
+	
+	if (projectile.m_flProjectileThinkTime > gameTime) {
+		return;
+	}
+	
+	projectile.m_flProjectileThinkTime = gameTime + 0.5;
+	
+	float vec_angles[3], vec_forward[3];
+	GetEntPropVector(entity, Prop_Send, "m_angRotation", vec_angles);
+	
+	GetAngleVectors(vec_angles, vec_forward, NULL_VECTOR, NULL_VECTOR);
+	
+	float velocity = projectile.m_flProjectileSpeed;
+	
+	float vec_velocity[3];
+	ScaleVector(vec_velocity, velocity);
+	
+	projectile.m_flProjectileSpeed *= 0.65;
+	
+	TeleportEntity(entity, NULL_VECTOR, NULL_VECTOR, vec_velocity);
+}
+
+static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], float radius, float healing, float armor)
+{
+	for(int target = 1; target <= MaxClients; target++)
+	{
+		if(!IsValidClient(target) || !IsPlayerAlive(target) || GetTeam(target) != GetTeam(client))
+			continue;
+		
+		float targetPos[3];
+		GetClientAbsOrigin(target, targetPos);
+		if(GetVectorDistance(targetPos, pos, false) > radius)
+			continue;
+		
+		HealEntityGlobal(client, target, healing, 1.0, 3.0, target == client ? HEAL_SELFHEAL : 0);
+		
+		float percent = armor;
+		if(f_TimeUntillNormalHeal[target] > GetGameTime())
+			percent *= 0.5;
+		
+		GiveArmorViaPercentage(target, percent, 1.0, _, _, client);
+		
+		if(wand_plasma_current_pap[client] > 2)
+		{
+			ApplyStatusEffect(client, target, "Plasmic Layering II", 6.0);
+		}
+		else if(wand_plasma_current_pap[client] > 1)
+		{
+			ApplyStatusEffect(client, target, "Plasmic Layering I", 6.0);
+		}
+	}
+	
+	for(int i; i < i_MaxcountNpcTotal; i++)
+	{
+		int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
+		if(npc == INVALID_ENT_REFERENCE || !IsEntityAlive(npc) || GetTeam(npc) != GetTeam(client))
+			continue;
+		
+		float targetPos[3];
+		GetEntPropVector(npc, Prop_Data, "m_vecAbsOrigin", targetPos);
+		
+		if(GetVectorDistance(targetPos, pos, false) > radius)
+			continue;
+		
+		HealEntityGlobal(client, npc, healing, 1.0, 3.0);
+		
+		for(int e; e < 9; e++)
+		{
+			Elemental_RemoveDamage(npc, e, RoundToNearest(float(Elemental_TriggerDamage(npc, e)) * armor));
+		}
+		
+		if(wand_plasma_current_pap[client] > 2)
+		{
+			ApplyStatusEffect(client, npc, "Plasmic Layering II", 6.0);
+		}
+		else if(wand_plasma_current_pap[client] > 1)
+		{
+			ApplyStatusEffect(client, npc, "Plasmic Layering I", 6.0);
+		}
+	}
+}
+
+static float Weapon_Wand_Plasma_ElementalPulse(int client, int enemy, float &damage, int weapon)
+{
+	if(!IsValidEntity(enemy) || !IsValidClient(client))
+	{
+		damage = 0.0;
+		return 0.0;
+	}
+	
+	Elemental_AddPlasmicDamage(enemy, client, RoundToNearest(damage), weapon);
+	
+	damage = 0.0;
+	
+	return 0.0;
+}
+
+static void Weapon_Wand_Plasma_BuffPulse(int client, const float pos[3], float radius, float duration)
+{
+	for(int target = 1; target <= MaxClients; target++)
+	{
+		if(!IsValidClient(target) || !IsPlayerAlive(target) || GetTeam(target) != GetTeam(client))
+			continue;
+		
+		float targetPos[3];
+		GetClientAbsOrigin(target, targetPos);
+		if(GetVectorDistance(targetPos, pos, false) > radius)
+			continue;
+		
+		int active_weapon = GetEntPropEnt(target, Prop_Send, "m_hActiveWeapon");
+		if(IsValidEntity(active_weapon))
+		{
+			Saga_ChargeReduction(target, active_weapon, 5.0);
+		}
+		
+		ApplyStatusEffect(client, target, "Cold Plasma", duration);
+	}
+	
+	for(int i; i < i_MaxcountNpcTotal; i++)
+	{
+		int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
+		if(npc == INVALID_ENT_REFERENCE || !IsEntityAlive(npc) || GetTeam(npc) != GetTeam(client))
+			continue;
+		
+		float targetPos[3];
+		GetEntPropVector(npc, Prop_Data, "m_vecAbsOrigin", targetPos);
+		
+		if(GetVectorDistance(targetPos, pos, false) > radius)
+			continue;
+		
+		ApplyStatusEffect(client, npc, "Cold Plasma", duration);
+	}
+}
+
+void Weapon_Wand_Plasma_ElementalTriggered(int victim, int attacker, int weapon)
+{
+	if(b_thisNpcIsARaid[victim])
+	{
+		Saga_ChargeReduction(attacker, weapon, 5.0);
+	}
+	else
+	{
+		Saga_ChargeReduction(attacker, weapon, 2.0);
+	}
+}
+
+/*
+static void Weapon_Wand_Plasma_Alt_Thermal_Pulse(int client, const float pos[3], float damage, float radius)
+{
+	Cheese_BeamEffect(pos, radius * 2.0, 1.0, 0.5, 10.0);
+	
+	Explode_Logic_Custom(damage, client, client, weapon, pos, radius, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_ElementalPulse);
+	
+	if(!b_thisNpcIsARaid[enemy] && !b_thisNpcIsABoss[enemy])
+	{
+		float health = float(GetEntProp(enemy, Prop_Data, "m_iHealth"));
+		float maxhealth = float(GetEntProp(enemy, Prop_Data, "m_iMaxHealth"));
+		if(health <= maxhealth * Nailgun_Trap_Threshold)
+		{
+			SDKHooks_TakeDamage(enemy, entity, entity, health, DMG_TRUEDAMAGE, weapon, _, _, _, ZR_DAMAGE_LASER_NO_BLAST);
+		}
+	}
+}
+*/

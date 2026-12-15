@@ -217,6 +217,7 @@ void InitStatusEffects()
 	StatusEffects_Baka();
 	StatusEffects_BlackOak();
 	StatusEffects_Survivalist();
+	StatusEffects_PlasmaStaff();
 #endif
 	StatusEffects_Ludo();
 	StatusEffects_Cryo();
@@ -1797,6 +1798,50 @@ stock int StatusEffects_General_Strength_Get(int victim)
 	}
 	
 	return 0;
+}
+
+void StatusEffects_PlasmaStaff()
+{
+	StatusEffect data;
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Plasma Oscillation");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "PO");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= 0.15;
+	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount = true;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Cold Plasma");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "CP");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.AttackspeedBuff			= (1.0 / 1.3);
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+	
+	/*
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Thermal Plasma");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "𝒯𝒫");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.AttackspeedBuff			= (1.0 / 1.3);
+	data.MovementspeedModifPlayer	= 1.05;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
+	*/
 }
 #endif
 

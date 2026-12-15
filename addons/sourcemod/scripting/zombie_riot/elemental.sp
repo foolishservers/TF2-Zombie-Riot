@@ -1549,8 +1549,7 @@ void Elemental_AddPlasmicDamage(int victim, int attacker, int damagebase, int we
 	
 	if(b_NpcIsInvulnerable[victim])
 		return;
-
-
+	
 	bool melee = (i_CustomWeaponEquipLogic[weapon] == WEAPON_CHEESY_MELEE && IsValidClient(attacker));
 	int damage = RoundFloat(damagebase * fl_Extra_Damage[attacker]);
 	if(NpcStats_ElementalAmp(victim))
@@ -1725,6 +1724,9 @@ void Elemental_AddPlasmicDamage(int victim, int attacker, int damagebase, int we
 					position[2] += 32.5;
 				}
 				Cheese_PlaySplat(victim);
+				
+				if(i_CustomWeaponEquipLogic[weapon] == WEAPON_PLASMA_STAFF && IsValidClient(attacker))
+					Weapon_Wand_Plasma_ElementalTriggered(victim, attacker, weapon);
 			}
 
 			if(attacker && attacker <= MaxClients)
