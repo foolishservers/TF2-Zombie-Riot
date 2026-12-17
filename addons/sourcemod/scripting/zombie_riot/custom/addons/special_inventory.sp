@@ -32,6 +32,12 @@ int Inv_Box_Office_Max[MAXPLAYERS];
 
 static float PreventSameFrameGivearmor[MAXPLAYERS];
 
+public void Custom_Inventory_Challenge_Reset()
+{
+	Zero(Inv_ChaosticGlass);
+	Zero(Inv_SpecialSandvichProgress);
+}
+
 public void Custom_Barrack_Reset(int entity)
 {
 	if(IsValidEntity(entity))

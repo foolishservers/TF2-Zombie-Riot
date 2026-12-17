@@ -117,7 +117,7 @@ public void Wand_ShieldMage_R_SoulLink(int client, int weapon, bool crit, int sl
 			if(b_AttackHappenswillhappen[weapon])
 				target = GetClientOfUserId(i_TargetToWalkTo[weapon]);
 			else
-				target = EntIndexToEntRef(i_TargetToWalkTo[weapon]);
+				target = EntRefToEntIndex(i_TargetToWalkTo[weapon]);
 			if(IsValidEntity(target))
 				SDKUnhook(target, SDKHook_OnTakeDamage, Wand_ShieldMage_Target_OnTakeDamage);
 		}
@@ -136,7 +136,7 @@ public void Wand_ShieldMage_Holster(int client, int weapon)
 		if(b_AttackHappenswillhappen[weapon])
 			SwordMage = GetClientOfUserId(SwordMage);
 		else
-			SwordMage = EntIndexToEntRef(SwordMage);
+			SwordMage = EntRefToEntIndex(SwordMage);
 		if(IsValidEntity(SwordMage))
 			SDKUnhook(SwordMage, SDKHook_OnTakeDamage, Wand_ShieldMage_Target_OnTakeDamage);
 	}
@@ -276,7 +276,7 @@ public void Wand_ShieldMage_M2_SoulLink(int client, int weapon, bool crit, int s
 			}
 			else
 			{
-				i_TargetToWalkTo[weapon] = EntRefToEntIndex(target);
+				i_TargetToWalkTo[weapon] = EntIndexToEntRef(target);
 				b_AttackHappenswillhappen[weapon] = false;
 			}
 			SDKUnhook(target, SDKHook_OnTakeDamage, Wand_ShieldMage_Target_OnTakeDamage);
@@ -388,7 +388,7 @@ static void Wand_ShieldMage_R_SoulLink_PreThink(int client)
 				if(b_AttackHappenswillhappen[ShieldMage])
 					GotoTarget = GetClientOfUserId(i_TargetToWalkTo[ShieldMage]);
 				else
-					GotoTarget = EntIndexToEntRef(i_TargetToWalkTo[ShieldMage]);
+					GotoTarget = EntRefToEntIndex(i_TargetToWalkTo[ShieldMage]);
 			}
 				
 			if(!IsValidEntity(GotoTarget))
@@ -514,7 +514,7 @@ static void Wand_ShieldMage_R_SoulLink_PreThink(int client)
 				if(b_AttackHappenswillhappen[ShieldMage])
 					target = GetClientOfUserId(target);
 				else
-					target = EntIndexToEntRef(target);
+					target = EntRefToEntIndex(target);
 				if(IsValidEntity(target))
 					SDKUnhook(target, SDKHook_OnTakeDamage, Wand_ShieldMage_Target_OnTakeDamage);
 			}
@@ -1223,7 +1223,7 @@ static Action Wand_ShieldMage_Target_OnTakeDamage(int client, int &attacker, int
 						if(b_AttackHappenswillhappen[ShieldMage])
 							target = GetClientOfUserId(i_TargetToWalkTo[ShieldMage]);
 						else
-							target = EntIndexToEntRef(i_TargetToWalkTo[ShieldMage]);
+							target = EntRefToEntIndex(i_TargetToWalkTo[ShieldMage]);
 					}
 				
 					if(target==client && !Skulls_PlayerHasNoSkulls(i))

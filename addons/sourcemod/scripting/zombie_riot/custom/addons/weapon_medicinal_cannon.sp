@@ -21,6 +21,7 @@ public void Weapon_Medicinal_Cannon_Precache()
 	PrecacheSound(SOUND_CANNON);
 	PrecacheSound(SOUND_CANNON_UBER_READY);
 	PrecacheModel(MEDICINAL_CANNON_MDL);
+	PrecacheModel(LASERBEAM);
 	Zero(Medicinal_Cannon_Charge);
 	Zero(Medicinal_Cannon_MaxCharge);
 	Zero(Medicinal_Cannon_WeaponID);
@@ -284,7 +285,7 @@ static Action Timer_CMC_SpecialAoE(Handle timer, DataPack pack)
 		bool Healing = (pack.ReadCell() == 1);
 	
 		POS[2] += 3.5;
-		spawnRing_Vectors(POS, Radius * 2.0, 0.0, 0.0, 10.0, "materials/sprites/laserbeam.vmt", 100, 150, 255, 175, 1, 0.1, 5.0, 0.1, 3);	
+		spawnRing_Vectors(POS, Radius * 2.0, 0.0, 0.0, 10.0, LASERBEAM, 100, 150, 255, 175, 1, 0.1, 5.0, 0.1, 3);	
 	
 		if(Healing)
 		{
