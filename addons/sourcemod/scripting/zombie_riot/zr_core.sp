@@ -786,6 +786,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/addons/weapon_medikit.sp"
 #include "custom/addons/weapon_medicinal_cannon.sp"
 #include "custom/addons/weapon_double_barrel.sp"
+#include "custom/addons/weapon_toolgun.sp"
 #include "custom/addons/weapon_wand_plasma.sp"
 #include "custom/kit_soldine.sp"
 #include "custom/weapon_kritzkrieg.sp"
@@ -3741,7 +3742,8 @@ void ForcePlayerWin(bool fakeout = false)
 		
 		delete playerList;
 		delete RogueitemNames;
-
+		Custom_Inventory_Challenge_Reset();
+		
 		MusicString1.Clear();
 		MusicString2.Clear();
 		MusicSetup1.Clear();
@@ -3791,6 +3793,7 @@ void ForcePlayerLoss(bool WasRaid = true)
 	Music_RoundEnd(entity);
 	RaidBossActive = INVALID_ENT_REFERENCE;
 	Native_ZR_OnWinTeam(TFTeam_Blue);
+	Custom_Inventory_Challenge_Reset();
 	
 	MusicString1.Clear();
 	MusicString2.Clear();

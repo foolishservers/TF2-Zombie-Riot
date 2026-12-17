@@ -31,16 +31,13 @@ static const char g_IdleAlertedSounds[][] = {
 	"vo/taunts/soldier_taunts18.mp3",
 };
 
-static const char g_SelfRevive[][] = {
-	"mvm/mvm_bought_in.wav",
-};
-
-static const char g_RangeAttackSounds[] = "weapons/rocket_shoot.wav";
+static const char g_RangeAttackSounds[] = "weapons/family_business_shoot.wav";
+static const char g_SelfRevive[] = "mvm/mvm_bought_in.wav";
+static const char g_HealSound[] = "items/smallmedkit1.wav";
+static const char g_SpecialRangeAttackSounds[] = "mvm/giant_demoman/giant_demoman_grenade_shoot.wav";
 
 void Allysoldier_OnMapStart_NPC()
 {
-	for (int i = 0; i < (sizeof(g_SelfRevive)); i++) { PrecacheSound(g_SelfRevive[i]); }
-	
 	NPCData data;
 	strcopy(data.Name, sizeof(data.Name), "ZS Kranz");
 	strcopy(data.Plugin, sizeof(data.Plugin), "npc_zs_ally_soldier");
@@ -60,7 +57,11 @@ static void ClotPrecache()
 	PrecacheSoundArray(g_IdleSounds);
 	PrecacheSoundArray(g_IdleAlertedSounds);
 	PrecacheSound(g_RangeAttackSounds);
+	PrecacheSound(g_SpecialRangeAttackSounds);
+	PrecacheSound(g_SelfRevive);
+	PrecacheSound(g_HealSound);
 	PrecacheModel("models/player/soldier.mdl");
+	PrecacheModel(LASERBEAM);
 }
 
 static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
@@ -76,52 +77,58 @@ methodmap Allysoldier < CClotBody
 		EmitSoundToAll(g_IdleSounds[GetRandomInt(0, sizeof(g_IdleSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, GetRandomInt(NORMAL_ZOMBIE_SOUNDLEVEL, 100));
 		this.m_flNextIdleSound = GetGameTime(this.index) + GetRandomFloat(24.0, 48.0);
 	}
-	
 	public void PlayIdleAlertSound() {
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
 			return;
 		EmitSoundToAll(g_IdleAlertedSounds[GetRandomInt(0, sizeof(g_IdleAlertedSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, GetRandomInt(NORMAL_ZOMBIE_SOUNDLEVEL, 100));
 		this.m_flNextIdleSound = GetGameTime(this.index) + GetRandomFloat(12.0, 24.0);
 	}
-	
 	public void PlayHurtSound() {
 		if(this.m_flNextHurtSound > GetGameTime(this.index))
 			return;
-			
 		this.m_flNextHurtSound = GetGameTime(this.index) + 0.4;
 		EmitSoundToAll(g_HurtSounds[GetRandomInt(0, sizeof(g_HurtSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, GetRandomInt(NORMAL_ZOMBIE_SOUNDLEVEL, 100));
 	}
-	
 	public void PlayDeathSound() {
 		EmitSoundToAll(g_DeathSounds[GetRandomInt(0, sizeof(g_DeathSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, GetRandomInt(NORMAL_ZOMBIE_SOUNDLEVEL, 100));
 	}
-	
 	public void PlayRangeSound() {
-		EmitSoundToAll(g_RangeAttackSounds, this.index, SNDCHAN_STATIC, 80, _, NORMAL_ZOMBIE_VOLUME, GetRandomInt(NORMAL_ZOMBIE_SOUNDLEVEL, 100));
+		EmitSoundToAll(g_RangeAttackSounds, this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 80);
 	}
-	public void PlaySelfRevive() 
-	{
-		EmitSoundToAll(g_SelfRevive[GetRandomInt(0, sizeof(g_SelfRevive) - 1)], this.index, SNDCHAN_STATIC, BOSS_ZOMBIE_SOUNDLEVEL, _, BOSS_ZOMBIE_VOLUME, 60);
+	public void PlayGrenadeSound() {
+		EmitSoundToAll(g_SpecialRangeAttackSounds, this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME - 0.2);
 	}
+	public void PlaySelfRevive() {
+		EmitSoundToAll(g_SelfRevive, this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, 0.9, 60);
+	}
+	public void PlayHealSound() {
+		EmitSoundToAll(g_HealSound, this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, 0.9, 100);
+	}
+	
 	property float m_flSelfRevival
 	{
-		public get()							{ return fl_AbilityOrAttack[this.index][6]; }
-		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][6] = TempValueForProperty; }
+		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
 	}
 	property float m_flWasIdleState
 	{
-		public get()							{ return fl_AbilityOrAttack[this.index][7]; }
-		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][7] = TempValueForProperty; }
+		public get()							{ return fl_AbilityOrAttack[this.index][1]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][1] = TempValueForProperty; }
 	}
 	property float m_flNextGroupHeal
 	{
-		public get()							{ return fl_AbilityOrAttack[this.index][5]; }
-		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][5] = TempValueForProperty; }
+		public get()							{ return fl_AbilityOrAttack[this.index][2]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][2] = TempValueForProperty; }
+	}
+	property float m_flGetClosestTargetAllyTime
+	{
+		public get()							{ return fl_AbilityOrAttack[this.index][3]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][3] = TempValueForProperty; }
 	}
 	
 	public Allysoldier(float vecPos[3], float vecAng[3], int ally)
 	{
-		Allysoldier npc = view_as<Allysoldier>(CClotBody(vecPos, vecAng, "models/player/soldier.mdl", "1.0", "2000", ally, false, true));
+		Allysoldier npc = view_as<Allysoldier>(CClotBody(vecPos, vecAng, "models/player/soldier.mdl", "1.0", "2000", ally, false));
 		
 		i_NpcWeight[npc.index] = 1;
 		
@@ -134,6 +141,7 @@ methodmap Allysoldier < CClotBody
 		AcceptEntityInput(npc.index, "SetBodyGroup");
 		
 		npc.m_flNextMeleeAttack = 0.0;
+		npc.m_flNextRangedAttack = 0.0;
 		
 		npc.m_iBleedType = BLEEDTYPE_NORMAL;
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;	
@@ -145,25 +153,20 @@ methodmap Allysoldier < CClotBody
 		
 		// IDLE
 		npc.m_flSpeed = 330.0;
-		npc.m_iMaxAmmo = 1;
-		npc.m_iAmmo = 1;
-		npc.m_bScalesWithWaves = false;
-		
+		npc.m_bScalesWithWaves = true;
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.StartPathing();
+		
+		npc.m_iMaxAmmo = 10;
+		npc.m_iAmmo = 0;
+		ApplyStatusEffect(npc.index, npc.index, "Ammo_TM Visualization", 9999.0);
 		
 		npc.m_iTeamGlow = TF2_CreateGlow(npc.index);
 		npc.m_bTeamGlowDefault = false;
 		SetVariantColor(view_as<int>({255, 0, 0, 0}));
 		AcceptEntityInput(npc.m_iTeamGlow, "SetGlowColor");
 		
-		float wave = float(Waves_GetRoundScale()+1); //Wave scaling
-		
-		wave *= 0.5;
-
-		npc.m_flWaveScale = wave;
-		
-		int skin = 0;
+		int skin = (ZR_Get_Modifier()==2 ? 1 : 0);
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
 		
 		npc.m_iWearable1 = npc.EquipItem("head", "models/workshop/weapons/c_models/c_russian_riot/c_russian_riot.mdl");
@@ -175,18 +178,28 @@ methodmap Allysoldier < CClotBody
 		npc.m_iWearable4 = npc.EquipItem("head", "models/weapons/c_models/c_buffbanner/c_buffbanner.mdl");
 		npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/soldier/spr17_flakcatcher/spr17_flakcatcher.mdl");
 		npc.m_iWearable6 = npc.EquipItem("head", "models/workshop/player/items/all_class/fall17_jungle_ops/fall17_jungle_ops_soldier.mdl");
-		SetEntProp(npc.m_iWearable1, Prop_Send, "m_nSkin", 0);
-		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", 0);
-		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", 0);
-		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 0);
+		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", skin);
+		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", skin);
+		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", skin);
+		
+		SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMaxDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable2, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable2, Prop_Send, "m_fadeMaxDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable3, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable3, Prop_Send, "m_fadeMaxDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable4, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable4, Prop_Send, "m_fadeMaxDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable5, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable5, Prop_Send, "m_fadeMaxDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable6, Prop_Send, "m_fadeMinDist", 0.0);
+		SetEntPropFloat(npc.m_iWearable6, Prop_Send, "m_fadeMaxDist", 0.0);
 		
 		b_ShowNpcHealthbar[npc.index] = true;
 		
 		return npc;
 	}
 }
-
-#define ALLYSOLDIER_RANGE 350.0
 
 static void Allysoldier_ClotThink(int iNPC)
 {
@@ -199,19 +212,15 @@ static void Allysoldier_ClotThink(int iNPC)
 	if(npc.m_flWasIdleState > 0.0)
 	{
 		npc.StopPathing();
-		if(npc.m_flSelfRevival > 0.0 && GameTime >= npc.m_flSelfRevival)
+		if(npc.m_flSelfRevival > 0.0 && GameTime >= npc.m_flSelfRevival || (!CvarInfiniteCash.BoolValue && !Waves_Started() && Waves_InSetup()))
 		{
 			npc.PlaySelfRevive();
+			ApplyStatusEffect(iNPC, iNPC, "UBERCHARGED", 1.0);
 			SetDownedState_Allysoldier(iNPC, false);
 		}
 		return;
 	}
-
-	if(npc.m_flNextRangedAttackHappening < GetGameTime())
-	{
-		npc.m_flNextRangedAttackHappening = GetGameTime() + 4;
-		DesertYadeamDoHealEffect(npc.index, 200.0);
-	}
+	
 	if(npc.m_flNextDelayTime > GameTime)
 		return;
 	npc.m_flNextDelayTime = GameTime + DEFAULT_UPDATE_DELAY_FLOAT;
@@ -221,245 +230,321 @@ static void Allysoldier_ClotThink(int iNPC)
 		npc.m_blPlayHurtAnimation = false;
 		npc.PlayHurtSound();
 	}
+	
 	if(npc.m_flNextThinkTime > GameTime)
 		return;
 	npc.m_flNextThinkTime = GameTime + 0.1;
-	
-	float VecSelfNpcabs[3]; 
-	GetEntPropVector(npc.index, Prop_Data, "m_vecAbsOrigin", VecSelfNpcabs);
-	Allysoldier_ApplyBuffInLocation_Optimized(VecSelfNpcabs, GetTeam(npc.index), npc.index);
 
 	// 1. 적 타겟 유효성 검사 및 탐색
-	if(!npc.m_iTarget || !IsValidEnemy(npc.index, npc.m_iTarget) || npc.m_flGetClosestTargetTime < GameTime)
+	if(!IsValidEnemy(npc.index, npc.m_iTarget) || npc.m_flGetClosestTargetTime < GameTime)
 	{
 		npc.m_iTarget = GetClosestTarget(npc.index);
 		npc.m_flGetClosestTargetTime = GameTime + 1.0;
 	}
 
 	// 2. 아군 타겟 유효성 검사 및 가장 가까운 아군 거리 계산
-	if (!IsValidAlly(npc.index, npc.m_iTargetAlly))
+	if(!IsValidAlly(npc.index, npc.m_iTargetAlly) || npc.m_flGetClosestTargetAllyTime < GameTime)
 	{
 		npc.m_iTargetAlly = GetClosestAlly(npc.index);
-		
+		npc.m_flGetClosestTargetAllyTime = GameTime + GetRandomRetargetTime();
 	}
+	float flDistanceToTarget, VecSelfNpc[3];
+	WorldSpaceCenter(npc.index, VecSelfNpc);
 	
-	npc.m_iTargetAlly = GetClosestAlly(npc.index);
-	float flDistanceToAlly = 999999.0;
-	if(npc.m_iTargetAlly > 0)
+	if(IsValidAlly(npc.index, npc.m_iTargetAlly))
 	{
+		if(npc.m_flNextGroupHeal < GameTime)
+		{
+			npc.m_flNextGroupHeal = GameTime + 1.0;
+			Allysoldier_ApplyBuffInLocation_Optimized(npc, VecSelfNpc);
+		}
+	
 		float vecTarget[3]; WorldSpaceCenter(npc.m_iTargetAlly, vecTarget);
-		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
-		flDistanceToAlly = GetVectorDistance(vecTarget, VecSelfNpc, true);
-	}
-
-	float flDistanceToEnemy = 999999.0;
-	if(npc.m_iTarget > 0 && IsValidEnemy(npc.index, npc.m_iTarget))
-	{
-		float vecEnemy[3]; WorldSpaceCenter(npc.m_iTarget, vecEnemy);
-		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
-		flDistanceToEnemy = GetVectorDistance(vecEnemy, VecSelfNpc, true);
-	}
-
-	// [핵심 로직] 주변 아군이 너무 멀리 있다면(예: 600유닛 이상, 제곱 거리 기준 360000.0) 공격을 멈추고 아군을 추적
-	// 기준 거리: 600.0 유닛 (600.0 * 600.0 = 360000.0)
-	bool bHasAllyNearby = (npc.m_iTargetAlly > 0 && flDistanceToAlly <= (600.0 * 600.0));
-
-	if(!bHasAllyNearby && npc.m_iTargetAlly > 0)
-	{
-		// 주변에 아군이 없으면 무조건 아군에게 이동
-		npc.StartPathing();
-		npc.SetGoalEntity(npc.m_iTargetAlly);
+		flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
+		bool ReAnim;
+		switch((!Can_I_See_Ally(npc.index, npc.m_iTargetAlly) || flDistanceToTarget > (!npc.m_bisWalking ? 360000.0 : 14400.0)) ? 0 : 1)
+		{
+			case 0:
+			{
+				if(npc.m_iChanged_WalkCycle != 0)
+				{
+					npc.StartPathing();
+					npc.m_bisWalking = true;
+					npc.m_flSpeed = 340.0;
+					npc.m_iChanged_WalkCycle = 0;
+					ReAnim=true;
+				}
+				KranzIntoAir(npc, ReAnim);
+				if(flDistanceToTarget < npc.GetLeadRadius())
+				{
+					float vPredictedPos[3]; PredictSubjectPosition(npc, npc.m_iTargetAlly,_,_, vPredictedPos);
+					npc.SetGoalVector(vPredictedPos);
+				}
+				else
+					npc.SetGoalEntity(npc.m_iTargetAlly);
+			}
+			case 1:
+			{
+				if(npc.m_iChanged_WalkCycle != 1)
+				{
+					npc.StopPathing();
+					npc.m_bisWalking = false;
+					npc.m_flSpeed = 0.0;
+					npc.m_iChanged_WalkCycle = 1;
+					ReAnim=true;
+					npc.SetActivity("ACT_MP_STAND_SECONDARY");
+				}
+			}
+		}
+		
+		if(npc.m_iChanged_WalkCycle == 1 && IsValidEnemy(npc.index, npc.m_iTarget))
+		{
+			WorldSpaceCenter(npc.m_iTarget, vecTarget);
+			flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
+			if(flDistanceToTarget <= 360000.0)
+			{
+				npc.FaceTowards(vecTarget, 20000.0);
+				AllysoldierSelfDefense(npc, GameTime, npc.m_iTarget, VecSelfNpc);
+			}
+			else
+				npc.m_flGetClosestTargetTime = 0.0;
+			npc.PlayIdleAlertSound();
+		}
+		else
+		{
+			npc.PlayIdleSound();
+			npc.m_flGetClosestTargetTime = 0.0;
+		}
 	}
 	else
-	{
-		// 아군이 주변에 있다면 기존 적 추적/전투 로직 수행
-		if(npc.m_iTarget > 0 && IsValidEnemy(npc.index, npc.m_iTarget) && flDistanceToEnemy < (800.0 * 800.0))
-		{
-			npc.StartPathing();
-			if(flDistanceToEnemy < (300.0 * 300.0))
-			{
-				npc.StopPathing();
-			}
-			else
-			{
-				npc.SetGoalEntity(npc.m_iTarget);
-			}
-		}
-		else if(npc.m_iTargetAlly > 0)
-		{
-			if(flDistanceToAlly > (100.0 * 100.0))
-			{
-				npc.StartPathing();
-				npc.SetGoalEntity(npc.m_iTargetAlly);
-			}
-			else
-			{
-				npc.StopPathing();
-			}
-		}
-	}
-
-	if(npc.m_flNextGroupHeal < GameTime)
-	{
-		npc.m_flNextGroupHeal = GameTime + 1.0;
-		ExpidonsaGroupHeal(npc.index, 200.0, 14, 10.0, 1.0, true, Expidonsa_DontHealSameIndex);
-	}
-	
-	// 5. 최종 공격 함수 호출 (주변에 아군이 있을 때만 공격 실행)
-	if(bHasAllyNearby)
-	{
-		AllysoldierSelfDefense(npc, GameTime, npc.m_iTarget, flDistanceToEnemy); 
-	}
+		npc.m_flGetClosestTargetAllyTime = 0.0;
 }
 
-static int AllysoldierSelfDefense(Allysoldier npc, float gameTime, int target, float distance)
+static void AllysoldierSelfDefense(Allysoldier npc, float gameTime, int target, float VecSelfNpc[3])
 {
-	if(!IsValidEnemy(npc.index, target))
-		return 0;
-
-	if(gameTime < npc.m_flNextRangedAttack)
-		return 0;
-
-	if(distance > (1200.0 * 1200.0))
-		return 0;
+	if(npc.m_flNextRangedAttack > gameTime)
+		return;
 
 	int Enemy_I_See = Can_I_See_Enemy(npc.index, target);
 	if(IsValidEnemy(npc.index, Enemy_I_See))
 	{
-		npc.m_iTarget = Enemy_I_See;
-		target = Enemy_I_See;
-
 		npc.AddGesture("ACT_MP_ATTACK_STAND_SECONDARY");
 		
-		float vecTarget[3]; 
-		WorldSpaceCenter(target, vecTarget);
-		npc.FaceTowards(vecTarget, 20000.0);
+		if(npc.m_iAmmo >= npc.m_iMaxAmmo)
+		{
+			npc.m_iTarget = Enemy_I_See;
+			float RocketSpeed = 1500.0;
+			float vecTarget[3]; WorldSpaceCenter(npc.m_iTarget, vecTarget);
+			float SpeedReturn[3];
+			npc.AddGesture("ACT_MP_ATTACK_STAND_SECONDARY");
+			int RocketGet = npc.FireRocket(vecTarget, 150.0, RocketSpeed, "models/weapons/w_models/w_grenade_grenadelauncher.mdl", 0.92);
+			fl_Extra_Damage[RocketGet] = fl_Extra_Damage[npc.index];
+			SetEntProp(RocketGet, Prop_Send, "m_nSkin", (ZR_Get_Modifier()==2 ? 1 : 0));
+			ArcToLocationViaSpeedProjectile(RocketGet, vecTarget, SpeedReturn, 1.75, 1.0);
+			//SetEntityMoveType(RocketGet, MOVETYPE_FLYGRAVITY);
+			TeleportEntity(RocketGet, NULL_VECTOR, NULL_VECTOR, SpeedReturn);
+			Better_Gravity_Rocket(RocketGet, 55.0);
+			npc.m_iAmmo = 0;
+			npc.PlayGrenadeSound();
+			npc.m_flNextRangedAttack = gameTime + 1.0;
+			return;
+		}
 		
 		Handle swingTrace;
-		if(npc.DoSwingTrace(swingTrace, target, { 1200.0, 1200.0, 1200.0 }))
+		if(npc.DoSwingTrace(swingTrace, Enemy_I_See, { 9999.0, 9999.0, 9999.0 }))
 		{
-			if(!NpcStats_VestanCallToArms(npc.index))
-				npc.m_iAmmo--;
-				
-			target = TR_GetEntityIndex(swingTrace);
+			Enemy_I_See = TR_GetEntityIndex(swingTrace);
 			float vecHit[3];
 			TR_GetEndPosition(vecHit, swingTrace);
 			
 			float origin[3], angles[3];
-			if(IsValidEntity(npc.m_iWearable5))
-			{
-				view_as<CClotBody>(npc.m_iWearable5).GetAttachment("muzzle", origin, angles);
-			}
+			if(IsValidEntity(npc.m_iWearable1))
+				view_as<CClotBody>(npc.m_iWearable1).GetAttachment("muzzle", origin, angles);
 			else
-			{
 				WorldSpaceCenter(npc.index, origin);
-			}
 			
-			ShootLaser(npc.m_iWearable1, "bullet_tracer02_blue", origin, vecHit, false);
+			ShootLaser(npc.m_iWearable1, "bullet_tracer02_red", origin, vecHit, false);
 			npc.m_flNextRangedAttack = gameTime + 1.0;
 
-			if(IsValidEnemy(npc.index, target))
+			if(IsValidEnemy(npc.index, Enemy_I_See))
 			{
+				npc.m_iTarget = Enemy_I_See;
+				float vecTarget[3]; WorldSpaceCenter(Enemy_I_See, vecTarget);
 				float damageDealt = 100.0;
-				if(ShouldNpcDealBonusDamage(target))
-					damageDealt *= 8.0;
-				SDKHooks_TakeDamage(target, npc.index, npc.index, damageDealt  * npc.m_flWaveScale, DMG_BULLET, -1, _, vecHit);
+				
+				float distance = GetVectorDistance(VecSelfNpc, vecTarget, true);
+				
+				distance -= 1600.0;
+				
+				if(distance < 0.1)
+					distance = 0.1;
+				
+				if(ShouldNpcDealBonusDamage(Enemy_I_See))
+					damageDealt *= 1.33;
+				damageDealt *= Pow(0.7, (distance / 1000000.0));
+				if(damageDealt < 12.0)
+					damageDealt = 12.0;
+				KillFeed_SetKillIcon(npc.index, "family_business");
+				SDKHooks_TakeDamage(Enemy_I_See, npc.index, npc.index, damageDealt, DMG_BULLET, -1, _, vecHit);
+				
+				npc.m_iAmmo++;
 			}
+			npc.PlayRangeSound();
 		}
 		delete swingTrace;
-		return 1;
 	}
-	
-	return 0;
 }
 
-void Allysoldier_ApplyBuffInLocation_Optimized(float BannerPos[3], int Team, int iMe = 0)
+static void Allysoldier_ApplyBuffInLocation_Optimized(Allysoldier npc, float BannerPos[3], float Heal = 10.0, float Radius = 200.0)
 {
-	float rangeSq = ALLYSOLDIER_RANGE * ALLYSOLDIER_RANGE; 
-	float targPos[3];
-
-	for(int ally=1; ally<=MaxClients; ally++)
+	ArrayList HitEntitiesSphereExplosionTrace = new ArrayList();
+	DoAllysExlosionTraceCheck(BannerPos, Radius, npc.index, false, HitEntitiesSphereExplosionTrace);
+	int length = HitEntitiesSphereExplosionTrace.Length;
+	if(length > 0)
 	{
-		if(IsClientInGame(ally) && IsPlayerAlive(ally) && GetTeam(ally) == Team)
+		static float distance[MAXENTITIES];
+		static float VicPos[MAXENTITIES][3];
+		for(int i = length - 1; i >= 0; i--)
 		{
-			GetClientAbsOrigin(ally, targPos);
-			if (FloatAbs(BannerPos[0] - targPos[0]) > ALLYSOLDIER_RANGE) continue; 
+			int entity_traced = HitEntitiesSphereExplosionTrace.Get(i);
 			
-			if (GetVectorDistance(BannerPos, targPos, true) <= rangeSq)
+			WorldSpaceCenter(entity_traced, VicPos[entity_traced]);
+			distance[entity_traced] = GetVectorDistance(VicPos[entity_traced], BannerPos, true);
+			if(distance[entity_traced] > (Radius * Radius) || entity_traced == npc.index)
 			{
-				ApplyStatusEffect(ally, ally, "Ally Empowerment", 1.0);
+				HitEntitiesSphereExplosionTrace.Erase(i);
+				continue;
 			}
 		}
 	}
-
-	for(int i = 0; i < i_MaxcountNpcTotal; i++)
+	length = HitEntitiesSphereExplosionTrace.Length;
+	bool PlaySound;
+	if(length > 0)
 	{
-		int ally = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
-		
-		if (ally != -1 && IsValidEntity(ally) && !b_NpcHasDied[ally] && GetTeam(ally) == Team && iMe != ally)
+		for(int i = 0; i < length; i++)
 		{
-			GetEntPropVector(ally, Prop_Data, "m_vecAbsOrigin", targPos);
-			if (GetVectorDistance(BannerPos, targPos, true) <= rangeSq)
+			int Ally = HitEntitiesSphereExplosionTrace.Get(i);
+			if(IsValidEntity(Ally))
 			{
-				ApplyStatusEffect(ally, ally, "Ally Empowerment", 1.0);
+				ApplyStatusEffect(npc.index, Ally, "Ally Empowerment", 1.0);
+				if(GetEntProp(Ally, Prop_Data, "m_iHealth") < ReturnEntityMaxHealth(Ally))
+				{
+					HealEntityGlobal(npc.index, Ally, Heal, 1.0, 1.0);
+					PlaySound = true;
+				}
 			}
 		}
 	}
+	delete HitEntitiesSphereExplosionTrace;
+	BannerPos[2] -= 50.0;
+	if(PlaySound)
+	{
+		npc.PlayHealSound();
+		spawnRing_Vectors(BannerPos, Radius, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
+	}
+	spawnRing_Vectors(BannerPos, 1.0, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
 }
 
 static Action Allysoldier_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
 	Allysoldier npc = view_as<Allysoldier>(victim);
 	
+	if(damage >= float(GetEntProp(npc.index, Prop_Data, "m_iHealth")))
+	{
+		SetDownedState_Allysoldier(npc.index, true);
+		damage = 0.0;
+		return Plugin_Changed;
+	}
+	
+	if(npc.m_flSelfRevival)
+	{
+		damage = 0.0;
+		return Plugin_Changed;
+	}
+	
 	if(attacker <= 0)
 		return Plugin_Continue;
-		
-	if (npc.m_flHeadshotCooldown < GetGameTime(npc.index))
+	
+	if(npc.m_flHeadshotCooldown < GetGameTime(npc.index))
 	{
 		npc.m_flHeadshotCooldown = GetGameTime(npc.index) + DEFAULT_HURTDELAY;
 		npc.m_blPlayHurtAnimation = true;
 	}
-	
-	if(RoundToNearest(damage) < GetEntProp(victim, Prop_Data, "m_iHealth"))
-		return Plugin_Changed;
 
-	SetDownedState_Allysoldier(victim, true);
-	damage = 0.0;
-	return Plugin_Changed;
+	return Plugin_Continue;
 }
 
-void SetDownedState_Allysoldier(int iNpc, bool StateDo)
+static void SetDownedState_Allysoldier(int iNpc, bool StateDo)
 {
 	Allysoldier npc = view_as<Allysoldier>(iNpc);
 	if(StateDo)
 	{
-		npc.m_flSelfRevival = GetGameTime() + 30.0;
+		npc.m_flSelfRevival = GetGameTime() +(CvarInfiniteCash.BoolValue ? 5.0 : 30.0);
 		b_ShowNpcHealthbar[iNpc] = false;	
 		b_ThisEntityIgnored[iNpc] = true;
 		b_NpcIsInvulnerable[iNpc] = true;
 		SetEntProp(iNpc, Prop_Data, "m_iHealth", 1);
 		if(!npc.m_flWasIdleState)
 		{
+			if(npc.m_iChanged_WalkCycle != 1)
+			{
+				npc.StopPathing();
+				npc.m_bisWalking = false;
+				npc.m_flSpeed = 0.0;
+				npc.m_iChanged_WalkCycle = 1;
+			}
 			npc.m_flWasIdleState = 1.0;
-			npc.StopPathing();
-			npc.m_bisWalking = false;
 			npc.AddGesture("ACT_MP_STUN_BEGIN");
 			npc.SetActivity("ACT_MP_STUN_MIDDLE");
 		}
 		SetEntityRenderMode(npc.index, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable1)) SetEntityRenderMode(npc.m_iWearable1, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable2)) SetEntityRenderMode(npc.m_iWearable2, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable3)) SetEntityRenderMode(npc.m_iWearable3, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable4)) SetEntityRenderMode(npc.m_iWearable4, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable5)) SetEntityRenderMode(npc.m_iWearable5, RENDER_TRANSALPHA);
-		if(IsValidEntity(npc.m_iWearable6)) SetEntityRenderMode(npc.m_iWearable6, RENDER_TRANSALPHA);
+		SetEntityRenderColor(npc.index, 255, 255, 255, 125);
+		if(IsValidEntity(npc.m_iWearable1))
+		{
+			SetEntityRenderMode(npc.m_iWearable1, RENDER_TRANSCOLOR);
+			SetEntityRenderColor(npc.m_iWearable1, 255, 255, 255, 1);
+			SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMinDist", 1.0);
+			SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMaxDist", 1.0);
+		}
+		if(IsValidEntity(npc.m_iWearable2))
+		{
+			SetEntityRenderMode(npc.m_iWearable2, RENDER_TRANSALPHA);	
+			SetEntityRenderColor(npc.m_iWearable2, 255, 255, 255, 125);
+		}
+		if(IsValidEntity(npc.m_iWearable3))
+		{
+			SetEntityRenderMode(npc.m_iWearable3, RENDER_TRANSALPHA);
+			SetEntityRenderColor(npc.m_iWearable3, 255, 255, 255, 125);
+		}
+		if(IsValidEntity(npc.m_iWearable4))
+		{
+			SetEntityRenderMode(npc.m_iWearable4, RENDER_TRANSALPHA);
+			SetEntityRenderColor(npc.m_iWearable4, 255, 255, 255, 125);
+		}
+		if(IsValidEntity(npc.m_iWearable5))
+		{
+			SetEntityRenderMode(npc.m_iWearable5, RENDER_TRANSALPHA);
+			SetEntityRenderColor(npc.m_iWearable5, 255, 255, 255, 125);
+		}
+		if(IsValidEntity(npc.m_iWearable6))
+		{
+			SetEntityRenderMode(npc.m_iWearable6, RENDER_TRANSALPHA);
+			SetEntityRenderColor(npc.m_iWearable6, 255, 255, 255, 125);
+		}
 	}
 	else
 	{
 		if(npc.m_flWasIdleState)
 		{
+			if(npc.m_iChanged_WalkCycle != 0)
+			{
+				npc.StartPathing();
+				npc.m_bisWalking = true;
+				npc.m_flSpeed = 340.0;
+				npc.m_iChanged_WalkCycle = 0;
+			}
+			KranzIntoAir(npc, true);
 			npc.m_flWasIdleState = 0.0;
-			npc.SetActivity("ACT_MP_RUN_SECONDARY");
 		}
 		npc.m_flSelfRevival = 0.0;
 		b_ShowNpcHealthbar[iNpc] = true;
@@ -467,12 +552,42 @@ void SetDownedState_Allysoldier(int iNpc, bool StateDo)
 		b_NpcIsInvulnerable[iNpc] = false;
 		SetEntProp(iNpc, Prop_Data, "m_iHealth", ReturnEntityMaxHealth(iNpc));
 		SetEntityRenderMode(npc.index, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable1)) SetEntityRenderMode(npc.m_iWearable1, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable2)) SetEntityRenderMode(npc.m_iWearable2, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable3)) SetEntityRenderMode(npc.m_iWearable3, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable4)) SetEntityRenderMode(npc.m_iWearable4, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable5)) SetEntityRenderMode(npc.m_iWearable5, RENDER_NORMAL);
-		if(IsValidEntity(npc.m_iWearable6)) SetEntityRenderMode(npc.m_iWearable6, RENDER_NORMAL);
+		if(IsValidEntity(npc.m_iWearable1))
+		{
+			SetEntityRenderMode(npc.m_iWearable1, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable1, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
+		if(IsValidEntity(npc.m_iWearable2))
+		{
+			SetEntityRenderMode(npc.m_iWearable2, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable2, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable2, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
+		if(IsValidEntity(npc.m_iWearable3))
+		{
+			SetEntityRenderMode(npc.m_iWearable3, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable3, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable3, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
+		if(IsValidEntity(npc.m_iWearable4))
+		{
+			SetEntityRenderMode(npc.m_iWearable4, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable4, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable4, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
+		if(IsValidEntity(npc.m_iWearable5))
+		{
+			SetEntityRenderMode(npc.m_iWearable5, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable5, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable5, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
+		if(IsValidEntity(npc.m_iWearable6))
+		{
+			SetEntityRenderMode(npc.m_iWearable6, RENDER_NORMAL);
+			SetEntPropFloat(npc.m_iWearable6, Prop_Send, "m_fadeMinDist", 0.0);
+			SetEntPropFloat(npc.m_iWearable6, Prop_Send, "m_fadeMaxDist", 0.0);
+		}
 	}
 }
 
@@ -488,4 +603,31 @@ static void Allysoldier_NPCDeath(int entity)
 	if(IsValidEntity(npc.m_iWearable3)) RemoveEntity(npc.m_iWearable3);
 	if(IsValidEntity(npc.m_iWearable2)) RemoveEntity(npc.m_iWearable2);
 	if(IsValidEntity(npc.m_iWearable1)) RemoveEntity(npc.m_iWearable1);
+}
+
+static void KranzIntoAir(Allysoldier npc, bool ReAime)
+{
+	static bool ImAirBone;
+	switch(npc.m_iChanged_WalkCycle)
+	{
+		case 0, 1:
+		{
+			if(npc.IsOnGround())
+			{
+				if(!ImAirBone||ReAime)
+				{
+					npc.SetActivity("ACT_MP_RUN_SECONDARY");
+					ImAirBone=true;
+				}
+			}
+			else
+			{
+				if(ImAirBone||ReAime)
+				{
+					npc.SetActivity("ACT_MP_JUMP_FLOAT_SECONDARY");
+					ImAirBone=false;
+				}
+			}
+		}
+	}
 }
