@@ -10,6 +10,11 @@ static char wand_plasma_m2_sound[] = "ui/killsound_vortex.wav";
 
 static int  wand_plasma_current_pap[MAXPLAYERS + 1];
 
+/**
+ * Plasma Executioner
+ */
+static bool wand_plasma_alt2_melee_mode[MAXPLAYERS + 1];
+
 methodmap WandPlasmaProjectile < CClotBody
 {
 	property int m_iPenetrateCount
@@ -23,7 +28,10 @@ methodmap WandPlasmaProjectile < CClotBody
 		public get()				{ return fl_AbilityOrAttack[this.index][0]; }
 		public set(float value) 	{ fl_AbilityOrAttack[this.index][0] = value; }
 	}
-	
+}
+
+methodmap WandPlasmaAltProjectile < WandPlasmaProjectile
+{
 	property float m_flHealingAmount
 	{
 		public get()				{ return fl_AbilityOrAttack[this.index][1]; }
@@ -49,9 +57,19 @@ methodmap WandPlasmaProjectile < CClotBody
 	}
 }
 
+methodmap WandPlasmaAlt2Projectile < WandPlasmaProjectile
+{
+	property float m_flProjectileRadius
+	{
+		public get()				{ return fl_AbilityOrAttack[this.index][1]; }
+		public set(float value) 	{ fl_AbilityOrAttack[this.index][1] = value; }
+	}
+}
+
 public void Weapon_Wand_Plasma_MapStart()
 {
 	Zero(wand_plasma_current_pap);
+	Zero(wand_plasma_alt2_melee_mode);
 	
 	PrecacheSoundArray(wand_plasma_shoot_sound);
 	PrecacheSound(wand_plasma_m2_sound);
@@ -167,7 +185,8 @@ public void Weapon_Wand_Plasma_M2(int client, int weapon, bool crit, int slot)
 		
 		Explode_Logic_Custom(damage, client, client, weapon, pos, radius, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_ElementalPulse);
 		
-		Weapon_Wand_Plasma_HealingPulse(client, pos, radius * radius, healing, armor);
+		int count = 12 + (wand_plasma_current_pap[client]);
+		Weapon_Wand_Plasma_HealingPulse(client, pos, radius * radius, healing, armor, count);
 	}
 	else
 	{
@@ -228,7 +247,7 @@ public void Weapon_Wand_Plasma_R(int client, int weapon, bool crit, int slot)
 
 
 /**
- * Alt version.
+ * Alt version 1.
  */
 
 public void Weapon_Wand_Plasma_Alt_M1(int client, int weapon, bool crit, int slot)
@@ -307,7 +326,7 @@ public void Weapon_Wand_Plasma_Alt_M2(int client, int weapon, bool crit, int slo
 		speed *= Attributes_Get(weapon, 104, 1.0);
 		speed *= Attributes_Get(weapon, 475, 1.0);
 		
-		float time = 1200.0 / speed;
+		float time = 4800.0 / speed;
 		time *= Attributes_Get(weapon, 101, 1.0);
 		time *= Attributes_Get(weapon, 102, 1.0);
 		
@@ -321,18 +340,18 @@ public void Weapon_Wand_Plasma_Alt_M2(int client, int weapon, bool crit, int slo
 			
 			WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_Alt_ProjectileTouch);
 			
-			WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+			WandPlasmaAltProjectile projectile = view_as<WandPlasmaAltProjectile>(entity);
 			projectile.m_iPenetrateCount = 1;
 			projectile.m_flHealingAmount = healing;
 			projectile.m_flProjectileSpeed = speed;
 			projectile.m_flSelfTouchAllowTime = GetGameTime() + 0.8;
-			projectile.m_flProjectileThinkTime = GetGameTime() + 0.5;
+			projectile.m_flProjectileThinkTime = GetGameTime() + 0.25;
 			
 			func_NPCThink[entity] = Weapon_Wand_Plasma_Alt_ProjectileThink;
 		}
 		
 		// Fire rate base.
-		cooldown = 0.8;
+		cooldown = 1.2;
 		cooldown *= Attributes_Get(weapon, 5, 1.0);
 		cooldown *= Attributes_Get(weapon, 6, 1.0);
 		cooldown *= Attributes_Get(weapon, 348, 1.0);
@@ -411,6 +430,94 @@ public void Weapon_Wand_Plasma_Alt_R(int client, int weapon, bool crit, int slot
 
 
 /**
+ * Alt version 2.
+ */
+
+public void Weapon_Wand_Plasma_Alt2_CustomMeleeTrace(int client, int weapon, float &CustomMeleeRange, float &CustomMeleeWide, bool &ignore_walls, int &enemies_hit_aoe)
+{
+	enemies_hit_aoe = 3;
+}
+
+public void Weapon_Wand_Plasma_Alt2_DamageCalc(int client, int weapon, float &damage, bool checkvalidity)
+{
+	bool melee = wand_plasma_alt2_melee_mode[client];
+	
+	float cost_reduction = melee ? LaserWeapons_ReturnManaCost(weapon) : 1.0;
+	
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, 733, 1.0) * cost_reduction);
+	if(mana_cost > Current_Mana[client])
+	{
+		damage = 0.0;
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+		return;
+	}
+	
+	if(melee)
+	{
+		if(!checkvalidity)
+		{
+			SDKhooks_SetManaRegenDelayTime(client, 1.5);
+			Mana_Hud_Delay[client] = 0.0;
+			
+			Current_Mana[client] -= mana_cost;
+			
+			delay_hud[client] = 0.0;
+			
+			damage *= Attributes_Get(weapon, 410, 1.0);
+		}
+	}
+	else
+	{
+		if(checkvalidity)
+		{
+			Weapon_Wand_Plasma_Alt2_M1(client, weapon, mana_cost);
+		}
+		damage = 0.0;
+	}
+}
+
+public void Weapon_Wand_Plasma_Alt2_M1(int client, int weapon, int mana_cost)
+{
+	SDKhooks_SetManaRegenDelayTime(client, 1.0);
+	Mana_Hud_Delay[client] = 0.0;
+	
+	Current_Mana[client] -= mana_cost;
+	
+	delay_hud[client] = 0.0;
+	
+	float damage = 100.0;
+	damage *= Attributes_Get(weapon, 410, 1.0);
+	
+	float speed = 1250.0;
+	speed *= Attributes_Get(weapon, 103, 1.0);
+	speed *= Attributes_Get(weapon, 104, 1.0);
+	speed *= Attributes_Get(weapon, 475, 1.0);
+	
+	float time = 1250.0 / speed;
+	time *= Attributes_Get(weapon, 101, 1.0);
+	time *= Attributes_Get(weapon, 102, 1.0);
+	
+	float radius = 150.0;
+	radius *= Attributes_Get(weapon, 103, 1.0);
+	radius *= Attributes_Get(weapon, 104, 1.0);
+	radius *= Attributes_Get(weapon, 475, 1.0);
+	
+	EmitSoundToAll(wand_plasma_shoot_sound[GetRandomInt(0, sizeof(wand_plasma_shoot_sound) - 1)], client, SNDCHAN_WEAPON, 55, _, 0.75);
+		
+	int entity = Wand_Projectile_Spawn(client, speed, time, damage, 0, weapon, "unusual_breaker_purple_parent");
+	if(entity > -1)
+	{
+		WandPlasmaAlt2Projectile projectile = view_as<WandPlasmaAlt2Projectile>(entity);
+		projectile.m_flProjectileRadius = radius;
+		
+		WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_Alt2_ProjectileTouch);
+	}
+}
+
+/**
  * Shared Callback.
  */
 
@@ -475,7 +582,7 @@ static void Weapon_Wand_Plasma_Alt_ProjectileTouch(int entity, int target)
 {
 	if(target > 0)
 	{
-		WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+		WandPlasmaAltProjectile projectile = view_as<WandPlasmaAltProjectile>(entity);
 		
 		int owner = EntRefToEntIndex(i_WandOwner[entity]);
 		if(projectile.m_flSelfTouchAllowTime > GetGameTime() && owner == target)
@@ -517,9 +624,48 @@ static void Weapon_Wand_Plasma_Alt_ProjectileTouch(int entity, int target)
 	RemoveEntity(entity);
 }
 
+static void Weapon_Wand_Plasma_Alt2_ProjectileTouch(int entity, int target)
+{
+	if(target > 0 && target < MAXENTITIES)
+	{
+		int owner = EntRefToEntIndex(i_WandOwner[entity]);
+		int weapon = EntRefToEntIndex(i_WandWeapon[entity]);
+		
+		if (IsValidClient(owner) && IsValidEntity(weapon))
+		{
+			float vec_self[3];
+			GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", vec_self);
+			
+			float damage = f_WandDamage[entity];
+		
+			WandPlasmaAlt2Projectile projectile = view_as<WandPlasmaAlt2Projectile>(entity);
+			
+			Explode_Logic_Custom(damage, owner, owner, weapon, vec_self, projectile.m_flProjectileRadius);
+		}
+	}
+	
+	int particle = EntRefToEntIndex(i_WandParticle[entity]);
+	if(IsValidEntity(particle))
+		RemoveEntity(particle);
+	
+	RemoveEntity(entity);
+}
+
+static float Weapon_Wand_Plasma_Alt2_ElementalExplode(int client, int enemy, float &damage, int weapon)
+{
+	if(!IsValidEntity(enemy) || !IsValidClient(client))
+	{
+		damage = 0.0;
+		return 0.0;
+	}
+	
+	Elemental_AddPlasmicDamage(enemy, client, RoundToNearest(damage * 0.2), weapon);
+	return 0.0;
+}
+
 static void Weapon_Wand_Plasma_Alt_ProjectileThink(int entity)
 {
-	WandPlasmaProjectile projectile = view_as<WandPlasmaProjectile>(entity);
+	WandPlasmaAltProjectile projectile = view_as<WandPlasmaAltProjectile>(entity);
 	
 	float gameTime = GetGameTime();
 	
@@ -527,7 +673,7 @@ static void Weapon_Wand_Plasma_Alt_ProjectileThink(int entity)
 		return;
 	}
 	
-	projectile.m_flProjectileThinkTime = gameTime + 0.5;
+	projectile.m_flProjectileThinkTime = gameTime + 0.25;
 	
 	float vec_angles[3], vec_forward[3];
 	GetEntPropVector(entity, Prop_Send, "m_angRotation", vec_angles);
@@ -539,21 +685,26 @@ static void Weapon_Wand_Plasma_Alt_ProjectileThink(int entity)
 	float vec_velocity[3];
 	ScaleVector(vec_velocity, velocity);
 	
-	projectile.m_flProjectileSpeed *= 0.65;
+	projectile.m_flProjectileSpeed *= 0.9;
 	
 	TeleportEntity(entity, NULL_VECTOR, NULL_VECTOR, vec_velocity);
 }
 
-static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], float radius, float healing, float armor)
+static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], float radius, float healing, float armor, int count)
 {
+	int recieved = 0;
+	
 	for(int target = 1; target <= MaxClients; target++)
 	{
+		if(recieved > count)
+			break;
+		
 		if(!IsValidClient(target) || !IsPlayerAlive(target) || GetTeam(target) != GetTeam(client))
 			continue;
 		
 		float targetPos[3];
 		GetClientAbsOrigin(target, targetPos);
-		if(GetVectorDistance(targetPos, pos, false) > radius)
+		if(GetVectorDistance(targetPos, pos, true) > radius)
 			continue;
 		
 		HealEntityGlobal(client, target, healing, 1.0, 3.0, target == client ? HEAL_SELFHEAL : 0);
@@ -572,10 +723,15 @@ static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], floa
 		{
 			ApplyStatusEffect(client, target, "Plasmic Layering I", 6.0);
 		}
+		
+		recieved++;
 	}
 	
 	for(int i; i < i_MaxcountNpcTotal; i++)
 	{
+		if(recieved > count)
+			break;
+		
 		int npc = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
 		if(npc == INVALID_ENT_REFERENCE || !IsEntityAlive(npc) || GetTeam(npc) != GetTeam(client))
 			continue;
@@ -583,7 +739,7 @@ static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], floa
 		float targetPos[3];
 		GetEntPropVector(npc, Prop_Data, "m_vecAbsOrigin", targetPos);
 		
-		if(GetVectorDistance(targetPos, pos, false) > radius)
+		if(GetVectorDistance(targetPos, pos, true) > radius)
 			continue;
 		
 		HealEntityGlobal(client, npc, healing, 1.0, 3.0);
@@ -601,6 +757,8 @@ static void Weapon_Wand_Plasma_HealingPulse(int client, const float pos[3], floa
 		{
 			ApplyStatusEffect(client, npc, "Plasmic Layering I", 6.0);
 		}
+		
+		recieved++;
 	}
 }
 
@@ -628,7 +786,7 @@ static void Weapon_Wand_Plasma_BuffPulse(int client, const float pos[3], float r
 		
 		float targetPos[3];
 		GetClientAbsOrigin(target, targetPos);
-		if(GetVectorDistance(targetPos, pos, false) > radius)
+		if(GetVectorDistance(targetPos, pos, true) > radius)
 			continue;
 		
 		int active_weapon = GetEntPropEnt(target, Prop_Send, "m_hActiveWeapon");
@@ -649,7 +807,7 @@ static void Weapon_Wand_Plasma_BuffPulse(int client, const float pos[3], float r
 		float targetPos[3];
 		GetEntPropVector(npc, Prop_Data, "m_vecAbsOrigin", targetPos);
 		
-		if(GetVectorDistance(targetPos, pos, false) > radius)
+		if(GetVectorDistance(targetPos, pos, true) > radius)
 			continue;
 		
 		ApplyStatusEffect(client, npc, "Cold Plasma", duration);
