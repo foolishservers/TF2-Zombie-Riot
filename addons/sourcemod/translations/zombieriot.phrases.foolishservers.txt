@@ -768,6 +768,16 @@
 		"en"	"Changed movement players and NPC's speed by a certain amount."
 		"ko"	"플레이어와 NPC의 이동 속도가 일정한 수치만큼 변경됩니다."
 	}
+	"Optical Isomer"
+	{
+		"en"	"Optical Isomer"
+		"ko"	"광학 이성질체"
+	}
+	"Optical Isomer Desc"
+	{
+		"en"	"Damage dealt is increased by 30％, attack speed is increased by 40％, and damage taken is reduced by 30％."
+		"ko"	"피해량이 30％ 증가하고, 공격 속도가 40％ 증가합니다. 받는 피해량이 30％ 감소합니다."
+	}
 	
 	"Survivalist's Vest"
 	{
@@ -1629,6 +1639,11 @@
 		"en"		"-Increased damage and Mana cost"
 		"ko"		"-피해량 및 마나 소모량 증가"
 	}
+	"Fractal Isomer Cannon Pap 4"
+	{
+		"en"		"-Increased damage and Mana cost\n-Increased laser length and Reduced crystal consume"
+		"ko"		"-피해량 및 마나 소모량 증가\n-새 능력: 우클릭을 눌러 광폭화 상태에 돌입\n광폭화 중에는 공격 속도와 피해량이 증가하지만 최대 체력이 50％ 감소"
+	}
 	"Fractal Isomer Cannon Pap 7"
 	{
 		"en"		"-Increased damage and Mana cost\n-Increased laser length and Reduced crystal consume"
@@ -2228,8 +2243,8 @@
 	}
 	"Survivalist Kit Extended Barrel Desc"
 	{
-		"en"		"An inconvenience to carry, but you won't be putting it away anytime soon.\n+15％ bullet spread accuracy\n+10％ headshot damage"
-		"ko"		"휴대하기엔 불편해지지만, 집어넣을 일은 없으리라.\n집탄도 15％ 증가\n헤드샷 피해량 10％ 증가"
+		"en"		"An inconvenience to carry, but you won't be putting it away anytime soon.\n+40％ bullet spread accuracy\n+10％ headshot damage"
+		"ko"		"휴대하기엔 불편해지지만, 집어넣을 일은 없으리라.\n집탄도 40％ 증가\n헤드샷 피해량 10％ 증가"
 	}
 	"Survivalist Kit Steak V1"
 	{

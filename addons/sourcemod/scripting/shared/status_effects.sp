@@ -1425,6 +1425,22 @@ void StatusEffects_BlackOak()
 	data.SlotPriority				= 0;
 	data.Status_SpeedFunc 			= RuinasNimbleness_Func;
 	RuinaBuffSpeedPlayerID = StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Optical Isomer");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "۞");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= 0.7;
+	data.DamageDealMulti			= 0.3;
+	data.AttackspeedBuff			= 0.6;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	data.HudDisplay_Func			= Optical_Isomer_Hud_Func;
+	
+	StatusEffect_AddGlobal(data);
 }
 
 void ExtraDamage_Indicator_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
@@ -1606,6 +1622,19 @@ stock void NpcStats_RuinaNimblenessStengthen(int victim, float NewBuffValue, boo
 float RuinasNimbleness_Func(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
 {
 	return Apply_StatusEffect.DataForUse;
+}
+
+void Optical_Isomer_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
+{
+	float gameTime = GetGameTime();
+	if(Apply_StatusEffect.TimeUntillOver >= gameTime)
+	{
+		Format(HudToDisplay, SizeOfChar, "[۞ %.1fs]", Apply_StatusEffect.TimeUntillOver - gameTime);
+	}
+	else
+	{
+		Format(HudToDisplay, SizeOfChar, "[۞ 0.0s]");
+	}
 }
 
 int SurvivalistStrengthIndex;

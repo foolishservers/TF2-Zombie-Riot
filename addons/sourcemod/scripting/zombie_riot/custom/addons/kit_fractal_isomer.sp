@@ -10,6 +10,11 @@ static int   fractal_isomer_crystal[MAXPLAYERS + 1];
 static float fractal_isomer_hudat[MAXPLAYERS + 1];
 static float fractal_isomer_crystal_timer[MAXPLAYERS + 1];
 
+static bool  fractal_isomer_thirdperson[MAXPLAYERS + 1];
+static bool  fractal_isomer_anger[MAXPLAYERS + 1];
+static float fractal_isomer_anger_startat[MAXPLAYERS + 1];
+static float fractal_isomer_anger_endat[MAXPLAYERS + 1];
+
 static int   fractal_isomer_cosmetic[MAXPLAYERS + 1] = { -1, ... };
 
 static bool  fractal_isomer_equipped_magia_wings[MAXPLAYERS + 1];
@@ -118,6 +123,10 @@ public void Kit_Fractal_Isomer_OnMapStart()
 	Zero(fractal_isomer_burst_use_crystal);
 	Zero(fractal_isomer_crystal);
 	Zero(fractal_isomer_equipped_magia_wings);
+	Zero(fractal_isomer_thirdperson);
+	Zero(fractal_isomer_anger);
+	ZeroFloat(fractal_isomer_anger_startat);
+	ZeroFloat(fractal_isomer_anger_endat);
 	ZeroFloat(fractal_isomer_hudat);
 	ZeroFloat(fractal_isomer_crystal_timer);
 	
@@ -181,8 +190,7 @@ static Action Kit_Fractal_Isomer_Timer(Handle timer, DataPack pack)
 	int client = GetClientOfUserId(pack.ReadCell());
 	int weapon = EntRefToEntIndex(pack.ReadCell());
 	
-	if(!client || !IsPlayerAlive(client)
-		|| !IsValidEntity(weapon))
+	if(!client || !IsPlayerAlive(client) || !IsValidEntity(weapon))
 	{
 		Delete_Halo(clientIndex);
 		fractal_isomer_timer[clientIndex] = null;
@@ -218,10 +226,16 @@ static Action Kit_Fractal_Isomer_Timer(Handle timer, DataPack pack)
 		{
 			fractal_isomer_crystal[client]++;
 			
-			float cooldown = IsValidEntity(RaidBossActive) ? 2.0 : 4.0;
+			float cooldown = (IsValidEntity(RaidBossActive) || fractal_isomer_anger[client]) ? 2.0 : 4.0;
 			cooldown *= CooldownReductionAmount(client);
 			fractal_isomer_crystal_timer[client] = gameTime + cooldown;
 		}
+	}
+	
+	if(fractal_isomer_anger[client] && fractal_isomer_anger_endat[client] < gameTime)
+	{
+		fractal_isomer_anger[client] = false;
+		Store_ApplyAttribs(client);
 	}
 	
 	Kit_Fractal_Isomer_UpdateHud(client);
@@ -286,6 +300,31 @@ static void Kit_Fractal_Isomer_UpdateHud(int client, bool immediate = false)
 	
 	if(buffer[0])
 		PrintHintText(client, buffer);
+}
+
+void Kit_Fractal_Isomer_Store_ApplyAttrib(int client, StringMap map)
+{
+	if(map)	// Player
+	{
+		if(fractal_isomer_anger[client])
+		{
+			float value;
+			
+			// x0.5 max health
+			map.GetValue("26", value);
+			map.SetValue("26", value * 0.5);
+			
+			if(map.GetValue("4062", value))
+			{
+				map.SetValue("4062", value * (1.0 / 0.5));
+				
+			}
+			else
+			{
+				map.SetValue("4062", (1.0 / 0.5));
+			}
+		}
+	}
 }
 
 /**
@@ -423,10 +462,10 @@ public void Kit_Fractal_Isomer_Cannon_M1(int client, int weapon, bool crit, int 
 	
 	EmitSoundToClient(client, RUINA_ION_CANNON_SOUND_SPAWN, client, SNDCHAN_STATIC, SNDLEVEL_NORMAL, _, 1.0);
 	
-	Kit_Fractl_Isomer_Invoke_Ion_Barrage(client, weapon, damage, laser.End_Point);
+	Kit_Fractal_Isomer_Invoke_Ion_Barrage(client, weapon, damage, laser.End_Point);
 }
 
-static void Kit_Fractl_Isomer_Invoke_Ion_Barrage(int client, int weapon, float damage, float pos[3])
+static void Kit_Fractal_Isomer_Invoke_Ion_Barrage(int client, int weapon, float damage, float pos[3])
 {
 	int amount = 1;
 	float castTime = 2.5;
@@ -486,6 +525,142 @@ static void Kit_Fractl_Isomer_Invoke_Ion_Barrage(int client, int weapon, float d
 		vec_ion[1] += GetRandomFloat(-200.0, 200.0);
 		Kit_Fractal_Isomer_Ion_Attack(client, vec_ion, weapon, ion_damage, castTime, radius);
 	}
+}
+
+public void Kit_Fractal_Isomer_Cannon_M2(int client, int weapon, bool crit, int slot)
+{	
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	if(fractal_isomer_anger_endat[client] > GetGameTime())
+		return;
+	
+	// gives cooldown.
+	cooldown = 60.0;
+	if(fractal_isomer_pap[client] > 6)
+		cooldown = 50.0;
+	
+	Ability_Apply_Cooldown(client, slot, cooldown);
+	
+	fractal_isomer_anger_startat[client] = GetGameTime() + 2.5;
+	TF2_AddCondition(client, TFCond_UberchargedCanteen, 2.5);
+	
+	Delete_Halo(client);
+	
+	float angles[3], pos[3];
+	GetClientEyeAngles(client, angles);
+	GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", pos);
+	angles[0] = 0.0;
+	
+	float radius = 300.0;
+	float thickness = 6.0;
+	
+	int color[4] = { 255, 165, 30, 255 };
+	
+	pos[2] += 5.0;
+	
+	TE_SetupBeamRingPoint(pos, radius * 2.0, 0.0, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, thickness, 0.75, color, 1, 0);
+	TE_SendToAll();
+	
+	TE_SetupBeamRingPoint(pos, radius * 2.0, radius * 2.0 + 0.5, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, thickness, 0.1, color, 1, 0);
+	TE_SendToAll();
+	
+	NPC_CreateByName("npc_allied_fractal_isomer_visualiser", client, pos, angles, GetTeam(client));
+	
+	int weapon_model = EntRefToEntIndex(i_Worldmodel_WeaponModel[client]);
+	if(IsValidEntity(weapon_model))
+	{
+		SetEntityRenderMode(weapon_model, RENDER_NONE); //Make it entirely invis.
+		SetEntityRenderColor(weapon_model, 255, 255, 255, 1);
+	}
+	
+	fractal_isomer_thirdperson[client] = thirdperson[client];
+	
+	SetVariantInt(1);
+	AcceptEntityInput(client, "SetForcedTauntCam");
+	
+	SetEntityMoveType(client, MOVETYPE_NONE);
+	SetEntProp(client, Prop_Send, "m_bIsPlayerSimulated", 0);
+	SetEntProp(client, Prop_Send, "m_bSimulatedEveryTick", 0);
+	SetEntProp(client, Prop_Send, "m_bClientSideAnimation", 0);
+	SetEntProp(client, Prop_Send, "m_bClientSideFrameReset", 1);
+	SetEntProp(client, Prop_Send, "m_bForceLocalPlayerDraw", 1);
+	
+	int entity, i;
+	while(TF2U_GetWearable(client, entity, i))
+	{
+		SetEntProp(entity, Prop_Send, "m_fEffects", GetEntProp(entity, Prop_Send, "m_fEffects") | EF_NODRAW);
+	}
+}
+
+void Kit_Fractal_Isomer_EnterAngerMode(int client)
+{
+	float position[3];
+	WorldSpaceCenter(client, position);
+	
+	Explode_Logic_Custom(600.0, client, client, -1, position, 300.0);
+	
+	TE_Particle("hightower_explosion", position, NULL_VECTOR, NULL_VECTOR, -1, _, _, _, _, _, _, _, _, _, 0.0, .clientspec = client);
+	
+	TE_Particle("mvm_soldier_shockwave", position, NULL_VECTOR, NULL_VECTOR, -1, _, _, _, _, _, _, _, _, _, 0.0);
+	
+	EmitSoundToAll(NPC_PARTICLE_LANCE_BOOM, client, SNDCHAN_STATIC, 120, _, 0.6);
+	EmitSoundToAll(NPC_PARTICLE_LANCE_BOOM, client, SNDCHAN_STATIC, 120, _, 0.6);
+	EmitSoundToAll(NPC_PARTICLE_LANCE_BOOM1, client, SNDCHAN_STATIC, 120, _, 1.0);
+	
+	fractal_isomer_anger[client] = true;
+	fractal_isomer_anger_endat[client] = GetGameTime() + 35.0;
+	
+	ApplyStatusEffect(client, client, "Optical Isomer", 35.0);
+	
+	if(!fractal_isomer_thirdperson[client] && !thirdperson[client])
+	{
+		SetVariantInt(0);
+		AcceptEntityInput(client, "SetForcedTauntCam");
+		ViewChange_Update(client, false);
+	}
+	
+	int weapon_model = EntRefToEntIndex(i_Worldmodel_WeaponModel[client]);
+	if(IsValidEntity(weapon_model))
+	{
+		SetEntityRenderMode(weapon_model, RENDER_NONE); //Make it entirely invis.
+		SetEntityRenderColor(weapon_model, 255, 255, 255, 255);
+	}
+	
+	SetEntProp(client, Prop_Send, "m_bIsPlayerSimulated", 1);
+	SetEntProp(client, Prop_Send, "m_bSimulatedEveryTick", 1);
+	SetEntProp(client, Prop_Send, "m_bClientSideAnimation", 1);
+	SetEntProp(client, Prop_Send, "m_bClientSideFrameReset", 0);	
+	SetEntProp(client, Prop_Send, "m_bForceLocalPlayerDraw", 0);
+	
+	if(!b_HideCosmeticsPlayer[client])
+	{
+		int entity, i;
+		while(TF2U_GetWearable(client, entity, i))
+		{
+			SetEntProp(entity, Prop_Send, "m_fEffects", GetEntProp(entity, Prop_Send, "m_fEffects") &~ EF_NODRAW);
+		}
+	}
+	else
+	{
+		int entity, i;
+		while(TF2U_GetWearable(client, entity, i))
+		{
+			if(Viewchanges_NotAWearable(client, entity))
+				SetEntProp(entity, Prop_Send, "m_fEffects", GetEntProp(entity, Prop_Send, "m_fEffects") &~ EF_NODRAW);
+		}
+	}
+	
+	SetEntityMoveType(client, MOVETYPE_WALK);
+	
+	Store_ApplyAttribs(client);
 }
 
 /**
@@ -743,15 +918,14 @@ static bool Kit_Fractal_Isomer_Burst_FireLaser(int client, int weapon)
 	
 	particle.m_iPenetrateCount = 1;
 	
-	/*
-	int pap = fractal_isomer_pap[client];
-	if(pap > 3)
+	if(fractal_isomer_anger[client])
 	{
+		int pap = fractal_isomer_pap[client];
+		
 		particle.m_flIonDamage = damage * particle.GetIonBonusDamage(pap);
 		particle.m_flIonRadius = particle.GetIonRadius(pap);
 		particle.m_flIonCastTime = particle.GetIonCastTime(pap);
 	}
-	*/
 	
 	float radius = 15.0;
 	float laser_damage = damage * 0.35;
@@ -1043,6 +1217,9 @@ public void Kit_Fractal_Isomer_Melee_NPCTakeDamage(int victim, int &attacker, in
 	if(fractal_isomer_crystal[attacker] > fractal_isomer_max_crystal[pap])
 		fractal_isomer_crystal[attacker] = fractal_isomer_max_crystal[pap];
 	
+	if(fractal_isomer_anger[attacker])
+		ApplyStatusEffect(attacker, victim, "Teslar Shock", 4.0);
+	
 	Kit_Fractal_Isomer_UpdateHud(attacker, true);
 }
 
@@ -1133,6 +1310,9 @@ static Action Kit_Fractal_Isomer_Manaflow_Ion(Handle timer, DataPack pack)
 
 static void HaloManagment(int client)
 {
+	if(fractal_isomer_anger_startat[client] > GetGameTime())
+		return;
+	
 	if(AtEdictLimit(EDICT_PLAYER))
 	{
 		Delete_Halo(client);
