@@ -1431,9 +1431,9 @@ void StatusEffects_BlackOak()
 	strcopy(data.BuffName, sizeof(data.BuffName), "Optical Isomer");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "۞");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	data.DamageTakenMulti 			= 0.7;
-	data.DamageDealMulti			= 0.3;
-	data.AttackspeedBuff			= 0.6;
+	data.DamageTakenMulti 			= 0.8;
+	data.DamageDealMulti			= 0.25;
+	data.AttackspeedBuff			= (1.0 / 1.3);
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount = false;
 	data.Slot						= 0;

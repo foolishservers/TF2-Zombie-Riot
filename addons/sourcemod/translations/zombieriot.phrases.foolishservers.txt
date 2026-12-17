@@ -775,8 +775,8 @@
 	}
 	"Optical Isomer Desc"
 	{
-		"en"	"Damage dealt is increased by 30％, attack speed is increased by 40％, and damage taken is reduced by 30％."
-		"ko"	"피해량이 30％ 증가하고, 공격 속도가 40％ 증가합니다. 받는 피해량이 30％ 감소합니다."
+		"en"	"Damage dealt is increased by 25％, attack speed is increased by 30％, and damage taken is reduced by 20％."
+		"ko"	"피해량이 25％ 증가하고, 공격 속도가 30％ 증가합니다. 받는 피해량이 20％ 감소합니다."
 	}
 	
 	"Survivalist's Vest"
