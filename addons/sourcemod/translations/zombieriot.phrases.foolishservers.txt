@@ -1353,13 +1353,13 @@
 	}
 	"Survivalist Kit Pap 1 Desc"
 	{
-		"en"		"-New Weapon Unlocked: Survivalist's Backpack\nDeal damage and blow a horn to buff nearby allies.\n-Increased overall stats"
-		"ko"		"-새 무기 해금: 생존주의자의 배낭\n피해를 주고, 나팔을 불어 주변 아군에게 버프를 부여합니다.\n-전반적인 능력치 증가"
+		"en"		"-Backpack Capacity +1: Equip your melee weapon and press R to use it.\n-New Weapon Unlocked: Survivalist's Backpack\nDeal damage and blow a horn to buff nearby allies.\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1: 근접 무기를 들고 R를 누르면 사용할 수 있습니다.\n-새 무기 해금: 생존주의자의 배낭\n피해를 주고, 나팔을 불어 주변 아군에게 버프를 부여합니다.\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 2 Desc"
 	{
-		"en"		"-Backpack Capacity +1: Equip your melee weapon and press R to use it.\n-Primary Weapon Ability Unlocked - Grenade Launcher:\nFire a grenade instantly with right-click.\n-Increased overall stats"
-		"ko"		"-배낭 공간 +1: 근접 무기를 들고 R를 누르면 사용할 수 있습니다.\n-주무기 능력 해금 - 유탄 발사:\n우클릭 시 즉각 유탄이 발사.\n-전반적인 능력치 증가"
+		"en"		"-Backpack Capacity +1\n-Primary Weapon Ability Unlocked - Grenade Launcher:\nFire a grenade instantly with right-click.\n-Increased overall stats"
+		"ko"		"-배낭 공간 +1\n-주무기 능력 해금 - 유탄 발사:\n우클릭 시 즉각 유탄이 발사.\n-전반적인 능력치 증가"
 	}
 	"Survivalist Kit Pap 3 Desc"
 	{

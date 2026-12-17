@@ -1118,12 +1118,12 @@ static void KitSurvivalist_UpdatePrimaryAttrib(int client, int weapon, bool crea
 	
 	if (added & KIT_SURVIVALIST_EXTENDED_BARREL)
 	{
-		Attributes_SetMulti(weapon, 106, 0.85);
+		Attributes_SetMulti(weapon, 106, 0.6);
 		Attributes_SetMulti(weapon, Attrib_HeadshotBonus, 1.1);
 	}
 	else if (removed & KIT_SURVIVALIST_EXTENDED_BARREL)
 	{
-		Attributes_SetMulti(weapon, 106, (1.0 / 0.85));
+		Attributes_SetMulti(weapon, 106, (1.0 / 0.6));
 		Attributes_SetMulti(weapon, Attrib_HeadshotBonus, (1.0 / 1.1));
 	}
 	
