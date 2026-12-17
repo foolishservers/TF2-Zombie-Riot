@@ -440,11 +440,9 @@ static void Allysoldier_ApplyBuffInLocation_Optimized(Allysoldier npc, float Ban
 	if(PlaySound)
 	{
 		npc.PlayHealSound();
-		spawnRing_Vectors(BannerPos, 1.0, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
 		spawnRing_Vectors(BannerPos, Radius, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
 	}
-	else
-		spawnRing_Vectors(BannerPos, 1.0, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
+	spawnRing_Vectors(BannerPos, 1.0, 0.0, 0.0, 10.0, LASERBEAM, 0, 125, 0, 200, 1, 0.3, 5.0, 1.25, 3, Radius * 2.0);
 }
 
 static Action Allysoldier_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
