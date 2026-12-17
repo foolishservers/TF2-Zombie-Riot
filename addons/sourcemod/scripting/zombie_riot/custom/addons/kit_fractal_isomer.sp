@@ -16,6 +16,7 @@ static float fractal_isomer_anger_startat[MAXPLAYERS + 1];
 static float fractal_isomer_anger_endat[MAXPLAYERS + 1];
 
 static int   fractal_isomer_cosmetic[MAXPLAYERS + 1] = { -1, ... };
+static int   fractal_isomer_cannon_ref[MAXPLAYERS + 1] = { -1, ... };
 
 static bool  fractal_isomer_equipped_magia_wings[MAXPLAYERS + 1];
 
@@ -131,6 +132,7 @@ public void Kit_Fractal_Isomer_OnMapStart()
 	ZeroFloat(fractal_isomer_crystal_timer);
 	
 	ResetArrayValue(fractal_isomer_cosmetic, sizeof(fractal_isomer_cosmetic), -1);
+	ResetArrayValue(fractal_isomer_cannon_ref, sizeof(fractal_isomer_cannon_ref), -1);
 	
 	PrecacheSoundArray(fractal_isomer_burst_sound);
 }
@@ -179,7 +181,24 @@ void Kit_Fractal_Isomer_LastmanBuff(int client)
 
 public void Kit_Fractal_Isomer_Unequip(int client)
 {
+	fractal_isomer_anger[client] = false;
 	fractal_isomer_crystal[client] = 0;
+	fractal_isomer_anger_startat[client] = 0.0;
+	fractal_isomer_anger_endat[client] = 0.0;
+	
+	if(HasSpecificBuff(client, "Optical Isomer"))
+		RemoveSpecificBuff(client, "Optical Isomer");
+}
+
+public void Kit_Fractal_Isomer_RoundReset()
+{
+	Zero(fractal_isomer_anger);
+	Zero(fractal_isomer_crystal);
+	ZeroFloat(fractal_isomer_anger_startat);
+	ZeroFloat(fractal_isomer_anger_endat);
+	
+	ResetArrayValue(fractal_isomer_cosmetic, sizeof(fractal_isomer_cosmetic), -1);
+	ResetArrayValue(fractal_isomer_cannon_ref, sizeof(fractal_isomer_cannon_ref), -1);
 }
 
 static Action Kit_Fractal_Isomer_Timer(Handle timer, DataPack pack)
@@ -330,6 +349,13 @@ void Kit_Fractal_Isomer_Store_ApplyAttrib(int client, StringMap map)
 /**
  * Primary
  */
+
+public void Kit_Fractal_Isomer_Cannon_Enable(int client, int weapon)
+{
+	Kit_Fractal_Isomer_Enable(client, weapon);
+	
+	fractal_isomer_cannon_ref[client] = EntIndexToEntRef(weapon);
+}
 
 public void Kit_Fractal_Isomer_Cannon_M1(int client, int weapon, bool crit, int slot)
 {
@@ -567,10 +593,10 @@ public void Kit_Fractal_Isomer_Cannon_M2(int client, int weapon, bool crit, int 
 	pos[2] += 5.0;
 	
 	TE_SetupBeamRingPoint(pos, radius * 2.0, 0.0, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, thickness, 0.75, color, 1, 0);
-	TE_SendToAll();
+	TE_SendToClient(client);
 	
 	TE_SetupBeamRingPoint(pos, radius * 2.0, radius * 2.0 + 0.5, g_Ruina_BEAM_Laser, g_Ruina_HALO_Laser, 0, 1, 2.5, thickness, 0.1, color, 1, 0);
-	TE_SendToAll();
+	TE_SendToClient(client);
 	
 	NPC_CreateByName("npc_allied_fractal_isomer_visualiser", client, pos, angles, GetTeam(client));
 	
@@ -605,7 +631,14 @@ void Kit_Fractal_Isomer_EnterAngerMode(int client)
 	float position[3];
 	WorldSpaceCenter(client, position);
 	
-	Explode_Logic_Custom(600.0, client, client, -1, position, 300.0);
+	float damage = 150.0;
+	
+	int cannon = EntRefToEntIndex(fractal_isomer_cannon_ref[client]);
+	if(IsValidEntity(cannon))
+	{
+		damage *= Attributes_Get(cannon, 410, 1.0);
+		Explode_Logic_Custom(damage, client, client, cannon, position, 300.0);
+	}
 	
 	TE_Particle("hightower_explosion", position, NULL_VECTOR, NULL_VECTOR, -1, _, _, _, _, _, _, _, _, _, 0.0, .clientspec = client);
 	
