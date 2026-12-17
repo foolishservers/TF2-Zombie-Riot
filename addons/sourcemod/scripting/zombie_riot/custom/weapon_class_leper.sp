@@ -90,7 +90,8 @@ void PlayCustomSoundLeper(int client, int victim)
 		}
 		case LEPER_AOE_HEW:
 		{
-			LeperStunEnemy(victim, client);
+			if(Melee_EntityInSwingHits(victim))
+				LeperStunEnemy(victim, client);
 			LeperOnSuperHitEffect(client);		
 		}
 	}

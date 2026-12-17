@@ -365,7 +365,8 @@ enum
 	WEAPON_KIT_FRACTAL_ISOMER_LANCE = 1013,
 	WEAPON_KIT_FRACTAL_ISOMER_CANNON = 1014,
 	WEAPON_Medikit = 1015,
-	WEAPON_DMR = 1016
+	WEAPON_DMR = 1016,
+	WEAPON_PLASMA_STAFF = 1017,
 };
 
 enum
@@ -786,6 +787,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/addons/weapon_medicinal_cannon.sp"
 #include "custom/addons/weapon_double_barrel.sp"
 #include "custom/addons/weapon_toolgun.sp"
+#include "custom/addons/weapon_wand_plasma.sp"
 #include "custom/kit_soldine.sp"
 #include "custom/weapon_kritzkrieg.sp"
 #include "custom/wand/weapon_bubble_wand.sp"

@@ -586,10 +586,6 @@ void Music_EndLastmann(bool Reinforce=false)
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/gunsaw_lastman.mp3", 2.0);
 					case 19:
 						StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/prescript_lastman.mp3", 2.0);
-
-
-
-
 					default:
 						Weapon_AddonsStopCustomSoundForLastMan(client, Yakuza_Lastman());
 				}
@@ -1081,7 +1077,7 @@ void Music_Update(int client)
 				/*
 				case 17:
 				{
-					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/god_alaxios_1.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
+					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/god_alaxios_2.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
 					SetMusicTimer(client, GetTime() + 189);
 				}
 				*/

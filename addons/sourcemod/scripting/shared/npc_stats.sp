@@ -2024,6 +2024,10 @@ methodmap CClotBody < CBaseCombatCharacter
 		DwellerVanguard_SpeedBuff(this, speed_for_return);	
 #endif
 
+#if defined ZR
+		VoidedVanguard_SpeedBuff(this, speed_for_return);	
+#endif
+
 #if defined RPG
 		if(!b_thisNpcIsABoss[this.index] && !HasSpecificBuff(this.index, "Fluid Movement")) //Make sure that any slow debuffs dont affect these.
 		{
@@ -6272,6 +6276,9 @@ stock void IsSpaceOccupiedOnlyPlayers_Cleave(const float pos[3], const float min
 //Should only try to collide with players.
 public bool EnumeratePlayersOnly_Cleave(int entity, any iExclude)
 {
+	if(!IsValidEntity(entity))
+		return true;
+
 	if(!TraceRayHitPlayersOnly(entity, MASK_NPCSOLID, iExclude))
 		return true;
 

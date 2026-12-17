@@ -18,64 +18,133 @@ enum struct AutoLoadoutItem
 static ArrayList AutoLoadoutList;
 static AutoLoadout ClientAutoLoadout[MAXPLAYERS + 1];
 
+static int AutoLoadoutParseDepth;
+static AutoLoadout CurrentParseLoadout;
+static AutoLoadoutItem CurrentParseItem;
+
+static void AutoLoadouts_Translate(int client, const char[] phrase, char[] buffer, int maxlen)
+{
+	if (TranslationPhraseExists(phrase))
+		FormatEx(buffer, maxlen, "%T", phrase, client);
+	else
+		strcopy(buffer, maxlen, phrase);
+}
+
+static void AutoLoadouts_FinalizeParseItem(AutoLoadoutItem item)
+{
+	if (!item.desc[0])
+	{
+		// Try to automatically load translations based on name if they exist, if we didn't specify one
+		char phrase[255];
+		FormatEx(phrase, sizeof(phrase), "%s Mini Desc", item.name);
+		if (TranslationPhraseExists(phrase))
+			strcopy(item.desc, sizeof(item.desc), phrase);
+	}
+	
+	CurrentParseLoadout.itemList.PushArray(item);
+}
+
+public SMCResult AutoLoadouts_OnEnterSection(SMCParser smc, const char[] name, bool opt_quotes)
+{
+	AutoLoadoutParseDepth++;
+	
+	if (AutoLoadoutParseDepth == 2)
+	{
+		strcopy(CurrentParseLoadout.name, sizeof(CurrentParseLoadout.name), name);
+		CurrentParseLoadout.itemList = new ArrayList(sizeof(AutoLoadoutItem));
+	}
+	else if (AutoLoadoutParseDepth == 3)
+	{
+		strcopy(CurrentParseItem.name, sizeof(CurrentParseItem.name), name);
+		CurrentParseItem.desc[0] = '\0';
+		CurrentParseItem.index = 0;
+		CurrentParseItem.level = 0;
+	}
+	
+	return SMCParse_Continue;
+}
+
+public SMCResult AutoLoadouts_OnKeyValue(SMCParser smc, const char[] key, const char[] value, bool key_quotes, bool value_quotes)
+{
+	if (AutoLoadoutParseDepth == 3)
+	{
+		if (StrEqual(key, "level", false))
+			CurrentParseItem.level = StringToInt(value);
+		else if (StrEqual(key, "desc", false))
+			strcopy(CurrentParseItem.desc, sizeof(CurrentParseItem.desc), value);
+	}
+	else if (AutoLoadoutParseDepth == 2 && StrEqual(value, "{}"))
+	{
+		AutoLoadoutItem inlineItem;
+		strcopy(inlineItem.name, sizeof(inlineItem.name), key);
+		inlineItem.desc[0] = '\0';
+		inlineItem.index = 0;
+		inlineItem.level = 0;
+		AutoLoadouts_FinalizeParseItem(inlineItem);
+	}
+	
+	return SMCParse_Continue;
+}
+
+public SMCResult AutoLoadouts_OnLeaveSection(SMCParser smc)
+{
+	if (AutoLoadoutParseDepth == 3)
+	{
+		AutoLoadouts_FinalizeParseItem(CurrentParseItem);
+	}
+	else if (AutoLoadoutParseDepth == 2)
+	{
+		AutoLoadoutList.PushArray(CurrentParseLoadout);
+		CurrentParseLoadout.itemList = null;
+	}
+	
+	AutoLoadoutParseDepth--;
+	return SMCParse_Continue;
+}
+
 void AutoLoadouts_ConfigSetup()
 {
 	LoadTranslations("zombieriot.phrases.autoloadout");
+	
+	for (int client = 1; client <= MaxClients; client++)
+		AutoLoadouts_RemovePlayerLoadout(client);
+	
+	if (AutoLoadoutList != null)
+	{
+		int oldLength = AutoLoadoutList.Length;
+		for (int i = 0; i < oldLength; i++)
+		{
+			AutoLoadout oldLoadout;
+			AutoLoadoutList.GetArray(i, oldLoadout);
+			delete oldLoadout.itemList;
+		}
+		delete AutoLoadoutList;
+	}
+	
 	AutoLoadoutList = new ArrayList(sizeof(AutoLoadout));
 	
 	char buffer[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "autoloadouts");
-	KeyValues kv = new KeyValues("AutoLoadouts");
-	kv.ImportFromFile(buffer);
 	
-	kv.GotoFirstSubKey();
+	SMCParser smc = new SMCParser();
+	smc.OnEnterSection = AutoLoadouts_OnEnterSection;
+	smc.OnKeyValue = AutoLoadouts_OnKeyValue;
+	smc.OnLeaveSection = AutoLoadouts_OnLeaveSection;
 	
-	do
+	AutoLoadoutParseDepth = 0;
+	CurrentParseLoadout.itemList = null;
+	
+	int line, col;
+	SMCError err = smc.ParseFile(buffer, line, col);
+	if (err != SMCError_Okay)
 	{
-		AutoLoadout loadout;
-		if(kv.GetSectionName(loadout.name, sizeof(loadout.name)))
-		{
-			loadout.itemList = new ArrayList(sizeof(AutoLoadoutItem));
-			kv.GotoFirstSubKey();
-			
-			do
-			{
-				AutoLoadoutItem item;
-				if(kv.GetSectionName(item.name, sizeof(item.name)))
-				{
-					item.level = kv.GetNum("level", 0);
-					
-					kv.GetString("desc", item.desc, sizeof(item.desc));
-					if (!item.desc[0])
-					{
-						// Try to automatically load translations based on name if they exist, if we didn't specify one
-						char phrase[255];
-						FormatEx(phrase, sizeof(phrase), "%s Mini Desc", item.name);
-						if (TranslationPhraseExists(phrase))
-							strcopy(item.desc, sizeof(item.desc), phrase);
-					}
-					
-					loadout.itemList.PushArray(item);
-				}
-				else
-				{
-					LogError("An item in the Auto Loadout entry %s could not be parsed!", loadout.name);
-					continue;
-				}
-			} while(kv.GotoNextKey());
-			
-			kv.GoBack();
-			
-			AutoLoadoutList.PushArray(loadout);
-		}
-		else
-		{
-			LogError("An Auto Loadout entry could not be parsed!");
-			continue;
-		}
-	} while(kv.GotoNextKey());
+		char error[256];
+		smc.GetErrorString(err, error, sizeof(error));
+		LogError("Failed to parse AutoLoadouts config '%s' at line %d, col %d: %s", buffer, line, col, error);
+		delete CurrentParseLoadout.itemList;
+	}
 	
-	delete kv;
+	delete smc;
 	
 	AutoLoadouts_MapNamesToData();
 }
@@ -97,10 +166,22 @@ void AutoLoadouts_MapNamesToData()
 			if (loadoutItem.index == -1)
 			{
 				LogError("Failed to find item %s on Auto Loadout entry %s!", loadoutItem.name, loadout.name);
+				loadout.itemList.Erase(j);
+				j--;
+				subLength--;
 				continue;
 			}
 			
 			loadout.itemList.SetArray(j, loadoutItem);
+		}
+		
+		if (loadout.itemList.Length == 0)
+		{
+			delete loadout.itemList;
+			AutoLoadoutList.Erase(i);
+			i--;
+			mainLength--;
+			continue;
 		}
 		
 		AutoLoadoutList.SetArray(i, loadout);
@@ -212,10 +293,10 @@ void AutoLoadouts_Handle()
 			if (result == BUY_RESULT_SUCCESS)
 			{
 				char name[128], desc[255];
-				FormatEx(name, sizeof(name), "%T", item.name, client);
+				AutoLoadouts_Translate(client, item.name, name, sizeof(name));
 				
 				if (item.desc[0])
-					FormatEx(desc, sizeof(desc), "%T", item.desc, client);
+					AutoLoadouts_Translate(client, item.desc, desc, sizeof(desc));
 				
 				if (!desc[0])
 					SPrintToChat(client, "%t", "Generic Bought Item", name);
@@ -252,7 +333,11 @@ void Autoloadout_DisplayCurrentAuto(int client, char[] buffer, int sizeofbuffer)
 {
 	Format(buffer, sizeofbuffer, "%s\n%T",buffer,  "Autoloadout Current Have", client);
 	if(AutoLoadouts_IsClientUsing(client))
-		Format(buffer, sizeofbuffer, "%s %T",buffer, ClientAutoLoadout[client].name, client);
+	{
+		char loadoutName[128];
+		AutoLoadouts_Translate(client, ClientAutoLoadout[client].name, loadoutName, sizeof(loadoutName));
+		Format(buffer, sizeofbuffer, "%s %s", buffer, loadoutName);
+	}
 	else
 		Format(buffer, sizeofbuffer, "%s %T",buffer, "None", client);
 }
@@ -263,7 +348,7 @@ void AutoLoadouts_DisplayNextItem(int client, char[] buffer, int sizeofbuffer)
 	AutoLoadouts_GetNextItem(client, item);
 	
 	char name[128];
-	FormatEx(name, sizeof(name), "%T", item.name, client);
+	AutoLoadouts_Translate(client, item.name, name, sizeof(name));
 	if (item.level > 0)
 		Format(name, sizeof(name), "%T", "Autoloadout Next Item Is Enhancement", client, name);
 	
@@ -310,7 +395,7 @@ void AutoLoadouts_DisplayLoadouts(int client)
 		//Get all auto loadouts
 		AutoLoadout loadout;
 		AutoLoadoutList.GetArray(i, loadout);
-		Format(buffer, sizeof(buffer), "%T", loadout.name, client);
+		AutoLoadouts_Translate(client, loadout.name, buffer, sizeof(buffer));
 		menu2.AddItem(loadout.name, buffer);
 	}
 
