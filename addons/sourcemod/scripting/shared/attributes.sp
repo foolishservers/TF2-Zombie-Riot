@@ -93,6 +93,12 @@ enum
 	Attrib_MediBag = 5010,
 };
 
+enum
+{
+	Attrib_DummyValue1 = 6000,
+	Attrib_DummyValue2 = 6001,
+};
+
 StringMap WeaponAttributes[MAXENTITIES + 1];
 
 bool Attribute_ServerSide(int attribute)

@@ -369,7 +369,7 @@ public void Kit_Fractal_Isomer_Cannon_M1(int client, int weapon, bool crit, int 
 		return;
 	}
 	
-	int crystal = RoundToCeil(Attributes_Get(weapon, 868, 0.0));
+	int crystal = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 0.0));
 	if(crystal > fractal_isomer_crystal[client])
 	{
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
@@ -562,6 +562,16 @@ public void Kit_Fractal_Isomer_Cannon_M2(int client, int weapon, bool crit, int 
 		SetDefaultHudPosition(client);
 		SetGlobalTransTarget(client);
 		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	int crystal = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 0.0));
+	if(crystal > fractal_isomer_crystal[client])
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Not Enough Crystal", crystal - fractal_isomer_crystal[client]);
 		return;
 	}
 	
@@ -1196,7 +1206,7 @@ public void Kit_Fractal_Isomer_Melee_R(int client, int weapon, bool crit, int sl
 		return;
 	}
 	
-	int crystal = RoundToCeil(Attributes_Get(weapon, 868, 0.0));
+	int crystal = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 0.0));
 	if(crystal > fractal_isomer_crystal[client])
 	{
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
