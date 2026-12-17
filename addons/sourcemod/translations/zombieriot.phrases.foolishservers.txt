@@ -495,7 +495,7 @@
 	}
 	"Inv Little Sandvich SafeHouse desc"
 	{
-		"en"	"Even if you down, the Perk Machine effect will not disappear."
+		"en"	"Even if you down, the Perk Machine\neffect will not disappear."
 		"ko"	"쓰러져도 퍽 기계의 효과가 유지됩니다."
 	}
 	
@@ -861,27 +861,6 @@
 		"ko"	"받은 피해를 축적 합니다 (자신의 최대 체력의 3배)\n보호 마법 종료시 축적된 에너지를 주변에 방출 합니다"
 	}
 	
-	"Plasma Oscillation"
-	{
-		"en"		"Plasma Oscillation"
-		"ko"		"플라즈마 진동"
-	}
-	"Plasma Oscillation Desc"
-	{
-		"en"		"Increases Damage Taken by 15％."
-		"ko"		"받는 피해가 15％ 증가합니다."
-	}
-	"Cold Plasma"
-	{
-		"en"		"Cold Plasma"
-		"ko"		"저온 플라즈마"
-	}
-	"Cold Plasma Desc"
-	{
-		"en"		"Attack speed is increased by 30％."
-		"ko"		"공격 속도가 30％ 증가합니다."
-	}
-	
 	//무기 이름
 	"Chaos Infected Launcher"
 	{
@@ -1100,20 +1079,10 @@
 		"ko"		"특수 약품 포탄"
 	}
 	
-	"Plasma Staff"
+	"Tool Gun"
 	{
-		"en"		"Plasma Staff"
-		"ko"		"플라즈마 스태프"
-	}
-	"Plasma Pulse"
-	{
-		"en"		"Plasma Pulse"
-		"ko"		"플라즈마 펄스"
-	}
-	"Plasma Emitter"
-	{
-		"en"		"Plasma Emitter"
-		"ko"		"플라즈마 이미터"
+		"en"		"Tool Gun"
+		"ko"		"툴 건"
 	}
 	
 	//무기 설명
@@ -1768,41 +1737,10 @@
 		"ko"	"피해량 대폭 증가\n추가 피해량은 총합 자금 사용량에 비례하여 증가"
 	}
 	
-	"Plasma Staff Desc"
+	"ToolGun Desc"
 	{
-		"en"		"Fires projectiles that deal Plasma elemental damage.\nTriggering Plasma elemental damage reduces your ability cooldowns."
-		"ko"		"플라즈마 원소 피해를 가하는 투사체를 발사합니다.\n플라즈마 원소 피해가 발동하면, 본인의 능력 쿨타임이 감소합니다."
-	}
-	"Plasma Staff Pap 1 Desc"
-	{
-		"en"		"-Increased damage and attack speed\n-Increased mana consumption\n-Unlocks Right Click Ability - Plasma Pulse:\nConsume mana to unleash a pulse that restores the health and armor of nearby allies."
-		"ko"		"-피해량 및 공격 속도 증가\n-마나 소모량 증가\n-우클릭 능력 해금 - 플라즈마 펄스:\n마나를 소모하여 주변 아군의 체력과 아머를 회복하는 파동을 일으킵니다."
-	}
-	"Plasma Staff Pap 2 Desc"
-	{
-		"en"		"-Increased damage and attack speed\n-Increased mana consumption\n-Unlocks R Key Ability - Plasma Overdrive:\nConsume a large amount of mana to gain the 'Plasma Overdrive' buff for 10 seconds."
-		"ko"		"-피해량 및 공격 속도 증가\n-마나 소모량 증가\n-R키 능력 해금 - 플라즈마 폭주:\n마나를 대량 소모하여 '플라즈마 폭주' 버프를 10초 간 얻습니다."
-	}
-	"Plasma Staff Pap 3 Desc"
-	{
-		"en"		"-Increased damage and attack speed"
-		"ko"		"-피해량 및 공격 속도 증가"
-	}
-
-	"Plasma Staff Alt 1 Pap 1 Desc"
-	{
-		"en"		"-Projectiles now pierce through enemies.\n-Unlocks Right Click Ability - Plasma Emitter:\nFire a projectile that heals allies on hit, or deals Plasma elemental damage and inflicts damage vulnerability on enemies."
-		"ko"		"-이제 투사체가 적을 관통합니다.\n-우클릭 능력 해금 - 플라즈마 이미터:\n아군 적중 시 치유를, 적군 적중 시 플라즈마 원소 피해와 피해 취약을 가하는 투사체 발사"
-	}
-	"Plasma Staff Alt 1 Pap 2 Desc"
-	{
-		"en"		"-Increased damage and attack speed\n-Increased mana consumption\n-Unlocks R Key Ability - Plasma Therapy:\nConsume a large amount of mana to grant yourself and nearby allies the 'Cold Plasma' buff for 10 seconds.\nAlso reduces the ability cooldown of the weapon currently held by each affected ally by 5 seconds."
-		"ko"		"-피해량 및 공격 속도 증가\n-마나 소모량 증가\n-R키 능력 해금 - 플라즈마 테라피:\n마나를 대량 소모하여 본인과 주변 아군에게 '저온 플라즈마' 버프를 10초 간 부여합니다.\n또한, 아군이 현재 들고 있는 무기의 능력 쿨타임을 5초 감소시킵니다."
-	}
-	"Plasma Staff Alt 1 Pap 3 Desc"
-	{
-		"en"		"-Increased damage and attack speed"
-		"ko"		"-피해량 및 공격 속도 증가"
+		"en"	"You can switch modes using the R key and adjust detailed settings via M2.\nIt includes various functions designed for testing purposes.\nTypically, it is used to resolve soft locks."
+		"ko"	"R키로 모드를 변경하고 M2로 세부 설정을 할 수 있습니다.\n각종 테스트 목적 기능을 탑재했습니다\n보통은 소프트락을 해결할 때 사용합니다"
 	}
 	
 	//추가 장비 이름
@@ -2033,7 +1971,7 @@
 	}
 	"Challenge Completed"
 	{
-		"en"	"It will be disadvantageous when worn, but the item will be Released upon completion."
+		"en"	"Challenge Completed"
 		"ko"	"도전 완료"
 	}
 	"Challenge Completed desc"
