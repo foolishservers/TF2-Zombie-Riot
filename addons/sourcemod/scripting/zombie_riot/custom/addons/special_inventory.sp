@@ -338,24 +338,68 @@ public float Custom_Inventory_PlayerOnTakeDamage(int victim, int attacker, float
 		int Chaos_Coil = EntRefToEntIndex(Inv_Chaos_Coil[victim]);
 		if(IsValidEntity(Chaos_Coil))
 		{
-			Elemental_AddChaosDamage(victim, attacker, RoundToCeil(damage*1.2));
-			if(Armor_Charge[victim] > 0)
-			{
-				Armor_Charge[victim]=0;
-				f_Armor_BreakSoundDelay[victim] = GetGameTime() + 5.0;	
-				EmitSoundToClient(victim, "npc/assassin/ball_zap1.wav", victim, SNDCHAN_STATIC, 60, _, 1.0, GetRandomInt(95,105));
-			}
+			DataPack pack = new DataPack();
+			pack.WriteCell(EntIndexToEntRef(victim));
+			pack.WriteCell(EntIndexToEntRef(attacker));
+			pack.WriteFloat(damage * 1.2);
+			
+			RequestFrame(Custom_Inventory_Chaos_Coil_AddChaosDamage, pack);
 		}
 		else Inv_Chaos_Coil[victim] = INVALID_ENT_REFERENCE;
 	}
 	else if(Inv_GalssCoil[victim] && Armor_Charge[victim] > 0)
 	{
-		Armor_Charge[victim]=0;
-		f_Armor_BreakSoundDelay[victim] = GetGameTime() + 5.0;	
-		EmitSoundToClient(victim, "npc/assassin/ball_zap1.wav", victim, SNDCHAN_STATIC, 60, _, 1.0, GetRandomInt(95,105));
-	}
+		DataPack pack = new DataPack();
+		pack.WriteCell(EntIndexToEntRef(victim));
+		pack.WriteCell(EntIndexToEntRef(attacker));
 		
+		RequestFrame(Custom_Inventory_Glass_Coil_Handler, pack);
+	}
+	
 	return damage;
+}
+
+static void Custom_Inventory_Chaos_Coil_AddChaosDamage(DataPack pack)
+{
+	pack.Reset();
+	
+	int victim = EntRefToEntIndex(pack.ReadCell());
+	int attacker = EntRefToEntIndex(pack.ReadCell());
+	float damage = pack.ReadFloat();
+	
+	if(IsValidClient(victim) && IsValidEntity(attacker) && damage > 0.0)
+	{
+		Elemental_AddChaosDamage(victim, attacker, RoundToCeil(damage));
+		
+		if(Armor_Charge[victim] > 0)
+		{
+			Armor_Charge[victim]=0;
+			f_Armor_BreakSoundDelay[victim] = GetGameTime() + 5.0;	
+			EmitSoundToClient(victim, "npc/assassin/ball_zap1.wav", victim, SNDCHAN_STATIC, 60, _, 1.0, GetRandomInt(95,105));
+		}
+	}
+	
+	delete pack;
+}
+
+static void Custom_Inventory_Glass_Coil_Handler(DataPack pack)
+{
+	pack.Reset();
+	
+	int victim = EntRefToEntIndex(pack.ReadCell());
+	int attacker = EntRefToEntIndex(pack.ReadCell());
+	
+	if(IsValidClient(victim) && IsValidEntity(attacker))
+	{
+		if(Armor_Charge[victim] > 0)
+		{
+			Armor_Charge[victim]=0;
+			f_Armor_BreakSoundDelay[victim] = GetGameTime() + 5.0;	
+			EmitSoundToClient(victim, "npc/assassin/ball_zap1.wav", victim, SNDCHAN_STATIC, 60, _, 1.0, GetRandomInt(95,105));
+		}
+	}
+	
+	delete pack;
 }
 
 public float Custom_Inventory_NPCOnTakeDamage(int victim, int attacker, int inflictor, float &damage, int &damagetype, int weapon)
