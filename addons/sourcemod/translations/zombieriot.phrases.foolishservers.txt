@@ -1647,8 +1647,8 @@
 	}
 	"Fractal Isomer Cannon Pap 4"
 	{
-		"en"		"-Increased damage and Mana cost\n-Increased laser length and Reduced crystal consume"
-		"ko"		"-피해량 및 마나 소모량 증가\n-새 능력: 우클릭을 눌러 광폭화 상태에 돌입\n광폭화 중에는 공격 속도와 피해량이 증가하지만 최대 체력이 50％ 감소"
+		"en"		"-Increased damage and Mana cost\n-New Ability: Enter anger mode by consuming a large amount of mana\nAnger mode will be decrease your max health by x0.5"
+		"ko"		"-피해량 및 마나 소모량 증가\n-새 능력: 수정을 소모하는 대신 우클릭을 눌러 광폭화 상태에 돌입\n광폭화 중에는 공격 속도와 피해량이 증가하지만 최대 체력이 50％ 감소"
 	}
 	"Fractal Isomer Cannon Pap 7"
 	{

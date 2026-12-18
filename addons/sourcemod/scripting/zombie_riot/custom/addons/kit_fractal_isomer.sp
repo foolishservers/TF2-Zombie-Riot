@@ -583,6 +583,8 @@ public void Kit_Fractal_Isomer_Cannon_M2(int client, int weapon, bool crit, int 
 	if(fractal_isomer_pap[client] > 6)
 		cooldown = 50.0;
 	
+	fractal_isomer_crystal[client] -= crystal;
+	
 	Ability_Apply_Cooldown(client, slot, cooldown);
 	
 	fractal_isomer_anger_startat[client] = GetGameTime() + 2.5;
