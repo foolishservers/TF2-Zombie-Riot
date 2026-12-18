@@ -1125,6 +1125,11 @@
 		"en"		"Plasma Emitter"
 		"ko"		"플라즈마 이미터"
 	}
+	"Plasma Executioner"
+	{
+		"en"		"Plasma Executioner"
+		"ko"		"플라즈마 처형자"
+	}
 	
 	"Tool Gun"
 	{
@@ -1824,6 +1829,33 @@
 	{
 		"en"		"-Increased damage and attack speed"
 		"ko"		"-피해량 및 공격 속도 증가"
+	}
+	
+	"Plasma Staff Alt 2 Pap 1 Desc"
+	{
+		"en"		"-Switch between melee and ranged modes with right-click\n-Projectiles now explode on impact\n-Increased damage and mana cost\n-Increased resistance to melee damage"
+		"ko"		"-우클릭으로 밀리 모드와 원거리 모드 변경 가능\n-이제 투사체가 착탄 시 폭발합니다.\n-피해량 및 마나 소모량 증가\n-근접 피해 저항력 증가"
+	}
+	"Plasma Staff Alt 2 Pap 2 Desc"
+	{
+		"en"		"-Increased damage and mana cost\n-Unlocks R ability - Plasma Eruption:\nConsumes a large amount of mana to deal high magic melee damage to nearby enemies.\n-Increased resistance to melee damage"
+		"ko"		"-피해량 및 마나 소모량 증가\n-R키 능력 해금 - 플라즈마 발산:\n마나를 대량 소모하여 주변의 적에게 높은 마법 근접 피해를 입힙니다.\n-근접 피해 저항력 증가"
+	}
+	"Plasma Staff Alt 2 Pap 3 Desc"
+	{
+		"en"		"-Increased damage and attack speed"
+		"ko"		"-피해량 및 공격 속도 증가"
+	}
+	
+	"Plasma Staff Melee Mode"
+	{
+		"en"		"Plasma Executioner: Melee Mode"
+		"ko"		"플라즈마 처형자: 밀리 모드"
+	}
+	"Plasma Staff Range Mode"
+	{
+		"en"		"Plasma Executioner: Range Mode"
+		"ko"		"플라즈마 처형자: 원거리 모드"
 	}
 	
 	"ToolGun Desc"

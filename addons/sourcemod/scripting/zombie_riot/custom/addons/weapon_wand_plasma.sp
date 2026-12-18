@@ -59,6 +59,12 @@ methodmap WandPlasmaAltProjectile < WandPlasmaProjectile
 
 methodmap WandPlasmaAlt2Projectile < WandPlasmaProjectile
 {
+	property int m_iMaxTargetHits
+	{
+		public get()			{ return i_GunAmmo[this.index]; }
+		public set(int value) 	{ i_GunAmmo[this.index] = value; }
+	}
+	
 	property float m_flProjectileRadius
 	{
 		public get()				{ return fl_AbilityOrAttack[this.index][1]; }
@@ -435,7 +441,11 @@ public void Weapon_Wand_Plasma_Alt_R(int client, int weapon, bool crit, int slot
 
 public void Weapon_Wand_Plasma_Alt2_CustomMeleeTrace(int client, int weapon, float &CustomMeleeRange, float &CustomMeleeWide, bool &ignore_walls, int &enemies_hit_aoe)
 {
-	enemies_hit_aoe = 3;
+	int hit_enemies = wand_plasma_current_pap[client];
+	if (hit_enemies <= 0)
+		hit_enemies = 1;
+	
+	enemies_hit_aoe = hit_enemies;
 }
 
 public void Weapon_Wand_Plasma_Alt2_DamageCalc(int client, int weapon, float &damage, bool checkvalidity)
@@ -466,6 +476,7 @@ public void Weapon_Wand_Plasma_Alt2_DamageCalc(int client, int weapon, float &da
 			
 			delay_hud[client] = 0.0;
 			
+			damage *= 1.25;
 			damage *= Attributes_Get(weapon, 410, 1.0);
 		}
 	}
@@ -488,7 +499,7 @@ public void Weapon_Wand_Plasma_Alt2_M1(int client, int weapon, int mana_cost)
 	
 	delay_hud[client] = 0.0;
 	
-	float damage = 100.0;
+	float damage = 50.0;
 	damage *= Attributes_Get(weapon, 410, 1.0);
 	
 	float speed = 1250.0;
@@ -500,7 +511,7 @@ public void Weapon_Wand_Plasma_Alt2_M1(int client, int weapon, int mana_cost)
 	time *= Attributes_Get(weapon, 101, 1.0);
 	time *= Attributes_Get(weapon, 102, 1.0);
 	
-	float radius = 150.0;
+	float radius = 100.0;
 	radius *= Attributes_Get(weapon, 103, 1.0);
 	radius *= Attributes_Get(weapon, 104, 1.0);
 	radius *= Attributes_Get(weapon, 475, 1.0);
@@ -512,9 +523,86 @@ public void Weapon_Wand_Plasma_Alt2_M1(int client, int weapon, int mana_cost)
 	{
 		WandPlasmaAlt2Projectile projectile = view_as<WandPlasmaAlt2Projectile>(entity);
 		projectile.m_flProjectileRadius = radius;
+		projectile.m_iMaxTargetHits = (2 + wand_plasma_current_pap[client]);
 		
 		WandProjectile_ApplyFunctionToEntity(entity, Weapon_Wand_Plasma_Alt2_ProjectileTouch);
 	}
+}
+
+public void Weapon_Wand_Plasma_Alt2_M2(int client, int weapon, bool crit, int slot)
+{
+	wand_plasma_alt2_melee_mode[client] = !wand_plasma_alt2_melee_mode[client];
+	
+	ClientCommand(client, wand_plasma_alt2_melee_mode[client] ? "playgamesound misc/halloween/spelltick_01.wav" : "playgamesound misc/halloween/spelltick_02.wav");
+	
+	PrintHintText(client, "%T", wand_plasma_alt2_melee_mode[client] ? "Plasma Staff Melee Mode" : "Plasma Staff Range Mode", client);
+}
+
+public void Weapon_Wand_Plasma_Alt2_R(int client, int weapon, bool crit, int slot)
+{
+	float cooldown = Ability_Check_Cooldown(client, slot);
+	if(cooldown > 0.0)
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Ability has cooldown", cooldown);
+		return;
+	}
+	
+	int mana_cost = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 1.0));
+	
+	if(mana_cost <= Current_Mana[client])
+	{
+		SDKhooks_SetManaRegenDelayTime(client, 1.0);
+		Mana_Hud_Delay[client] = 0.0;
+		
+		Current_Mana[client] -= mana_cost;
+		
+		delay_hud[client] = 0.0;
+		
+		EmitSoundToAll("items/powerup_pickup_haste.wav", client, SNDCHAN_WEAPON);
+		
+		float damage = 65.0;
+		damage += (65.0 * float(wand_plasma_current_pap[client]));
+		damage *= Attributes_Get(weapon, 410, 1.0);
+		
+		float radius = 600.0;
+		radius *= Attributes_Get(weapon, 103, 1.0);
+		radius *= Attributes_Get(weapon, 104, 1.0);
+		radius *= Attributes_Get(weapon, 475, 1.0);
+		radius *= Attributes_Get(weapon, 101, 1.0);
+		radius *= Attributes_Get(weapon, 102, 1.0);
+		
+		float pos[3];
+		GetClientAbsOrigin(client, pos);
+		
+		Weapon_Wand_Plasma_Alt2_Thermal_Pulse(client, pos, damage, radius, weapon);
+		
+		Rogue_OnAbilityUse(client, weapon);
+		Ability_Apply_Cooldown(client, slot, 30.0);
+	}
+	else
+	{
+		ClientCommand(client, "playgamesound items/medshotno1.wav");
+		SetDefaultHudPosition(client);
+		SetGlobalTransTarget(client);
+		ShowSyncHudText(client, SyncHud_Notifaction, "%t", "Not Enough Mana", mana_cost);
+	}
+}
+
+public void Weapon_Wand_Plasma_Alt2_OnDealDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int zr_custom_damage)
+{
+	if(CheckInHud())
+		return;
+	
+	if(zr_custom_damage & ZR_DAMAGE_DO_NOT_APPLY_BURN_OR_BLEED)
+		return;
+	
+	if(!(damagetype & DMG_CLUB))
+		return;
+	
+	Elemental_AddPlasmicDamage(victim, attacker, RoundToNearest(damage * 0.4), weapon);
 }
 
 /**
@@ -626,23 +714,35 @@ static void Weapon_Wand_Plasma_Alt_ProjectileTouch(int entity, int target)
 
 static void Weapon_Wand_Plasma_Alt2_ProjectileTouch(int entity, int target)
 {
-	if(target > 0 && target < MAXENTITIES)
+	int owner = EntRefToEntIndex(i_WandOwner[entity]);
+	int weapon = EntRefToEntIndex(i_WandWeapon[entity]);
+	
+	float vec_self[3];
+	GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", vec_self);
+	
+	WandPlasmaAlt2Projectile projectile = view_as<WandPlasmaAlt2Projectile>(entity);
+	
+	if (IsValidClient(owner) && IsValidEntity(weapon))
 	{
-		int owner = EntRefToEntIndex(i_WandOwner[entity]);
-		int weapon = EntRefToEntIndex(i_WandWeapon[entity]);
-		
-		if (IsValidClient(owner) && IsValidEntity(weapon))
-		{
-			float vec_self[3];
-			GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", vec_self);
-			
-			float damage = f_WandDamage[entity];
-		
-			WandPlasmaAlt2Projectile projectile = view_as<WandPlasmaAlt2Projectile>(entity);
-			
-			Explode_Logic_Custom(damage, owner, owner, weapon, vec_self, projectile.m_flProjectileRadius);
-		}
+		float damage = f_WandDamage[entity];
+	
+		i_ExplosiveProjectileHexArray[entity] = EP_DEALS_PLASMA_DAMAGE;
+		Explode_Logic_Custom(damage, owner, entity, weapon, vec_self, projectile.m_flProjectileRadius, .maxtargetshit = projectile.m_iMaxTargetHits, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_Alt2_ElementalExplode);
+		i_ExplosiveProjectileHexArray[entity] = 0;
 	}
+	
+	if (!IsValidClient(owner))
+		owner = -1;
+	
+	vec_self[2] += 10.0;
+	
+	for(int i = 0; i < 2; i++)
+	{
+		Cheese_BeamEffect(vec_self, 10.0, projectile.m_flProjectileRadius * 2.0, 0.2, 3.0, _, owner, 5.0);
+		vec_self[2] += 32.5;
+	}
+	
+	Cheese_PlaySplat(entity);
 	
 	int particle = EntRefToEntIndex(i_WandParticle[entity]);
 	if(IsValidEntity(particle))
@@ -651,15 +751,17 @@ static void Weapon_Wand_Plasma_Alt2_ProjectileTouch(int entity, int target)
 	RemoveEntity(entity);
 }
 
-static float Weapon_Wand_Plasma_Alt2_ElementalExplode(int client, int enemy, float &damage, int weapon)
+static float Weapon_Wand_Plasma_Alt2_ElementalExplode(int entity, int enemy, float &damage, int weapon)
 {
-	if(!IsValidEntity(enemy) || !IsValidClient(client))
+	int owner = EntRefToEntIndex(i_WandOwner[entity]);
+	if(!IsValidEntity(enemy) || !IsValidClient(owner))
 	{
 		damage = 0.0;
 		return 0.0;
 	}
 	
-	Elemental_AddPlasmicDamage(enemy, client, RoundToNearest(damage * 0.2), weapon);
+	Elemental_AddPlasmicDamage(enemy, owner, RoundToNearest(damage * 0.1), weapon);
+	
 	return 0.0;
 }
 
@@ -826,21 +928,48 @@ void Weapon_Wand_Plasma_ElementalTriggered(int victim, int attacker, int weapon)
 	}
 }
 
-/*
-static void Weapon_Wand_Plasma_Alt_Thermal_Pulse(int client, const float pos[3], float damage, float radius)
+static void Weapon_Wand_Plasma_Alt2_Thermal_Pulse(int client, float pos[3], float damage, float radius, int weapon)
 {
-	Cheese_BeamEffect(pos, radius * 2.0, 1.0, 0.5, 10.0);
+	Cheese_BeamEffect(pos, radius * 2.0, 1.0, 0.5, 12.5, _, _, 10.0);
 	
-	Explode_Logic_Custom(damage, client, client, weapon, pos, radius, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_ElementalPulse);
-	
-	if(!b_thisNpcIsARaid[enemy] && !b_thisNpcIsABoss[enemy])
+	i_ExplosiveProjectileHexArray[client] = (EP_DEALS_PLASMA_DAMAGE|EP_DEALS_CLUB_DAMAGE);
+	Explode_Logic_Custom(damage, client, client, weapon, pos, radius, 0.8, .maxtargetshit = 8, .FunctionToCallBeforeHit = Weapon_Wand_Plasma_Alt2_ThermalExplode);
+	i_ExplosiveProjectileHexArray[client] = 0;
+}
+
+static float Weapon_Wand_Plasma_Alt2_ThermalExplode(int client, int enemy, float &damage, int weapon)
+{
+	if(!IsValidEntity(enemy) || !IsValidClient(client))
 	{
-		float health = float(GetEntProp(enemy, Prop_Data, "m_iHealth"));
-		float maxhealth = float(GetEntProp(enemy, Prop_Data, "m_iMaxHealth"));
-		if(health <= maxhealth * Nailgun_Trap_Threshold)
+		damage = 0.0;
+		return 0.0;
+	}
+	
+	if(f_ArmorCurrosionImmunity[enemy][Element_Plasma] >= GetGameTime())
+	{
+		damage *= 1.2;
+		DisplayCritAboveNpc(enemy, client, true, _, _, false);
+	}
+	else
+	{
+		float elemental = float(Elemental_GetDamage(enemy, Element_Plasma));
+		float trigger = float(Elemental_TriggerDamage(enemy, Element_Plasma));
+		
+		float percent = (elemental / trigger);
+		
+		if(percent > 0.05)
 		{
-			SDKHooks_TakeDamage(enemy, entity, entity, health, DMG_TRUEDAMAGE, weapon, _, _, _, ZR_DAMAGE_LASER_NO_BLAST);
+			if(percent > 0.2)
+				percent = 0.2;
+			
+			int removed = RoundToNearest(damage * percent);
+			Elemental_RemoveDamage(enemy, Element_Plasma, removed);
+			
+			damage *= (1.0 + percent);
+			
+			DisplayCritAboveNpc(enemy, client, true, _, _, false);
 		}
 	}
+	
+	return 0.0;
 }
-*/
