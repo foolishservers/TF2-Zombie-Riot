@@ -1737,7 +1737,7 @@ def _collect_map_encounters() -> tuple[list[dict[str, Any]], dict[str, dict[str,
                             "func_start": func_start,
                             "wave": sdata.get("wave", ""),
                             "wave_link": (
-                                f"waveset_viewer{util.FILEEND}?w={util.absolute_link(f'maps/{fname}', floor_raw + stage_raw)}"
+                                f"waveset_viewer{util.FILEEND}?w={util.rogue_stage_link(f'maps/{fname}', floor_raw, stage_raw)}"
                                 if "wave" in sdata
                                 else ""
                             ),

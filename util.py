@@ -172,6 +172,16 @@ def absolute_link(filename: str, waveset: str) -> str:
     return f"{filename.split("/")[-1].replace(".cfg","")}{"_"*int(waveset!="")}{to_section_link(waveset)}"
 
 
+def rogue_stage_link(filename: str, floor_raw: str, stage_raw: str) -> str:
+    """
+    Generates a unique waveset slug for a Rogue floor+stage, preserving '!' and '?'
+    markers that distinguish difficulty/variant stages with otherwise identical names.
+    """
+    base = absolute_link(filename, floor_raw + stage_raw)
+    punct = "".join("x" if ch == "!" else "q" for ch in stage_raw if ch in ("!", "?"))
+    return f"{base}_{punct}" if punct else base
+
+
 def format_num(num: str) -> str:
     """
     "100000000" -> 100.000.000

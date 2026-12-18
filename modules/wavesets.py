@@ -372,7 +372,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
     global waveset_cache
     if file in waveset_cache:
         util.debug(f"    -> Returning cache for {file}", "wavesets", "OKCYAN")
-        return waveset_cache[file]
+        return {**waveset_cache[file], "desc": desc}
 
     wd = defaultdict(str,data)
     complete_item_display = util.get_key(wd["complete_item"], silent=True) if wd["complete_item"] else ""
@@ -391,10 +391,13 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
     }
 
     if wd["complete_item"]:
-        COMPLETE_ITEM_MAP[wd["complete_item"]] = {
-            "name": util.abslink_to_display(abslink,name),
-            "file": f"{abslink}.json"
-        }
+        if wd["complete_item"] not in COMPLETE_ITEM_MAP:
+            COMPLETE_ITEM_MAP[wd["complete_item"]] = {
+                "name": util.abslink_to_display(abslink,name),
+                "file": f"{abslink}.json"
+            }
+        elif util.CURRENT_LANG == "en":
+            util.log(f"Duplicate complete_item {wd['complete_item']} in w:{abslink}", "WARNING")
 
     wave_idx = 0
 
@@ -452,7 +455,7 @@ def parse_waveset(file: str, data: dict[str, Any], abslink: str, name: str, desc
                         if util.CURRENT_LANG == "en":
                             util.log(f"Duplicate {obt["item"]} in w:{abslink}|wv:{wave_idx}|npc:{obt["npc_raw_name"]}", "WARNING")
 
-    waveset_cache[file] = output
+    waveset_cache[file] = output.copy()
     return output
 
 
@@ -735,7 +738,7 @@ def parse_rogue_stage(info_html: str, snameraw: str, sdata: dict[str, Any], name
         wave_cfg = util.read(f"./TF2-Zombie-Riot/addons/sourcemod/configs/zombie_riot/{sdata["wave"]}.cfg")
         wave_cfg = unique_enemy_delays(wave_cfg)
         WAVESET_DATA: dict[str,Any] = vdf.loads(wave_cfg)["Waves"]
-        absl = util.absolute_link(name,floor_name_raw+snameraw)
+        absl = util.rogue_stage_link(name,floor_name_raw,snameraw)
         fullname = f"{rogue_label} - {floor_name_display} - {sname}"
         output = parse_waveset(sdata["wave"], WAVESET_DATA, absl, fullname, "")
         output["name"]=fullname
