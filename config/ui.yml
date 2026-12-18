@@ -1,42 +1,63 @@
 # Site UI & Generator Translations (en / ko)
 SITE_TITLE_HOME:
-  en: "ZR Encyclopedia - Home"
-  ko: "ZR 백과사전 - 홈"
+  en: "ZR Wiki - Home"
+  ko: "ZR 위키 - 홈"
 SITE_TITLE_ITEMS:
-  en: "ZR Encyclopedia - Items"
-  ko: "ZR 백과사전 - 아이템"
+  en: "ZR Wiki - Items"
+  ko: "ZR 위키 - 아이템"
 SITE_TITLE_ARTIFACTS:
-  en: "ZR Encyclopedia - Artifacts"
-  ko: "ZR 백과사전 - 유물"
+  en: "ZR Wiki - Artifacts"
+  ko: "ZR 위키 - 유물"
 SITE_TITLE_ENCOUNTERS:
-  en: "ZR Encyclopedia - Encounters"
-  ko: "ZR 백과사전 - 인카운터"
+  en: "ZR Wiki - Encounters"
+  ko: "ZR 위키 - 인카운터"
 SITE_TITLE_MULTIPLIERS:
-  en: "ZR Encyclopedia - Multipliers"
-  ko: "ZR 백과사전 - 배율 아이콘"
+  en: "ZR Wiki - Multipliers"
+  ko: "ZR 위키 - 배율 아이콘"
 SITE_TITLE_SKILLTREE:
-  en: "ZR Encyclopedia - Skilltree"
-  ko: "ZR 백과사전 - 스킬트리"
+  en: "ZR Wiki - Skilltree"
+  ko: "ZR 위키 - 스킬트리"
 SITE_TITLE_STATUS_EFFECTS:
-  en: "ZR Encyclopedia - Status Effects"
-  ko: "ZR 백과사전 - 상태 효과"
+  en: "ZR Wiki - Status Effects"
+  ko: "ZR 위키 - 상태 효과"
 SITE_TITLE_WAVESET_UNKNOWN:
-  en: "ZR Encyclopedia - Unknown waveset"
-  ko: "ZR 백과사전 - 알 수 없는 웨이브셋"
+  en: "ZR Wiki - Unknown waveset"
+  ko: "ZR 위키 - 알 수 없는 웨이브셋"
 SITE_TITLE_NPCS:
-  en: "ZR Encyclopedia - NPC Encyclopedia"
-  ko: "ZR 백과사전 - NPC 도감"
+  en: "ZR Wiki - NPC Encyclopedia"
+  ko: "ZR 위키 - NPC 도감"
 SITE_TITLE_MUSIC:
-  en: "ZR Encyclopedia - Music list"
-  ko: "ZR 백과사전 - 음악 목록"
+  en: "ZR Wiki - Music list"
+  ko: "ZR 위키 - 음악 목록"
+SITE_TITLE_CREDITS:
+  en: "ZR Wiki - Credits"
+  ko: "ZR 위키 - 크레딧"
 SITE_TITLE_PREFIX:
-  en: "ZR Encyclopedia - "
-  ko: "ZR 백과사전 - "
+  en: "ZR Wiki - "
+  ko: "ZR 위키 - "
 
 # Navigation & Common
 HOME_HEADING:
   en: "TF2 Zombie Riot Wiki"
   ko: "TF2 좀비 라이엇 위키"
+HOME_WARN:
+  en: "An automatically-generating wiki from the ZR repository. Information may be broken or inaccurate."
+  ko: "ZR 저장소로부터 자동 생성되는 위키입니다. 일부 정보가 누락되거나 부정확할 수 있습니다."
+HOME_PROJECT_WIKIGEN:
+  en: '<a href="https://github.com/artvin01/TF2-Zombie-Riot/tree/wiki_gen">tf2_zr_wikigen</a> by <a href="https://github.com/squarebracket-s">esque</a> (<a href="https://github.com/foolishservers/TF2-Zombie-Riot/tree/wiki_gen">Foolish fork</a>)'
+  ko: '<a href="https://github.com/artvin01/TF2-Zombie-Riot/tree/wiki_gen">tf2_zr_wikigen</a> 제작: <a href="https://github.com/squarebracket-s">esque</a> (<a href="https://github.com/foolishservers/TF2-Zombie-Riot/tree/wiki_gen">Foolish 포크</a>)'
+HOME_PROJECT_ZR:
+  en: '<a href="https://github.com/artvin01/TF2-Zombie-Riot/">TF2 Zombie Riot</a> by <a href="https://github.com/artvin01">Artvin</a>, <a href="https://github.com/Batfoxkid">Batfoxkid</a>, <a href="https://github.com/jDaivid">JDeivid</a> and <a href="credits.html">many others!</a>'
+  ko: '<a href="https://github.com/artvin01/TF2-Zombie-Riot/">TF2 Zombie Riot</a> 제작: <a href="https://github.com/artvin01">Artvin</a>, <a href="https://github.com/Batfoxkid">Batfoxkid</a>, <a href="https://github.com/jDaivid">JDeivid</a> 및 <a href="credits.html">많은 기여자들!</a>'
+CREDITS_HEADING:
+  en: "Credits"
+  ko: "크레딧"
+CREDITS_README_NOTICE:
+  en: 'As seen in the original project''s <a href="https://github.com/artvin01/TF2-Zombie-Riot/blob/master/README.md">README</a>.'
+  ko: '원본 프로젝트 <a href="https://github.com/artvin01/TF2-Zombie-Riot/blob/master/README.md">README</a> 기준 목록입니다.'
+CREDITS_CODERS_LEAD:
+  en: "Current coders that in anyway actively helped, in order of how much:"
+  ko: "개발에 적극적으로 도움을 준 기여자 목록 (기여도 순):"
 NAV_GENERAL:
   en: "General"
   ko: "일반"
@@ -186,8 +207,8 @@ MULT_RANGED_DMG:
   en: "➶ Ranged Damage"
   ko: "➶ 원거리 피해"
 MULT_ENCYCLOPEDIA_ONLY:
-  en: "Encyclopedia only:"
-  ko: "백과사전 전용:"
+  en: "Wiki only:"
+  ko: "위키 전용:"
 MULT_SPEED:
   en: "↗ Speed"
   ko: "↗ 이동 속도"
@@ -225,6 +246,9 @@ STARTING_CASH:
 HIRED_BY:
   en: "Hired by:"
   ko: "고용주:"
+HIRED_BY_LORE:
+  en: 'Mercenaries hired by <span style="margin-bottom:1em;">character_hired_by</span> in lore'
+  ko: '설정상 <span style="margin-bottom:1em;">character_hired_by</span>에게 고용된 용병들'
 SPECIAL_MAPS_TITLE:
   en: "Special Maps"
   ko: "특수 맵"
@@ -399,11 +423,11 @@ RES_RATE:
   en: "Appearance rate: {rate}"
   ko: "출현 빈도: {rate}"
 RES_HEALTH:
-  en: "Health: {hp}HP (scaling)"
-  ko: "체력: {hp}HP (스케일링)"
+  en: "Health: {hp}HP <sup>(scaled)</sup>"
+  ko: "체력: {hp}HP <sup>(스케일링 적용)</sup>"
 RES_MIN_DMG:
-  en: "Min. damage required: {dmg}HP (no scaling)"
-  ko: "최소 요구 피해량: {dmg}HP (스케일링 없음)"
+  en: "Min. damage required: {dmg}HP <sup>(not scaled)</sup>"
+  ko: "최소 요구 피해량: {dmg}HP <sup>(스케일링 미적용)</sup>"
 MUSIC_HEADING:
   en: "Music"
   ko: "음악"
@@ -423,8 +447,8 @@ RAIDS:
   en: "Raids"
   ko: "레이드"
 CONST2_INCOMPLETE:
-  en: "Construction 2 (incomplete info)"
-  ko: "생존연산 2 (불완전한 정보)"
+  en: "Construction 2"
+  ko: "생존연산 2"
 
 # Flags & Wave Properties
 FLAG_MINIBOSS:

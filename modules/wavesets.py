@@ -296,7 +296,7 @@ def parse_wave(wave_idx: int, wave_data: dict[str, Any], auto_wave_cash: bool, r
             image = modules.shared.get_npc_icon(npc_data.icon)
 
             if npc_data.category != "Type_Hidden":
-                desc = f"<div class=\"flex_break\"></div>\n{util.divfornewline(npc_data.description)}"
+                desc = util.divfornewline(npc_data.description)
         else:
             image = "missing.png"
 
@@ -512,26 +512,26 @@ def parse_common(cfg: dict[str, Any], filename: str, html_mapsets: str):
     if "Waves" in waveset_list: # list of wavesets
         wavesets = waveset_list["Waves"]
         # Outline
-        wavesetlist_html += "<ul>\n"
+        wavesetlist_html += "<ul>"
         for waveset_name in wavesets:
             display_wname = util.get_key(waveset_name, silent=True)
             link = util.absolute_link(filename, waveset_name)
-            wavesetlist_html += f"<li><a href=\"waveset_viewer{util.FILEEND}?w={link}\">{display_wname}</a></li>\n"
-        wavesetlist_html += "</ul>\n"
+            wavesetlist_html += f"<li><a href=\"waveset_viewer{util.FILEEND}?w={link}\">{display_wname}</a></li>"
+        wavesetlist_html += "</ul>"
         if map_mode:
             n = filename.split("/")[-1].replace(".cfg","")
             html_mapsets += f"<li><a href=\"{n}{util.FILEEND}\">{n}</a></li>"
 
         # Modifier outline
         if "Modifiers" in waveset_list:
-            wavesetlist_html += f"<h2>{util.ui('MODIFIERS')}</h2>\n"
+            wavesetlist_html += f"<h2>{util.ui('MODIFIERS')}</h2>"
             for modifier in waveset_list["Modifiers"]:
                 data = waveset_list["Modifiers"][modifier]
                 desc = util.get_key(data["desc"]).replace("\\n","\n")
                 lvl = round(float(data["level"])*1000)
                 context = {
                     "name": util.get_key(modifier, silent=True),
-                    "data_modifier": f"<div>{util.ui('LEVEL_VAL', lvl=lvl)}</div>\n{util.divfornewline(desc)}\n"
+                    "data_modifier": f"<div>{util.ui('LEVEL_VAL', lvl=lvl)}</div>{util.divfornewline(desc)}"
                 }
                 wavesetlist_html += util.render_template("templates/waveset/modifier_preview.html", context)
 
@@ -578,7 +578,7 @@ def parse_betting(name: str, data_raw: str, html_mapsets:str) -> tuple[str, str]
     data: dict[str,Any] = vdf.loads(unique_enemy_delays(data_raw))
 
     # Generate a table out of data
-    bettingdata = f"<table>\n<tr>\n<th>{util.ui('BETTING_BUDGET')}</th>\n<th>{util.ui('BETTING_COUNT')}</th>\n<th>{util.ui('BETTING_NPC')}</th>\n</tr>\n"
+    bettingdata = f"<table><tr><th>{util.ui('BETTING_BUDGET')}</th><th>{util.ui('BETTING_COUNT')}</th><th>{util.ui('BETTING_NPC')}</th></tr>"
     output = parse_wave(0, data["Betting"]["Waves"]["Freeplay"], False)
     for entry in output:
         if entry["type"] == "npc":
@@ -592,7 +592,7 @@ def parse_betting(name: str, data_raw: str, html_mapsets:str) -> tuple[str, str]
                 "li": "div"
             }
             npcdata = util.render_template("templates/npc/npc_preview.html", context)
-            bettingdata += f"<tr>\n<td>{entry["delay"]}</td>\n<td>{entry["count"]}</td>\n<td>{npcdata}</td>\n</tr>\n"
+            bettingdata += f"<tr><td>{entry["delay"]}</td><td>{entry["count"]}</td><td>{npcdata}</td></tr>"
     bettingdata += "</table>"
 
     n = name.split("/")[-1].replace(".cfg","")
@@ -603,7 +603,7 @@ def parse_betting(name: str, data_raw: str, html_mapsets:str) -> tuple[str, str]
     assert mm is not None
     MUSIC_BY_TITLE[mm["musictitle"]]=mm
     betting_music = util.musicmodal_to_html(mm)
-    desc = f'<div style="margin-bottom: 1em;margin-top:1em;">{util.ui("BETTING_DESC")}</div>\n'
+    desc = f'<div style="margin-bottom: 1em;margin-top:1em;">{util.ui("BETTING_DESC")}</div>'
     context = {
         "wavesetlistdata": betting_music + desc + bettingdata,
     }
@@ -1007,7 +1007,7 @@ def parse_const2(name: str, data: dict[str, Any], html_mapsets: str) -> tuple[st
     wd = defaultdict(str,data)
     context = {
         "startcash": wd["Setup"]["cash"],
-        "wavesetlistname": util.ui("CONST2_INCOMPLETE"),
+        "wavesetlistname": const_label,
         "wavesetlistdata": info_html,
         "character_hired_by": util.apply_morecolors("{white}Bob the First") # Hardcoding :D
     }
@@ -1082,6 +1082,6 @@ def build():
     )
     commit_label = util.ui("PARSE_RUN_COMMIT")
     context = {
-        "parse_run": f"\n<sub>{parsed_time_str}</sub><br><sub>{commit_label} <a href=\"https://github.com/foolishservers/TF2-Zombie-Riot/commit/{COMMIT_SHA}\">foolishservers/TF2-Zombie-Riot@{COMMIT_SHA_SHORT}</a></sub>",
+        "parse_run": f"{parsed_time_str}</sub><br><sub>{commit_label} <a href=\"https://github.com/foolishservers/TF2-Zombie-Riot/commit/{COMMIT_SHA}\">foolishservers/TF2-Zombie-Riot@{COMMIT_SHA_SHORT}</a><br>",
     }
     util.write(f"{out}/index.html", util.render_template("templates/index.html", context))

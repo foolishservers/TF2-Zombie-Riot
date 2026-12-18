@@ -9,6 +9,6 @@ python-dotenv==1.2.4
 requests==2.34.2
 ruamel.yaml==0.19.1
 setuptools==84.2.1
-urllib3==2.8.0
+urllib3==2.8.1
 vdf==3.4
 vtf2img==0.1.0

@@ -59,8 +59,8 @@ def music_modal(wave_entry_data: str | dict[str,str]) -> dict[str,str|bool] | No
     Turn config data into music modal data.
     """
     if type(wave_entry_data) is str:
-        mfilename = wave_entry_data.replace("#","")
-        title = mfilename
+        music_filename = wave_entry_data.replace("#","")
+        title = music_filename
         artist = "?"
         try:
             int(wave_entry_data)
@@ -78,17 +78,19 @@ def music_modal(wave_entry_data: str | dict[str,str]) -> dict[str,str|bool] | No
         if wave_entry_data["author"] != "":
             artist = wave_entry_data["author"]
 
-        mfilename = wave_entry_data["file"].replace("#","")
+        music_filename = wave_entry_data["file"].replace("#","")
 
-    file = f"https://raw.githubusercontent.com/foolishservers/TF2-Zombie-Riot/refs/heads/master/sound/{mfilename}"
+    file = f"https://raw.githubusercontent.com/foolishservers/TF2-Zombie-Riot/refs/heads/master/sound/{music_filename}"
+    filepath = f"./TF2-Zombie-Riot/sound/{music_filename}"
+    file_exists = os.path.isfile(filepath)
     return {
         "type": "music",
         "musicpre": "",
         "musictitle": title,
         "musicartist": artist,
         "filepath": file,
-        "filename": mfilename,
-        "file_exists": os.path.isfile(f"./TF2-Zombie-Riot/sound/{mfilename}")
+        "filename": music_filename,
+        "file_exists": file_exists,
     }
 
 def musicmodal_to_html(modal: dict[str,str]) -> str:
@@ -430,4 +432,17 @@ def divfornewline(string:str):
     Separates strings into divs by line.
     NOTE: Doesn't take \\\\n
     """
-    return f"<div>{"</div><div>".join(string.splitlines())}</div>\n"
+    return f"<div>{"</div><div>".join(string.splitlines())}</div>"
+
+
+# --------------------------- EMBEDS ---------------------------
+# Used in: embeds.py, wavesets.py (main page)
+
+def embed_url(url: str, label: str = "", hostname: str | None = None) -> dict[str, Any]:
+    base = hostname if hostname is not None else (HOSTNAME.rstrip("/") + "/")
+    return {
+        "type": 2,
+        "style": 5,
+        "url": f"{base}{url}",
+        "label": label,
+    }

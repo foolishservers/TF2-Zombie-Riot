@@ -19,20 +19,22 @@
     </head>
     <body>
         <div class="header">
-            <i><a href="index.html">__UI_BACK_HOME__</a></i>
+            <i class="back-btn"><a href="index.html">__UI_BACK_HOME__</a></i>
             <div class="slider_container">
                 <div class="text">__UI_PRICE_RANGE__</div>
-                <input type="text" onkeypress='validate_numeric(event)' data-sliderid="0" maxlength="5">
-                <div id="cost_slider"></div>
-                <input type="text" onkeypress='validate_numeric(event)' data-sliderid="1" maxlength="5">
+                <div class="slide">
+                    <input type="text" onkeypress='validate_numeric(event)' data-sliderid="0" maxlength="5">
+                    <div id="cost_slider"></div>
+                    <input type="text" onkeypress='validate_numeric(event)' data-sliderid="1" maxlength="5">
+                </div>
             </div>
-            <div class="secondary">
+            <div class="ex_mobile_hidden secondary" style="text-align:center;">
                 __UI_RCLICK_WEAPON__
             </div>
             <div class="header_actions">
                 <div id="search" onclick="open_search()">
-                    <img src="__ASSET_PREFIX__static/img/search.svg">
-                    <span class="secondary">Ctrl+K</span>
+                    <img src="__ASSET_PREFIX__static/img/search.svg" class="ex_mobile_enlarge">
+                    <span class="secondary ex_mobile_hidden">Ctrl+K</span>
                 </div>
                 __LANG_SWITCHER__
             </div>
@@ -51,7 +53,7 @@
                 </select>
             </div>
         </div>
-        <div id="gtags" class="header"></div>
+        <div id="gtags"></div>
         <div class="block hidden">
             <div id="taglist">
                 <div class="btn btn-active" tabindex="0" onclick="filter_set_tag('All');">__UI_ALL__</div>

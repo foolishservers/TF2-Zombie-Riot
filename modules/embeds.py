@@ -122,14 +122,6 @@ LABELS_BY_LANG: dict[str, dict[str, str]] = {
     },
 }
 
-def _url_button(hostname: str, rel_url: str, label: str = "") -> dict[str, Any]:
-    return {
-        "type": 2,
-        "style": 5,
-        "url": f"{hostname}{rel_url}",
-        "label": label,
-    }
-
 def build():
     out = util.out_dir()
     lang = util.CURRENT_LANG
@@ -176,11 +168,11 @@ def build():
 
         desc_md = re.sub(r"\-(?=[A-z])", "- ", item.get("description", "")) # "-Does thing" -> "- Does thing"
 
-        item_actions = [_url_button(hostname, item_url, labels["item"])]
+        item_actions = [util.embed_url(item_url, labels["item"], hostname=hostname)]
         if item["type"] == "weapon_sub" or item["type"] == "weaponpap_sub":
-            item_actions.append(_url_button(hostname, item_url.split("&")[0], labels["weapon_kit"]))
+            item_actions.append(util.embed_url(item_url.split("&")[0], labels["weapon_kit"], hostname=hostname))
         if item["type"] == "weaponpap":
-            item_actions.append(_url_button(hostname, item_url.split("&")[0], labels["base_weapon"]))
+            item_actions.append(util.embed_url(item_url.split("&")[0], labels["base_weapon"], hostname=hostname))
 
         # Trophy / item obtain info
         obtain_components: list[dict[str, Any]] = []

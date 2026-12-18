@@ -26,7 +26,7 @@ def category_display_name(category: str) -> str:
 
 def build():
     out = util.out_dir()
-    util.log(f"[{util.CURRENT_LANG}] Parsing NPCs into an encyclopedia...")
+    util.log(f"[{util.CURRENT_LANG}] Parsing NPCs...")
     NPCS_BY_CATEGORY = json.loads(util.read(f"{out}/data/npcs_by_category.json"))
     npc_list_html = ""
     for category, npc_list in sorted(NPCS_BY_CATEGORY.items()):
@@ -34,7 +34,7 @@ def build():
         if category != "Type_Hidden":
             npc_list_html += util.render_template("templates/npc/category_block_start.html", {"key": category_name})
             if category == "Type_Raid":
-                npc_list_html += f'<div style="margin-bottom:1em;">{util.ui("NPC_RAID_NOTE")}</div>\n'
+                npc_list_html += f'<div style="margin-bottom:1em;">{util.ui("NPC_RAID_NOTE")}</div>'
             for npc in sorted(npc_list, key=lambda npc: npc["name"]):
                 context = {}
                 music = ""
@@ -50,7 +50,7 @@ def build():
 
                 npc_list_html += util.render_template("templates/npc/npc_preview.html", context)
 
-            npc_list_html += "</details>\n"
+            npc_list_html += "</details>"
 
     context = {
         "npcdata": npc_list_html

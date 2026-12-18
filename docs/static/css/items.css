@@ -1,5 +1,9 @@
 @import url("style.css");
 
+body {
+    overflow-x: hidden; /* page is scrollable horizontally probably because of massive tooltips */
+}
+
 /* Not updated =================================== */
 #taglist {
     display: flex;
@@ -10,14 +14,38 @@
 
 /* Header =================================== */
 .header {
-    display:flex;
-    justify-content: space-between;
+    display: flex;
+    justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    margin: 1em;
 }
 
 .header:has(.gtag) {
-    flex-wrap: wrap;
     justify-content: center;
+}
+
+.header > * {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.header > .back-btn {
+    justify-content: start;
+}
+
+.header > .header_actions {
+    justify-content: end;
+}
+
+#gtags {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    overflow-x: auto;
 }
 
 .header #search {
@@ -29,7 +57,10 @@
 .header #search img {
     opacity: .7;
     width: 20px;
-    padding-right: 6px;
+}
+
+.header #search span {
+    padding-left: 6px;
 }
 
 
@@ -41,15 +72,26 @@
 .slider_container {
     width: 500px;
     margin: 25px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+@media screen and (max-width: 1200px) {
+    .slider_container {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
 }
 
 .slider_container .text {
     min-width: fit-content;
 }
 
-.slider_container {
+.slider_container .slide {
+    width: 100%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
 }
 
@@ -68,6 +110,7 @@
     padding: 7px;
     background-color: #26292b;
     cursor: pointer;
+    text-wrap: nowrap;
 }
 
 .gtag.active {
@@ -96,6 +139,25 @@
     padding-left: .75em;
     margin-bottom: 15px;
     border-left: 5px #333333 solid;
+}
+
+@media screen and (max-width: 1200px) {
+    .block {
+        border-width: 1px;
+    }
+
+    .block .block {
+        margin: 5px;
+    }
+
+    .block > h1 {
+        margin: 5px;
+        padding-left: .25em;
+    }
+
+    .block-desc_container {
+        margin-left: 10px;
+    }
 }
 
 
@@ -351,10 +413,13 @@ body:has(.modal) {
 .search_modal_content {
     display:flex;
     flex-wrap: wrap;
+    flex-direction: column;
     justify-content: center;
     height:fit-content;
     width: 80%;
+    align-items: center;
 }
+
 input[type=search] {
     align-self:flex-start; /* no stretching */
     min-width: 35%;
@@ -378,6 +443,10 @@ input[type=search] {
     margin: 5px;
     user-select: none;
     cursor: text;
+}
+
+.search_modal_content > input {
+    align-self: unset;
 }
 
 input[type=search]::-webkit-search-cancel-button { /* Hide X button on chromium browsers */
