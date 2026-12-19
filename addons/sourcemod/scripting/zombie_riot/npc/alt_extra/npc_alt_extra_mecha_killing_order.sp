@@ -91,8 +91,7 @@ methodmap AltExtra_Mecha_Killing_Order < AltExtra_Base {
 		if (flDeltaTime <= 0.0 || flDeltaTime > 0.5)
 			flDeltaTime = 0.05;
 		
-		bool bCantSeeTarget = !IsValidEnemy(this.index, this.m_iTarget) || !Can_I_See_Enemy_Only(this.index, this.m_iTarget);
-		if (bCantSeeTarget) {
+		if (!this.HasValidTargetInSight(gameTime)) {
 			this.UntwistBody(flDeltaTime);
 			return;
 		}

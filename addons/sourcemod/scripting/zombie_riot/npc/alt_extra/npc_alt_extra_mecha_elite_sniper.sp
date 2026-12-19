@@ -129,8 +129,7 @@ methodmap AltExtra_Mecha_Elite_Sniper < AltExtra_Base {
 		if (flDeltaTime <= 0.0 || flDeltaTime > 0.5)
 			flDeltaTime = 0.05;
 		
-		bool bCantSeeTarget = !IsValidEnemy(this.index, this.m_iTarget) || !Can_I_See_Enemy_Only(this.index, this.m_iTarget);
-		if (bCantSeeTarget) {
+		if (!this.HasValidTargetInSight(gameTime)) {
 			this.UntwistBody(flDeltaTime);
 			return;
 		}
@@ -183,10 +182,14 @@ methodmap AltExtra_Mecha_Elite_Sniper < AltExtra_Base {
 			switch (walkcycle) {
 				case 0: {
 					if (this.m_iChanged_WalkCycle != 0) {
+						bool bWasBackWalking = this.m_bAllowBackWalking;
 						this.m_iChanged_WalkCycle = 0;
 						this.m_bisWalking = true;
 						this.m_bAllowBackWalking = false;
 						this.m_flSpeed = 180.0;
+						if (bWasBackWalking && this.GetPathFollower().IsValid()) {
+							this.GetPathFollower().Invalidate();
+						}
 						this.StartPathing();
 						
 						this.SetActivity("ACT_MP_RUN_PRIMARY");

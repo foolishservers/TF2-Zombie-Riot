@@ -200,10 +200,11 @@ methodmap AltExtra_Mecha_Sniper_Main < AltExtra_Base {
 		this.AdjustWalkCycle(3);
 	}
 	
-	public void AdjustWalkCycle(int walkCycle) {
+	public bool AdjustWalkCycle(int walkCycle) {
 		if (this.m_iChanged_WalkCycle == walkCycle)
-			return;
+			return false;
 		
+		bool bWasBackWalking = this.m_bAllowBackWalking;
 		this.m_iChanged_WalkCycle = walkCycle;
 		
 		switch (walkCycle) {
@@ -248,6 +249,15 @@ methodmap AltExtra_Mecha_Sniper_Main < AltExtra_Base {
 				this.StopPathing();
 			}
 		}
+		
+		if (bWasBackWalking && !this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
+		}
+		
+		return false;
 	}
 	
 	public AltExtra_Mecha_Sniper_Main(float vecPos[3], float vecAng[3], int team) {
@@ -365,15 +375,15 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 				}
 			}
 			
-			npc.AdjustWalkCycle(3);
+			bool bForceRepath = npc.AdjustWalkCycle(3);
 			
 			if (flDistanceToTarget < npc.GetLeadRadius()) {
 				float vecPredictedPos[3];
 				PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-				npc.SetGoalVector(vecPredictedPos);
+				npc.SetGoalVector(vecPredictedPos, bForceRepath);
 			}
 			else {
-				npc.SetGoalEntity(target);
+				npc.SetGoalEntity(target, bForceRepath);
 			}
 		}
 		else {
@@ -388,20 +398,21 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 				}
 			}
 			
-			if (flDistanceToTarget > 160000.0) {
-				npc.AdjustWalkCycle(0);
+			float flKiteDistSq = (npc.m_iChanged_WalkCycle == 2) ? 193600.0 : 160000.0;
+			if (flDistanceToTarget > flKiteDistSq) {
+				bool bForceRepath = npc.AdjustWalkCycle(0);
 				
 				if (flDistanceToTarget < npc.GetLeadRadius()) {
 					float vecPredictedPos[3];
 					PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-					npc.SetGoalVector(vecPredictedPos);
+					npc.SetGoalVector(vecPredictedPos, bForceRepath);
 				}
 				else {
-					npc.SetGoalEntity(target);
+					npc.SetGoalEntity(target, bForceRepath);
 				}
 			}
 			else if (flDistanceToTarget > 90000.0) {
-				if (Can_I_See_Enemy_Only(npc.index, target)) {
+				if (npc.HasValidTargetInSight(gameTime)) {
 					npc.AdjustWalkCycle(2);
 					
 					float vBackoffPos[3];
@@ -409,15 +420,15 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 					npc.SetGoalVector(vBackoffPos, true);
 				}
 				else {
-					npc.AdjustWalkCycle(0);
+					bool bForceRepath = npc.AdjustWalkCycle(0);
 					
 					if (flDistanceToTarget < npc.GetLeadRadius()) {
 						float vecPredictedPos[3];
 						PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-						npc.SetGoalVector(vecPredictedPos);
+						npc.SetGoalVector(vecPredictedPos, bForceRepath);
 					}
 					else {
-						npc.SetGoalEntity(target);
+						npc.SetGoalEntity(target, bForceRepath);
 					}
 				}
 			}

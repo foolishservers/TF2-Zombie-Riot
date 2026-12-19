@@ -1,18 +1,18 @@
 #pragma semicolon 1
 #pragma newdecls required
 
-#define ALT_EXTRA_BODY_YAW_UNTWIST_SPEED   60.0   // 큰 각도일 때 트위스트를 0으로 풀어주는 속도 (도/초)
-#define ALT_EXTRA_BODY_YAW_TRACK_SPEED     120.0  // 작은 각도일 때 relativeYaw를 따라가는 속도 (도/초)
-#define ALT_EXTRA_BODY_PITCH_TRACK_SPEED   90.0   // pitch가 타겟 방향을 따라가는 속도 (도/초)
+#define ALT_EXTRA_BODY_YAW_UNTWIST_SPEED   60.0
+#define ALT_EXTRA_BODY_YAW_TRACK_SPEED     120.0
+#define ALT_EXTRA_BODY_PITCH_TRACK_SPEED   90.0
 
-// 몸통이 타겟 쪽으로 도는 최대 속도 (도/초). FaceTowards의 기본 회전 속도가 빠를 때 이 값으로 제한한다.
-// 엔진의 yaw rate가 이 값보다 낮으면 엔진 쪽 값이 우선한다.
 #define ALT_EXTRA_BODY_TURN_SPEED          90.0
 
-#define TF2_BODY_YAW_LIMIT          44.9   // pose parameter 로 표현 가능한 최대 yaw
-#define TF2_BODY_TURN_START         45.0   // 이 각도를 넘으면 몸통 회전 시작
-#define TF2_BODY_TURN_STOP          20.0   // 이 각도 안으로 들어오면 몸통 회전 종료
+#define TF2_BODY_YAW_LIMIT          44.9
+#define TF2_BODY_TURN_START         45.0
+#define TF2_BODY_GAZE_LIMIT         45.1
+#define TF2_BODY_TURN_STOP          20.0
 #define TF2_BODY_SETTLE_EPSILON     0.1
+#define ALT_EXTRA_LOS_GRACE_TIME    0.25
 
 static const char g_RobotHeavy_MeleeHitSounds[][] = {
 	"weapons/metal_gloves_hit_flesh1.wav",
@@ -141,8 +141,9 @@ methodmap AltExtra_Base < CClotBody {
 		NormalizeVector(v, v);
 		GetVectorAngles(v, ang);
 		
+		float flAimPitch = clamp(UTIL_AngleNormalize(ang[0]), -45.0, 90.0);
 		float flPitch = this.GetPoseParameter(iPitch);						
-		this.SetPoseParameter(iPitch, ApproachAngle(ang[0], flPitch, 10.0));
+		this.SetPoseParameter(iPitch, MyApproachAngle(flAimPitch, flPitch, 10.0 * this.GetYawRateScale()));
 	}
 	
 	public void GetBonePositionSimple(int entity, const char[] name, float origin[3], float angles[3]) {
@@ -262,6 +263,10 @@ methodmap AltExtra_Base < CClotBody {
 	public void ResetBody() {
 		this.m_iBodyYawPoseParameter = -1;
 		this.m_iBodyPitchPoseParameter = -1;
+		this.m_iLastTrackedTarget = -1;
+		this.m_flLastBodyUpdateTime = 0.0;
+		this.m_flLastBodyUpkeepTime = 0.0;
+		this.m_flLastTargetSeenTime = 0.0;
 		
 		this.m_bHeadYawValid = false;
 		this.m_bBodyTurning = false;
@@ -269,32 +274,55 @@ methodmap AltExtra_Base < CClotBody {
 		this.m_bDisallowTurning = false;
 	}
 	
-	// -----------------------------------------------------------------------
-	// 현재 몸통 yaw 기준 "시선 yaw(월드)"를 pose parameter용 로컬 값으로 변환
-	// -----------------------------------------------------------------------
+	public float GetEffectiveYawRate() {
+		float flYawRate = this.GetBaseNPC().flMaxYawRate;
+		if (this.m_bAllowBackWalking && flYawRate <= 0.0) {
+			flYawRate = (NPC_DEFAULT_YAWRATE * this.GetDebuffPercentage() * f_NpcTurnPenalty[this.index]);
+		}
+		return (flYawRate > 0.0) ? flYawRate : 0.0;
+	}
+	
+	public float GetYawRateScale() {
+		return this.GetEffectiveYawRate() / NPC_DEFAULT_YAWRATE;
+	}
+	
+	public bool HasValidTargetInSight(float gameTime, bool bTargetAlly = false) {
+		bool bValid = bTargetAlly ? IsValidAlly(this.index, this.m_iTarget) : IsValidEnemy(this.index, this.m_iTarget);
+		if (!bValid) {
+			this.m_iLastTrackedTarget = -1;
+			return false;
+		}
+		
+		bool bCanSee = bTargetAlly
+			? (Can_I_See_Ally(this.index, this.m_iTarget) == this.m_iTarget)
+			: Can_I_See_Enemy_Only(this.index, this.m_iTarget);
+		if (bCanSee) {
+			this.m_iLastTrackedTarget = this.m_iTarget;
+			this.m_flLastTargetSeenTime = gameTime;
+			return true;
+		}
+		
+		if (this.m_iLastTrackedTarget == this.m_iTarget && (gameTime - this.m_flLastTargetSeenTime) <= ALT_EXTRA_LOS_GRACE_TIME) {
+			return true;
+		}
+		
+		return false;
+	}
+	
 	public float WorldYawToPose(float flWorldYaw, float flBodyYaw) {
 		return -MyAngleDiff(flWorldYaw, flBodyYaw);
 	}
 	
-	// -----------------------------------------------------------------------
-	// pose parameter 값을 월드 yaw로 역변환 (헤드 초기화용)
-	// -----------------------------------------------------------------------
 	public float PoseToWorldYaw(float flPose, float flBodyYaw) {
 		return UTIL_AngleNormalize(flBodyYaw - flPose);
 	}
 	
-	// -----------------------------------------------------------------------
-	// 이번 틱의 몸통 yaw 읽기
-	// -----------------------------------------------------------------------
 	public float GetBodyYaw() {
 		float angRotation[3];
 		GetEntPropVector(this.index, Prop_Data, "m_angRotation", angRotation);
 		return angRotation[1];
 	}
 	
-	// -----------------------------------------------------------------------
-	// 이번 틱의 pose yaw를 읽고, World Yaw로 변환
-	// -----------------------------------------------------------------------
 	public float GetViewYaw() {
 		float flPose = 0.0;
 		if (this.m_iBodyYawPoseParameter > -1) {
@@ -303,11 +331,9 @@ methodmap AltExtra_Base < CClotBody {
 		return this.PoseToWorldYaw(flPose, this.GetBodyYaw());
 	}
 	
-	// -----------------------------------------------------------------------
-	// 헤드 월드 yaw가 아직 없으면 현재 pose parameter로부터 복원
-	// -----------------------------------------------------------------------
 	public void EnsureHeadYaw(float flBodyYaw) {
-		if (this.m_bHeadYawValid) {
+		float gameTime = GetGameTime(this.index);
+		if (this.m_bHeadYawValid && this.m_flLastBodyUpkeepTime > 0.0 && (gameTime - this.m_flLastBodyUpkeepTime) <= 0.25) {
 			return;
 		}
 
@@ -320,33 +346,27 @@ methodmap AltExtra_Base < CClotBody {
 		this.m_bHeadYawValid = true;
 	}
 	
-	// -----------------------------------------------------------------------
-	// 경로 이동 중 타겟이 없을 때: 목표를 "몸 정면"으로 두고 풀어줌
-	// -----------------------------------------------------------------------
 	public void UntwistBody(float flDeltaTime = 0.05) {
+		this.m_bHeadYawValid = false;
+		this.m_bBodyTurning = false;
+		
 		if (!this.m_bPathing || this.m_bBodyHandedOff) {
 			return;
 		}
 
+		float flYawRateScale = this.GetYawRateScale();
 		bool bSettled = true;
-		// float flBodyYaw = this.GetBodyYaw();
 
 		if (this.m_iBodyYawPoseParameter > -1) {
-			// 목표 = pose parameter 0.0 (몸 정면). pose 공간에서 직접 접근한다.
-			// 월드 yaw를 목표로 쓰면 클램프 전 값이 한계를 넘는 동안
-			// 화면상 변화 없이 시간만 흘러가는 구간이 생긴다.
 			float flPose = this.GetPoseParameter(this.m_iBodyYawPoseParameter);
 
 			if (FloatAbs(flPose) > TF2_BODY_SETTLE_EPSILON) {
 				this.SetPoseParameter(
 					this.m_iBodyYawPoseParameter,
-					MyApproachAngle(0.0, flPose, 1.0)
+					MyApproachAngle(0.0, flPose, ALT_EXTRA_BODY_YAW_UNTWIST_SPEED * flYawRateScale * flDeltaTime)
 				);
 				bSettled = false;
 			}
-
-			// 추적 재개 시 현재 pose로부터 시선을 다시 복원하도록 무효화
-			this.m_bHeadYawValid = false;
 		}
 
 		if (this.m_iBodyPitchPoseParameter > -1) {
@@ -355,7 +375,7 @@ methodmap AltExtra_Base < CClotBody {
 			if (FloatAbs(flPitch) > TF2_BODY_SETTLE_EPSILON) {
 				this.SetPoseParameter(
 					this.m_iBodyPitchPoseParameter,
-					MyApproachAngle(0.0, flPitch, 1.0)
+					MyApproachAngle(0.0, flPitch, ALT_EXTRA_BODY_PITCH_TRACK_SPEED * flYawRateScale * flDeltaTime)
 				);
 				bSettled = false;
 			}
@@ -363,33 +383,21 @@ methodmap AltExtra_Base < CClotBody {
 
 		if (bSettled) {
 			this.m_bBodyHandedOff = true;
-			this.m_bHeadYawValid = false;   // 다음 추적 시 pose로부터 다시 복원
-			this.m_bBodyTurning = false;
 		}
 	}
 	
-	// -----------------------------------------------------------------------
-	// 몸통을 flTargetYaw(월드) 쪽으로 돌린다. 한 번 호출에 ALT_EXTRA_BODY_TURN_SPEED * dt 만큼만 돈다.
-	// FaceTowards에 목표를 직접 주면 엔진의 기본 회전 속도로 돌아가므로, 중간 방향을 만들어 넘긴다.
-	// -----------------------------------------------------------------------
 	public void TurnBodyTowards(float flTargetYaw, float flDeltaTime) {
-		float vecMe[3], vecFace[3];
-		WorldSpaceCenter(this.index, vecMe);
+		float flYawRate = this.GetEffectiveYawRate();
+		if (flYawRate <= 0.0) {
+			return;
+		}
 		
-		float flFaceYaw = ApproachAngle(flTargetYaw, this.GetBodyYaw(), ALT_EXTRA_BODY_TURN_SPEED * flDeltaTime);
-		vecFace[0] = vecMe[0] + Cosine(DegToRad(flFaceYaw)) * 100.0;
-		vecFace[1] = vecMe[1] + Sine(DegToRad(flFaceYaw)) * 100.0;
-		vecFace[2] = vecMe[2];
-		
-		if (!this.m_bDisallowTurning)
-			this.GetLocomotionInterface().FaceTowards(vecFace);
-		else
-			this.FaceTowards(vecFace);
+		float angles[3];
+		GetEntPropVector(this.index, Prop_Data, "m_angRotation", angles);
+		angles[1] = UTIL_AngleNormalize(MyApproachAngle(flTargetYaw, angles[1], flYawRate * flDeltaTime));
+		SDKCall_SetLocalAngles(this.index, angles);
 	}
 	
-	// -----------------------------------------------------------------------
-	// 타겟 추적
-	// -----------------------------------------------------------------------
 	public void UpkeepBody(float flDeltaTime = 0.05) {
 		float vecMe[3], vecTarget[3];
 		WorldSpaceCenter(this.index, vecMe);
@@ -397,10 +405,9 @@ methodmap AltExtra_Base < CClotBody {
 
 		this.m_bBodyHandedOff = false;
 
+		float flYawRateScale = this.GetYawRateScale();
 		float vecDir[3], vecAng[3];
-
-		// ---------------- Pitch ----------------
-		// pitch는 몸통 회전과 무관하므로 pose parameter 자체를 상태로 사용
+		
 		if (this.m_iBodyPitchPoseParameter > -1) {
 			SubtractVectors(vecMe, vecTarget, vecDir);
 			NormalizeVector(vecDir, vecDir);
@@ -411,74 +418,65 @@ methodmap AltExtra_Base < CClotBody {
 
 			this.SetPoseParameter(
 				this.m_iBodyPitchPoseParameter,
-				MyApproachAngle(flAimPitch, flPitch, ALT_EXTRA_BODY_PITCH_TRACK_SPEED * flDeltaTime)
+				MyApproachAngle(flAimPitch, flPitch, ALT_EXTRA_BODY_PITCH_TRACK_SPEED * flYawRateScale * flDeltaTime)
 			);
 		}
-
-		// ---------------- Yaw ----------------
+		
 		float flBodyYaw = this.GetBodyYaw();
-
-		// 목표 월드 yaw (이번 틱 타겟 방향)
+		
 		SubtractVectors(vecTarget, vecMe, vecDir);
 		NormalizeVector(vecDir, vecDir);
 		GetVectorAngles(vecDir, vecAng);
-		float flAimYawWorld = vecAng[1];
+		float flAimYawWorld = UTIL_AngleNormalize(vecAng[1]);
 		
 		bool bCanTurnBody = (!this.m_bPathing || this.m_bAllowBackWalking);
-
-		// 시선은 항상 "월드 기준"으로 목표에 수렴 (몸통이 돌든 말든 흔들리지 않음)
+		
 		if (this.m_iBodyYawPoseParameter > -1) {
-			// 시선(gaze): 목표 방향을 속도 제한으로 따라가는 "월드 기준" 방향. 클램프하지 않은 값이다.
-			// 몸통도 이 값을 따라가므로, 타겟이 바뀌어도 시선과 몸통이 한 번에 튀지 않는다.
 			this.EnsureHeadYaw(flBodyYaw);
 			
-			this.m_flHeadYawWorld = ApproachAngle(
-				flAimYawWorld,
-				this.m_flHeadYawWorld,
-				ALT_EXTRA_BODY_YAW_TRACK_SPEED * flDeltaTime
+			float flGazeLimit = bCanTurnBody ? TF2_BODY_GAZE_LIMIT : TF2_BODY_YAW_LIMIT;
+			float flCurrentPose = clamp(
+				this.WorldYawToPose(this.m_flHeadYawWorld, flBodyYaw),
+				-flGazeLimit, flGazeLimit
 			);
+			float flAimRelative = this.WorldYawToPose(flAimYawWorld, flBodyYaw);
 			
-			// 몸통 기준 시선 각도 (몸통 회전 판단용). 타겟 원래 방향이 아니라 시선을 기준으로 한다.
-			float flGazeRelative = this.WorldYawToPose(this.m_flHeadYawWorld, flBodyYaw);
+			float flUnclampedNextPose = MyApproachLinear(
+				flAimRelative,
+				flCurrentPose,
+				ALT_EXTRA_BODY_YAW_TRACK_SPEED * flYawRateScale * flDeltaTime
+			);
+			float flNewHeadYawWorld = this.PoseToWorldYaw(flUnclampedNextPose, flBodyYaw);
 			
-			// 히스테리시스: START 초과 시 회전 시작, STOP 미만이 되면 종료
-			if (this.m_bBodyTurning) {
-				if (FloatAbs(flGazeRelative) < TF2_BODY_TURN_STOP) {
+			if (!bCanTurnBody || (flUnclampedNextPose * flAimRelative) < 0.0) {
+				this.m_bBodyTurning = false;
+			}
+			else if (this.m_bBodyTurning) {
+				if (FloatAbs(flUnclampedNextPose) < TF2_BODY_TURN_STOP) {
 					this.m_bBodyTurning = false;
 				}
 			}
-			else if (FloatAbs(flGazeRelative) > TF2_BODY_TURN_START) {
+			else if (FloatAbs(flUnclampedNextPose) > TF2_BODY_TURN_START) {
 				this.m_bBodyTurning = true;
 			}
 			
 			if (this.m_bBodyTurning && bCanTurnBody) {
-				// this.TurnBodyTowards(this.m_flHeadYawWorld, flDeltaTime);
-				if (!this.m_bDisallowTurning)
-					this.GetLocomotionInterface().FaceTowards(vecTarget);
-				else
-					this.FaceTowards(vecTarget);
-				
-				// FaceTowards는 m_angRotation을 즉시 바꾼다. (로그로 확인: 호출 전후 yaw가 틱당 약 3도 차이)
-				// 이 값을 다시 읽지 않으면 pose가 회전 전 몸 기준으로 계산되어
-				// 몸이 도는 동안 시선이 몸 방향으로 밀렸다가 돌아온다.
+				this.TurnBodyTowards(flNewHeadYawWorld, flDeltaTime);
 				flBodyYaw = this.GetBodyYaw();
 			}
 			
-			// 마지막에 한 번만 로컬(pose) 값으로 변환. 클램프는 보이는 값에만 적용하고 시선은 그대로 둔다.
-			// (시선은 타겟 방향을 따라갈 뿐이라 한계 밖에서 누적되지 않는다)
-			float flPose = clamp(
-				this.WorldYawToPose(this.m_flHeadYawWorld, flBodyYaw),
-				-TF2_BODY_YAW_LIMIT, TF2_BODY_YAW_LIMIT
-			);
+			float flPoseAfterTurn = this.WorldYawToPose(flNewHeadYawWorld, flBodyYaw);
+			float flPose = clamp(flPoseAfterTurn, -TF2_BODY_YAW_LIMIT, TF2_BODY_YAW_LIMIT);
 			this.SetPoseParameter(this.m_iBodyYawPoseParameter, flPose);
+			
+			float flStoredGazePose = clamp(flPoseAfterTurn, -flGazeLimit, flGazeLimit);
+			this.m_flHeadYawWorld = this.PoseToWorldYaw(flStoredGazePose, flBodyYaw);
 		}
 		else if (bCanTurnBody) {
-			// pose parameter가 없는 모델은 기존처럼 몸통만 회전
-			if (!this.m_bDisallowTurning)
-				this.GetLocomotionInterface().FaceTowards(vecTarget);
-			else
-				this.FaceTowards(vecTarget);
+			this.TurnBodyTowards(flAimYawWorld, flDeltaTime);
 		}
+		
+		this.m_flLastBodyUpkeepTime = GetGameTime(this.index);
 	}
 	
 	public void UpdateBody() {
@@ -486,22 +484,14 @@ methodmap AltExtra_Base < CClotBody {
 		float flDeltaTime = (this.m_flLastBodyUpdateTime > 0.0) ? (gameTime - this.m_flLastBodyUpdateTime) : 0.05;
 		this.m_flLastBodyUpdateTime = gameTime;
 		
-		// 업데이트 간격이 길게 벌어졌으면(공격 중 등) 저장된 월드 시선은 신뢰할 수 없다.
-		// 그 사이 몸이 돌았을 수 있으므로 현재 pose로부터 다시 복원한다.
 		if (flDeltaTime > 0.25)
 			this.m_bHeadYawValid = false;
 		
 		if (flDeltaTime <= 0.0 || flDeltaTime > 0.5)
 			flDeltaTime = 0.05;
 		
-		bool bCantSeeTarget = !IsValidEnemy(this.index, this.m_iTarget) || !Can_I_See_Enemy_Only(this.index, this.m_iTarget);
-
-		if (bCantSeeTarget) {
-			// 추적하지 않은 틱에는 시선을 항상 무효화한다.
-			// (Untwist가 early return하는 경우에도 몸은 계속 돌기 때문)
-			this.m_bHeadYawValid = false;
+		if (!this.HasValidTargetInSight(gameTime)) {
 			this.UntwistBody(flDeltaTime);
-			
 			return;
 		}
 		
@@ -513,7 +503,7 @@ methodmap AltExtra_Base < CClotBody {
 
 	
 	public void HackMaxYawRate(bool reset) {
-		if (!this.m_bDisallowTurning && this.m_bAllowBackWalking) {
+		if (this.m_bAllowBackWalking) {
 			if (reset) {
 				this.GetBaseNPC().flMaxYawRate = 0.0;
 			}
@@ -533,9 +523,24 @@ methodmap AltExtra_Base < CClotBody {
 		public set(int value)	{ this.SetProp(Prop_Data, "m_iBodyPitchPoseParameter", value); }
 	}
 	
+	property int m_iLastTrackedTarget {
+		public get()			{ return this.GetProp(Prop_Data, "m_iLastTrackedTarget"); }
+		public set(int value)	{ this.SetProp(Prop_Data, "m_iLastTrackedTarget", value); }
+	}
+	
 	property float m_flLastBodyUpdateTime {
 		public get()			{ return this.GetPropFloat(Prop_Data, "m_flLastBodyUpdateTime"); }
 		public set(float value)	{ this.SetPropFloat(Prop_Data, "m_flLastBodyUpdateTime", value); }
+	}
+	
+	property float m_flLastBodyUpkeepTime {
+		public get()			{ return this.GetPropFloat(Prop_Data, "m_flLastBodyUpkeepTime"); }
+		public set(float value)	{ this.SetPropFloat(Prop_Data, "m_flLastBodyUpkeepTime", value); }
+	}
+	
+	property float m_flLastTargetSeenTime {
+		public get()			{ return this.GetPropFloat(Prop_Data, "m_flLastTargetSeenTime"); }
+		public set(float value)	{ this.SetPropFloat(Prop_Data, "m_flLastTargetSeenTime", value); }
 	}
 	
 	property float m_flHeadYawWorld {
@@ -613,6 +618,23 @@ stock float UTIL_AngleNormalize(float angle) {
 		angle += 360.0;
 	
 	return angle;
+}
+
+stock float MyApproachLinear( float target, float value, float speed )
+{
+	float delta = target - value;
+
+	if (speed < 0.0)
+		speed = -speed;
+
+	if (delta > speed)
+		value += speed;
+	else if (delta < -speed)
+		value -= speed;
+	else
+		value = target;
+
+	return value;
 }
 
 stock float MyApproachAngle( float target, float value, float speed )
