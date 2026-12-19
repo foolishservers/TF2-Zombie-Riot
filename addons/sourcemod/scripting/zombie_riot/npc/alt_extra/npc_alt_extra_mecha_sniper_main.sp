@@ -211,46 +211,48 @@ methodmap AltExtra_Mecha_Sniper_Main < AltExtra_Base {
 			case 0: {
 				this.SetActivity("ACT_MP_RUN_SECONDARY");
 				this.m_bisWalking = true;
-				this.m_bAllowBackWalking = false;
-				this.m_bDisallowTurning = false;
+				this.SetBackWalking(false);
 				this.m_flSpeed = 250.0;
 				this.StartPathing();
 			}
 			case 1: {
 				this.SetActivity("ACT_MP_STAND_SECONDARY");
 				this.m_bisWalking = false;
-				this.m_bAllowBackWalking = false;
-				this.m_bDisallowTurning = false;
+				this.SetBackWalking(false);
 				this.m_flSpeed = 0.0;
 				this.StopPathing();
 			}
 			case 2: {
 				this.SetActivity("ACT_MP_RUN_SECONDARY");
 				this.m_bisWalking = true;
-				this.m_bAllowBackWalking = true;
-				this.m_bDisallowTurning = true;
+				this.SetBackWalking(true);
 				this.m_flSpeed = 210.0;
 				this.StartPathing();
 			}
 			case 3: {
 				this.SetActivity("ACT_MP_RUN_MELEE");
 				this.m_bisWalking = true;
-				this.m_bAllowBackWalking = false;
-				this.m_bDisallowTurning = false;
+				this.SetBackWalking(false);
 				this.m_flSpeed = 300.0;
 				this.StartPathing();
 			}
 			case 4: {
 				this.SetActivity("ACT_MP_STAND_MELEE");
 				this.m_bisWalking = false;
-				this.m_bAllowBackWalking = false;
-				this.m_bDisallowTurning = false;
+				this.SetBackWalking(false);
 				this.m_flSpeed = 0.0;
 				this.StopPathing();
 			}
+			case 5: {
+				this.SetActivity("ACT_MP_RUN_SECONDARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 250.0;
+				this.StartPathing();
+			}
 		}
 		
-		if (bWasBackWalking && !this.m_bAllowBackWalking) {
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
 			if (this.GetPathFollower().IsValid()) {
 				this.GetPathFollower().Invalidate();
 			}
@@ -387,9 +389,11 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 			}
 		}
 		else {
-			// 350 * 350 = 122500
+			bool bCanSeeTarget = npc.HasValidTargetInSight(gameTime);
+			
+			// 500 * 500 = 250000
 			if (npc.m_flNextRangedAttack < gameTime && flDistanceToTarget <= 250000.0 && npc.m_flReloadDelay < gameTime) {
-				if (Can_I_See_Enemy_Only(npc.index, target) && npc.IsTargetInFiringCone(target)) {
+				if (npc.CanSeeTarget(target) && npc.IsTargetInFiringCone(target)) {
 					npc.RangeAttack();
 					
 					if (npc.m_iAttacksTillReload == 0) {
@@ -398,8 +402,7 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 				}
 			}
 			
-			float flKiteDistSq = (npc.m_iChanged_WalkCycle == 2) ? 193600.0 : 160000.0;
-			if (flDistanceToTarget > flKiteDistSq) {
+			if (!bCanSeeTarget) {
 				bool bForceRepath = npc.AdjustWalkCycle(0);
 				
 				if (flDistanceToTarget < npc.GetLeadRadius()) {
@@ -411,16 +414,14 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 					npc.SetGoalEntity(target, bForceRepath);
 				}
 			}
-			else if (flDistanceToTarget > 90000.0) {
-				if (npc.HasValidTargetInSight(gameTime)) {
-					npc.AdjustWalkCycle(2);
-					
-					float vBackoffPos[3];
-					BackoffFromOwnPositionAndAwayFromEnemy(npc, target, _, vBackoffPos, 1);
-					npc.SetGoalVector(vBackoffPos, true);
-				}
-				else {
-					bool bForceRepath = npc.AdjustWalkCycle(0);
+			else {
+				float flKiteDistSq = (npc.m_iChanged_WalkCycle == 2) ? 193600.0 : 160000.0;
+				if (flDistanceToTarget > flKiteDistSq) {
+					bool bWasKiting = (npc.m_iChanged_WalkCycle == 2);
+					bool bForceRepath = npc.AdjustWalkCycle(5) || bWasKiting;
+					if (bWasKiting && npc.GetPathFollower().IsValid()) {
+						npc.GetPathFollower().Invalidate();
+					}
 					
 					if (flDistanceToTarget < npc.GetLeadRadius()) {
 						float vecPredictedPos[3];
@@ -431,13 +432,20 @@ static void AltExtra_Mecha_Sniper_Main_ClotThink(int entity) {
 						npc.SetGoalEntity(target, bForceRepath);
 					}
 				}
-			}
-			else {
-				npc.AdjustWalkCycle(2);
-				
-				float vBackoffPos[3];
-				BackoffFromOwnPositionAndAwayFromEnemy(npc, target, _, vBackoffPos);
-				npc.SetGoalVector(vBackoffPos, true);
+				else if (flDistanceToTarget > 90000.0) {
+					npc.AdjustWalkCycle(2);
+					
+					float vBackoffPos[3];
+					BackoffFromOwnPositionAndAwayFromEnemy(npc, target, _, vBackoffPos, 1);
+					npc.SetGoalVector(vBackoffPos, true);
+				}
+				else {
+					npc.AdjustWalkCycle(2);
+					
+					float vBackoffPos[3];
+					BackoffFromOwnPositionAndAwayFromEnemy(npc, target, _, vBackoffPos);
+					npc.SetGoalVector(vBackoffPos, true);
+				}
 			}
 		}
 	}

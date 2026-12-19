@@ -73,50 +73,45 @@ methodmap AltExtra_Mecha_Flaregun_Main < AltExtra_Base {
 		EmitSoundToAll(g_RangedAttackSounds, this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 80);
 	}
 	
-	public bool IsTargetInFiringCone(int target, float maxYawAngle = 20.0, float maxPitchAngle = 20.0) {
-		float vecMe[3], vecTarget[3], vecToTarget[3];
-		WorldSpaceCenter(this.index, vecMe);
-		WorldSpaceCenter(target, vecTarget);
-		
-		SubtractVectors(vecTarget, vecMe, vecToTarget);
-		NormalizeVector(vecToTarget, vecToTarget);
-		
-		float angRotation[3];
-		GetEntPropVector(this.index, Prop_Data, "m_angRotation", angRotation);
-		
-		// --- Yaw ---
-		float flViewYaw = angRotation[1];
-		
-		if (this.m_iBodyYawPoseParameter > -1) {
-			flViewYaw -= this.GetPoseParameter(this.m_iBodyYawPoseParameter);
-		}
-		
-		flViewYaw = UTIL_AngleNormalize(flViewYaw);
-		
-		float flTargetYaw = this.UTIL_VecToYaw(vecToTarget);
-		
-		float flYawDiff = MyAngleDiff(flTargetYaw, flViewYaw);
-		
-		if (FloatAbs(flYawDiff) > maxYawAngle) {
+	public bool AdjustWalkCycle(int walkCycle) {
+		if (this.m_iChanged_WalkCycle == walkCycle)
 			return false;
-		}
 		
-		// --- Pitch ---
-		if (this.m_iBodyPitchPoseParameter > -1) {
-			float vecDir[3], vecAng[3];
-			SubtractVectors(vecMe, vecTarget, vecDir);
-			NormalizeVector(vecDir, vecDir);
-			GetVectorAngles(vecDir, vecAng);
-			
-			float flCurrentPitch = this.GetPoseParameter(this.m_iBodyPitchPoseParameter);
-			float flPitchDiff = MyAngleDiff(vecAng[0], flCurrentPitch);
-			
-			if (FloatAbs(flPitchDiff) > maxPitchAngle) {
-				return false;
+		bool bWasBackWalking = this.m_bAllowBackWalking;
+		this.m_iChanged_WalkCycle = walkCycle;
+		
+		switch (walkCycle) {
+			case 0: {
+				this.SetActivity("ACT_MP_RUN_ITEM1");
+				this.m_bisWalking = true;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 240.0;
+				this.StartPathing();
+			}
+			case 1: {
+				this.SetActivity("ACT_MP_STAND_ITEM1");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 0.0;
+				this.StopPathing();
+			}
+			case 2: {
+				this.SetActivity("ACT_MP_RUN_ITEM1");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 240.0;
+				this.StartPathing();
 			}
 		}
 		
-		return true;
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
+		}
+		
+		return false;
 	}
 	
 	public AltExtra_Mecha_Flaregun_Main(float vecPos[3], float vecAng[3], int team) {
@@ -125,10 +120,6 @@ methodmap AltExtra_Mecha_Flaregun_Main < AltExtra_Base {
 		i_NpcWeight[npc.index] = 1;
 		
 		FormatEx(c_HeadPlaceAttachmentGibName[npc.index], sizeof(c_HeadPlaceAttachmentGibName[]), "head");
-		
-		int iActivity = npc.LookupActivity("ACT_MP_RUN_ITEM1");
-		if (iActivity > 0)
-			npc.StartActivity(iActivity);
 		
 		npc.m_flNextRangedAttack = 0.0;
 		
@@ -145,9 +136,9 @@ methodmap AltExtra_Mecha_Flaregun_Main < AltExtra_Base {
 		KillFeed_SetKillIcon(npc.index, "flaregun");
 		
 		npc.m_iState = 0;
-		npc.m_flSpeed = 240.0;
 		npc.m_flGetClosestTargetTime = 0.0;
-		npc.StartPathing();
+		npc.m_iChanged_WalkCycle = -1;
+		npc.AdjustWalkCycle(0);
 		
 		int skin = (team == TFTeam_Red) ? 0 : 1;
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
@@ -186,7 +177,9 @@ static void AltExtra_Mecha_Flaregun_Main_ClotThink(int iNPC) {
 		npc.m_flGetClosestTargetTime = gameTime + GetRandomRetargetTime();
 	}
 	
+	npc.HackMaxYawRate(false);
 	npc.UpdateBody();
+	npc.HackMaxYawRate(true);
 	
 	if (npc.m_blPlayHurtAnimation) {
 		npc.AddGesture("ACT_MP_GESTURE_FLINCH_CHEST", false);
@@ -205,38 +198,29 @@ static void AltExtra_Mecha_Flaregun_Main_ClotThink(int iNPC) {
 		WorldSpaceCenter(npc.index, vecMe);
 		
 		float flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
+		bool bCanSeeTarget = npc.HasValidTargetInSight(gameTime);
 		
-		switch (AltExtra_Mecha_Flaregun_Main_SelfDefense(npc, gameTime, flDistanceToTarget)) {
+		switch (AltExtra_Mecha_Flaregun_Main_SelfDefense(npc, gameTime, flDistanceToTarget, bCanSeeTarget)) {
 			case 0: {
-				if (npc.m_iChanged_WalkCycle != 1) {
-					npc.m_bisWalking = true;
-					npc.m_iChanged_WalkCycle = 1;
-					npc.SetActivity("ACT_MP_RUN_ITEM1");
-					npc.m_flSpeed = 240.0;
-					npc.StartPathing();
+				bool bForceRepath = npc.AdjustWalkCycle(bCanSeeTarget ? 2 : 0);
+				
+				if (flDistanceToTarget < npc.GetLeadRadius()) {
+					float vecPredictedPos[3];
+					PredictSubjectPosition(npc, npc.m_iTarget, _, _, vecPredictedPos);
+					npc.SetGoalVector(vecPredictedPos, bForceRepath);
+				}
+				else {
+					npc.SetGoalEntity(npc.m_iTarget, bForceRepath);
 				}
 			}
 			case 1: {
-				if (npc.m_iChanged_WalkCycle != 0) {
-					npc.m_bisWalking = false;
-					npc.m_iChanged_WalkCycle = 0;
-					npc.SetActivity("ACT_MP_STAND_ITEM1");
-					npc.m_flSpeed = 0.0;
-					npc.StopPathing();
-				}
+				npc.AdjustWalkCycle(1);
 			}
-		}
-		
-		if (flDistanceToTarget < npc.GetLeadRadius()) {
-			float vecPredictedPos[3];
-			PredictSubjectPosition(npc, npc.m_iTarget, _, _, vecPredictedPos);
-			npc.SetGoalVector(vecPredictedPos);
-		}
-		else {
-			npc.SetGoalEntity(npc.m_iTarget);
 		}
 	}
 	else {
+		npc.AdjustWalkCycle(1);
+		
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.m_iTarget = GetClosestTarget(npc.index);
 	}
@@ -244,8 +228,8 @@ static void AltExtra_Mecha_Flaregun_Main_ClotThink(int iNPC) {
 	npc.PlayIdleAlertSound();
 }
 
-static int AltExtra_Mecha_Flaregun_Main_SelfDefense(AltExtra_Mecha_Flaregun_Main npc, float gameTime, float distance) {
-	if (distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 10.0)) {
+static int AltExtra_Mecha_Flaregun_Main_SelfDefense(AltExtra_Mecha_Flaregun_Main npc, float gameTime, float distance, bool bCanSeeTarget) {
+	if (bCanSeeTarget && distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 10.0)) {
 		float vecStart[3], vecTarget[3];
 		WorldSpaceCenter(npc.m_iTarget, vecTarget);
 		GetAbsOrigin(npc.index, vecStart);
@@ -253,7 +237,7 @@ static int AltExtra_Mecha_Flaregun_Main_SelfDefense(AltExtra_Mecha_Flaregun_Main
 		if (!CanFireProjectileAtTarget(npc.index, npc.m_iTarget, vecStart, vecTarget))
 			return 0;
 		
-		if (gameTime > npc.m_flNextRangedAttack && npc.IsTargetInFiringCone(npc.m_iTarget)) {
+		if (gameTime > npc.m_flNextRangedAttack && npc.CanSeeTarget(npc.m_iTarget) && npc.IsTargetInFiringCone(npc.m_iTarget)) {
 			npc.m_flNextRangedAttack = gameTime + 1.25;
 			
 			npc.AddGesture("ACT_MP_ATTACK_STAND_ITEM1");

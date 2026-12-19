@@ -512,6 +512,7 @@ bool b_IsGiant[MAXENTITIES];
 bool b_Pathing[MAXENTITIES];
 bool b_Jumping[MAXENTITIES];
 bool b_AllowBackWalking[MAXENTITIES];
+bool b_DisableLedgeSnap[MAXENTITIES];
 float fl_JumpStartTime[MAXENTITIES];
 float fl_JumpStartTimeInternal[MAXENTITIES];
 float fl_JumpCooldown[MAXENTITIES];

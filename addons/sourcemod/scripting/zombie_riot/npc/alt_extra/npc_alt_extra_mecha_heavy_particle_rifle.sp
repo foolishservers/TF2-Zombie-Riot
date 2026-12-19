@@ -95,22 +95,117 @@ methodmap AltExtra_Mecha_HeavyParticleRifle < AltExtra_Base {
 		public set(int value) 	{ this.m_iOverlordComboAttack = value; }
 	}
 	
-	public bool IsTargetInFiringCone(int target, float maxAngle = 20.0)
-	{
-		float vecMe[3], vecTarget[3], vecToTarget[3];
-		WorldSpaceCenter(this.index, vecMe);
-		WorldSpaceCenter(target, vecTarget);
+	public void RangeAttack(float gameTime) {
+		this.AddGesture("ACT_MP_ATTACK_STAND_PRIMARY", false);
+		this.PlayRangedSound();
 		
-		SubtractVectors(vecTarget, vecMe, vecToTarget);
-		NormalizeVector(vecToTarget, vecToTarget);
+		if (!this.m_iReactorCombo || this.m_flReactorExpireTime < gameTime) {
+			this.m_iReactorCombo = 0;
+			this.PlayBeginReactorSound();
+		}
 		
-		float angRotation[3];
-		GetEntPropVector(this.index, Prop_Data, "m_angRotation", angRotation);
+		float origin[3], angles[3], fwd[3], vecEnd[3];
+		view_as<CClotBody>(this.m_iWearable1).GetAttachment("muzzle", origin, angles);
+		GetAngleVectors(angles, fwd, NULL_VECTOR, NULL_VECTOR);
 		
-		float flTargetYaw = this.UTIL_VecToYaw(vecToTarget);
-		float flDiff = this.UTIL_AngleDiff(flTargetYaw, angRotation[1]);
+		NormalizeVector(fwd, fwd);
+		ScaleVector(fwd, 100.0);
 		
-		return (FloatAbs(flDiff) <= maxAngle);
+		vecEnd = origin;
+		AddVectors(vecEnd, fwd, vecEnd);
+		
+		// Evil moment.
+		float damage = 160.0;
+		float damageBonus = 1.0;
+		if (this.m_iReactorCombo >= 16) {
+			if (!this.m_bReachedFullPower) {
+				this.m_bReachedFullPower = true;
+				this.PlayFullPowerSound();
+			}
+			
+			damageBonus = 3.0;
+		}
+		else if (this.m_iReactorCombo >= 12) {
+			damageBonus = 2.5;
+		}
+		else if (this.m_iReactorCombo >= 8) {
+			damageBonus = 2.0;
+		}
+		else if (this.m_iReactorCombo >= 4) {
+			damageBonus = 1.5;
+		}
+		
+		damage *= damageBonus;
+		
+		// Dealing less damage agianst building.
+		this.FireParticleRocket(vecEnd, damage, 1000.0, 1.0, "unusual_genplasmos_b_parent", _, _, true, origin, .bonusdmg = 0.5);
+		
+		float fireDelay = (0.3 / damageBonus);
+		if (fireDelay < 0.1)
+			fireDelay = 0.1;
+		this.m_flNextRangedAttack = gameTime + fireDelay;
+		
+		this.m_flReactorExpireTime = gameTime + 0.5;
+		this.m_iReactorCombo++;
+		
+		this.m_iAmmo--;
+		if (this.m_iAmmo <= 0) {
+			this.AddGesture("ACT_MP_RELOAD_STAND_PRIMARY", false);
+			this.m_iAmmo = this.m_iMaxAmmo;
+			this.m_flReloadDelay = gameTime + 1.5;
+			
+			this.m_bReachedFullPower = false;
+			this.m_flReactorExpireTime = 0.0;
+			this.m_iReactorCombo = 0;
+		}
+	}
+	
+	public bool AdjustWalkCycle(int walkCycle) {
+		if (this.m_iChanged_WalkCycle == walkCycle)
+			return false;
+		
+		bool bWasBackWalking = this.m_bAllowBackWalking;
+		this.m_iChanged_WalkCycle = walkCycle;
+		
+		switch (walkCycle) {
+			case 0: {
+				this.SetActivity("ACT_MP_RUN_PRIMARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 250.0;
+				this.StartPathing();
+			}
+			case 1: {
+				this.SetActivity("ACT_MP_STAND_PRIMARY");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 0.0;
+				this.StopPathing();
+			}
+			case 2: {
+				this.SetActivity("ACT_MP_RUN_PRIMARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 250.0;
+				this.StartPathing();
+			}
+			case 3: {
+				this.SetActivity("ACT_MP_RUN_PRIMARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 250.0;
+				this.StartPathing();
+			}
+		}
+		
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
+		}
+		
+		return false;
 	}
 	
 	public AltExtra_Mecha_HeavyParticleRifle(float vecPos[3], float vecAng[3], int team) {
@@ -124,6 +219,8 @@ methodmap AltExtra_Mecha_HeavyParticleRifle < AltExtra_Base {
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;
 		npc.m_iNpcStepVariation = STEPTYPE_ROBOT;
 		
+		npc.RegisterBody();
+		
 		npc.m_flNextRangedAttack = 0.0;
 		npc.m_flReloadDelay = 0.0;
 		
@@ -131,20 +228,16 @@ methodmap AltExtra_Mecha_HeavyParticleRifle < AltExtra_Base {
 		func_NPCDeath[npc.index] = AltExtra_Mecha_HeavyParticleRifle_NPCDeath;
 		func_NPCThink[npc.index] = AltExtra_Mecha_HeavyParticleRifle_ClotThink;
 		
-		npc.m_flSpeed = 250.0;
 		npc.m_iState = 0;
 		npc.m_iAmmo = 20;
 		npc.m_iMaxAmmo = 20;
 		npc.m_flReactorExpireTime = 0.0;
 		npc.m_iReactorCombo = 0;
 		npc.m_bReachedFullPower = false;
-		
-		npc.SetActivity("ACT_MP_RUN_PRIMARY");
-		npc.m_bisWalking = true;
-		npc.m_iChanged_WalkCycle = 1;
 		npc.m_flGetClosestTargetTime = 0.0;
 		
-		npc.StartPathing();
+		npc.m_iChanged_WalkCycle = -1;
+		npc.AdjustWalkCycle(0);
 		
 		int skin = (team == TFTeam_Red) ? 0 : 1;
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
@@ -168,6 +261,10 @@ static void AltExtra_Mecha_HeavyParticleRifle_ClotThink(int iNPC) {
 	npc.m_flNextDelayTime = gameTime + DEFAULT_UPDATE_DELAY_FLOAT;
 	npc.Update();
 	
+	npc.HackMaxYawRate(false);
+	npc.UpdateBody();
+	npc.HackMaxYawRate(true);
+	
 	if (npc.m_blPlayHurtAnimation) {
 		npc.AddGesture("ACT_MP_GESTURE_FLINCH_CHEST", false);
 		npc.m_blPlayHurtAnimation = false;
@@ -186,47 +283,80 @@ static void AltExtra_Mecha_HeavyParticleRifle_ClotThink(int iNPC) {
 	}
 	
 	int target = npc.m_iTarget;
-	if(IsValidEnemy(npc.index, npc.m_iTarget))
-	{
+	if (IsValidEnemy(npc.index, target)) {
 		float vecMe[3], vecTarget[3];
 		WorldSpaceCenter(npc.index, vecMe);
 		WorldSpaceCenter(target, vecTarget);
 		
-		npc.ModifyBodyPitch(vecMe, vecTarget);
-		
 		float flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
 		
-		switch (AltExtra_Mecha_HeavyParticleRifle_SelfDefense(npc, gameTime, target, flDistanceToTarget)) {
-			case 0:
-			{
-				npc.m_bAllowBackWalking = false;
+		if (!npc.CanSeeTarget(target)) {
+			int seenTarget = Can_I_See_Enemy(npc.index, target);
+			if (IsValidEnemy(npc.index, seenTarget)) {
+				npc.m_iTarget = seenTarget;
+				target = seenTarget;
+				WorldSpaceCenter(target, vecTarget);
+				flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
+			}
+		}
+		
+		bool bCanSeeTarget = npc.HasValidTargetInSight(gameTime);
+		
+		// 750.0 * 750.0 = 562500.0
+		// gives long range to avoid this critical projectile barrage.
+		if (flDistanceToTarget <= 562500.0 && npc.m_flReloadDelay < gameTime && gameTime > npc.m_flNextRangedAttack) {
+			if (npc.CanSeeTarget(target) && npc.IsTargetInFiringCone(target)) {
+				npc.RangeAttack(gameTime);
+			}
+		}
+		
+		if (!bCanSeeTarget) {
+			bool bForceRepath = npc.AdjustWalkCycle(0);
+			
+			if (flDistanceToTarget < npc.GetLeadRadius()) {
+				float vecPredictedPos[3];
+				PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
+				npc.SetGoalVector(vecPredictedPos, bForceRepath);
+			}
+			else {
+				npc.SetGoalEntity(target, bForceRepath);
+			}
+		}
+		else {
+			float flKiteDistSq = (npc.m_iChanged_WalkCycle == 2)
+				? (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 1.25)
+				: NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED;
+			
+			if (flDistanceToTarget > 562500.0) {
+				bool bWasKiting = (npc.m_iChanged_WalkCycle == 2);
+				bool bForceRepath = npc.AdjustWalkCycle(3) || bWasKiting;
+				if (bWasKiting && npc.GetPathFollower().IsValid()) {
+					npc.GetPathFollower().Invalidate();
+				}
+				
 				if (flDistanceToTarget < npc.GetLeadRadius()) {
 					float vecPredictedPos[3];
 					PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-					npc.SetGoalVector(vecPredictedPos);
+					npc.SetGoalVector(vecPredictedPos, bForceRepath);
 				}
 				else {
-					npc.SetGoalEntity(target);
+					npc.SetGoalEntity(target, bForceRepath);
 				}
 			}
-			case 1:
-			{
-				npc.m_bAllowBackWalking = true;
+			else if (flDistanceToTarget < flKiteDistSq) {
+				npc.AdjustWalkCycle(2);
+				
 				float vecBackoffPos[3];
-				BackoffFromOwnPositionAndAwayFromEnemy(npc, npc.m_iTarget, _, vecBackoffPos);
+				BackoffFromOwnPositionAndAwayFromEnemy(npc, target, _, vecBackoffPos);
 				npc.SetGoalVector(vecBackoffPos, true);
+			}
+			else {
+				npc.AdjustWalkCycle(1);
 			}
 		}
 	}
-	else
-	{
-		if (npc.m_iChanged_WalkCycle != 1) {
-			npc.m_bisWalking = true;
-			npc.m_iChanged_WalkCycle = 1;
-			npc.SetActivity("ACT_MP_RUN_PRIMARY");
-			npc.m_flSpeed = 250.0;
-			npc.StartPathing();
-		}
+	else {
+		npc.AdjustWalkCycle(1);
 		
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.m_iTarget = GetClosestTarget(npc.index);
@@ -241,147 +371,10 @@ static void AltExtra_Mecha_HeavyParticleRifle_NPCDeath(int iNPC)
 	if (!npc.m_bGib)
 		npc.PlayDeathSound();
 	
+	npc.ResetBody();
+	
 	if (IsValidEntity(npc.m_iWearable2))
 		RemoveEntity(npc.m_iWearable2);
 	if (IsValidEntity(npc.m_iWearable1))
 		RemoveEntity(npc.m_iWearable1);
-}
-
-static int AltExtra_Mecha_HeavyParticleRifle_SelfDefense(AltExtra_Mecha_HeavyParticleRifle npc, float gameTime, int target, float distance) {
-	// 750.0 * 750.0 = 562500.0
-	// gives long range to avoid this critical projectile barrage.
-	if (distance < 562500.0) {
-		int seenTarget = Can_I_See_Enemy(npc.index, target);
-		if (IsValidEnemy(npc.index, seenTarget)) {
-			float vecTarget[3];
-			WorldSpaceCenter(seenTarget, vecTarget);
-			npc.FaceTowards(vecTarget, 750.0);
-			
-			// We can't see the target. Move!
-			if (!npc.IsTargetInFiringCone(seenTarget)) {
-				if (npc.m_iChanged_WalkCycle != 1) {
-					npc.m_bisWalking = true;
-					npc.m_iChanged_WalkCycle = 1;
-					npc.SetActivity("ACT_MP_RUN_PRIMARY");
-					npc.m_flSpeed = 250.0;
-					npc.StartPathing();
-				}
-			}
-			else {
-				if (npc.m_iChanged_WalkCycle != 2)
-				{
-					npc.m_bisWalking = false;
-					npc.m_iChanged_WalkCycle = 2;
-					npc.SetActivity("ACT_MP_STAND_PRIMARY");
-					npc.m_flSpeed = 0.0;
-					npc.StopPathing();
-				}
-				
-				if (npc.m_flReloadDelay < gameTime
-					&& gameTime > npc.m_flNextRangedAttack) {
-					npc.AddGesture("ACT_MP_ATTACK_STAND_PRIMARY", false);
-					npc.PlayRangedSound();
-					
-					if (!npc.m_iReactorCombo || npc.m_flReactorExpireTime < gameTime) {
-						npc.m_iReactorCombo = 0;
-						npc.PlayBeginReactorSound();
-					}
-					
-					float origin[3], angles[3], fwd[3], vecEnd[3];
-					view_as<CClotBody>(npc.m_iWearable1).GetAttachment("muzzle", origin, angles);
-					GetAngleVectors(angles, fwd, NULL_VECTOR, NULL_VECTOR);
-					
-					NormalizeVector(fwd, fwd);
-					ScaleVector(fwd, 100.0);
-					
-					vecEnd = origin;
-					AddVectors(vecEnd, fwd, vecEnd);
-					
-					// Evil moment.
-					float damage = 160.0;
-					float damageBonus = 1.0;
-					if (npc.m_iReactorCombo >= 16) {
-						if (!npc.m_bReachedFullPower) {
-							npc.m_bReachedFullPower = true;
-							npc.PlayFullPowerSound();
-						}
-						
-						damageBonus = 3.0;
-					}
-					else if (npc.m_iReactorCombo >= 12) {
-						damageBonus = 2.5;
-					}
-					else if (npc.m_iReactorCombo >= 8) {
-						damageBonus = 2.0;
-					}
-					else if (npc.m_iReactorCombo >= 4) {
-						damageBonus = 1.5;
-					}
-					
-					damage *= damageBonus;
-					
-					// Dealing less damage agianst building.
-					npc.FireParticleRocket(vecEnd, damage, 1000.0, 1.0, "unusual_genplasmos_b_parent", _, _, true, origin, .bonusdmg = 0.5);
-					
-					float fireDelay = (0.3 / damageBonus);
-					if (fireDelay < 0.1)
-						fireDelay = 0.1;
-					npc.m_flNextRangedAttack = gameTime + fireDelay;
-					
-					npc.m_flReactorExpireTime = gameTime + 0.5;
-					npc.m_iReactorCombo++;
-					
-					npc.m_iAmmo--;
-					if (npc.m_iAmmo <= 0) {
-						npc.AddGesture("ACT_MP_RELOAD_STAND_PRIMARY", false);
-						npc.m_iAmmo = npc.m_iMaxAmmo;
-						npc.m_flReloadDelay = gameTime + 1.5;
-						
-						npc.m_bReachedFullPower = false;
-						npc.m_flReactorExpireTime = 0.0;
-						npc.m_iReactorCombo = 0;
-					}
-				}
-			}
-		}
-		else {
-			if (npc.m_iChanged_WalkCycle != 1) {
-				npc.m_bisWalking = true;
-				npc.m_iChanged_WalkCycle = 1;
-				npc.SetActivity("ACT_MP_RUN_PRIMARY");
-				npc.m_flSpeed = 250.0;
-				npc.StartPathing();
-			}
-		}
-	}
-	
-	if (distance > 562500.0) {
-		//target is too far, try to close in
-		if (npc.m_iChanged_WalkCycle != 1) {
-			npc.m_bisWalking = true;
-			npc.m_iChanged_WalkCycle = 1;
-			npc.SetActivity("ACT_MP_RUN_PRIMARY");
-			npc.m_flSpeed = 250.0;
-			npc.StartPathing();
-		}
-		
-		return 0;
-	}
-	else if (distance < NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) {
-		if (Can_I_See_Enemy_Only(npc.index, target)) {
-			//target is too close, try to keep distance
-			if (npc.m_iChanged_WalkCycle != 1) {
-				npc.m_bisWalking = true;
-				npc.m_iChanged_WalkCycle = 1;
-				npc.SetActivity("ACT_MP_RUN_PRIMARY");
-				npc.m_flSpeed = 250.0;
-				npc.StartPathing();
-			}
-			
-			return 1;
-		}
-	}
-	
-	//Chase target. let previous choice
-	return 0;
 }

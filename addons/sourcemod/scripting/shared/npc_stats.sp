@@ -1710,6 +1710,12 @@ methodmap CClotBody < CBaseCombatCharacter
 		public get()				{ return b_AllowBackWalking[this.index]; }
 		public set(bool TempValueForProperty) 	{ b_AllowBackWalking[this.index] = TempValueForProperty; }
 	}
+	
+	property bool m_bDisableLedgeSnap
+	{
+		public get()							{ return b_DisableLedgeSnap[this.index]; }
+		public set(bool TempValueForProperty) 	{ b_DisableLedgeSnap[this.index] = TempValueForProperty; }
+	}
 
 	#if defined BONEZONE_BASE
 
@@ -2814,7 +2820,7 @@ methodmap CClotBody < CBaseCombatCharacter
 		{
 			//broken on targetting buildings...?
 			float pos[3]; GetEntPropVector(target, Prop_Data, "m_vecOrigin", pos);
-			this.SetGoalVector(pos, false);
+			this.SetGoalVector(pos, ignoretime);
 			return;
 		}
 
@@ -4035,14 +4041,10 @@ public void NPC_Base_InitGamedata()
 		.DefineFloatField("m_flLastBodyUpdateTime")
 		.DefineFloatField("m_flLastBodyUpkeepTime")
 		.DefineFloatField("m_flLastTargetSeenTime")
-		.DefineFloatField("m_flAimTargetSetTime")
 		.DefineFloatField("m_flHeadYawWorld")
 		.DefineBoolField("m_bHeadYawValid")
 		.DefineBoolField("m_bBodyTurning")
 		.DefineBoolField("m_bBodyHandedOff")
-		.DefineBoolField("m_bDisallowTurning")
-		.DefineBoolField("m_bYawHandedOff")
-		.DefineBoolField("m_bPitchHandedOff")
 #endif
 	.EndDataMapDesc();
 	EntityFactory.Install();
@@ -9186,6 +9188,7 @@ public void SetDefaultValuesToZeroNPC(int entity)
 	b_Pathing[entity] = false;
 	b_Jumping[entity] = false;
 	b_AllowBackWalking[entity] = false;
+	b_DisableLedgeSnap[entity] = false;
 	fl_JumpStartTime[entity] = 0.0;
 #if !defined RTS
 	for(int client; client <= MaxClients; client++)
@@ -12109,7 +12112,8 @@ static bool TriesClimbingUpLedge(CBaseNPC_Locomotion loco, const float goal[3], 
 	loco.SetVelocity({0.0,0.0,0.0});
 	//but we reset the pos to make a perfect jump everytime.
 	CClotBody npc = view_as<CClotBody>(bot_entidx);
-	npc.FaceTowards(GoalAm, 20000.0);
+	if (!npc.m_bDisableLedgeSnap)
+		npc.FaceTowards(GoalAm, 20000.0);
 	//we save when they recently jumped.
 	float JumpFloat = GetEntPropFloat(bot_entidx, Prop_Data, "f_JumpedRecently");
 	JumpFloat -= 0.3;

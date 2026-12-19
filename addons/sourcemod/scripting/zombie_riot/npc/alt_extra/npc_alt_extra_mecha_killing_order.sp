@@ -88,6 +88,9 @@ methodmap AltExtra_Mecha_Killing_Order < AltExtra_Base {
 		float flDeltaTime = (this.m_flLastBodyUpdateTime > 0.0) ? (gameTime - this.m_flLastBodyUpdateTime) : 0.05;
 		this.m_flLastBodyUpdateTime = gameTime;
 		
+		if (flDeltaTime > 0.25)
+			this.m_bHeadYawValid = false;
+		
 		if (flDeltaTime <= 0.0 || flDeltaTime > 0.5)
 			flDeltaTime = 0.05;
 		
@@ -105,70 +108,45 @@ methodmap AltExtra_Mecha_Killing_Order < AltExtra_Base {
 		this.UpkeepBody(flDeltaTime);
 	}
 	
-	public void AimTowardsToPos(float vecTarget[3]) {
-		float gameTime = GetGameTime(this.index);
-		float flDeltaTime = (this.m_flLastBodyUpdateTime > 0.0) ? (gameTime - this.m_flLastBodyUpdateTime) : 0.05;
-		this.m_flLastBodyUpdateTime = gameTime;
+	public bool AdjustWalkCycle(int walkCycle) {
+		if (this.m_iChanged_WalkCycle == walkCycle)
+			return false;
 		
-		if (flDeltaTime <= 0.0 || flDeltaTime > 0.5)
-			flDeltaTime = 0.05;
+		bool bWasBackWalking = this.m_bAllowBackWalking;
+		this.m_iChanged_WalkCycle = walkCycle;
 		
-		if (this.m_iBodyPitchPoseParameter < 0 && this.m_iBodyYawPoseParameter < 0)
-			return;
-		
-		float vecMe[3];
-		WorldSpaceCenter(this.index, vecMe);
-		
-		float vecDir[3], vecAng[3];
-		if (this.m_iBodyPitchPoseParameter > -1) {
-			SubtractVectors(vecMe, vecTarget, vecDir);
-			NormalizeVector(vecDir, vecDir);
-			GetVectorAngles(vecDir, vecAng);
-			
-			float flPitch = this.GetPoseParameter(this.m_iBodyPitchPoseParameter);
-			
-			this.SetPoseParameter(
-				this.m_iBodyPitchPoseParameter,
-				ApproachAngle(vecAng[0], flPitch, ALT_EXTRA_BODY_PITCH_TRACK_SPEED * flDeltaTime)
-			);
-		}
-		
-		if (this.m_iBodyYawPoseParameter > -1) {
-			SubtractVectors(vecTarget, vecMe, vecDir);
-			NormalizeVector(vecDir, vecDir);
-			GetVectorAngles(vecDir, vecAng);
-			
-			float angRotation[3];
-			GetEntPropVector(this.index, Prop_Data, "m_angRotation", angRotation);
-			
-			float relativeYaw = -MyAngleDiff(vecAng[1], angRotation[1]);
-			
-			// relativeYaw = -relativeYaw;
-			
-			if (relativeYaw > 44.0 || relativeYaw < -44.0) {
-				float flYaw = this.GetPoseParameter(this.m_iBodyYawPoseParameter);
-				
-				this.SetPoseParameter(
-					this.m_iBodyYawPoseParameter,
-					ApproachAngle(0.0, flYaw, ALT_EXTRA_BODY_YAW_UNTWIST_SPEED * flDeltaTime)
-				);
-				
-				this.GetLocomotionInterface().FaceTowards(vecTarget);
+		switch (walkCycle) {
+			case 0: {
+				this.SetActivity("ACT_MP_RUN_ITEM1");
+				this.m_bisWalking = true;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 240.0;
+				this.StartPathing();
 			}
-			else {
-				float flYaw = this.GetPoseParameter(this.m_iBodyYawPoseParameter);
-				
-				float bodyYaw = clamp(relativeYaw, -44.9, 44.9);
-				
-				this.SetPoseParameter(
-					this.m_iBodyYawPoseParameter,
-					ApproachAngle(bodyYaw, flYaw, ALT_EXTRA_BODY_YAW_TRACK_SPEED * flDeltaTime)
-				);
+			case 1: {
+				this.SetActivity("ACT_MP_STAND_ITEM1");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 0.0;
+				this.StopPathing();
+			}
+			case 2: {
+				this.SetActivity("ACT_MP_RUN_ITEM1");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 240.0;
+				this.StartPathing();
 			}
 		}
-		else {
-			this.GetLocomotionInterface().FaceTowards(vecTarget);
+		
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
 		}
+		
+		return false;
 	}
 	
 	public AltExtra_Mecha_Killing_Order(float vecPos[3], float vecAng[3], int team) {
@@ -177,10 +155,6 @@ methodmap AltExtra_Mecha_Killing_Order < AltExtra_Base {
 		i_NpcWeight[npc.index] = 1;
 		
 		FormatEx(c_HeadPlaceAttachmentGibName[npc.index], sizeof(c_HeadPlaceAttachmentGibName[]), "head");
-		
-		int iActivity = npc.LookupActivity("ACT_MP_RUN_ITEM1");
-		if (iActivity > 0)
-			npc.StartActivity(iActivity);
 		
 		SetVariantInt(1);
 		AcceptEntityInput(npc.index, "SetBodyGroup");
@@ -200,9 +174,9 @@ methodmap AltExtra_Mecha_Killing_Order < AltExtra_Base {
 		KillFeed_SetKillIcon(npc.index, "manmelter");
 		
 		npc.m_iState = 0;
-		npc.m_flSpeed = 200.0;
 		npc.m_flGetClosestTargetTime = 0.0;
-		npc.StartPathing();
+		npc.m_iChanged_WalkCycle = -1;
+		npc.AdjustWalkCycle(0);
 		
 		npc.SetTargetPos({0.0, 0.0, 0.0});
 		
@@ -251,7 +225,10 @@ static void AltExtra_Mecha_Killing_Order_ClotThink(int iNPC) {
 	
 	npc.m_flNextDelayTime = gameTime + DEFAULT_UPDATE_DELAY_FLOAT;
 	npc.Update();
+	
+	npc.HackMaxYawRate(false);
 	npc.UpdateBody();
+	npc.HackMaxYawRate(true);
 	
 	if (npc.m_blPlayHurtAnimation) {
 		npc.AddGesture("ACT_MP_GESTURE_FLINCH_CHEST", false);
@@ -273,13 +250,8 @@ static void AltExtra_Mecha_Killing_Order_ClotThink(int iNPC) {
 	if (IsValidEnemy(npc.index, target)) {
 		switch (AltExtra_Mecha_Killing_Order_SelfDefense(npc, gameTime)) {
 			case 0: {
-				if (npc.m_iChanged_WalkCycle != 1) {
-					npc.m_bisWalking = true;
-					npc.m_iChanged_WalkCycle = 1;
-					npc.SetActivity("ACT_MP_RUN_ITEM1");
-					npc.m_flSpeed = 240.0;
-					npc.StartPathing();
-				}
+				bool bCanSeeAimTarget = npc.HasValidTargetInSight(gameTime);
+				bool bForceRepath = npc.AdjustWalkCycle(bCanSeeAimTarget ? 2 : 0);
 				
 				float vecTarget[3], vecMe[3];
 				WorldSpaceCenter(target, vecTarget);
@@ -290,24 +262,20 @@ static void AltExtra_Mecha_Killing_Order_ClotThink(int iNPC) {
 				if (flDistanceToTarget < npc.GetLeadRadius()) {
 					float vecPredictedPos[3];
 					PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-					npc.SetGoalVector(vecPredictedPos);
+					npc.SetGoalVector(vecPredictedPos, bForceRepath);
 				}
 				else {
-					npc.SetGoalEntity(target);
+					npc.SetGoalEntity(target, bForceRepath);
 				}
 			}
 			case 1: {
-				if (npc.m_iChanged_WalkCycle != 0) {
-					npc.m_bisWalking = false;
-					npc.m_iChanged_WalkCycle = 0;
-					npc.SetActivity("ACT_MP_STAND_ITEM1");
-					npc.m_flSpeed = 0.0;
-					npc.StopPathing();
-				}
+				npc.AdjustWalkCycle(1);
 			}
 		}
 	}
 	else {
+		npc.AdjustWalkCycle(1);
+		
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.m_iTargetWalkTo = GetClosestTarget(npc.index);
 	}
@@ -319,29 +287,26 @@ static int AltExtra_Mecha_Killing_Order_SelfDefense(AltExtra_Mecha_Killing_Order
 	// Find valid target.
 	// If we failed, move forward.
 	if (!npc.m_flAttackHappens) {
-		if (IsValidEnemy(npc.index, npc.m_iTarget)) {
-			if (!Can_I_See_Enemy_Only(npc.index, npc.m_iTarget)) {
-				npc.m_iTarget = GetClosestTarget(npc.index, _, _, _, _, _, _, true, _, _, true);
-			}
-		}
-		else {
+		if (!npc.HasValidTargetInSight(gameTime)) {
 			npc.m_iTarget = GetClosestTarget(npc.index, _, _, _, _, _, _, true, _, _, true);
-			if (!IsValidEnemy(npc.index, npc.m_iTarget)) {
+			if (!npc.HasValidTargetInSight(gameTime)) {
 				return 0;
 			}
 		}
-		
-		if (!IsValidEnemy(npc.index, npc.m_iTarget)) {
-			return 0;
-		}
 	}
 	else {
-		if (!IsValidEnemy(npc.index, npc.m_iTarget) || !Can_I_See_Enemy_Only(npc.index, npc.m_iTarget)) {
-			npc.m_flAttackHappens = gameTime + 1.25;
-			npc.m_flDoingAnimation = gameTime + 0.95;
-			npc.m_flNextRangedAttack = gameTime + 1.75;
-			
+		if (!npc.HasValidTargetInSight(gameTime)) {
 			npc.m_iTarget = GetClosestTarget(npc.index, _, _, _, _, _, _, true, _, _, true);
+			if (npc.HasValidTargetInSight(gameTime) && npc.IsTargetInFiringCone(npc.m_iTarget)) {
+				npc.m_flAttackHappens = gameTime + 1.25;
+				npc.m_flDoingAnimation = gameTime + 0.95;
+				npc.m_flNextRangedAttack = gameTime + 1.75;
+			}
+			else {
+				npc.m_flAttackHappens = 0.0;
+				npc.m_flDoingAnimation = 0.0;
+				npc.m_flNextRangedAttack = gameTime + 0.75;
+			}
 			
 			return 0;
 		}
@@ -361,7 +326,7 @@ static int AltExtra_Mecha_Killing_Order_SelfDefense(AltExtra_Mecha_Killing_Order
 		float origin[3], angles[3], vecPos[3];
 		view_as<CClotBody>(npc.m_iWearable1).GetAttachment("muzzle", origin, angles);
 		if (npc.m_flDoingAnimation > gameTime) {
-			if (Can_I_See_Enemy_Only(npc.index, npc.m_iTarget)) {
+			if (npc.CanSeeTarget(npc.m_iTarget)) {
 				WorldSpaceCenter(npc.m_iTarget, vecPos);
 				
 				float vecAng[3];
@@ -370,11 +335,6 @@ static int AltExtra_Mecha_Killing_Order_SelfDefense(AltExtra_Mecha_Killing_Order
 				Handle trace = TR_TraceRayFilterEx(vecMe, vecAng, MASK_SOLID, RayType_Infinite, BulletAndMeleeTrace, npc.index);
 				if (TR_DidHit(trace)) {
 					TR_GetEndPosition(vecPos, trace);
-									
-					// 내가 따라갈 수 있을 때만 회전
-					// npc.AimTowardsToPos(vecPos);
-					// npc.ModifyBodyPitch(vecMe, vecPos);
-					// npc.FaceTowards(vecPos, 15000.0);
 				}
 				
 				npc.SetTargetPos(vecPos);
@@ -446,18 +406,11 @@ static int AltExtra_Mecha_Killing_Order_SelfDefense(AltExtra_Mecha_Killing_Order
 			}
 		}
 		
-		if (npc.IsTargetInFiringCone(npc.m_iTarget) && gameTime > npc.m_flNextRangedAttack) {
+		if (!npc.m_flAttackHappens && npc.CanSeeTarget(npc.m_iTarget) && npc.IsTargetInFiringCone(npc.m_iTarget) && gameTime > npc.m_flNextRangedAttack) {
 			npc.m_flAttackHappens = gameTime + 1.0;
 			npc.m_flDoingAnimation = gameTime + 0.8;
 			npc.m_flNextRangedAttack = gameTime + 1.35;
 		}
-		
-		// And now chase the target again.
-		/*
-		if (gameTime > npc.m_flAttackHappens && Can_I_See_Enemy_Only(npc.index, npc.m_iTarget)) {
-			npc.AimTowardsToPos(vecTarget);
-		}
-		*/
 		
 		return 1;
 	}

@@ -40,11 +40,51 @@ methodmap AltExtra_Mecha_Tornado_Blitz < AltExtra_Base {
 		EmitSoundToAll(g_RangedAttackSounds[GetRandomInt(0, sizeof(g_RangedAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
+	public bool AdjustWalkCycle(int walkCycle) {
+		if (this.m_iChanged_WalkCycle == walkCycle)
+			return false;
+		
+		bool bWasBackWalking = this.m_bAllowBackWalking;
+		this.m_iChanged_WalkCycle = walkCycle;
+		
+		switch (walkCycle) {
+			case 0: {
+				this.SetActivity("ACT_MP_RUN_PRIMARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 200.0;
+				this.StartPathing();
+			}
+			case 1: {
+				this.SetActivity("ACT_MP_STAND_PRIMARY");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 0.0;
+				this.StopPathing();
+			}
+			case 2: {
+				this.SetActivity("ACT_MP_RUN_PRIMARY");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 200.0;
+				this.StartPathing();
+			}
+		}
+		
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
+		}
+		
+		return false;
+	}
+	
 	public AltExtra_Mecha_Tornado_Blitz(float vecPos[3], float vecAng[3], int team) {
 		AltExtra_Mecha_Tornado_Blitz npc = view_as<AltExtra_Mecha_Tornado_Blitz>(CClotBody(vecPos, vecAng, "models/bots/soldier_boss/bot_soldier_boss.mdl", "1.35", "70000", team, _, true));
 		
 		i_NpcWeight[npc.index] = 4;
-		npc.SetActivity("ACT_MP_RUN_PRIMARY");
 		
 		KillFeed_SetKillIcon(npc.index, "tf_projectile_rocket");
 		
@@ -61,8 +101,8 @@ methodmap AltExtra_Mecha_Tornado_Blitz < AltExtra_Base {
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.m_flNextRangedAttack = 0.0;
 		
-		npc.m_flSpeed = 200.0;
-		npc.StartPathing();
+		npc.m_iChanged_WalkCycle = -1;
+		npc.AdjustWalkCycle(0);
 		
 		int skin = team == TFTeam_Red ? 0 : 1;
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
@@ -98,7 +138,10 @@ static void AltExtra_Mecha_Tornado_Blitz_ClotThink(int iNPC) {
 	
 	npc.m_flNextDelayTime = gameTime + DEFAULT_UPDATE_DELAY_FLOAT;
 	npc.Update();
+	
+	npc.HackMaxYawRate(false);
 	npc.UpdateBody();
+	npc.HackMaxYawRate(true);
 	
 	if (npc.m_blPlayHurtAnimation) {
 		npc.AddGesture("ACT_MP_GESTURE_FLINCH_CHEST", false);
@@ -118,19 +161,22 @@ static void AltExtra_Mecha_Tornado_Blitz_ClotThink(int iNPC) {
 		WorldSpaceCenter(npc.index, vecMe);
 		
 		float flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
+		bool bCanSeeTarget = npc.HasValidTargetInSight(gameTime);
+		bool bForceRepath = npc.AdjustWalkCycle(bCanSeeTarget ? 2 : 0);
 		
 		if (flDistanceToTarget < npc.GetLeadRadius()) {
 			float vecPredictedPos[3];
 			PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
-			npc.SetGoalVector(vecPredictedPos);
+			npc.SetGoalVector(vecPredictedPos, bForceRepath);
 		}
 		else {
-			npc.SetGoalEntity(target);
+			npc.SetGoalEntity(target, bForceRepath);
 		}
 		
 		AltExtra_Mecha_Tornado_Blitz_SelfDefense(npc, gameTime, target);
 	}
 	else {
+		npc.AdjustWalkCycle(1);
 		npc.m_flGetClosestTargetTime = 0.0;
 	}
 	
@@ -141,7 +187,10 @@ static void AltExtra_Mecha_Tornado_Blitz_ClotThink(int iNPC) {
 }
 
 static void AltExtra_Mecha_Tornado_Blitz_SelfDefense(AltExtra_Mecha_Tornado_Blitz npc, float gameTime, int target) {
-	// I can't see the enemy!
+	if (!npc.CanSeeTarget(target)) {
+		return;
+	}
+	
 	float origin[3];
 	view_as<CClotBody>(npc.m_iWearable1).GetAttachment("muzzle", origin, NULL_VECTOR);
 	

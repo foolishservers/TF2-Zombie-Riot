@@ -12,7 +12,7 @@
 #define TF2_BODY_GAZE_LIMIT         45.1
 #define TF2_BODY_TURN_STOP          20.0
 #define TF2_BODY_SETTLE_EPSILON     0.1
-#define ALT_EXTRA_LOS_GRACE_TIME    0.25
+#define ALT_EXTRA_LOS_GRACE_TIME    0.35
 
 static const char g_RobotHeavy_MeleeHitSounds[][] = {
 	"weapons/metal_gloves_hit_flesh1.wav",
@@ -271,7 +271,12 @@ methodmap AltExtra_Base < CClotBody {
 		this.m_bHeadYawValid = false;
 		this.m_bBodyTurning = false;
 		this.m_bBodyHandedOff = false;
-		this.m_bDisallowTurning = false;
+		this.m_bDisableLedgeSnap = false;
+	}
+	
+	public void SetBackWalking(bool enable) {
+		this.m_bAllowBackWalking = enable;
+		this.m_bDisableLedgeSnap = enable;
 	}
 	
 	public float GetEffectiveYawRate() {
@@ -286,6 +291,40 @@ methodmap AltExtra_Base < CClotBody {
 		return this.GetEffectiveYawRate() / NPC_DEFAULT_YAWRATE;
 	}
 	
+	public bool CanSeeTarget(int target, bool bTargetAlly = false) {
+		if (!bTargetAlly && i_npcspawnprotection[this.index] > NPC_SPAWNPROT_INIT && i_npcspawnprotection[this.index] != NPC_SPAWNPROT_UNSTUCK) {
+			if (!IsValidAlly(this.index, target))
+				return false;
+		}
+		
+		int traceTarget = target;
+		if (!bTargetAlly && traceTarget <= MaxClients) {
+			int vehicle = Vehicle_Driver(traceTarget);
+			if (vehicle != -1) {
+				traceTarget = vehicle;
+			}
+		}
+		
+		float vecMe[3], vecTarget[3];
+		WorldSpaceCenter(this.index, vecMe);
+		WorldSpaceCenter(traceTarget, vecTarget);
+		
+		AddEntityToTraceStuckCheck(traceTarget);
+		Handle trace = TR_TraceRayFilterEx(vecMe, vecTarget, (MASK_SOLID | CONTENTS_SOLID), RayType_EndPoint, TraceRayCanSeeAllySpecific, this.index);
+		RemoveEntityToTraceStuckCheck(traceTarget);
+		
+		bool bVisible;
+		if (!TR_DidHit(trace)) {
+			bVisible = true;
+		}
+		else {
+			bVisible = (TR_GetEntityIndex(trace) == traceTarget);
+		}
+		
+		delete trace;
+		return bVisible;
+	}
+	
 	public bool HasValidTargetInSight(float gameTime, bool bTargetAlly = false) {
 		bool bValid = bTargetAlly ? IsValidAlly(this.index, this.m_iTarget) : IsValidEnemy(this.index, this.m_iTarget);
 		if (!bValid) {
@@ -293,10 +332,7 @@ methodmap AltExtra_Base < CClotBody {
 			return false;
 		}
 		
-		bool bCanSee = bTargetAlly
-			? (Can_I_See_Ally(this.index, this.m_iTarget) == this.m_iTarget)
-			: Can_I_See_Enemy_Only(this.index, this.m_iTarget);
-		if (bCanSee) {
+		if (this.CanSeeTarget(this.m_iTarget, bTargetAlly)) {
 			this.m_iLastTrackedTarget = this.m_iTarget;
 			this.m_flLastTargetSeenTime = gameTime;
 			return true;
@@ -561,11 +597,6 @@ methodmap AltExtra_Base < CClotBody {
 	property bool m_bBodyHandedOff {
 		public get()			{ return view_as<bool>(this.GetProp(Prop_Data, "m_bBodyHandedOff")); }
 		public set(bool value)	{ this.SetProp(Prop_Data, "m_bBodyHandedOff", value); }
-	}
-	
-	property bool m_bDisallowTurning {
-		public get()			{ return view_as<bool>(this.GetProp(Prop_Data, "m_bDisallowTurning")); }
-		public set(bool value)	{ this.SetProp(Prop_Data, "m_bDisallowTurning", value); }
 	}
 }
 
