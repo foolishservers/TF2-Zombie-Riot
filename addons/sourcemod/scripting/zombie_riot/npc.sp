@@ -1551,6 +1551,12 @@ int NPC_CreateById(int Index_Of_Npc, int client, float vecPos[3], float vecAng[3
 
 static int CreateNPC(NPCData npcdata, int id, int client, float vecPos[3], float vecAng[3], int team, const char[] data, bool ignoreSetup)
 {
+	if(g_bInEdictPanic)
+    	return -1;
+	
+	if(GetEntityCount() >= MAXENTITIES - 64)   // 하드 가드, 여유분은 조절 가능
+		return -1;
+	
 	PrecacheNPC(id, npcdata);
 
 	any entity = -1;

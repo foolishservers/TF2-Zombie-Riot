@@ -703,6 +703,9 @@ bool b_DamageNumbers[MAXPLAYERS];
 
 int OriginalWeapon_AmmoType[MAXENTITIES];
 
+bool g_bPanicQueued;
+bool g_bInEdictPanic;
+
 /*
 	Above Are Variables/Defines That Are Shared
 
@@ -2616,7 +2619,11 @@ public void OnEntityCreated(int entity, const char[] classname)
 			//so each strike is closer to the limit.
 			if(CurrentEntities >= ((MAXENTITIES - 28) + (CurrentEdictStrikes * 4)))
 			{
-				EntityClearPanicButton();
+				if(!g_bPanicQueued)
+				{
+					g_bPanicQueued = true;
+					RequestFrame(Frame_EntityClearPanicButton);
+				}
 			}
 		}
 	}
@@ -4229,11 +4236,25 @@ void TakeDamage_DisableMVM()
 */
 }
 
-
+void Frame_EntityClearPanicButton()
+{
+    g_bPanicQueued = false;
+    EntityClearPanicButton();
+}
 
 stock void EntityClearPanicButton()
 {
-	switch(CurrentEdictStrikes)
+	if(g_bInEdictPanic)
+        return;
+	
+    g_bInEdictPanic = true;
+	
+	int strike = CurrentEdictStrikes;          // 이번 호출의 스트라이크 고정
+    CurrentEdictStrikes = strike + 1;
+    if(CurrentEdictStrikes > 2)
+        CurrentEdictStrikes = 2;
+	
+	switch(strike)
 	{
 		case 0:
 		{
@@ -4255,7 +4276,7 @@ stock void EntityClearPanicButton()
 		}
 	}
 	int entity = -1;
-	if(CurrentEdictStrikes >= 1)
+	if(strike >= 1)
 	{
 		while((entity=FindEntityByClassname(entity, "zr_projectile_base")) != -1)
 		{
@@ -4273,7 +4294,7 @@ stock void EntityClearPanicButton()
 			}
 		}
 	}
-	if(CurrentEdictStrikes >= 2)
+	if(strike >= 2)
 	{
 		entity = -1;
 		while((entity=FindEntityByClassname(entity, "zr_base_npc")) != -1)
@@ -4294,7 +4315,7 @@ stock void EntityClearPanicButton()
 			}
 		}
 	}
-	if(CurrentEdictStrikes >= 1)
+	if(strike >= 1)
 	{
 		for(int client=1; client<=MaxClients; client++)
 		{
@@ -4329,8 +4350,6 @@ stock void EntityClearPanicButton()
 		TF2_RemoveWearable(client, entity);
 	}
 	
-	CurrentEdictStrikes++;
-	if(CurrentEdictStrikes >= 2)
-		CurrentEdictStrikes = 2;
+	g_bInEdictPanic = false;
 }
 
