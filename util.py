@@ -10,6 +10,7 @@ from re import sub
 from typing import Any
 from ruamel.yaml import YAML
 from dotenv import load_dotenv
+from functools import lru_cache
 type TypeSourceObject = list[list[int] | str | int ]
 
 # https://stackoverflow.com/questions/3768895/how-to-make-a-class-json-serializable
@@ -320,11 +321,13 @@ def log(message:str, color:str="OKGREEN"):
 
 
 # --------------------------- CORE ---------------------------
+@lru_cache
 def read(filename:str) -> str:
     """Read ./filename (handles UTF-8 with or without BOM)"""
     with open(filename, 'r', encoding="utf-8-sig") as f:
         return f.read()
 
+@lru_cache
 def readlines(filename:str) -> str:
     """Read ./filename (readlines method)"""
     with open(filename, 'r', encoding="utf-8-sig") as f:
