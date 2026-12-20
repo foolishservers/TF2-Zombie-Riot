@@ -9,6 +9,9 @@ static char wand_plasma_shoot_sound[][] = {
 static char wand_plasma_m2_sound[] = "ui/killsound_vortex.wav";
 
 static int  wand_plasma_current_pap[MAXPLAYERS + 1];
+static bool wand_plasma_enabled[MAXPLAYERS + 1];
+
+static bool is_there_any_wand_plasma;
 
 /**
  * Plasma Executioner
@@ -75,6 +78,7 @@ methodmap WandPlasmaAlt2Projectile < WandPlasmaProjectile
 public void Weapon_Wand_Plasma_MapStart()
 {
 	Zero(wand_plasma_current_pap);
+	Zero(wand_plasma_enabled);
 	Zero(wand_plasma_alt2_melee_mode);
 	
 	PrecacheSoundArray(wand_plasma_shoot_sound);
@@ -83,11 +87,48 @@ public void Weapon_Wand_Plasma_MapStart()
 
 public void Weapon_Wand_Plasma_Enable(int client, int weapon)
 {
+	wand_plasma_enabled[client] = true;
+	is_there_any_wand_plasma = true;
+	
 	wand_plasma_current_pap[client] = RoundFloat(Attributes_Get(weapon, 122, 0.0));
 	
 	if(wand_plasma_current_pap[client] < 0)
 		wand_plasma_current_pap[client] = 0;
 }
+
+public void Weapon_Wand_Plasma_Unequip(int client)
+{
+	wand_plasma_alt2_melee_mode[client] = false;
+	wand_plasma_enabled[client] = false;
+	
+	Weapon_Wand_Plasma_CheckUser();
+}
+
+public void Weapon_Wand_Plasma_RoundReset()
+{
+	Zero(wand_plasma_current_pap);
+	Zero(wand_plasma_enabled);
+	Zero(wand_plasma_alt2_melee_mode);
+	
+	is_there_any_wand_plasma = false;
+}
+
+bool IsThere_Wand_Plasma()
+{
+	return is_there_any_wand_plasma;
+}
+
+static void Weapon_Wand_Plasma_CheckUser()
+{
+	for(int client = 1; client <= MaxClients; client++)
+	{
+		if(wand_plasma_enabled[client])
+			return;
+	}
+	
+	is_there_any_wand_plasma = false;
+}
+
 
 /**
  * Normal Version.
@@ -738,7 +779,7 @@ static void Weapon_Wand_Plasma_Alt2_ProjectileTouch(int entity, int target)
 	
 	for(int i = 0; i < 2; i++)
 	{
-		Cheese_BeamEffect(vec_self, 10.0, projectile.m_flProjectileRadius * 2.0, 0.2, 3.0, _, owner, 5.0);
+		Cheese_BeamEffect(vec_self, 10.0, projectile.m_flProjectileRadius * 2.0, 0.2, 3.0, true, owner, 5.0);
 		vec_self[2] += 32.5;
 	}
 	

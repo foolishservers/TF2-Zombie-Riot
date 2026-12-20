@@ -891,6 +891,16 @@
 		"en"		"Attack speed is increased by 30％."
 		"ko"		"공격 속도가 30％ 증가합니다."
 	}
+	"Plasmatized Cheese"
+	{
+		"en"		"Plasmatized Cheese"
+		"ko"		"플라즈마화 치즈"
+	}
+	"Plasmatized Cheese Desc"
+	{
+		"en"		"+35％ dmg dealt.\n{red}This effect disappears if there are no allies wielding a Plasma Staff.{darkviolet}Cheese heated by a powerful electric field. Smells delicious.."
+		"ko"		"피해량이 35％ 증가합니다.\n{red}이 효과는 플라즈마 스태프를 든 아군이 없다면 사라집니다.\n{darkviolet}강한 전기장으로 가열된 치즈입니다. 맛있는 냄새가 나는군요.."
+	}
 	
 	//무기 이름
 	"Chaos Infected Launcher"

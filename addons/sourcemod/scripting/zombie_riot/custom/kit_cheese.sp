@@ -202,12 +202,21 @@ public Action Cheese_EffectTimer(Handle timer, DataPack DataDo)
 	DataDo.Reset();
 	int client = DataDo.ReadCell();
 	int weapon = EntRefToEntIndex(DataDo.ReadCell());
-	if(!IsValidEntity(weapon) || !IsValidClient(client) || !IsPlayerAlive(client))
+	if(!IsValidEntity(weapon) || !IsValidClient(client))
 	{
 		Cheese_OnNPCDeath(client);
 		EffectTimer[client] = null;
 		return Plugin_Stop;
-	}	
+	}
+	
+	if(!IsPlayerAlive(client))
+	{
+		RemoveSpecificBuff(client, "Plasmatized Cheese");
+		
+		Cheese_OnNPCDeath(client);
+		EffectTimer[client] = null;
+		return Plugin_Stop;
+	}
 
 	Cheese_PapLevel[client] = RoundFloat(Attributes_Get(weapon, Attrib_PapNumber, 0.0));
 	if(LastMann)
@@ -235,6 +244,11 @@ public Action Cheese_EffectTimer(Handle timer, DataPack DataDo)
 		{
 			Cheese_OnNPCDeath(client);
 		}
+	}
+	
+	if(!HasSpecificBuff(client, "Plasmatized Cheese") && IsThere_Wand_Plasma())
+	{
+		ApplyStatusEffect(client, client, "Plasmatized Cheese", 999999.9);
 	}
 
 	/*

@@ -1857,20 +1857,17 @@ void StatusEffects_PlasmaStaff()
 	data.SlotPriority				= 0;
 	StatusEffect_AddGlobal(data);
 	
-	/*
 	data.Blank();
 	
-	strcopy(data.BuffName, sizeof(data.BuffName), "Thermal Plasma");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "𝒯𝒫");
+	strcopy(data.BuffName, sizeof(data.BuffName), "Plasmatized Cheese");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "◕");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
-	data.AttackspeedBuff			= (1.0 / 1.3);
-	data.MovementspeedModifPlayer	= 1.05;
+	data.DamageDealMulti			= 0.35;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount = false;
 	data.Slot						= 0;
 	data.SlotPriority				= 0;
 	StatusEffect_AddGlobal(data);
-	*/
 }
 #endif
 
