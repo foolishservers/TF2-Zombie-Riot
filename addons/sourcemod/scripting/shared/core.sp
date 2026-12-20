@@ -512,6 +512,7 @@ bool b_IsGiant[MAXENTITIES];
 bool b_Pathing[MAXENTITIES];
 bool b_Jumping[MAXENTITIES];
 bool b_AllowBackWalking[MAXENTITIES];
+bool b_DisableLedgeSnap[MAXENTITIES];
 float fl_JumpStartTime[MAXENTITIES];
 float fl_JumpStartTimeInternal[MAXENTITIES];
 float fl_JumpCooldown[MAXENTITIES];
@@ -2750,6 +2751,9 @@ public void OnEntityCreated(int entity, const char[] classname)
 		EntityFuncReload4[entity] = INVALID_FUNCTION;
 		EntityFuncOnKill[entity] = INVALID_FUNCTION;
 		EntityFuncAttackInstant[entity] = INVALID_FUNCTION;
+		EntityCustomTraceMelee[entity] = INVALID_FUNCTION;
+		EntityMeleeDamageCalc[entity] = INVALID_FUNCTION;
+		
 		b_Is_Player_Projectile_Through_Npc[entity] = false;
 		b_IgnorePlayerCollisionNPC[entity] = false;
 		b_IgnoreAllCollisionNPC[entity] = false;
