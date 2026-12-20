@@ -489,7 +489,7 @@ static void Weapon_Wand_Freeze_Spawn(int client, int weapon, int countMax, int c
 static void Weapon_Wand_Freeze_Attack(int client, int weapon, float pos[3], float radius, float damage)
 {
 	EmitSoundToAll(SOUND_WAND_CRYO_FREEZE, 0, SNDCHAN_STATIC, 80, _, 0.65, SNDPITCH_NORMAL, -1, pos);
-	ParticleEffectAt(pos, "xms_snowburst", 1.0);
+	ParticleEffectAt(pos, "xms_snowburst_child02", 1.0);
 	
 	int EnemiesHitMax = 2;
 	switch(Wand_Freeze_CurrentPap[client])
@@ -502,10 +502,11 @@ static void Weapon_Wand_Freeze_Attack(int client, int weapon, float pos[3], floa
 			EnemiesHitMax += 3;
 	}
 	
-	i_ExplosiveProjectileHexArray[weapon] = EP_DEALS_PLASMA_DAMAGE;
-	i_ExplosiveProjectileHexArray[weapon] |= EP_IS_ICE_DAMAGE;
+	i_ExplosiveProjectileHexArray[client] = (EP_DEALS_PLASMA_DAMAGE|EP_IS_ICE_DAMAGE);
 	
 	Explode_Logic_Custom(damage, client, client, weapon, pos, radius, .maxtargetshit = EnemiesHitMax);
+	
+	i_ExplosiveProjectileHexArray[client] = 0;
 }
 
 public void Weapon_Wand_Freeze_NPCTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int zr_custom_damage)
