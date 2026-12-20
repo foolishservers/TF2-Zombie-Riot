@@ -97,12 +97,12 @@ async function update_items() {
 }
 
 async function parse_item_list(parent_element, item_data) {
-    item_grid = document.createElement("div")
+    let item_grid = document.createElement("div")
     item_grid.classList.add("item_grid")
     item_grid = parent_element.appendChild(item_grid);
-    itm_hide_parent_block = true;
+    let itm_hide_parent_block = true;
     for (const item of item_data) {
-        rawcost = Number(item.rawcost || 0);
+        const rawcost = Number(item.rawcost || 0);
         const isInPriceRange = (rawcost>=priceRange[0] && rawcost<=priceRange[1]);
         const hasActiveTag = (activeTags.every(tag => item.tags.includes(tag))) || (activeTags.length===0);
         const hasWeaponArchetype = (weaponArchetypeFilter==="" || item.archetype === weaponArchetypeFilter);
@@ -119,16 +119,16 @@ async function parse_item_list(parent_element, item_data) {
 }
 
 function iter_item(parent_element, item, sw_opt) {
-    item_el = parent_element.appendChild(create_element("div", "item_instance"));
+    const item_el = parent_element.appendChild(create_element("div", "item_instance"));
     //console.log(`Load item ${item["name"]}`);
 
     /* Add icon to item instance */
     if (Boolean(item["icon"])) {
-        item_icon = create_element("img", "item_icon")
+        const item_icon = create_element("img", "item_icon")
         item_icon.src = item["icon"];
         item_el.appendChild(item_icon);
     } else if (item["type"]=="weaponkit") { // weaponkit subweapon icon carousel
-        kit_container = item_el.appendChild(create_element("div", "kit_icon_container"));
+        const kit_container = item_el.appendChild(create_element("div", "kit_icon_container"));
         const max = item["subweapons"]["items"].length;
 
         // Detect if there is at least one existing icon
@@ -136,7 +136,7 @@ function iter_item(parent_element, item, sw_opt) {
 
         item["subweapons"]["items"].forEach((subweapon, idx) => {
             if (Boolean(subweapon["icon"])) { // Insert rendered icon
-                item_icon = create_element("img", "item_icon kit_icon");
+                const item_icon = create_element("img", "item_icon kit_icon");
                 item_icon.src = subweapon["icon"]
                 kit_container.appendChild(item_icon);
             } else if ((max==1) || !has_existing_icons) { // Insert missing icon
@@ -144,6 +144,7 @@ function iter_item(parent_element, item, sw_opt) {
             }
         });
     } else {
+        let icon_path;
         switch (item["type"]) {
             case "trophy":
                 icon_path = `${ASSET_PREFIX}static/img/award.svg`;
@@ -212,7 +213,7 @@ function iter_item(parent_element, item, sw_opt) {
         /* Add attributes */
         if ("attributes" in item && item["type"] !== "perk") {
             if (Object.keys(item["attributes"]).length>0) {
-                attribute_container = item_tooltip.appendChild(create_element("div", "attribute_container"));
+                const attribute_container = item_tooltip.appendChild(create_element("div", "attribute_container"));
                 ATTRIBUTE_TYPES.forEach(attr_type => {
                     if (attr_type in item["attributes"]) {
                         item["attributes"][attr_type].forEach(attribute => {
@@ -239,7 +240,7 @@ function iter_item(parent_element, item, sw_opt) {
     item_el.dataset.id = item.wid;
     if (sw_opt) { // popup on click || trophy waveset obtain link
         item_by_id[item.wid] = item
-        contents = [
+        let contents = [
             item.name,
             item.raw_name || "",
             item.faction,
@@ -274,12 +275,12 @@ function iter_item(parent_element, item, sw_opt) {
                     parentsubwep.parent_is_kit = item.type === "weaponkit" && swpath.length===2;
 
                     if (parentsubwep.name !== item.name || parentsubwep.raw_name !== item.raw_name) { // no "duplicates" as in you can just search for the main wep and check paps
-                        contents = [
+                        const sub_contents = [
                             parentsubwep.name,
                             parentsubwep.raw_name || "",
                         //    parentsubwep.description
                         ]
-                        item_by_contents[contents.join(" ")] = parentsubwep
+                        item_by_contents[sub_contents.join(" ")] = parentsubwep
                     }
 
                     item_by_id[`${item.wid}+${swpath}`] = parentsubwep
@@ -295,7 +296,7 @@ function iter_item(parent_element, item, sw_opt) {
         item_el.addEventListener("contextmenu", (event) => {
             event.preventDefault();
             let base_url = window.location.href.split('?')[0].replace(/\/[^/]*$/, '');
-            navigator.clipboard.writeText(`${base_url}/embed/${item_el.dataset.id}${(location.protocol !== "https:" ? ".html" : "")}`);
+            navigator.clipboard.writeText(`${base_url}/embed/${event.currentTarget.dataset.id}${(location.protocol !== "https:" ? ".html" : "")}`);
 
             let notification = create_element("div","notify_copied",t("link_copied"));
             notification.style.setProperty("--top",`${event.clientY + window.scrollY - 32}px`);
@@ -307,8 +308,8 @@ function iter_item(parent_element, item, sw_opt) {
         });
 
         item_el.style["cursor"] = "pointer";
-        item_el.addEventListener("click", () => {
-            open_item_modal(item_el.dataset.id);
+        item_el.addEventListener("click", (event) => {
+            open_item_modal(event.currentTarget.dataset.id);
         });
     }
 
@@ -320,7 +321,7 @@ function iter_item(parent_element, item, sw_opt) {
             item_tooltip.classList.remove("item_tooltip_toleft");
             item_tooltip.offsetHeight;
 
-            tooltip_bbox = item_tooltip.getBoundingClientRect();
+            const tooltip_bbox = item_tooltip.getBoundingClientRect();
 
             // absolute jank
             if (tooltip_bbox.left < 0) {
@@ -868,7 +869,7 @@ function isUppercase(word){
   return /^\p{Lu}/u.test( word );
 }
 function create_element(tag, classes, content = "") {
-    el = document.createElement(tag);
+    const el = document.createElement(tag);
     if (classes!=="" && classes!==undefined) { el.classList.add(...classes.split(" ")); }
     el.innerHTML = content;
     return el
@@ -902,7 +903,7 @@ async function insert_svg(url, color, classes, parent, onload) {
     const svgElement = cached.cloneNode(true);
     svgElement.style.color = color;
     if (classes!="") { svgElement.classList.add(...classes.split(" ")) };
-    new_el = parent.appendChild(svgElement);
+    const new_el = parent.appendChild(svgElement);
     if (onload!==undefined) {
         onload["func"](new_el, ...onload["args"]);
     }
