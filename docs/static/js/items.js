@@ -179,7 +179,7 @@ function iter_item(parent_element, item, sw_opt) {
         item_tooltip = item_el.appendChild(create_element("div", "item_tooltip"));
 
         /* Item name */
-        item_tooltip.appendChild(create_element("h2", "", item["name"]));
+        item_tooltip.appendChild(create_element("h2", "", apply_morecolors(item["name"])));
 
         /* Tags */
         if ("tags" in item) {
@@ -207,7 +207,7 @@ function iter_item(parent_element, item, sw_opt) {
 
         /* Add description */
         item["description"].split("\n").forEach(line => {
-            item_tooltip.appendChild(create_element("div", "", line));
+            item_tooltip.appendChild(create_element("div", "", apply_morecolors(line)));
         });
 
         /* Add attributes */
@@ -495,20 +495,25 @@ async function interface_goto(wid,swid) {
 
 const sw_modal = document.getElementById("modal_subweapon");
 async function open_subweapon_modal(item) {
-    modal_content = sw_modal.getElementsByClassName("modal_subweapon_content")[0];
+    const modal_content = sw_modal.getElementsByClassName("modal_subweapon_content")[0];
 
     // title
     let title = modal_content.getElementsByTagName("h1")[0];
-    title.innerHTML = `${item["name"]}: ${item["subweapons"]["name"]}`;
+    title.innerHTML = `${apply_morecolors(item["name"])}: ${item["subweapons"]["name"]}`;
 
     // draggable container for subweapons
+    const same_tree_open = (sw_modal.open && swr_item === item);
     swr_canvas = sw_modal.getElementsByClassName("subweapon_container")[0];
     swr_item = item;
     swr_highlight = {"id": -1, "time":0};
     swr_setup();
-    reset_cam = true;
-    window.requestAnimationFrame(swr_draw);
-    sw_modal.showModal();
+    if (!same_tree_open) {
+        reset_cam = true;
+    }
+    if (!sw_modal.open) {
+        window.requestAnimationFrame(swr_draw);
+        sw_modal.showModal();
+    }
 }
 async function close_subweapon_modal() {
     sw_modal.close();
@@ -516,10 +521,24 @@ async function close_subweapon_modal() {
     swr_canvas = undefined;
 }
 
+function setup_backdrop_close(dialog_el, close_fn) {
+    let backdrop_mousedown = false;
+    dialog_el.addEventListener("mousedown", (event) => {
+        backdrop_mousedown = (event.target === dialog_el);
+    });
+    dialog_el.addEventListener("click", (event) => {
+        if (backdrop_mousedown && event.target === dialog_el) {
+            close_fn();
+        }
+        backdrop_mousedown = false;
+    });
+}
+
 /*
 https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
 */
 const item_modal = document.getElementById("modal_item");
+setup_backdrop_close(item_modal, close_item_modal);
 function get_item_type_label(item, base_item) {
     let type_key = item["type"];
     if (item.parent_is_kit && type_key === "weapon") {
@@ -546,7 +565,7 @@ async function open_item_modal(wid, swid, hide_cost) {
     if (!item) {console.log("[open_item_modal] Bad data!"); return;}
     hide_cost = Boolean(hide_cost || item.parent_is_kit);
 
-    document.getElementById("modal_item_title").innerHTML = item["name"];
+    document.getElementById("modal_item_title").innerHTML = apply_morecolors(item["name"]);
 
     // query item in main page and yoink its icon (or use subweapon icon cache)
     const item_modal_icon = document.getElementById("modal_item_icon");
@@ -602,13 +621,13 @@ async function open_item_modal(wid, swid, hide_cost) {
                 if (!parent_list) {
                     parent_list = create_element("ul");
                 }
-                parent_list.appendChild(create_element("li", "", line.slice(3)));
+                parent_list.appendChild(create_element("li", "", apply_morecolors(line.slice(3))));
             } else {
                 if (parent_list) {
                     item_modal_desc.appendChild(parent_list);
                     parent_list = undefined;
                 }
-                item_modal_desc.appendChild(create_element("div", "", line));
+                item_modal_desc.appendChild(create_element("div", "", apply_morecolors(line)));
             }
         });
     }
@@ -770,6 +789,7 @@ document.addEventListener("keydown", (event) => {
 })
 
 const search_modal = document.getElementById("modal_search");
+setup_backdrop_close(search_modal, close_search);
 async function open_search() {
     const search_input = search_modal.querySelector("input");
     search_input.value = "";

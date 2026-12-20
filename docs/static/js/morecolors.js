@@ -15,22 +15,53 @@ async function init_morecolors() {
 }
 init_morecolors()
 
-function apply_morecolors(str_) {
-    let newstr = `<span>${str_}</span>`;
-    let has_replaced=false;
-    for (const [colorname,_] of Object.entries(MORECOLORS_JSON)) {
-        newstr = newstr.replaceAll(`{${colorname}}`, `</span><span class="mc_${colorname}">`)
-        if (str_.includes(`{${colorname}}`)) {
-            has_replaced=true
-        };
-    };
-    newstr = newstr.replaceAll("<span></span>",""); // remove empty divs
-    if (has_replaced) { return newstr };
-    return str_
+function _lookup_morecolor(tag) {
+    if (!tag) return undefined;
+    const key = tag.toLowerCase();
+    return MORECOLORS_JSON[key];
 }
+
+function apply_morecolors(str_) {
+    if (!str_ || !str_.includes("{")) return str_;
+    let has_replaced = false;
+    let rendered = str_.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, tag) => {
+        const key = tag.toLowerCase();
+        if (MORECOLORS_JSON[key] !== undefined) {
+            has_replaced = true;
+            return `</span><span class="mc_${key}">`;
+        }
+        return match;
+    });
+    if (!has_replaced) return str_;
+    return `<span>${rendered}</span>`.replaceAll("<span></span>", "");
+}
+
 function remove_morecolors(str_) {
-    for (const [colorname,_] of Object.entries(MORECOLORS_JSON)) {
-        str_ = str_.replaceAll(`{${colorname}}`, "")
-    };
-    return str_
+    if (!str_ || !str_.includes("{")) return str_;
+    return str_.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, tag) => {
+        return _lookup_morecolor(tag) !== undefined ? "" : match;
+    });
+}
+
+function parse_morecolors_segments(str_, default_color = "#ccc8c1") {
+    if (!str_) return [];
+    const segments = [];
+    const regex = /\{([a-zA-Z0-9_]+)\}/g;
+    let current_color = default_color;
+    let last_idx = 0;
+    let match;
+    while ((match = regex.exec(str_)) !== null) {
+        const hex = _lookup_morecolor(match[1]);
+        if (hex !== undefined) {
+            if (match.index > last_idx) {
+                segments.push({ text: str_.slice(last_idx, match.index), color: current_color });
+            }
+            current_color = match[1].toLowerCase() === "default" ? default_color : hex;
+            last_idx = regex.lastIndex;
+        }
+    }
+    if (last_idx < str_.length) {
+        segments.push({ text: str_.slice(last_idx), color: current_color });
+    }
+    return segments;
 }

@@ -19,23 +19,49 @@ const SWR_FONT_HEADING = '1.5em "Oswald", "Noto Sans KR", sans-serif';
 
 // MOUSE FUNCTIONS ===================================================
 var mousedown = false;
+let mousedown_pos = [0,0];
+let mouse_dragged = false;
 let mouseclick = [false,false,false];
 let mousepos = [0,0];
 
 function setPrimaryButtonState(event) {
-  if (event.type==="mousedown") {
-    mouseclick[event.button] = true;
-  };
-  if (ctx.canvas.style.cursor==="grab" | ctx.canvas.style.cursor==="grabbing") {
-    var flags = event.buttons !== undefined ? event.buttons : event.which;
-    mousedown = ((flags & 1) === 1);
+  if (ctx === undefined || swr_canvas === undefined) {
+    return;
+  }
+  const bounds = ctx.canvas.getBoundingClientRect();
+  if (event.clientX !== undefined) {
+    mousepos = [event.clientX - bounds.left, event.clientY - bounds.top];
+  }
+  if (event.type === "mousedown") {
+    if (event.button === 0) {
+      mousedown = true;
+      mousedown_pos = [mousepos[0], mousepos[1]];
+      mouse_dragged = false;
+    } else if (event.button === 2) {
+      mouseclick[2] = true;
+    }
+  } else if (event.type === "mouseup") {
+    if (event.button === 0) {
+      if (mousedown && !mouse_dragged) {
+        mouseclick[0] = true;
+      }
+      mousedown = false;
+      mouse_dragged = false;
+    }
   }
 };
 
 document.addEventListener('mousemove', function (event) {
-  if (ctx !== undefined) {
-    bounds = ctx.canvas.getBoundingClientRect();
+  if (ctx !== undefined && swr_canvas !== undefined) {
+    const bounds = ctx.canvas.getBoundingClientRect();
     mousepos = [event.clientX - bounds.left, event.clientY - bounds.top];
+    if (mousedown) {
+      const dx = mousepos[0] - mousedown_pos[0];
+      const dy = mousepos[1] - mousedown_pos[1];
+      if (Math.hypot(dx, dy) > 5) {
+        mouse_dragged = true;
+      }
+    }
     if ((event.clientX < bounds.left) || (event.clientY < bounds.top) || (event.clientX > bounds.right) || (event.clientY > bounds.bottom)) {
       mousedown = false;
     }
@@ -49,11 +75,14 @@ function swr_setup() {
   }
   swr_bound_canvas = swr_canvas;
   swr_canvas.addEventListener("mousedown", setPrimaryButtonState);
-  swr_canvas.addEventListener("touchstart", setPrimaryButtonState);
   swr_canvas.oncontextmenu = function() {
     return false;
   }
   swr_canvas.addEventListener("mouseup", setPrimaryButtonState);
+  window.addEventListener("mouseup", function() {
+    mousedown = false;
+    mouse_dragged = false;
+  });
   swr_canvas.addEventListener("wheel", function (e) {
     e.preventDefault();
     const prevzoom = zoom;
@@ -121,7 +150,7 @@ function swr_draw() {
   run=render(run);
   postrun=render(postrun);
 
-  if (mousedown) {
+  if (mousedown && mouse_dragged) {
     campos[0] += (mousepos[0]-last_mousepos[0]);
     campos[1] += (mousepos[1]-last_mousepos[1]);
     ctx.canvas.style.cursor = "grabbing";
@@ -187,29 +216,29 @@ function parse_main(data, x, y, px, py, sw_id) {
         let totalHeight = 70;
         let maxWidth = 0;
         let element_queue = [];
-        let tooltip_yoff = 0; // Tooltip Y Offset
         // Draw weapon name
+        const clean_name = remove_morecolors(data.name);
         element_queue.push({
           "type": "text",
           "fillStyle": "#ccc8c1",
           "textAlign": "center",
-          "text": data.name,
-          "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
+          "text": clean_name,
+          "segments": parse_morecolors_segments(data.name, "#ccc8c1"),
+          "yoff": totalHeight,
           "font": SWR_FONT_HEADING
         });
-        let size = calc_text_size(SWR_FONT_HEADING, data.name);
+        let size = calc_text_size(SWR_FONT_HEADING, clean_name);
         totalHeight += size.height + 5;
         maxWidth = Math.max(maxWidth, size.width)
 
         // Draw weapon tags, author
-        secondary_text = [];
+        let secondary_text = [];
         if (Object.keys(data.tags).length !== 0) {
           data.tags.forEach(el => {if (!el.includes("#")) { data.tags[data.tags.indexOf(el)]=`#${el}`}}); // Prepend # to each tag once
           secondary_text.push(data.tags.join(" "));
         };
-        if (data.author!==undefined) { 
+        if (data.author!==undefined && data.author!=="") {
           data.author.split("\n").forEach(line => {
-            line=remove_morecolors(line); // TODO morecolors renderer
             secondary_text.push(line);
           });
         };
@@ -217,33 +246,36 @@ function parse_main(data, x, y, px, py, sw_id) {
         if (data.archetype!=="") { secondary_text.push(t("archetype", {val: data.archetype})) };
 
 
-        secondary_text.forEach(line => {
+        secondary_text.forEach(raw_line => {
+          const clean_line = remove_morecolors(raw_line);
           element_queue.push({
             "type": "text",
             "fillStyle": "#95948f", //secondary color
             "textAlign": "center",
-            "text": line,
-            "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
+            "text": clean_line,
+            "segments": parse_morecolors_segments(raw_line, "#95948f"),
+            "yoff": totalHeight,
             "font": SWR_FONT_ITALIC
           });
-          size = calc_text_size(SWR_FONT_ITALIC, line);
+          size = calc_text_size(SWR_FONT_ITALIC, clean_line);
           totalHeight += size.height + 10;
           maxWidth = Math.max(maxWidth, size.width)
         });
 
         // Draw weapon desc
         if (data.description) {
-          data.description.split("\n").forEach(line => {
-            line=remove_morecolors(line); // TODO morecolors renderer
+          data.description.split("\n").forEach(raw_line => {
+            const clean_line = remove_morecolors(raw_line);
             element_queue.push({
               "type": "text",
               "fillStyle": "#ccc8c1",
               "textAlign": "center",
-              "text": line,
-              "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
+              "text": clean_line,
+              "segments": parse_morecolors_segments(raw_line, "#ccc8c1"),
+              "yoff": totalHeight,
               "font": SWR_FONT_BODY
             });
-            size = calc_text_size(SWR_FONT_BODY, line);
+            size = calc_text_size(SWR_FONT_BODY, clean_line);
             totalHeight += size.height + 5;
             maxWidth = Math.max(maxWidth, size.width)
           });
@@ -258,17 +290,20 @@ function parse_main(data, x, y, px, py, sw_id) {
           totalHeight += 5;
           ATTRIBUTE_TYPES.forEach(attr_type => {
               if (attr_type in data["attributes"]) {
+                  const attr_color = attr_type==="positive" ? "#99CCFF" : (attr_type==="negative" ? "#FF4040" : "#ccc8c1");
                   data["attributes"][attr_type].forEach(attribute => {
-                      attribute.split("\n").forEach(line => {
+                      attribute.split("\n").forEach(raw_line => {
+                        const clean_line = remove_morecolors(raw_line);
                         element_queue.push({
                           "type": "text",
-                          "fillStyle": attr_type==="positive" ? "#99CCFF" : (attr_type==="negative" ? "#FF4040" : "#ccc8c1"),
+                          "fillStyle": attr_color,
                           "textAlign": "center",
-                          "text": line,
-                          "pos": [mousepos[0], mousepos[1]+totalHeight+tooltip_yoff],
+                          "text": clean_line,
+                          "segments": parse_morecolors_segments(raw_line, attr_color),
+                          "yoff": totalHeight,
                           "font": SWR_FONT_BODY
                         });
-                        size = calc_text_size(SWR_FONT_BODY, line);
+                        size = calc_text_size(SWR_FONT_BODY, clean_line);
                         totalHeight += size.height + 5;
                         attr_box_height += size.height + 5;
                         maxWidth = Math.max(maxWidth, size.width)
@@ -277,21 +312,38 @@ function parse_main(data, x, y, px, py, sw_id) {
               };
           });
         };
+
+        const box_w = maxWidth + 50;
+        const box_h = 16 + 50 + (totalHeight - 70);
+        let center_x = mousepos[0];
+        if (center_x - box_w / 2 < 8) {
+          center_x = box_w / 2 + 8;
+        } else if (center_x + box_w / 2 > ctx.canvas.width - 8) {
+          center_x = Math.max(box_w / 2 + 8, ctx.canvas.width - box_w / 2 - 8);
+        }
+        let base_y = mousepos[1];
+        if (base_y + 15 + box_h > ctx.canvas.height - 8 && base_y - 15 - box_h >= 8) {
+          base_y = mousepos[1] - 30 - box_h;
+        }
+        element_queue.forEach(el => {
+          el.pos = [center_x, base_y + el.yoff];
+        });
+
         // push bg first, then content
         postrun.push({
           "type": "rect",
           "fillStyle": "#181a1b",
           "strokeStyle": "#ccc8c1",
           "lineWidth": 1,
-          "size": [maxWidth+50,16+50+(totalHeight-70)],
-          "pos": [mousepos[0]-(maxWidth/2)-25, mousepos[1]+15+tooltip_yoff]
+          "size": [box_w, box_h],
+          "pos": [center_x - (maxWidth / 2) - 25, base_y + 15]
         });
         if (Object.keys(data["attributes"]).length>0) {
           postrun.push({
             "type": "rect",
             "fillStyle": "#26292b",
-            "size": [maxWidth+50-32,attr_box_height+10],
-            "pos": [mousepos[0]-(maxWidth/2)-25+16, mousepos[1]+attr_box_y+tooltip_yoff]
+            "size": [box_w - 32, attr_box_height + 10],
+            "pos": [center_x - (maxWidth / 2) - 25 + 16, base_y + attr_box_y]
           });
         };
         postrun = postrun.concat(element_queue);
@@ -319,7 +371,6 @@ function parse_main(data, x, y, px, py, sw_id) {
       "func": function() {
         let hide_cost = (swr_item.type==="weaponkit" && sw_id.length===2);
         let target_swid = (sw_id === "a") ? null : sw_id;
-        close_subweapon_modal();
         open_item_modal(swr_item.wid, target_swid, hide_cost);
       }
     }
@@ -463,10 +514,26 @@ function render(arr) {
   arr.forEach(function(element) {
     if (element.type === "text") {
       ctx.save()
-      ctx.fillStyle=element.fillStyle;
-      ctx.textAlign=element.textAlign;
       ctx.font = element.font;
-      ctx.fillText(element.text, ...element.pos);
+      if (element.segments && element.segments.length > 0) {
+        ctx.textAlign = "left";
+        const total_w = ctx.measureText(element.text).width;
+        let cur_x = element.pos[0];
+        if (element.textAlign === "center") {
+          cur_x -= total_w / 2;
+        } else if (element.textAlign === "right") {
+          cur_x -= total_w;
+        }
+        element.segments.forEach(seg => {
+          ctx.fillStyle = seg.color;
+          ctx.fillText(seg.text, cur_x, element.pos[1]);
+          cur_x += ctx.measureText(seg.text).width;
+        });
+      } else {
+        ctx.fillStyle=element.fillStyle;
+        ctx.textAlign=element.textAlign;
+        ctx.fillText(element.text, ...element.pos);
+      }
       ctx.restore();
     } else if (element.type === "line") {
       ctx.save();
@@ -556,9 +623,10 @@ function render(arr) {
 // UTIL ===================================================
 function UiRect(ctx,x,y,w,h,onhover) {
   ctx.roundRect(x,y,w,h,5 * zoom);
-  if (mousepos[0]>=x && mousepos[0]<=x+w && mousepos[1]>=y && mousepos[1]<=y+h && ctx.canvas.matches(":hover")) {
+  const top_modal_open = (typeof item_modal !== "undefined" && item_modal.open) || (typeof search_modal !== "undefined" && search_modal.open);
+  if (!top_modal_open && mousepos[0]>=x && mousepos[0]<=x+w && mousepos[1]>=y && mousepos[1]<=y+h && ctx.canvas.matches(":hover")) {
     onhover.func(...onhover.args);
-    events = ["hover"];
+    let events = ["hover"];
     if (mouseclick[0]) { events.push("lclick") };
     if (mouseclick[2]) { events.push("rclick") };
     return events;

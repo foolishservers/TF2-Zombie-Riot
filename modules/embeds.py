@@ -168,7 +168,9 @@ def build():
             extra_info += f"{labels['archetype']}: {item['archetype']} | "
         extra_info = extra_info.strip(" |")
 
-        desc_md = re.sub(r"(?m)^(\s*)-(?=[^\d\s-])", r"\1- ", item.get("description", "")) # "-Does thing" -> "- Does thing"
+        desc_md = util.remove_morecolors(
+            re.sub(r"(?m)^(\s*)-(?=[^\d\s-])", r"\1- ", item.get("description", ""))
+        ) # "-Does thing" -> "- Does thing"
 
         item_actions: list[dict[str, Any]] = []
         if item["type"] == "weapon_sub" or item["type"] == "weaponpap_sub":
