@@ -93,6 +93,7 @@ TYPEMAP_BY_LANG: dict[str, dict[str, str]] = {
 
 LABELS_BY_LANG: dict[str, dict[str, str]] = {
     "en": {
+        "embed_header": "✧ TF2 Zombie Riot Wiki",
         "items_section": "Items",
         "level": "Level",
         "enh_path": "Enhancement Path",
@@ -107,11 +108,12 @@ LABELS_BY_LANG: dict[str, dict[str, str]] = {
         "obtain_1": "beating {name}.",
     },
     "ko": {
+        "embed_header": "✧ TF2 좀비 라이엇 위키",
         "items_section": "아이템",
         "level": "레벨",
         "enh_path": "강화 경로",
-        "faction": "팩션",
-        "archetype": "아키타입",
+        "faction": "진영",
+        "archetype": "역할군",
         "item": "아이템",
         "weapon_kit": "무기 키트",
         "base_weapon": "기본 무기",
@@ -166,9 +168,9 @@ def build():
             extra_info += f"{labels['archetype']}: {item['archetype']} | "
         extra_info = extra_info.strip(" |")
 
-        desc_md = re.sub(r"\-(?=[A-z])", "- ", item.get("description", "")) # "-Does thing" -> "- Does thing"
+        desc_md = re.sub(r"(?m)^(\s*)-(?=[^\d\s-])", r"\1- ", item.get("description", "")) # "-Does thing" -> "- Does thing"
 
-        item_actions = [util.embed_url(item_url, labels["item"], hostname=hostname)]
+        item_actions: list[dict[str, Any]] = []
         if item["type"] == "weapon_sub" or item["type"] == "weaponpap_sub":
             item_actions.append(util.embed_url(item_url.split("&")[0], labels["weapon_kit"], hostname=hostname))
         if item["type"] == "weaponpap":
@@ -230,11 +232,11 @@ def build():
                         "components": [
                             {
                                 "type": 10,
-                                "content": f"-# [TF2-Zombie-Riot]({util.REPO_URL}) - [tf2_zr_wikigen]({util.PROJECT_URL}) - {labels['items_section']}",
+                                "content": f"-# {labels['embed_header']} - {labels['items_section']}",
                             },
                             {
                                 "type": 10,
-                                "content": f"# {item['name']}{tags}{author}",
+                                "content": f"# [{item['name']}]({hostname}{item_url}){tags}{author}",
                             },
                         ],
                         "accessory": {
@@ -244,17 +246,21 @@ def build():
                     },
                     {
                         "type": 10,
-                        "content": f"{type_label}{' | ' if extra_info else ''}{extra_info}\n{desc_md}",
+                        "content": f"*{type_label}*{' | ' if extra_info else ''}{extra_info}\n{desc_md}",
                     },
                     *obtain_components,
-                    {"type": 14}, # divider
-                    {
-                        "type": 1,
-                        "components": item_actions,
-                    },
                 ],
             }
         }
+
+        if item_actions:
+            component["component"]["components"] += [
+                {"type": 14}, # divider
+                {
+                    "type": 1,
+                    "components": [util.embed_url(item_url, labels["item"], hostname=hostname)] + item_actions,
+                },
+            ]
         context = {
             "WEAPON_NAME": item["name"],
             "METADATA": json.dumps(component, ensure_ascii=False),

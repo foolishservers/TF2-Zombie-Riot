@@ -5,6 +5,7 @@ import os
 import json
 from modules.gamedata import items_game, modelmapping, indexmapping, get_tf_token
 from collections import defaultdict
+from re import sub
 from typing import Any
 type WeaponAttributes = dict[str,list[str]]
 type WeaponData = dict[str,str]
@@ -347,6 +348,7 @@ class Weapon:
             extra_desc = util.get_key(weapon_data["extra_desc"]).replace("\\n","\n").replace("\n-","\n - ")
             if extra_desc:
                 self.description = f"{self.description}\n{extra_desc}" if self.description else extra_desc
+        self.description = sub(r"(?m)^(\s*)-(?=[^\d\s-])", r"\1- ", self.description)
 
         self.obtain_desc:str = ""
         self.to_obtain:dict[str,Any] | None = None
@@ -454,7 +456,8 @@ class WeaponPap:
             self.RAW_NAME:str = raw_pap_name
             self.NAME:str = util.get_key(raw_pap_name, silent=True)
 
-            self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n") if key_desc in weapon_data else ""
+            self.description:str = util.get_key(weapon_data[key_desc]).replace("\\n","\n").replace("\n-","\n - ") if key_desc in weapon_data else ""
+            self.description = sub(r"(?m)^(\s*)-(?=[^\d\s-])", r"\1- ", self.description)
 
             first_unlock = _find_first_unlocked_pap(weapon_data)
             has_weapon_entity = (f"{pap_key}index" in weapon_data) or (f"{pap_key}classname" in weapon_data)

@@ -2,6 +2,7 @@
 // GLOBALS ===================================================
 let swr_refresh = false;
 let swr_canvas;
+let swr_bound_canvas;
 let ctx;
 
 let last_mousepos = [0,0];
@@ -43,6 +44,10 @@ document.addEventListener('mousemove', function (event) {
 
 function swr_setup() {
   ctx = swr_canvas.getContext("2d");
+  if (swr_bound_canvas === swr_canvas) {
+    return;
+  }
+  swr_bound_canvas = swr_canvas;
   swr_canvas.addEventListener("mousedown", setPrimaryButtonState);
   swr_canvas.addEventListener("touchstart", setPrimaryButtonState);
   swr_canvas.oncontextmenu = function() {
@@ -62,8 +67,8 @@ function swr_setup() {
 
 
 // DRAW ===================================================
-function draw() {
-  if (swr_canvas === undefined) {
+function swr_draw() {
+  if ((swr_canvas === undefined) || swr_item === undefined) {
       return;
   }
   let bbox = ctx.canvas.getBoundingClientRect();
@@ -124,7 +129,7 @@ function draw() {
 
   mouseclick=[false,false,false];
   last_mousepos=mousepos;
-  window.requestAnimationFrame(draw);
+  window.requestAnimationFrame(swr_draw);
 }
 
 // UI FUNCS ===================================================
@@ -176,7 +181,9 @@ function parse_main(data, x, y, px, py, sw_id) {
     "size": [node_size, node_size],
     "onhover": {
       "fillStyle": is_locked ? "#2a2a2a" : "#333333",
+      "args": [data],
       "func": function(data) {
+        ctx.canvas.style.cursor = "pointer";
         let totalHeight = 70;
         let maxWidth = 0;
         let element_queue = [];
@@ -288,16 +295,15 @@ function parse_main(data, x, y, px, py, sw_id) {
           });
         };
         postrun = postrun.concat(element_queue);
-      },
-      "args": [data]
+      }
     },
     "onrclick": {
-      "args": [data],
-      "func": function(data) {
+      "args": [],
+      "func": function() {
         // copy link
         let base_url = window.location.href.split('?')[0].replace(/\/[^/]*$/, '');
         let embed_id = sw_id === "a" ? swr_item.wid : `${swr_item.wid}+${sw_id}`;
-        navigator.clipboard.writeText(`${base_url}/embed/${embed_id}`);
+        navigator.clipboard.writeText(`${base_url}/embed/${embed_id}${(location.protocol !== "https:" ? ".html" : "")}`);
         particles.push({
           "pos": [mousepos[0]-campos[0], mousepos[1]-32-campos[1]],
           "start": Date.now(),
@@ -306,6 +312,15 @@ function parse_main(data, x, y, px, py, sw_id) {
           "maxtime": 1000,
           "aftertime": 0,
         })
+      }
+    },
+    "onlclick": {
+      "args": [],
+      "func": function() {
+        let hide_cost = (swr_item.type==="weaponkit" && sw_id.length===2);
+        let target_swid = (sw_id === "a") ? null : sw_id;
+        close_subweapon_modal();
+        open_item_modal(swr_item.wid, target_swid, hide_cost);
       }
     }
   })
@@ -470,6 +485,9 @@ function render(arr) {
       if (events.includes("hover")) {
         ctx.fillStyle = element.onhover.fillStyle;
       }
+      if (events.includes("lclick") && element.onlclick) {
+        element.onlclick.func(...element.onlclick.args);
+      }
       if (events.includes("rclick")) {
         element.onrclick.func(...element.onrclick.args);
       }
@@ -541,6 +559,7 @@ function UiRect(ctx,x,y,w,h,onhover) {
   if (mousepos[0]>=x && mousepos[0]<=x+w && mousepos[1]>=y && mousepos[1]<=y+h && ctx.canvas.matches(":hover")) {
     onhover.func(...onhover.args);
     events = ["hover"];
+    if (mouseclick[0]) { events.push("lclick") };
     if (mouseclick[2]) { events.push("rclick") };
     return events;
   }

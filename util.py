@@ -5,8 +5,6 @@ import json
 import vtf2img
 from collections import defaultdict
 from re import sub
-#from bs4 import BeautifulSoup
-#from bs4.formatter import Formatter
 from typing import Any
 from ruamel.yaml import YAML
 from dotenv import load_dotenv
@@ -247,8 +245,8 @@ def fill_template(template: str, context: dict[str,str]) -> str:
     """
     Replaces each context:key with its equivalent context:value in a template.
     For example:
-    template = "Hello, $name!"
-    context = {"$name": "Foobar"}
+    template = "Hello, name!"
+    context = {"name": "Foobar"}
     -> "Hello, Foobar!"
     """
     for k,v in context.items():
@@ -302,12 +300,22 @@ bcolors = {
 
 
 def debug(string:str, category:str, color:str="OKGREEN"):
+    """
+    Logs on the condition that category is included in the DEBUG envvar.
+
+    Categories: npcs, wavesets, weaponpap, weaponicon
+    Colors: HEADER, OKBLUE, OKCYAN, OKGREEN, WARNING, FAIL, BOLD, UNDERLINE, FAINT
+    """
     if category in DEBUG:
         log(string,color)
 
 
 LOGS = ""
 def log(message:str, color:str="OKGREEN"):
+    """
+    Log a message.
+    Colors: HEADER, OKBLUE, OKCYAN, OKGREEN, WARNING, FAIL, BOLD, UNDERLINE, FAINT
+    """
     global LOGS
     time = f"[{datetime.datetime.now().strftime('%H:%M:%S')}] "
     pre = "[INFO] "
@@ -449,9 +457,13 @@ def divfornewline(string:str):
 
 
 # --------------------------- EMBEDS ---------------------------
+# https://docs.discord.com/developers/link-previews/component-embeds
 # Used in: embeds.py, wavesets.py (main page)
 
 def embed_url(url: str, label: str = "", hostname: str | None = None) -> dict[str, Any]:
+    """
+    Returns a Discord component embed for a button. HOSTNAME is prepended to the url.
+    """
     base = hostname if hostname is not None else (HOSTNAME.rstrip("/") + "/")
     return {
         "type": 2,

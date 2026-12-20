@@ -2,6 +2,7 @@
 
 body {
     overflow-x: hidden; /* page is scrollable horizontally probably because of massive tooltips */
+    overscroll-behavior: contain;
 }
 
 /* Not updated =================================== */
@@ -42,7 +43,7 @@ body {
 
 #gtags {
     display: flex;
-    justify-content: space-between;
+    justify-content: safe center;
     align-items: center;
 
     overflow-x: auto;
@@ -340,29 +341,34 @@ body {
 /* Modals =================================== */
 /* Main modal container (Title + SW container) */
 .modal {
+    box-sizing: content-box;
+    width: 100%;
+    height: 100%;
+
+    background-color: rgba(0, 0, 0, 50%);
+
+    overscroll-behavior: contain;
+
+    /* for whatever reason <dialog> has a border?? removing it does not let the element fill it in, so the border has to stay and be transparent for it to look normal */
+    border-color: transparent;
+}
+
+div.modal {
     position: fixed;
     z-index: 2;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 50%);
-}
-/* Disable scroll on main page while modal is open */
-body:has(.modal) {
-    overflow: hidden; /* NOTE Prevents weapon links scrolling to weapon while subweapon modal is open */
+    display: flex;
+    justify-content: center;
 }
 
-/* Subweapon view ------------------------------------- */
-.subweapon_modal_content {
-    position: relative;
-    margin: 25px;
-    margin-bottom: 0;
+body:has(div.modal),
+body:has(dialog.modal[open]) {
+    overflow: hidden;
 }
-.subweapon_modal_content h1 {
-    margin-bottom: 10px;
-}
-.subweapon_modal_content .close_button {
+
+/* Modal close button */
+.close_button {
     position: absolute;
     right: 0;
     top: 0;
@@ -374,8 +380,44 @@ body:has(.modal) {
     width: 35px;
     height: 35px;
 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
     cursor: pointer;
 }
+
+.close_button > img {
+    /* love me some css svg jank */
+    filter: invert(100%) sepia(1%) saturate(4428%) hue-rotate(314deg) brightness(85%) contrast(87%);
+    user-select: none;
+}
+
+.modal-mini-x {
+    /* love me some css svg jank */
+    filter: invert(100%) sepia(1%) saturate(4428%) hue-rotate(314deg) brightness(85%) contrast(87%);
+    user-select: none;
+    width: 32px;
+    height: 32px;
+    float: right;
+    cursor: pointer;
+}
+
+.vert-img-container {
+    float: right;
+}
+
+/* Subweapon view ------------------------------------- */
+.modal_subweapon_content {
+    position: relative;
+    margin: 25px;
+    margin-bottom: 0;
+}
+.modal_subweapon_content > h1 {
+    margin-bottom: 10px;
+    color: var(--text-dark);
+}
+
 /* Subweapon container (canvas) */
 .subweapon_container {
     --margin: 25px;
@@ -390,34 +432,149 @@ body:has(.modal) {
     height: calc(100% - (125px + var(--border-width) * 2));
 }
 
-/* Search modal ------------------------------------- */
-/* Structure
-.modal: Covers whole page, dims stuff behind
-.search_modal_container Flex Container
-.search_modal_content
-*/
-.modal:has(.search_modal_content) {
-    display: flex;
-    justify-content: center;
-}
+/* Item view ------------------------------------- */
 
-.search_modal_container {
-    position: relative;
+.modal_item_container {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-content: safe center;
+    align-items: safe center;
 
     width: 100%;
-    margin-right: 8px;
+    height: 100%;
 }
-.search_modal_content {
-    display:flex;
+
+.modal_item_content {
+    background: var(--bg-dark);
+    border:var(--text-dark) solid 1px;
+    padding: 15px;
+    color: var(--text-dark);
+
+    min-width: 35%;
+    max-width: min(720px, 92vw);
+    max-height: 88vh;
+    overflow-y: auto;
+}
+
+#modal_item_title {
+    float: left;
+    display: contents;
+    max-width: calc(100% - 128px - 32px); /* whole container - item icon w - close button w */
+}
+
+#modal_item_icon {
+    width: 128px;
+    height: 128px;
+    user-select: none;
+    transform: translateX(-32px);
+
+    & .item_icon {
+        width: 128px;
+        height: 128px;
+    }
+
+    & > .item_icon {
+        transform: translateY(-32px);
+    }
+}
+
+#modal_item_sub {
+    margin-top: 1em;
+}
+
+#modal_item_description > ul {
+    margin: .5em;
+}
+
+#modal_item_links {
+    display: flex;
+    justify-content: start;
+    overflow-x: auto;
+}
+
+.modal_item_btn {
+    width: min-content;
+    margin: 5px;
+    padding: 7px;
+    background-color: #26292b;
+    cursor: pointer;
+    text-wrap: nowrap;
+    user-select: none;
+}
+
+.modal_item_btn:hover {
+    background-color: #ccc8c1;
+    color: #181a1b;
+}
+
+#modal_item_cost {
+    background: rgba(83, 123, 22, 50%);
+    border-radius: 5px;
+    color: white;
+    position: absolute;
+    right: 8px;
+    bottom: -24px;
+    transform: rotate(7deg);
+    font-size: 1.8em;
+    padding: 1px;
+}
+
+@media screen and (max-width: 1200px) {
+    .modal_item_content {
+        min-width: revert-rule;
+    }
+
+    #modal_item_icon {
+        transform: translateX(-32px) translateY(16px);
+        width: 64px;
+        height: 64px;
+
+        & .item_icon {
+            width: 64px;
+            height: 64px;
+        }
+    }
+
+    #modal_item_cost {
+        font-size: .8em;
+        right: 24px;
+    }
+}
+
+.spoiler {
+    position: relative;
+}
+
+.spoiler:not(.open)::after {
+    content: "";
+    width: 101%; /* italic */
+    height: 100%;
+    top: 0;
+    left: 0;
+    position: absolute;
+    background: #000000;
+    cursor: pointer;
+}
+
+/* Search modal ------------------------------------- */
+
+.modal_search_container {
+    position: relative;
+    display: flex;
+    justify-content: safe center;
+    align-items: safe center;
+
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden; /* tooltips cause scrolling */
+}
+.modal_search_content {
+    display: flex;
     flex-wrap: wrap;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
+    align-items: safe center;
     height:fit-content;
     width: 80%;
-    align-items: center;
 }
 
 input[type=search] {
@@ -445,12 +602,19 @@ input[type=search] {
     cursor: text;
 }
 
-.search_modal_content > input {
+.modal_search_content > input {
     align-self: unset;
 }
 
 input[type=search]::-webkit-search-cancel-button { /* Hide X button on chromium browsers */
     display:none;
+}
+
+@media screen and (max-width: 1200px) {
+    input[type=search] {
+        min-width: revert-rule;
+        font-size: 1em;
+    }
 }
 
 .search_modal_results {
