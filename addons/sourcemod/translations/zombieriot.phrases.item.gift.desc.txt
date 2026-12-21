@@ -3361,100 +3361,123 @@
 	}
 	"Caffeinator Desc"
 	{
-		"en"	"Robotic medic unit of Brassbunker Special Force. \n-Heals its target and injects strong dose of caffeine which increase patient's speed, damage, and attackspeed\n-When enemy is too close or its patient dies, it will start to release caffeinated gas around it thus buffing all near allies\n-(When signalled) provides additional damage buff to its patient"
+		"en"	"Robotic medic unit of Brassbunker Special Force.\n-Heals its target and injects strong dose of caffeine which increase patient's speed, damage, and attackspeed\n-When enemy is too close or its patient dies, it will start to release caffeinated gas around it thus buffing all near allies\n-(When signalled) provides additional damage buff to its patient"
+		"ko"	"브라스벙커 특수부대의 의무 병력 로봇입니다.\n-아군을 치료하면서 강력한 카페인 약물을 주입해 치료 대상의 이동 속도, 피해량, 공격 속도를 높입니다.\n-이 적에게 너무 근접했거나 치료 대상이 죽었다면, 주변 아군에게 버프를 주는 가스를 방출합니다.\n-(전령병 버프가 있는 경우) 치료 대상에게 추가적인 피해량 증가 버프를 제공합니다."
 	}
 	"Welder Desc"
 	{
 		"en"	"Melee unit and best repairman of Brassbunker Special Force. \n-Gains armor when hitting buildings and deal incrased damage. \n-(When signalled) Gain more armor"
+		"ko"	"브라스벙커 특수부대 내 최고의 수리 병력이자 근접전 병력입니다.\n-건물 타격 시 아머를 획득하고 추가 피해를 가합니다.\n-(전령병 버프가 있는 경우) 건물 타격 시 아머를 더 많이 얻습니다."
 	}
 	"Mechanist Desc"
 	{
 		"en"	"Elite engineers of Brassbunker Special Force. \n-Teleports into the map and spawns and activates the avangard \n-After activating avangard, it will follow and repair it constantly \n-(When signalled) Build it faster"
+		"ko"	"브라스벙커 특수부대의 엘리트 엔지니어들입니다.\n-맵 곳곳에 텔레포트로 투입된 후 아방가르드를 가동시킵니다.\n-가동 이후 아방가르드를 따라다니면서 수리합니다.\n-(전령병 버프가 있는 경우) 가동 속도가 빨라집니다."
 	}
 	"Avangard Desc"
 	{
 		"en"	"Giant robot of Brassbunker Special Force. \n-Fires sentry rocket constantly."
+		"ko"	"브라스벙커 특수부대의 거대 로봇.\n-4연장 로켓을 끊임없이 발사합니다."
 	}
 	"Tanker Desc"
 	{
 		"en"	"Elite ranged tank unit of Brassbunker Special Force. \n-Takes max 10% of its maxhp as single burst damage. \n-(When signalled) max cap for damage is enhanced"
+		"ko"	"브라스벙커 특수부대의 엘리트 탱커 병력입니다.\n-아무리 높은 피해라도 최대 체력의 10％ 이하로 줄여 받습니다.\n-(전령병 버프가 있는 경우) 피해량 상한이 강화됩니다."
 	}
 	"Pulverizer Desc"
 	{
 		"en"	"Elite pyro unit of Brassbunker Special Force. \n-Deals insane burn damage and fire damage up close. \n-DO NOT APPROACH TO THIS UNIT \n-(When signalled) Deals even more burn damage"
+		"ko"	"브라스벙커 특수부대의 엘리트 화염방사기 운용 병력입니다.\n-가까운 대상에게 큰 화상 피해를 가합니다.\n-되도록이면 근접하지 마십시오.\n-(전령병 버프가 있는 경우) 화상 피해량이 증가"
 	}
 	"Brassbunker Ambusher Desc"
 	{
 		"en"	"Ranged unit of Brassbunker Special Force. \n-They randomly spawn around the players and ambush them.\n-They are equipped with disposable jetpack which will launch towards their target once \n-Also, when they are reloading, they run away and take cover \n-(When signalled) Jump cd decreased heavily"
+		"ko"	"브라스벙커 특수부대의 원거리 병력입니다.\n-플레이어 주변에 투입되어 급습합니다.\n-1회용 제트팩을 장비하고 있어 타겟에게 한 번 도약할 수 있습니다.\n-재장전 중에는 잠깐 상대에게 물러나 몸을 숨깁니다.\n-(전령병 버프가 있는 경우) 제트팩이 재충전됩니다."
 	}
 	"Vesta Taser Desc"
 	{
 		"en"	"Elite ranged unit of Brassbunker Special Force armed with taser. \n-Slows down its victim heavily . \n-(When signalled) attacks faster"
+		"ko"	"브라스벙커 특수부대의 테이저 운용 병력입니다.\n-적중 시 대상을 끔찍하게 느리게 만드는 테이저를 발사합니다.\n-(전령병 버프가 있는 경우) 공격 속도가 빨라집니다."
 	}
 	"Vesta Tank Desc"
 	{
 		"en"	"Elite Vehicle of Brassbunker Special Force. \n-Slow and powerful unit that fires a rocket dealing deadly damage. \n-However, it turns slowly and moves slowly \n-Upon death, it releases the squad it was carrying with \n-(When signalled) projecticle speed increased"
+		"ko"	"브라스벙커 특수부대에서 운용하는 전차입니다.\n-치명적인 포탄을 발사합니다.\n-이동 속도와 회전 속도 모두 느립니다.\n-파괴 시, 승무원들이 나와 전투를 이어나갑니다.\n-(전령병 버프가 있는 경우) 투사체 속도가 증가합니다."
 	}
 	"Vestan Assault Vehicle Desc"
 	{
-		"en"	"Armored Transport Vehicle of Vestan army. \n-It slowly speeds up to build up momentum and damage. \n-It prioritizes buildings over players /n-Spawn units from other factions when it rams into building \-(When signalled) Spawn units more often"
-		"ko"	"강화 병력 수송차량으로 건물을 우선시하며 여러 적들을 수송합니다.\n이동속도가 점차 빨라짐\n구조물을 공격시 적을 하차시킵니다\n(시그널 버프시) 더 빨라진 공격속도"
+		"en"	"Armored Transport Vehicle of Vestan army. \n-It slowly speeds up to build up momentum and damage. \n-It prioritizes buildings over players\n-Spawn units from other factions when it rams into building \-(When signalled) Spawn units more often"
+		"ko"	"베스타 군의 기갑 병력 수송 차량입니다.\n-목표에 부딫히기 전까지는 계속 가속합니다.\n-건물을 우선시하며 건물 공격 시 수송 인원을 하나씩 하차시킵니다\n-(전령병 버프가 있는 경우) 하차 속도가 빨라집니다."
 	}
 	"Vesta Radiomast Desc"
 	{
 		"en"	"Giant radiotower that receives a signal and spreads it to other places via signaller. \nSince radiotower is crucial for transmission, Vestans will do everything to protect it. \n-While the Radiotower is alive, endless waves of enemies will appear and all enemies existing in the map will receive signal buff \n-When below half health, summons radio repair and guard to protect and heal"
+		"ko"	"베스타 군에 무전을 전송하는 거대한 방송탑입니다.\n-무전에 있어 방송탑의 중요성은 모두가 알고 있기 때문에, 베스타 군은 어떻게든 이 건물을 사수할 것입니다.\n-방송탑이 작동하는 동안, 웨이브가 끝나지 않습니다.\n-내구도가 반이 깎이면, 방송탑 수리병과 경비병이 등장합니다."
 	}
 	"Radio Guard Desc"
 	{
 		"en"	"Guard who protects Vestan Radiotower. \n-He is armed with speical cannon that pushes enemies far away when hit\n-Slows down its victim heavily. \n-However, he will lose his ability to push when Radiotower is gone \n-(When signalled) Pushes enemies with rocket"
+		"ko"	"베스타 방송탑을 수비하는 경비병들.\n경비병이 살아있는 동안, 방송탑은 막대한 피해 저항을 갖습니다.\n-적을 멀리 밀쳐내는 대포를 장비하고 있습니다.\n-적중한 대상을 둔화시킵니다.\n-방송탑이 무너지면, 능력이 제거됩니다."
 	}
 	"Radio Repair Desc"
 	{
 		"en"	"Medic who repairs Vestan Radiotower instead of allies. \n-They do not care about surroundings and only heal.\n-They will also provide small defense boost to their targets"
+		"ko"	"베스타 방송탑만을 수리하는 병력.\n-목숨보다 방송탑의 수리에만 집중합니다.\n-수리를 받는 방송탑은 낮은 피해 저항을 받습니다.\n-방송탑이 무너졌다면, 그들은 즉시 철수합니다."
 	}
 	"Vesta Anvil Desc"
 	{
 		"en"	"Vestan supportive drone which spawns from drone factory\n-They fly and heal all allies within the area. \n-Upgraded version, MK2, will heal more and even apply small defense buff to allies"
+		"ko"	"베스타 군의 군수 공장에서 생산되는 서포트 드론.\n-날아다니면서 구역 내의 아군을 치료합니다.\n-업그레이드 버전(MK2)는 치료량이 증가하고, 작은 피해 저항을 제공합니다."
 	}
 	"Vesta Fragments Desc"
 	{
 		"en"	"Vestan aggresive drone which spawns from drone factory\n-Hover to designated area and fire leads at the enemies within range. \n-Upgraded version, MK2, will deal more damage"
+		"ko"	"베스타 군의 군수 공장에서 생산되는 공격용 드론.\n-날아다니면서 범위 내 적에게 사격을 가합니다.\n-업그레이드 버전(MK2)는 더 많은 피해를 가합니다."
 	}
 	"Vesta Factory Desc"
 	{
-		"en"	"Vestan frontline arms factory which create and store drones \n-When specific enemies order support fire or heal, it will release the drones to support them.\n-Vestan Drone factory in invincible and will only retreat before raid \n-Upgraded version, MK2, will deal more damage"
+		"en"	"Vestan frontline arms factory which create and store drones \n-When specific enemies order support fire or heal, it will release the drones to support them.\n-Vestan Drone factory in invincible and will only retreat before raid"
+		"ko"	"베스타 군의 전선에 투입되어 드론을 생산하고 저장하는 공장입니다.\n-특수 병력이 드론을 요청하면 공장에서 드론을 내보냅니다.\n-군수 공장은 부술 수 없으며, 레이드 보스를 상대하기 전에 철수합니다."
 	}
 	"Vesta Tactical Protector Desc"
 	{
 		"en"	"Giant robot unit that calls for Anvil drone when below half health \n-However, they will not order drones if factory does not exist in the map"
+		"ko"	"체력이 반 이하로 떨어졌을 때, 해당 위치에 '모루'를 요청하는 전술 프로텍터입니다.\n-군수 공장이 없는 경우에는 '모루'를 요청하지 않습니다."
 	}
 	"Vesta Tacticalunit Desc"
 	{
 		"en"	"Fast unit armed with kukri and pointer \n-They will call in Fragment drones using their pointers \n-However, they will not order drones if factory does not exist in the map"
+		"ko"	"쿠크리와 지시기로 무장한 병력.\n-지시기로 마킹한 대상의 위치로 '파편'을 요청합니다.\n-군수 공장이 없는 경우에는 '파편'를 요청하지 않습니다."
 	}
 	"Vesta Atomizer Desc"
 	{
 		"en"	" `You can't outrun me!` \nCaptain of Vesta's Leatherboots Scoutsquad. Priorities speed over everything \nFires barrage of homing energy balls which will slow targets down and often drags all people to him to swing a homerun \n Harrison will help Atomizer by controlling vestan artillery and target the furtherest target from atomizer dealing devastating damage"
+		"ko"	"`날 상대로 도망칠 수 없을 걸!`\n베스타 가죽부츠 정찰대의 지휘관으로, 속도를 최우선으로 여깁니다.\n-적중 시 대상을 둔화시키는 에너지 공을 난사합니다.\n-이 공은 바닥에 튕겨서 주변 적을 따라갑니다.\n-주변 적을 끌어당겨 홈런을 날려버립니다.\n-해리슨이 수성포를 조종해 가장 멀리 있는 상대에게 폭격을 날립니다."
 	}
 	"Vesta Huscarls Desc"
 	{
-		"en"	" `You're up against the wall and I am the fucking wall!` \nLieutenant of Vesta's Irongate Defense Units. Aquires adaptive armor on each amount of health loss \nPeform various abilities focused on defense and blocking attacks\nHe will summon Brassbunker Avangards when he is in danger. However, they are not ready yet so easy to kill \n Harrison will help Atomizer by controlling vestan artillery and target the furtherest target from atomizer dealing devastating damage"
+		"en"	" `You're up against the wall and I am the fucking wall!` \nLieutenant of Vesta's Irongate Defense Units. Aquires adaptive armor on each amount of health loss \nPeform various abilities focused on defense and blocking attacks\nHe will summon Brassbunker Avangards when he is in danger. However, they are not ready yet so easy to kill \n Harrison will help Hurscarls by controlling vestan artillery and target the furtherest target from Hurscarls dealing devastating damage"
+		"ko"	"`넌 지금 존나 큰 벽을 상대하는 거다! 그리고 그 벽은 바로 나지!`\n강철게이트 수비대 소속 중위입니다.\n-체력을 일정량 잃을 때마다 적응형 아머를 얻습니다.\n-슬램, 돌진, 로켓 던지기 등 다양한 공격을 선보입니다.\n위기의 순간에 아방가르드를 호출합니다. 다만, 아직 준비되지 않았기에 격파하는데는 무리가 없습니다.\n해리슨이 수성포를 조종해 허스칼을 지원합니다."
 	}
 	"Vesta Harrison Desc"
 	{
 		"en"	" `Do I really have to do this myself?` \nLieutenant Colonel of Vesta's Stormtrooper Team and controller of Vestan Artillery. \nUtilizes lots of ranged firearms \nHe will call in massive airstrikes and rearm himself when he takes enough damage. Then, he will set Vestan Artillery to automode and greatly increase his firepower "
+		"ko"	"`정말로 내가 직접 나서야 하는 일이야?`\n스톰트루퍼 소속 중령이자, 베스타 수성포의 통제권을 가진 자입니다.\n-여러 원거리 무기로 무장했습니다.\n-충분한 피해를 받으면, 공중 폭격을 호출하고 재정비 시간을 갖습니다.\n-폭격이 끝나면 수성포가 자동 모드로 전환되고 무장한 화기의 화력이 크게 증가합니다."
 	}
 	"Vesta Castellan Desc"
 	{
 		"en"	" `Did you really thought you could get out this mess that easily?` \nColonel of Vesta's Army. He has mastered skill for explosives and command \nHe wants your death for the amends of Radiotower's destruction. Do we really have to fight him while we got same enemeis in common? \nHe will utilize all of the abilites that previous raidbosses used and often call in for support"
+		"ko"	"`이런 짓거리를 해놓고 무사히 나갈 수 있을 거라 생각하나?`\n베스타 군의 대령. 폭발물과 지휘 체계에 통달했습니다.\n방송탑을 파괴시킨 대가를 치르게 하기 위해 당신의 목숨을 노리고 있습니다.\n공공의 적을 가진 마당에 굳이 싸워야 했나 싶긴 하지만요.\n-이전에 만난 레이드 보스들이 사용한 능력의 강화 버전을 사용합니다. 주기적으로 지원을 부릅니다.\n-공중 폭격을 호출한 후 랜덤한 장소에서 로켓발사기와 함께 등장합니다.\n-도끼에 맞으면 출혈이 걸립니다."
 	}
 	"Zapmarker Desc"
 	{
-		"en"	"An elite melee unit of vesta \n-Throws Zapper's axe to apply teslar debuff to its victim\n-Then rush in with melee that applies heavy bleed \n-(When signalled) axe's debuff is longer and they now apply armor corrosion on melee."
+		"en"	"An elite melee unit of vesta\n-Throws Zapper's axe to apply teslar debuff to its victim\n-Then rush in with melee that applies heavy bleed \n-(When signalled) axe's debuff is longer and they now apply armor corrosion on melee."
+		"ko"	"베스타의 엘리트 근접전 병력.\n-도끼를 던져 맞은 대상에게 테슬라 충격 디버프를 가합니다.\n-그리고 너클을 휘둘러 출혈을 입힙니다.\n-(전령병 버프가 있는 경우) 도끼의 디버프가 더욱 오래 지속되고, 근접 공격에 맞으면 아머 부식 디버프에 걸립니다."
 	}
 	"Resource Collector Desc"
 	{
 		"en"	"A robotic unit designed to collect nearby minerals \n-Fast and applied more damage to buildings \n-(When signalled) moves much faster."
+		"ko"	"근처의 광물을 수집하기 위해 만들어진 로봇.\n-이동 속도가 빠르고, 건물에 더 높은 피해를 가합니다.\n-(전령병 버프가 있는 경우) 이동 속도가 더욱 빨라집니다."
 	}
 	"Vesta Gasleader Desc"
 	{
@@ -3875,8 +3898,8 @@
 	}
 	"Scorched Expidonsan Research Card Desc"
 	{
-		"en"		"A card left behind by an old, forgotten robot of Expidonsa. The only word discernible among the scorch marks is 'Almagest.'\nTrophy!"
-		"ko"		"오래되고 잊혀진 엑스피돈사 로봇이 남기고 간 카드입니다.\n그을린 흔적에서 알아볼 수 있는 글자는 '알마게스트'밖에 없군요.\n트로피!"
+		"en"		"A card left behind by an old, forgotten robot of Expidonsa. The only word discernible among the scorch marks is 'Chaos'.\nTrophy!"
+		"ko"		"오래되고 잊혀진 엑스피돈사 로봇이 남기고 간 카드입니다.\n그을린 흔적에서 알아볼 수 있는 글자는 '혼돈'밖에 없군요.\n트로피!"
 	}
 	"Twirl's Hairpins"
 	{
