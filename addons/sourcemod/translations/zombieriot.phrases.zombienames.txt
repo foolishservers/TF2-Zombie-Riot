@@ -8313,7 +8313,7 @@
 		"en"	"The Chicken Kiev"
 		"ko"	"치킨 키예프"
 	}
-	"ZS Kamrstein"
+	"Kamrstein"
 	{
 		"en"	"Kamrstein"
 		"ko"	"캄르스타인"
@@ -8972,5 +8972,15 @@
 	{
 		"en"	"A medieval brawler, now afflicted by chaos.\n-Attacks inflict chaos elemental damage."
 		"ko" 	"혼돈에 침식당한 중세 싸움꾼입니다.\n-적중 시 혼돈 원소 피해 부여"
+	}
+	"Voided Khazaan"
+	{
+		"en"	"Voided Khazaan"
+		"ko"	"공허화된 카잔"
+	}
+	"Voided Obuch"
+	{
+		"en"	"Voided Obuch"
+		"ko"	"공허화된 오부치"
 	}
 }
