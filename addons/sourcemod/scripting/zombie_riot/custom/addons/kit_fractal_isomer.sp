@@ -306,13 +306,13 @@ static void Kit_Fractal_Isomer_UpdateHud(int client, bool immediate = false)
 		{
 			if(pap > 0)
 			{
-				int crystal = RoundToCeil(Attributes_Get(weapon, 868, 0.0));
+				int crystal = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 0.0));
 				Format(buffer, sizeof(buffer), "%s\n%T", buffer, "Fractal Isomer Crystal Lance", client, crystal);
 			}
 		}
 		case WEAPON_KIT_FRACTAL_ISOMER_CANNON:
 		{
-			int crystal = RoundToCeil(Attributes_Get(weapon, 868, 0.0));
+			int crystal = RoundToCeil(Attributes_Get(weapon, Attrib_DummyValue1, 0.0));
 			Format(buffer, sizeof(buffer), "%s\n%T", buffer, "Fractal Isomer Crystal Cannon", client, crystal);
 		}
 	}
