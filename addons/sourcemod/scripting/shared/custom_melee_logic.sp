@@ -1039,19 +1039,6 @@ static bool BulletAndMeleeTrace_Multi(int entity, int contentsMask, int client)
 	return false;
 }
 
-stock bool Melee_EntityInSwingHits(int entity)
-{
-	if(entity < 1)
-		return false;
-
-	for(int i = 1; i <= i_EntitiesHitAtOnceMax && i < MAXENTITIES; i++)
-	{
-		if(i_EntitiesHitAoeSwing[i] == entity)
-			return true;
-	}
-	return false;
-}
-
 void FindHullIntersection(const float vecSrc[3], Handle &tr, const float mins[3], const float maxs[3], int client)
 {
 	Handle tmpTrace;
