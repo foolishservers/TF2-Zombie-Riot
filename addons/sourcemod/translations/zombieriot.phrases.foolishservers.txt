@@ -1147,6 +1147,17 @@
 		"ko"		"툴 건"
 	}
 	
+	"Quincy's Bow - Hyper Barrage"
+	{
+		"en"		"Quincy's Bow - Hyper Barrage"
+		"ko"		"퀸시의 활 - 무한 화살"
+	}
+	"Quincy's Bow - Hyper Arrow"
+	{
+		"en"		"Quincy's Bow - Hyper Arrow"
+		"ko"		"퀸시의 활 - 파괴 화살"
+	}
+	
 	//무기 설명
 	"Chaos Infected Launcher desc"
 	{
