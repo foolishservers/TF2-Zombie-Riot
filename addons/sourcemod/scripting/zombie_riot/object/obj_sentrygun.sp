@@ -191,7 +191,14 @@ void ObjectSentrygun_ClotThink(ObjectSentrygun npc)
 	{
 		return;
 	}
-
+	
+	// Wow. What a wonderful job.
+	if(Owner > MaxClients)
+	{
+		ObjectSentrygun_RebelClotThink(npc, Owner);
+		return;
+	}
+	
 	float gameTime = GetGameTime(npc.index);
 	float ReduceTime = Owner > MaxClients ? (view_as<Citizen>(Owner).m_fGunFirerate * 4.0) : Attributes_GetOnPlayer(Owner, 343, true);
 	npc.m_flNextDelayTime = gameTime + (0.1 * ReduceTime);
@@ -693,57 +700,48 @@ static void Sentry_UpgradeMenu(int client, int viewer)
 	char path1_desc2[128] = "";
 	int path1_upgradecost = 0;
 	char path1_upgradeid[8] = "";
+	
 	switch(Store_HasNamedItem(client, "Sentry Top Path"))
 	{
 		case 1:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Explosive Bullets");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Explosive Bullets");
 			path1_upgradecost = 3;
 			path1_upgradeid = "2";
 		}
 		case 2:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Rocket Shooter");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Rocket Shooter");
 			path1_upgradecost = 6;
 			path1_upgradeid = "3";
 		}
 		case 3:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Super Rockets");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Super Rockets");
 			path1_upgradecost = 9;
 			path1_upgradeid = "4";
 		}
 		case 4:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Super Rockets");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Super Rockets");
 		}
 		default:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "High Caliber");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "High Caliber");
 			path1_upgradecost = 2;
 			path1_upgradeid = "1";
 		}
 	}
+	
+	if(path1_upgradename[0])
+	{
+		FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
+		FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
+		FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
+		FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+		Format(path1_upgradename, sizeof(path1_upgradename), "%t", path1_upgradename);
+	}
+	
 	if(Store_HasNamedItem(client, "Sentry Top Path") <= 0)
 	{
 		if(Store_HasNamedItem(client, "Sentry Middle Path") >= 1 && Store_HasNamedItem(client, "Sentry Bottom Path") >= 1)
@@ -809,53 +807,43 @@ static void Sentry_UpgradeMenu(int client, int viewer)
 	{
 		case 1:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Strong Shot");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Strong Shot");
 			path2_upgradecost = 4;
 			path2_upgradeid = "6";
 		}
 		case 2:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Minigun Sentry");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Minigun Sentry");
 			path2_upgradecost = 6;
 			path2_upgradeid = "7";
 		}
 		case 3:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Overheater");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Overheater");
 			path2_upgradecost = 8;
 			path2_upgradeid = "8";
 		}
 		case 4:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Overheater");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Overheater");
 		}
 		default:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Faster Machinery");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Faster Machinery");
 			path2_upgradecost = 3;
 			path2_upgradeid = "5";
 		}
 	}
+	
+	if(path2_upgradename[0])
+	{
+		FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
+		FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
+		FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
+		FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+		Format(path2_upgradename, sizeof(path2_upgradename), "%t", path2_upgradename);
+	}
+	
 	if(Store_HasNamedItem(client, "Sentry Middle Path") <= 0)
 	{
 		if(Store_HasNamedItem(client, "Sentry Top Path") >= 1 && Store_HasNamedItem(client, "Sentry Bottom Path") >= 1)
@@ -921,53 +909,43 @@ static void Sentry_UpgradeMenu(int client, int viewer)
 	{
 		case 1:
 		{
-			FormatEx(path3_upgradename, sizeof(path3_upgradename), "%t", "Speedy Bullets");
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
-			FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
-			FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+			strcopy(path3_upgradename, sizeof(path3_upgradename), "Speedy Bullets");
 			path3_upgradecost = 4;
 			path3_upgradeid = "10";
 		}
 		case 2:
 		{
-			FormatEx(path3_upgradename, sizeof(path3_upgradename), "%t", "Sniper Sentry");
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
-			FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
-			FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+			strcopy(path3_upgradename, sizeof(path3_upgradename), "Sniper Sentry");
 			path3_upgradecost = 6;
 			path3_upgradeid = "11";
 		}
 		case 3:
 		{
-			FormatEx(path3_upgradename, sizeof(path3_upgradename), "%t", "Mega Bullets");
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
-			FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
-			FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+			strcopy(path3_upgradename, sizeof(path3_upgradename), "Mega Bullets");
 			path3_upgradecost = 9;
 			path3_upgradeid = "12";
 		}
 		case 4:
 		{
-			FormatEx(path3_upgradename, sizeof(path3_upgradename), "%t", "Mega Bullets");
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
-			FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
-			FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+			strcopy(path3_upgradename, sizeof(path3_upgradename), "Mega Bullets");
 		}
 		default:
 		{
-			FormatEx(path3_upgradename, sizeof(path3_upgradename), "%t", "Better Sensors");
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
-			FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
-			FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
-			FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+			strcopy(path3_upgradename, sizeof(path3_upgradename), "Better Sensors");
 			path3_upgradecost = 2;
 			path3_upgradeid = "9";
 		}
 	}
+	
+	if(path3_upgradename[0])
+	{
+		FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 1", path3_upgradename);
+		FormatEx(path3_desc1, sizeof(path3_desc1), "%t", tempbuffer3);
+		FormatEx(tempbuffer3, sizeof(tempbuffer3), "%s Desc 2", path3_upgradename);
+		FormatEx(path3_desc2, sizeof(path3_desc2), "%t\n ", tempbuffer3);
+		Format(path3_upgradename, sizeof(path3_upgradename), "%t", path3_upgradename);
+	}
+	
 	if(Store_HasNamedItem(client, "Sentry Bottom Path") <= 0)
 	{
 		if(Store_HasNamedItem(client, "Sentry Top Path") >= 1 && Store_HasNamedItem(client, "Sentry Middle Path") >= 1)
@@ -1283,4 +1261,70 @@ static void SentryChangeModel(int owner, int entity)
 			return;
 		}
 	}
+}
+
+static void ObjectSentrygun_RebelClotThink(ObjectSentrygun npc, int Owner)
+{
+	float gameTime = GetGameTime(npc.index);
+	float ReduceTime = view_as<Citizen>(Owner).m_fGunFirerate * 4.0;
+	npc.m_flNextDelayTime = gameTime + (0.1 * ReduceTime);
+	
+	//CBaseCombatCharacter(npc.index).SetNextThink(GetGameTime() + (0.1 * ReduceTime)); //this needs to be set, otherwise it doesnt think fast enough to shoot
+	
+	if(npc.m_flGetClosestTargetTime < gameTime)
+	{
+		float DistanceLimit = 1000.0;
+		
+		DistanceLimit *= view_as<Citizen>(Owner).m_fGunRangeBonus;
+		
+		npc.m_iTarget = GetClosestTarget(npc.index, _, DistanceLimit, .CanSee = true, .UseVectorDistance = true);
+		npc.m_flGetClosestTargetTime = gameTime + GetRandomRetargetTime();
+	}
+	
+	if(!IsValidEnemy(npc.index, npc.m_iTarget))
+	{
+		npc.m_iTarget = -1;
+		npc.m_flGetClosestTargetTime = 0.0;
+		return;
+	}
+	if(!Can_I_See_Enemy_Only(npc.index, npc.m_iTarget))
+	{
+		npc.m_iTarget = -1;
+		npc.m_flGetClosestTargetTime = 0.0;
+		return;
+	}
+	if(npc.m_flNextMeleeAttack > gameTime)
+	{
+		return;
+	}
+
+	Handle swingTrace;
+	int target;
+	Sentrygun_FaceEnemy(npc.index, npc.m_iTarget);
+	if(npc.DoSwingTrace(swingTrace, npc.m_iTarget, { 9999.0, 9999.0, 9999.0 }))
+	{
+		target = TR_GetEntityIndex(swingTrace);	
+			
+		float vecHit[3];
+		TR_GetEndPosition(vecHit, swingTrace);
+		float origin[3];
+		float angles[3];
+		view_as<CClotBody>(npc.index).GetAttachment("muzzle", origin, angles);
+		ShootLaser(npc.index, "bullet_tracer01_red", origin, vecHit, false );
+		npc.m_flNextMeleeAttack = gameTime + (0.25 * ReduceTime);
+		npc.PlayShootSound();
+		
+		if(IsValidEnemy(npc.index, target))
+		{
+			float damageDealt = 10.0;
+			
+			damageDealt = view_as<Citizen>(Owner).GetDamage();
+
+			if(ShouldNpcDealBonusDamage(target))
+				damageDealt *= 3.0;
+			
+			SDKHooks_TakeDamage(target, npc.index, Owner, damageDealt, DMG_BULLET, -1, _, vecHit);
+		}
+	}
+	delete swingTrace;
 }

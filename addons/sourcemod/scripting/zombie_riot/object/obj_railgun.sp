@@ -600,6 +600,7 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 	}
 	
 	char buffer[512];
+	bool parse = true;
 	
 	char path1_upgradename[64] = "";
 	char tempbuffer[64] = "";
@@ -607,45 +608,30 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 	char path1_desc2[128] = "";
 	int path1_upgradecost = 0;
 	char path1_upgradeid[8] = "";
+	
 	switch(Store_HasNamedItem(client, "Railgun Top Path"))
 	{
 		case 1:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Electric Shock");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Electric Shock");
 			path1_upgradecost = 4;
 			path1_upgradeid = "2";
 		}
 		case 2:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Shockwave Infliction");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Shockwave Infliction");
 			path1_upgradecost = 6;
 			path1_upgradeid = "3";
 		}
 		case 3:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Electrical Rampage");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Electrical Rampage");
 			path1_upgradecost = 7;
 			path1_upgradeid = "4";
 		}
 		case 4:
 		{
-			FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Electrical Rampage");
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-			FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-			FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-			FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+			strcopy(path1_upgradename, sizeof(path1_upgradename), "Electrical Rampage");
 		}
 		default:
 		{
@@ -654,20 +640,28 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 				FormatEx(path1_upgradename, sizeof(path1_upgradename), "%s", "/////////////");
 				FormatEx(path1_desc1, sizeof(path1_desc1), "%t", "Path Blocked");
 				FormatEx(path1_desc2, sizeof(path1_desc2), "%s", "/////////////\n ");
+				parse = false;
 			}
 			else
 			{
-				FormatEx(path1_upgradename, sizeof(path1_upgradename), "%t", "Wider Cannon");
-				FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
-				FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
-				FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
-				FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+				strcopy(path1_upgradename, sizeof(path1_upgradename), "Wider Cannon");
 				path1_upgradecost = 2;
 				path1_upgradeid = "1";
 			}
 		}
 	}
+	
+	if(parse && path1_upgradename[0])
+	{
+		FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 1", path1_upgradename);
+		FormatEx(path1_desc1, sizeof(path1_desc1), "%t", tempbuffer);
+		FormatEx(tempbuffer, sizeof(tempbuffer), "%s Desc 2", path1_upgradename);
+		FormatEx(path1_desc2, sizeof(path1_desc2), "%t\n ", tempbuffer);
+		Format(path1_upgradename, sizeof(path1_upgradename), "%t", path1_upgradename);
+	}
+	
 	FormatEx(buffer, sizeof(buffer), "%s [%d Upgrade Tokens]", path1_upgradename, path1_upgradecost);
+	
 	if(Store_HasNamedItem(client, "Railgun Bottom Path") >= 1)
 	{
 		menu.AddItem("", path1_upgradename, ITEMDRAW_DISABLED);
@@ -692,45 +686,32 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 	char path2_desc2[128] = "";
 	int path2_upgradecost = 0;
 	char path2_upgradeid[8] = "";
+	
+	parse = true;
+	
 	switch(Store_HasNamedItem(client, "Railgun Bottom Path"))
 	{
 		case 1:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Concentrated Shot");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Concentrated Shot");
 			path2_upgradecost = 5;
 			path2_upgradeid = "6";
 		}
 		case 2:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Metal Powered Railgun");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Metal Powered Railgun");
 			path2_upgradecost = 6;
 			path2_upgradeid = "7";
 		}
 		case 3:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Anti-Raid Railgun");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Anti-Raid Railgun");
 			path2_upgradecost = 7;
 			path2_upgradeid = "8";
 		}
 		case 4:
 		{
-			FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Anti-Raid Railgun");
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-			FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-			FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-			FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+			strcopy(path2_upgradename, sizeof(path2_upgradename), "Anti-Raid Railgun");
 		}
 		default:
 		{
@@ -742,18 +723,24 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 			}
 			else
 			{
-				FormatEx(path2_upgradename, sizeof(path2_upgradename), "%t", "Extra Energy");
-				FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
-				FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
-				FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
-				FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+				strcopy(path2_upgradename, sizeof(path2_upgradename), "Extra Energy");
 				path2_upgradecost = 3;
 				path2_upgradeid = "5";
 			}
 		}
 	}
-				
+	
+	if(parse && path2_upgradename[0])
+	{
+		FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 1", path2_upgradename);
+		FormatEx(path2_desc1, sizeof(path2_desc1), "%t", tempbuffer2);
+		FormatEx(tempbuffer2, sizeof(tempbuffer2), "%s Desc 2", path2_upgradename);
+		FormatEx(path2_desc2, sizeof(path2_desc2), "%t\n ", tempbuffer2);
+		Format(path2_upgradename, sizeof(path2_upgradename), "%t", path2_upgradename);
+	}
+	
 	FormatEx(buffer, sizeof(buffer), "%s [%d Upgrade Tokens]", path2_upgradename, path2_upgradecost);
+	
 	if(Store_HasNamedItem(client, "Railgun Top Path") >= 1)
 	{
 		menu.AddItem("", path2_upgradename, ITEMDRAW_DISABLED);
