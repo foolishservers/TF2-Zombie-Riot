@@ -1148,7 +1148,10 @@ void Barracks_BuildingThink(int entity)
 		{
 			SetEntityModel(npc.m_iWearable1, SUMMONER_MODEL_2);
 		}
-		ObjectBarracks(npc.index).UpdateModelScale(ObjectBarracks(npc.index).BaseScale * 0.75, true);
+		
+		ObjectBarracks obj = view_as<ObjectBarracks>(npc.index);
+		
+		obj.UpdateModelScale(obj.BaseScale * 0.75, true);
 		
 		float minbounds[3] = {-18.0, -18.0, 0.0};
 		float maxbounds[3] = {18.0, 18.0, 40.0};
