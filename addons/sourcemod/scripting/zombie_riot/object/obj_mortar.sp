@@ -943,8 +943,8 @@ public Action Timer_MortarThink(Handle timer, int ref)
 					FormatEx(model, sizeof(model), "models/pickups/pickup_powerup_supernova.mdl");
 				}
 				mortar.m_iWearable1 = mortar.EquipItemSeperate(model, "spin", _, 0.35, 100.0);
-				SetVariantString("1.0");
-				AcceptEntityInput(mortar.m_iWearable1, "SetModelScale");
+				Object_SetEntityBaseScale(mortar.m_iWearable1, 1.0);
+				mortar.UpdateModelScale();
 			}
 		}
 	}

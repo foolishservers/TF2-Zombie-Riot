@@ -28,7 +28,15 @@ static Function FuncCanBuild[MAXENTITIES];
  */
 //static Function FuncShowInteractHud[MAXENTITIES];
 
+#define BUILDING_MOUNT_SCALE 0.33
+
 static int Building_Max_Health[MAXENTITIES]={0, ...};
+static float Building_Base_Scale[MAXENTITIES]={1.0, ...};
+
+void Object_SetEntityBaseScale(int entity, float scale)
+{
+	Building_Base_Scale[entity] = scale;
+}
 int i_MachineJustClickedOn[MAXPLAYERS];
 static float RotateByDefault[MAXENTITIES]={0.0, ...};
 int Building_BuildingBeingCarried[MAXENTITIES];
@@ -144,7 +152,9 @@ methodmap ObjectGeneric < CClotBody
 		DispatchKeyValue(obj,	   "minhealthdmg", "0.0");
 		DispatchSpawn(obj);
 
-		SetEntPropFloat(obj, Prop_Send, "m_flModelScale", StringToFloat(modelscale));
+		float initScale = StringToFloat(modelscale);
+		Building_Base_Scale[obj] = initScale;
+		SetEntPropFloat(obj, Prop_Send, "m_flModelScale", initScale);
 
 		ObjectGeneric objstats = view_as<ObjectGeneric>(obj);
 		objstats.BaseHealth = StringToInt(basehealth);
@@ -262,6 +272,46 @@ methodmap ObjectGeneric < CClotBody
 	{ 
 		public get() { return view_as<int>(this); } 
 	}
+	property float BaseScale
+	{
+		public get()
+		{
+			return Building_Base_Scale[this.index];
+		}
+		public set(float value)
+		{
+			Building_Base_Scale[this.index] = value;
+		}
+	}
+	public bool IsMounted()
+	{
+		return EntRefToEntIndex(Building_Mounted[this.index]) > 0;
+	}
+	public void UpdateModelScale(float baseScale = -1.0, bool syncWearableBase = false)
+	{
+		if(baseScale > 0.0)
+		{
+			this.BaseScale = baseScale;
+			if(syncWearableBase && IsValidEntity(this.m_iWearable1))
+			{
+				Building_Base_Scale[this.m_iWearable1] = baseScale;
+			}
+		}
+
+		bool mounted = this.IsMounted();
+		float targetScale = mounted ? (this.BaseScale * BUILDING_MOUNT_SCALE) : this.BaseScale;
+		SetEntPropFloat(this.index, Prop_Send, "m_flModelScale", targetScale);
+
+		if(IsValidEntity(this.m_iWearable1))
+		{
+			float wearableBase = Building_Base_Scale[this.m_iWearable1];
+			if(wearableBase <= 0.0)
+			{
+				wearableBase = this.BaseScale;
+			}
+			SetEntPropFloat(this.m_iWearable1, Prop_Send, "m_flModelScale", mounted ? (wearableBase * BUILDING_MOUNT_SCALE) : wearableBase);
+		}
+	}
 	public int EquipItemSeperate(
 	const char[] model,
 	const char[] anim = "",
@@ -276,11 +326,13 @@ methodmap ObjectGeneric < CClotBody
 		DispatchSpawn(item);
 		if(model_size == 1.0)
 		{
+			Building_Base_Scale[item] = this.BaseScale;
 			SetEntPropFloat(item, Prop_Send, "m_flModelScale", GetEntPropFloat(this.index, Prop_Data, "m_flModelScale"));
 		}
 		else
 		{
-			SetEntPropFloat(item, Prop_Send, "m_flModelScale", model_size);
+			Building_Base_Scale[item] = model_size;
+			SetEntPropFloat(item, Prop_Send, "m_flModelScale", (!DontParent && this.IsMounted()) ? (model_size * BUILDING_MOUNT_SCALE) : model_size);
 		}
 		SetEntPropEnt(item, Prop_Send, "m_hOwnerEntity", this.index);
 		

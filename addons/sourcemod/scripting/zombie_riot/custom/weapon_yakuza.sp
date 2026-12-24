@@ -1170,20 +1170,11 @@ static int DoSpecialActionYakuza(int client, float DamageBase, const char[] anim
 			i2_MountedInfoAndBuilding[0][client] = INVALID_ENT_REFERENCE;
 		}
 		
-		npc.m_iWearable8 = entity;
-		float ModelScale = GetEntPropFloat(entity, Prop_Send, "m_flModelScale");
-		ModelScale *= 3.0;
-
-		ObjectGeneric objstats = view_as<ObjectGeneric>(entity);
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", ModelScale);
-		
-		if(IsValidEntity(objstats.m_iWearable1))
+		if(entity != -1)
 		{
-			SetEntPropFloat(objstats.m_iWearable1, Prop_Send, "m_flModelScale", ModelScale);
-		}
-		if(IsValidEntity(objstats.m_iWearable2))
-		{
-			SetEntPropFloat(objstats.m_iWearable2, Prop_Send, "m_flModelScale", ModelScale);
+			Building_Mounted[entity] = -1;
+			npc.m_iWearable8 = entity;
+			view_as<ObjectGeneric>(entity).UpdateModelScale();
 		}
 	}
 	/*

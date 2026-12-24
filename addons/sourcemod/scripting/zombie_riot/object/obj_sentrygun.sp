@@ -1217,10 +1217,11 @@ static void SentryChangeModel(int owner, int entity)
 	//ObjectSentrygun npc = view_as<ObjectSentrygun>(entity);
 	if(IsValidClient(owner))
 	{
+		ObjectGeneric obj = view_as<ObjectGeneric>(entity);
 		if(Store_HasNamedItem(owner, "Sentry Top Path") >= 3 && ModelTypeApplied != 1)
 		{
 			Sentry_ModelAppliance[entity] = 1;
-			SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 1.0);
+			obj.UpdateModelScale(1.0);
 			SetEntityModel(entity, SENTRY_MODEL_LEVEL3);
 
 			/*
@@ -1234,7 +1235,7 @@ static void SentryChangeModel(int owner, int entity)
 		if(Store_HasNamedItem(owner, "Sentry Middle Path") >= 3 && ModelTypeApplied != 2)
 		{
 			Sentry_ModelAppliance[entity] = 2;
-			SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 1.0);
+			obj.UpdateModelScale(1.0);
 			SetEntityModel(entity, SENTRY_MODEL_LEVEL2);
 			/*
 			npc.m_iWearable1 = npc.EquipItem("build_point_0", "models/pickups/pickup_powerup_haste.mdl");
@@ -1247,7 +1248,7 @@ static void SentryChangeModel(int owner, int entity)
 		if(Store_HasNamedItem(owner, "Sentry Bottom Path") >= 3 && ModelTypeApplied != 3)
 		{
 			Sentry_ModelAppliance[entity] = 3;
-			SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 1.0);
+			obj.UpdateModelScale(1.0);
 			SetEntityModel(entity, SENTRY_MODEL_LEVEL1);
 			SetVariantInt(1);
 			AcceptEntityInput(entity, "SetBodyGroup");

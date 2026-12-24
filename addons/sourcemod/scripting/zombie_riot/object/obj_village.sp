@@ -968,33 +968,34 @@ static void BuildingVillageChangeModel(int owner, int entity)
 
 //		view_as<CClotBody>(entity).UpdateCollisionBox();
 	}
+	ObjectGeneric obj = view_as<ObjectGeneric>(entity);
 	if(Village_Flags[owner] & VILLAGE_500 && ModelTypeApplied != 5)
 	{
 		i_VillageModelAppliance[entity] = 5;
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 0.75);
+		obj.UpdateModelScale(0.75);
 		SetEntityModel(entity, VILLAGE_MODEL_REBEL);
 	}
 	else if(Village_Flags[owner] & VILLAGE_300 && !(Village_Flags[owner] & VILLAGE_500) && ModelTypeApplied != 1)
 	{
 		i_VillageModelAppliance[entity] = 1;
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 0.4);
+		obj.UpdateModelScale(0.4);
 		SetEntityModel(entity, VILLAGE_MODEL_REBEL);
 	}
 	else if(Village_Flags[owner] & VILLAGE_030 && ModelTypeApplied != 2)
 	{
 		i_VillageModelAppliance[entity] = 2;
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 0.4);
+		obj.UpdateModelScale(0.4);
 		SetEntityModel(entity, VILLAGE_MODEL_MIDDLE);
 	}
 	else if(Village_Flags[owner] & VILLAGE_003 && ModelTypeApplied != 3)
 	{
 		i_VillageModelAppliance[entity] = 3;
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 1.5);
+		obj.UpdateModelScale(1.5);
 		SetEntityModel(entity, VILLAGE_MODEL_LIGHTHOUSE);
 	}
 	else if(ModelTypeApplied == 0)
 	{
-		SetEntPropFloat(entity, Prop_Send, "m_flModelScale", 0.75);
+		obj.UpdateModelScale(0.75);
 		i_VillageModelAppliance[entity] = 4;
 		SetEntityModel(entity, VILLAGE_MODEL);
 	}

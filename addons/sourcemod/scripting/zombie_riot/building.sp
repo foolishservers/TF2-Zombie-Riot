@@ -2492,6 +2492,11 @@ bool MountBuildingToBackInternal(int client, bool AllowAnyBuilding)
 	if(IsValidEntity(objstats.m_iMasterBuilding))
 	{
 		entity = objstats.m_iMasterBuilding;
+		objstats = view_as<ObjectGeneric>(entity);
+	}
+	if(objstats.IsMounted() || BuildingIsBeingCarried(entity))
+	{
+		return false;
 	}
 	if(GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity") != client)
 	{
@@ -2520,16 +2525,17 @@ bool MountBuildingToBackInternal(int client, bool AllowAnyBuilding)
 		return false;	// no owner!!!
 
 	Building_RotateAllDepencencies(entity);
-	float ModelScale = GetEntPropFloat(entity, Prop_Send, "m_flModelScale");
-	ModelScale *= 0.33;
 
 	b_ThisEntityIgnored[entity] = true;
 	b_ThisEntityIsAProjectileForUpdateContraints[entity] = true;
-	
-	SetEntPropFloat(entity, Prop_Send, "m_flModelScale", ModelScale);
+
+	Building_Mounted[entity] = EntIndexToEntRef(client);
+	Building_Mounted[client] = EntIndexToEntRef(entity);
+	i2_MountedInfoAndBuilding[1][client] = EntIndexToEntRef(entity);
+
+	objstats.UpdateModelScale();
 	if(IsValidEntity(objstats.m_iWearable1))
 	{
-		SetEntPropFloat(objstats.m_iWearable1, Prop_Send, "m_flModelScale", ModelScale);
 		b_IsEntityAlwaysTranmitted[objstats.m_iWearable1] = true;		
 		SDKUnhook(objstats.m_iWearable1, SDKHook_SetTransmit, SetTransmit_BuildingReady);
 	}
@@ -2549,10 +2555,6 @@ bool MountBuildingToBackInternal(int client, bool AllowAnyBuilding)
 	pack.WriteCell(RandomIntSameRequestFrame[client]);
 
 	RequestFrames(ParentDelayFrameForReasons, 1, pack);
-	Building_Mounted[entity] = EntIndexToEntRef(client);
-	Building_Mounted[client] = EntIndexToEntRef(entity);
-	
-	i2_MountedInfoAndBuilding[1][client] = EntIndexToEntRef(entity);
 	//all checks succeeded, now mount the building onto their back!
 	return true;
 }
@@ -2735,13 +2737,10 @@ void UnequipDispenser(int client, bool destroy = false)
 	ObjectGeneric objstats = view_as<ObjectGeneric>(entity);
 	b_ThisEntityIgnored[entity] = false;
 	b_ThisEntityIsAProjectileForUpdateContraints[entity] = false;
-	float ModelScale = GetEntPropFloat(entity, Prop_Send, "m_flModelScale");
-	ModelScale *= 3.0;
 
-	SetEntPropFloat(entity, Prop_Send, "m_flModelScale", ModelScale);
+	objstats.UpdateModelScale();
 	if(IsValidEntity(objstats.m_iWearable1))
 	{
-		SetEntPropFloat(objstats.m_iWearable1, Prop_Send, "m_flModelScale", ModelScale);
 		b_IsEntityAlwaysTranmitted[objstats.m_iWearable1] = false;
 	//	SetEntPropFloat(objstats.m_iWearable1, Prop_Send, "m_fadeMaxDist", 0.0);		
 		SDKUnhook(objstats.m_iWearable1, SDKHook_SetTransmit, SetTransmit_BuildingReady);

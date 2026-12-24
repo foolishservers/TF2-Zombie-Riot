@@ -846,8 +846,8 @@ public Action Timer_RailgunThink(Handle timer, int ref)
 					FormatEx(model, sizeof(model), "models/pickups/pickup_powerup_crit.mdl");
 				}
 				railgun.m_iWearable1 = railgun.EquipItemSeperate(model, "spin", _, 0.35, 60.0);
-				SetVariantString("1.0");
-				AcceptEntityInput(railgun.m_iWearable1, "SetModelScale");
+				Object_SetEntityBaseScale(railgun.m_iWearable1, 1.0);
+				railgun.UpdateModelScale();
 			}
 		}
 	}
