@@ -79,9 +79,9 @@ void PrecacheBarracksMusic()
 		PrecacheSoundCustom("#zombiesurvival/altwaves_and_blitzkrieg/music/wave60_2.mp3", _, 1);
 		PrecacheSoundCustom("#zombiesurvival/iberia/wave_30.mp3", _, 1);
 		PrecacheSoundCustom("#zombiesurvival/xeno_raid/xeno_shared_bossmusic.mp3", _, 1);
-		PrecacheSoundCustom("#zombiesurvival/medieval_raid/god_alaxios_2.mp3", _, 1);
+		PrecacheSoundCustom("#zombiesurvival/medieval_raid/kazimierz_boss.mp3", _, 1);
 		BR_Precached = true;
-	} 
+	}
 }
 static int PlayerState(int client)
 {

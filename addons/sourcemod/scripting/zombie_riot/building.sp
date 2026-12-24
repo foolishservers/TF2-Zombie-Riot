@@ -939,6 +939,8 @@ void Building_ShowInteractionHud(int client, int entity)
 				}
 				else if(Object_ShowInteractHud(client, entity))
 				{
+					Mortar_SetUpgradeStatus(entity, client);
+					Railgun_SetUpgradeStatus(entity, client);
 					Hide_Hud = false;
 				}
 			}
@@ -3057,7 +3059,6 @@ public void ExplainBuildingInChat_Buy(int client)
 	ExplainBuildingInChat(client, 1);
 }
 
-
 void ExplainBuildingInChat(int client, int ExplainWhat)
 {
 	switch(ExplainWhat)
@@ -3069,6 +3070,10 @@ void ExplainBuildingInChat(int client, int ExplainWhat)
 		case 2:
 		{
 			Force_ExplainBuffToClient(client, "Barracks Building Explain", true);
+		}
+		case 3:
+		{
+			Force_ExplainBuffToClient(client, "Upgradeable Building Explain", true);
 		}
 	}
 }

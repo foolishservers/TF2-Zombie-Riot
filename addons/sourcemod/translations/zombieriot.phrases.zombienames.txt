@@ -8983,4 +8983,12 @@
 		"en"	"Voided Obuch"
 		"ko"	"공허화된 오부치"
 	}
+    "Upgradeable Building Explain"
+    {
+        "en"    "Upgradeable Building Explain"
+    }
+    "Upgradeable Building Explain Desc"
+    {
+        "en"    "Upgrade your Building!\nBuy builder upgrades to get tokens.\nPress {yellow}(R)/(E) {green}on your building to open the menu.\nSome buildings have different pathing restrictions."
+    }
 }
