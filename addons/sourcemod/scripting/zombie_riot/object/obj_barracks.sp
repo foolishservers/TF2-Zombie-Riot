@@ -1148,11 +1148,13 @@ void Barracks_BuildingThink(int entity)
 		{
 			SetEntityModel(npc.m_iWearable1, SUMMONER_MODEL_2);
 		}
-		npc.UpdateModelScale(npc.BaseScale * 0.75, true);
+		ObjectBarracks(npc.index).UpdateModelScale(ObjectBarracks(npc.index).BaseScale * 0.75, true);
+		
 		float minbounds[3] = {-18.0, -18.0, 0.0};
 		float maxbounds[3] = {18.0, 18.0, 40.0};
 		SetEntPropVector(npc.index, Prop_Send, "m_vecMins", minbounds);
 		SetEntPropVector(npc.index, Prop_Send, "m_vecMaxs", maxbounds);
+		
 		b_Anger[npc.index] = true;
 	}
 	float MinimumDistance = 60.0;
