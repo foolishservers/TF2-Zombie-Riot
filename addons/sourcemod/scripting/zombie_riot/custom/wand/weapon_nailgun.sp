@@ -132,8 +132,6 @@ public void Weapon_Nailgun_SMG(DataPack pack)
 		float Extra_Clip;
 		
 		Extra_Clip = Attributes_GetOnPlayer(client, 344, true); 
-		if(Store_HasNamedItem(client, "Building Sniper Sentry Perks"))Extra_Clip /= 4.0;
-		else if(Store_HasNamedItem(client, "Building Minigun Sentry Perks"))Extra_Clip *= 4.0;
 		Extra_Clip *= 2.0;
 		Attributes_Set(weapon, 4, Extra_Clip);
 
@@ -185,8 +183,6 @@ public void Weapon_Nailgun_Shotgun(DataPack pack)
 		
 		Extra_Clip = Attributes_GetOnPlayer(client, 344, true);
 		if(Inv_Mini_Shell[client])Extra_Clip *= 1.5;
-		if(Store_HasNamedItem(client, "Building Sniper Sentry Perks"))Extra_Clip /= 2.0;
-		else if(Store_HasNamedItem(client, "Building Minigun Sentry Perks"))Extra_Clip *= 2.5;
 		attack_speed = Attributes_GetOnPlayer(client, 286, true);
 		if(attack_speed != 1.0)
 			Extra_Clip *= 1.0 + (attack_speed * 0.1);
@@ -238,6 +234,8 @@ public void Weapon_Nailgun_Shotgun_Deal(int victim, int &attacker, int &inflicto
 	delete HitEntitiesSphereExplosionTrace;
 	if(length > 0)
 		damage *= 1.35;
+	
+	/*
 	if(!Waves_InSetup() || CvarInfiniteCash.BoolValue)
 	{
 		int MetalGain = RoundToCeil(damage*0.05);
@@ -246,6 +244,7 @@ public void Weapon_Nailgun_Shotgun_Deal(int victim, int &attacker, int &inflicto
 		SetAmmo(attacker, Ammo_Metal, GetAmmo(attacker, Ammo_Metal) + MetalGain);
 		CurrentAmmo[attacker][Ammo_Metal] = GetAmmo(attacker, Ammo_Metal);
 	}
+	*/
 }
 
 public void Weapon_Nailgun_TrapVersion(DataPack pack)
