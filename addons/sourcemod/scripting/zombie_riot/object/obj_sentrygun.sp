@@ -762,7 +762,7 @@ static void Sentry_UpgradeMenu(int client, int viewer)
 		}
 		else
 		{
-			FormatEx(buffer, sizeof(buffer), "%t [%d Upgrade Tokens]", path1_upgradename, path1_upgradecost);
+			FormatEx(buffer, sizeof(buffer), "%s [%d Upgrade Tokens]", path1_upgradename, path1_upgradecost);
 			menu.AddItem(path1_upgradeid, buffer, (!owner || points < path1_upgradecost) ? ITEMDRAW_DISABLED : ITEMDRAW_DEFAULT);
 			menu.AddItem("", path1_desc1, ITEMDRAW_DISABLED);
 			menu.AddItem("", path1_desc2, ITEMDRAW_DISABLED);
