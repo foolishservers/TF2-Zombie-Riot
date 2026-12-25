@@ -732,6 +732,7 @@ static void Railgun_UpgradeMenu(int client, int viewer)
 				FormatEx(path2_upgradename, sizeof(path2_upgradename), "%s", "/////////////");
 				FormatEx(path2_desc1, sizeof(path2_desc1), "%t", "Path Blocked");
 				FormatEx(path2_desc2, sizeof(path2_desc2), "%s", "/////////////\n ");
+				parse = false;
 			}
 			else
 			{

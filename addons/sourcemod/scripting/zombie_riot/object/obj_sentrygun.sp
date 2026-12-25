@@ -147,8 +147,10 @@ methodmap ObjectSentrygun < ObjectGeneric
 		func_NPCThink[npc.index] = ObjectSentrygun_ClotThink;
 		func_NPCInteract[npc.index] = ObjectSentrygun_Interact;
 		func_NPCDeath[npc.index] = ObjectSentrygun_Destroyed;
-		ExplainBuildingInChat(client, 3);
-
+		
+		if (client <= MaxClients)
+			ExplainBuildingInChat(client, 3);
+		
 		SetRotateByDefaultReturn(npc.index, 180.0);
 		SDKUnhook(npc.index, SDKHook_ThinkPost, ObjBaseThinkPost);
 		SDKHook(npc.index, SDKHook_ThinkPost, ObjBaseThinkPostSentry);
