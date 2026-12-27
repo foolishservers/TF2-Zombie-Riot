@@ -1007,7 +1007,7 @@ static void ClotDeath(int entity)
 
 public void ThePurge_Win(int entity)
 {
-	ThePurge_NPCTalkMessage(npc.index, "Purge_Lose_%d", true, GetRandomInt(1, 3));
+	ThePurge_NPCTalkMessage(entity, "Purge_Lose_%d", true, GetRandomInt(1, 3));
 	
 	i_RaidGrantExtra[entity] = RAIDITEM_INDEX_WIN_COND;
 }
