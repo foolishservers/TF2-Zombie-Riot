@@ -625,9 +625,10 @@ public void Weapon_Syringe_Gun_Fire_M1(int client, int weapon, bool crit, int sl
 		//SetGlobalTransTarget(client);
 		//if(target <= MaxClients)
 		//	PrintHintText(client, "%t", "You healed for", target, HealedFor);
-
-		ApplyStatusEffect(client, target, "Healing Resolve", 5.0);
+		
 		ApplyStatusEffect(client, client, "Healing Resolve", 5.0);
+		ApplyStatusEffect(client, target, "Healing Resolve", 5.0);
+		
 		static float belowBossEyes[3];
 		belowBossEyes[0] = 0.0;
 		belowBossEyes[1] = 0.0;
@@ -829,6 +830,7 @@ public void TouchHealthKit(int entity, int other)
 		}
 		ClientCommand(other, "playgamesound items/smallmedkit1.wav");
 		ApplyStatusEffect(Owner, other, "Healing Resolve", 5.0);
+		ApplyStatusEffect(Owner, other, "Healing Resolve Damage", 5.0);
 		f_HealMaxPickup_Enable[entity] = GetGameTime() + 0.5;
 		f_HealMaxPickup[entity] -= (healing_done / HealPenalty);
 		if(f_HealMaxPickup[entity] <= 0)
