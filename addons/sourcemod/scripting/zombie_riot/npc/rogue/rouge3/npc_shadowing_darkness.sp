@@ -429,7 +429,6 @@ methodmap Shadowing_Darkness_Boss < CClotBody
 			strcopy(music.Name, sizeof(music.Name), "Burnt Light");
 			strcopy(music.Artist, sizeof(music.Artist), "NeboScrub");
 			Music_SetRaidMusic(music);
-			NPCTalkMessage(npc.index, "Oh it's you lot, finally you actually prevailed.");
 		}
 		else
 		{
@@ -526,9 +525,11 @@ methodmap Shadowing_Darkness_Boss < CClotBody
 	
 }
 
-static void NPCTalkMessage(int entity, const char[] message)
+static void ShadowingDarkness_NPCTalkMessage(int entity, const char[] message, bool translated = false, any ...)
 {
-	PrintNPCMessageWithPrefixes(entity, "darkgray", message, .customName = "Shadowing Darkness");
+	char buffer[255];
+	VFormat(buffer, sizeof(buffer), message, 4);
+	PrintNPCMessageWithPrefixes(entity, "darkgray", buffer, translated, .customName = "Shadowing Darkness");
 }
 
 public void Shadowing_DarknessWinLine(int entity)
@@ -539,7 +540,8 @@ public void Shadowing_DarknessWinLine(int entity)
 		return;
 
 	AlreadySaidWin = true;
-	NPCTalkMessage(entity, "Oh don't worry, I won't kill you.\nI'll make sure that you understand what beauty this place is.");	
+	
+	ShadowingDarkness_NPCTalkMessage(entity, "Shadowing_Darkness_Lose", true);
 }
 
 public void Shadowing_Darkness_Boss_ClotThink(int iNPC)
@@ -599,17 +601,17 @@ public void Shadowing_Darkness_Boss_ClotThink(int iNPC)
 		npc.m_flNextThinkTime = FAR_FUTURE;
 		i_RaidGrantExtra[npc.index] = 0;
 
-		NPCTalkMessage(npc.index, "So you finally understand the calmness of this place, stop fighting, resisting is futile~");	
+		ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_TimeOver", true);
 		if(Rogue_HasNamedArtifact("Omega's Assistance"))
 		{
 			switch(GetRandomInt(0,2))
 			{
 				case 0:
-					CPrintToChatAll("{gold}Omega{default}: I'm getting too old to deal with this shit, Vhxis, we got this.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_1_1");
 				case 1:
-					CPrintToChatAll("{gold}Omega{default}: Spare me the heroics. I just want to kick your ass.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_1_2");
 				case 2:
-					CPrintToChatAll("{gold}Omega{default}: How about...I give you the finger, and you give us the throne?");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_1_3");
 			}
 		}
 		if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
@@ -617,11 +619,11 @@ public void Shadowing_Darkness_Boss_ClotThink(int iNPC)
 			switch(GetRandomInt(0,2))
 			{
 				case 0:
-					CPrintToChatAll("{purple}Vhxis{default}: Bring it on.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_2_1");
 				case 1:
-					CPrintToChatAll("{purple}Vhxis{default}: Stop fighting? Hah. You're in for a treat.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_2_2");
 				case 2:
-					CPrintToChatAll("{purple}Vhxis{default}: You're NOTHING before the power of MAZEAT!");
+					CPrintToChatAll("%t", "Shadowing_Darkness_TimeOver_Special_2_3");
 			}
 		}
 	}
@@ -752,17 +754,20 @@ public Action Shadowing_Darkness_Boss_OnTakeDamage(int victim, int &attacker, in
 			npc.StopPathing();
 		}
 		i_RaidGrantExtra[npc.index] = 2;
-		CPrintToChatAll("{purple}NO!!!!!!");
-		NPCTalkMessage(npc.index, "Get this thing off me-.");
-		CPrintToChatAll("{black}Izan{default}: What the-");
+		
+		CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_1");
+		ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Hello_Unspeakable_2", true);
+		CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_3");
+		
 		if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-			CPrintToChatAll("{purple}비히시스{default}: 서둘러라! 저 미친 괴물이 날뛰게 두어선 안 돼!");
+			CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_4");
+		
 		if(Rogue_HasNamedArtifact("Omega's Assistance"))
-			CPrintToChatAll("{gold}오메가{default}: 아니, 우리가 뭘 어떻게 저런걸 막으라는거야!?");
+			CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_5");
+		
 		FreezeNpcInTime(victim, 30.0, true);
 		damage = 0.0;
 		SetEntProp(npc.index, Prop_Data, "m_iHealth", 1);
-
 		
 		//delete all koulms
 		int inpcloop, a;
@@ -802,15 +807,8 @@ public Action Shadowing_Darkness_Boss_OnTakeDamage(int victim, int &attacker, in
 		ApplyStatusEffect(npc.index, npc.index, "Very Defensive Backup", 5.0);
 	//	ApplyStatusEffect(npc.index, npc.index, "Umbral Grace Debuff", 5.0);
 		ApplyStatusEffect(npc.index, npc.index, "Umbral Grace", 5.0);
-		switch(GetRandomInt(1,3))
-		{
-			case 1:
-				NPCTalkMessage(npc.index, "Umbrals, Assist me!");
-			case 2:
-				NPCTalkMessage(npc.index, "Need some resis against them...");
-			case 3:
-				NPCTalkMessage(npc.index, "Umbral armor should prevent this.");
-		}
+		
+		ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Umbral_Armor_%d", true, GetRandomInt(1, 3));
 	}
 	if(!npc.Anger)
 	{
@@ -832,12 +830,15 @@ public Action Shadowing_Darkness_Boss_OnTakeDamage(int victim, int &attacker, in
 			}
 			if(npc.m_flSpeed != 0)
 				npc.m_flSpeed = SHADOW_DEFAULT_SPEED * 0.5;
-			CPrintToChatAll("{purple}YOU WILL NOT SEE THE END OF THIS DAY...");
-			NPCTalkMessage(npc.index, "So I was right, I wasn't alone once I sat on that throne, parasite...");
+			
+			CPrintToChatAll("%t", "Shadowing_Darkness_Unspeakable_1");
+			ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Unspeakable_2", true);
+		
 			if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-				CPrintToChatAll("{purple}비히시스{default}: 저 미친 해충... 그 날로 영원히 잠 든줄 알았는데!");
+				CPrintToChatAll("%t", "Shadowing_Darkness_Unspeakable_3");
+		
 			if(Rogue_HasNamedArtifact("Omega's Assistance"))
-				CPrintToChatAll("{gold}오메가{default}: 도대체 저게... 뭐야?");
+				CPrintToChatAll("%t", "Shadowing_Darkness_Unspeakable_4");
 			
 			damage = 0.0;
 			SetEntProp(npc.index, Prop_Data, "m_iHealth", ReturnEntityMaxHealth(npc.index) / 2);	
@@ -1842,7 +1843,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 50.0)
 			{
 				i_khamlCutscene = 14;
-				NPCTalkMessage(npc.index, "Oh look how they have come to me...");
+				ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_1", true);
 			}
 		}
 		case 14:
@@ -1858,7 +1859,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 				strcopy(music.Artist, sizeof(music.Artist), "NeboScrub");
 				Music_SetRaidMusic(music, false);
 				i_khamlCutscene = 13;
-				NPCTalkMessage(npc.index, "How many umbrals did you piss off?");
+				ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_2", true);
 			}
 		}
 		case 13:
@@ -1870,16 +1871,16 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 					case 0:
 					{
 						if(Rogue_HasNamedArtifact("Omega's Assistance"))
-							CPrintToChatAll("{gold}오메가{default}: 네가 알 바 아니잖아.");
+							CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_3_Special");
 						else
-							NPCTalkMessage(npc.index, "Better hope they are on your side, as for the Void...");
+							ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_3", true);
 					}
 					case 1:
 					{
 						if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-							CPrintToChatAll("{purple}비히시스{default}: %i.", GetRandomInt(0, 100));
+							CPrintToChatAll("{purple}%t{default}: %i.", "Vhxis", GetRandomInt(0, 100));
 						else
-							NPCTalkMessage(npc.index, "Better hope they are on your side, as for the Void...");
+							ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_3", true);
 					}
 				}
 				i_khamlCutscene = 12;
@@ -1890,9 +1891,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 40.0)
 			{
 				if(Rogue_HasNamedArtifact("Omega's Assistance"))
-					NPCTalkMessage(npc.index, "That was a rhetorical question...regardless, killing me won't stop the Void.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_4_Special", true);
 				else
-					NPCTalkMessage(npc.index, "If you really think killing me will stop the Void, be my guest.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_4", true);
 				i_khamlCutscene = 11;
 			}
 		}
@@ -1902,13 +1903,13 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				if(Rogue_HasNamedArtifact("Omega's Assistance"))
 				{
-					CPrintToChatAll("{white}Bob{allies} & {gold}Omega{default}: Traitors.");
-					NPCTalkMessage(npc.index, "Me, a traitor? I didn't do anything.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_5_Special_1");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_5_2", true);
 				}
 				else
 				{
-					CPrintToChatAll("{white}Bob{default}: You and whiteflower are the most nasty traitors I have seen.");
-					NPCTalkMessage(npc.index, "Me, a traitor? I didn't do anything.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_5_1");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_5_2", true);
 				}
 				i_khamlCutscene = 10;
 			}
@@ -1919,9 +1920,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				i_khamlCutscene = 9;
 				if(Rogue_HasNamedArtifact("Bob's Wrath"))
-					CPrintToChatAll("{white}밥{crimson}: 굴른을 죽인건 네 놈이잖나.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_6_Special");
 				else
-					CPrintToChatAll("{white}밥{default}: 굴른이 어디로 사라졌는지 아직 찾지 못 했다.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_6");
 			}
 		}
 		case 9:
@@ -1930,9 +1931,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				i_khamlCutscene = 8;
 				if(Rogue_HasNamedArtifact("Bob's Wrath"))
-					NPCTalkMessage(npc.index, "Guln is dead..? ........");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_7_Special", true);
 				else
-					NPCTalkMessage(npc.index, "I don't know exactly what happened to Guln, I have tried to find him myself.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_7", true);
 			}
 		}
 		case 8:
@@ -1940,7 +1941,10 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 25.0)
 			{
 				i_khamlCutscene = 7;
-				NPCTalkMessage(npc.index, "Whiteflower was not a bad person, however... If you want to stop the Void, you'll have to get ahold of the umbrals and make them do their job.");
+				if(Rogue_HasNamedArtifact("Bob's Wrath"))
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_8_Special", true);
+				else
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_8", true);
 			}
 		}
 		case 7:
@@ -1948,9 +1952,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 23.0)
 			{
 				if(Rogue_HasNamedArtifact("Omega's Assistance"))
-					CPrintToChatAll("{gold}오메가{default}: 배풍등이, 뭐? 나쁜 놈이 아냐? 뭘 같잖은 소릴 하고 자빠져? 넌 죽어야만 해.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_9_Special");
 				else
-					NPCTalkMessage(npc.index, "This is what the throne does, to a limited degree, and I'm atop of it, but...");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_9", true);
 				i_khamlCutscene = 6;
 			}
 		}
@@ -1960,11 +1964,11 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			{
 				if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
 				{
-					CPrintToChatAll("{purple}비히시스{default}: 허, 저 정신나간 여자가 자발적으로 왕위에서 물러나고 싶어하지 않는 이상, 우리는 어쨌든 저 여자를 제거해야만 한다.");
-					CPrintToChatAll("{purple}비히시스{default}: 저 왕좌에 저따위 놈보다 더 유능한 녀석이 앉으면 상황이 더 나아질거다.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_10_Special_1");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Encounter_10_Special_2");
 				}
 				else
-					NPCTalkMessage(npc.index, "Ever since I sat upon it, I wanted to do something else.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_10", true);
 				i_khamlCutscene = 5;
 			}
 		}
@@ -1973,9 +1977,9 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 13.0)
 			{
 				if(Rogue_HasNamedArtifact("Vhxis' Assistance"))
-					NPCTalkMessage(npc.index, "Oh please, we all know I won't let anyone be the new heir to the throne.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_11_Special", true);
 				else
-					NPCTalkMessage(npc.index, "Izan... I remember when you wanted to be a fake Bob, that was hilarious.");
+					ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_11", true);
 				i_khamlCutscene = 4;
 			}
 		}
@@ -1984,7 +1988,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 8.0)
 			{
 				i_khamlCutscene = 3;
-				NPCTalkMessage(npc.index, "Then I'll be what Unspeakable was, but reasonable, don't you think?");
+				ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_12", true);
 			}
 		}
 		case 3:
@@ -1992,7 +1996,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 4.0)
 			{
 				i_khamlCutscene = 2;
-				NPCTalkMessage(npc.index, "Who am I kidding, Unspeakable is dead, luckily.");
+				ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_13", true);
 			}
 		}
 		case 2:
@@ -2011,7 +2015,7 @@ bool Shadowing_Darkness_TalkStart(Shadowing_Darkness_Boss npc)
 			if(TimeLeft < 0.0)
 			{
 				i_khamlCutscene = 0;
-				NPCTalkMessage(npc.index, "Let's make sure that the vision will finally come true, all under one, together, and as a collective~");
+				ShadowingDarkness_NPCTalkMessage(npc.index, "Shadowing_Darkness_Encounter_14", true);
 				RaidModeTime = GetGameTime() + (350.0);
 				npc.m_flSwordParticleAttackCD = GetGameTime() + 5.0;
 				npc.m_flUpperSlashCD = GetGameTime() + 15.0;

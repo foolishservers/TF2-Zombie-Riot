@@ -1358,33 +1358,33 @@ void VoidUnspeakable_DeathAnimationKahml(VoidUnspeakable npc, float gameTime)
 			{
 				case 11:
 				{
-					CPrintToChatAll("{purple}더 이상 참을 수 없다... 여기 있는 놈들을 전부 죽여주마...");
-					CPrintToChatAll("{black}이잔 :{default} 날 붙잡고 있어! 안 돼..!");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_6");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_7");
 				}
 				case 12:
 				{
-					CPrintToChatAll("{purple}그림자, 너..., 자신을 이잔이라고 부르는 하찮은 쓰레기.");
-					CPrintToChatAll("{black}이잔 :{default} ....");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_8");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_9");
 				}
 				case 13:
 				{
-					CPrintToChatAll("{purple}내가 죽는건 아무 상관 없다... 이건 공허를 위한 더 큰 발걸음이다. 움브랄이 되지 않기 위해, 자연과 하나가 되지 않기 위해...");
-					CPrintToChatAll("{black}이잔 :{default} 혼돈은-");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_10");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_11");
 				}
 				case 14:
 				{
-					CPrintToChatAll("{purple}공허가 무너지는 것을 막으려면 네 놈들이 죽어야만 한다...!");
-					CPrintToChatAll("{black}이잔 :{default} 그 놈들이 만든거야-");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_12");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_13");
 				}
 				case 15:
 				{
-					CPrintToChatAll("{white}밥{default}: 빨리 내 손을 잡아라!");
-					CPrintToChatAll("{darkgray}그림자 응달{default}: 잠깐!! 나도 거기에 데려가줘-");	
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_14");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_15");
 				}
 				case 16:
 				{
-					CPrintToChatAll("{black}이잔 :{default} 엑스피-");
-					CPrintToChatAll("{white}밥은 칼춤이 오래전에 건네주었던 물품을 사용하여 당신들을 영역 밖으로 내보내주었지만... 그림자 응달과 이잔이 당신들과 같이 합류하지 못 했습니다.");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_16");
+					CPrintToChatAll("%t", "Shadowing_Darkness_Hello_Unspeakable_17");
 					
 					RequestFrame(KillNpc, EntIndexToEntRef(npc.index));
 					for(int client_check=1; client_check<=MaxClients; client_check++)
