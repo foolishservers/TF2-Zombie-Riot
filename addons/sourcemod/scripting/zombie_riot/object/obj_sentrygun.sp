@@ -1146,35 +1146,38 @@ public Action Timer_SentryThink(Handle timer, int ref)
 
 	if(entity != INVALID_ENT_REFERENCE)
 		SentryChangeModel(owner, entity);
-
-	if(Sentry_PointsLeft(owner) < 0)
+	
+	if(entity != INVALID_ENT_REFERENCE)
 	{
-		Sentry_CanShoot[entity] = false;
-	}
-	else
-	{
-		Sentry_CanShoot[entity] = true;
-	}
-
-	if(Store_HasNamedItem(owner, "Sentry Top Path") >= 3)
-	{
-		if(Store_HasNamedItem(owner, "Sentry Top Path") >= 4)
+		if(Sentry_PointsLeft(owner) < 0)
 		{
-			Sentry_ShootRocket_Status[entity] = 2;
+			Sentry_CanShoot[entity] = false;
 		}
 		else
 		{
-			Sentry_ShootRocket_Status[entity] = 1;
+			Sentry_CanShoot[entity] = true;
 		}
-	}
-	else
-	{
-		Sentry_ShootRocket_Status[entity] = 0;
-	}
+		
+		if(Store_HasNamedItem(owner, "Sentry Top Path") >= 3)
+		{
+			if(Store_HasNamedItem(owner, "Sentry Top Path") >= 4)
+			{
+				Sentry_ShootRocket_Status[entity] = 2;
+			}
+			else
+			{
+				Sentry_ShootRocket_Status[entity] = 1;
+			}
+		}
+		else
+		{
+			Sentry_ShootRocket_Status[entity] = 0;
+		}
 
-	if(Store_HasNamedItem(owner, "Sentry Bottom Path") >= 2)
-	{
-		spawnRing(entity, (400.0 * 2.0), 0.0, 0.0, 10.0, "materials/sprites/laserbeam.vmt", 255, 100, 100, 75, 10, 0.3, 4.0, 0.0, 10, _, true, owner); // ring "suck" effect
+		if(Store_HasNamedItem(owner, "Sentry Bottom Path") >= 2)
+		{
+			spawnRing(entity, (400.0 * 2.0), 0.0, 0.0, 10.0, "materials/sprites/laserbeam.vmt", 255, 100, 100, 75, 10, 0.3, 4.0, 0.0, 10, _, true, owner); // ring "suck" effect
+		}
 	}
 
 	return entity == INVALID_ENT_REFERENCE ? Plugin_Stop : Plugin_Continue;
