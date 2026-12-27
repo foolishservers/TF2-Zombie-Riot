@@ -628,6 +628,7 @@ public void Weapon_Syringe_Gun_Fire_M1(int client, int weapon, bool crit, int sl
 		
 		ApplyStatusEffect(client, client, "Healing Resolve", 5.0);
 		ApplyStatusEffect(client, target, "Healing Resolve", 5.0);
+		ApplyStatusEffect(client, target, "Healing Resolve Damage", 5.0);
 		
 		static float belowBossEyes[3];
 		belowBossEyes[0] = 0.0;
