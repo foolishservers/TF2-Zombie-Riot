@@ -244,7 +244,7 @@ methodmap ThePurge < CClotBody
 			}
 		}
 		RemoveAllDamageAddition();
-		NPCTalkMessage(npc.index, "{crimson}Termination: {crimson}Begin.");
+		ThePurge_NPCTalkMessage(npc.index, "Purge_Encounter", true);
 			
 		RaidModeTime = GetGameTime(npc.index) + 200.0;
 		RaidBossActive = EntIndexToEntRef(npc.index);
@@ -298,9 +298,11 @@ methodmap ThePurge < CClotBody
 	}
 }
 
-static void NPCTalkMessage(int iNPC, const char[] message)
+static void ThePurge_NPCTalkMessage(int iNPC, const char[] message, bool translated = false, any ...)
 {
-	PrintNPCMessageWithPrefixes(iNPC, "crimson", message);
+	char buffer[255];
+	VFormat(buffer, sizeof(buffer), message, 4);
+	PrintNPCMessageWithPrefixes(iNPC, "crimson", buffer, translated);
 }
 
 static void ClotThink(int iNPC)
@@ -358,17 +360,8 @@ static void ClotThink(int iNPC)
 	{
 		if(npc.m_iGunType != 11)
 		{
-			switch(GetRandomInt(0,1))
-			{
-				case 0:
-				{
-					NPCTalkMessage(npc.index, "{crimson}Annihilation Status: Absolute.");
-				}
-				case 1:
-				{
-					NPCTalkMessage(npc.index, "{crimson}Triggering Overclock Protocol.");
-				}
-			}
+			ThePurge_NPCTalkMessage(npc.index, "Purge_TimeOver_%d", true, GetRandomInt(1, 2));
+			
 			npc.PlayAngerSound();
 			npc.PlayMinigunStartSound();
 			npc.m_iGunType = 11;
@@ -409,7 +402,7 @@ static void ClotThink(int iNPC)
 		if(!npc.m_fbGunout)
 		{
 			npc.m_fbGunout = true;
-			NPCTalkMessage(npc.index, "{crimson} One Biological Signal Remaining.");
+			ThePurge_NPCTalkMessage(npc.index, "Purge_LastMann", true);
 		}
 	}
 	int target = npc.m_iTarget;
@@ -491,21 +484,9 @@ static void ClotThink(int iNPC)
 					npc.m_flNextMeleeAttack = gameTime + (npc.Anger ? 0.5 : 1.0);
 					npc.m_flSpeed = 50.0;
 					cooldown = 6.0;
-					switch(GetRandomInt(0,2))
-					{
-						case 0:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Activation: Heavy Minigun.");
-						}
-						case 1:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Engaging The Targets.");
-						}
-						case 2:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Gunning Them Down.");
-						}
-					}
+					
+					ThePurge_NPCTalkMessage(npc.index, "Purge_Gunout_Minigun_%d", true, GetRandomInt(1, 3));
+					
 					npc.m_flRangedArmor = 0.5;
 					npc.m_flMeleeArmor = 0.75;
 
@@ -520,21 +501,8 @@ static void ClotThink(int iNPC)
 					npc.m_flNextMeleeAttack = gameTime + (npc.Anger ? 1.65 : 3.25);
 					npc.m_flSpeed = 1.0;
 					cooldown = 5.3;
-					switch(GetRandomInt(0,2))
-					{
-						case 0:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Activation: Rocket Barrage.");
-						}
-						case 1:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Rocket Storm.");
-						}
-						case 2:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Explosive Typhoon.");
-						}
-					}
+					
+					ThePurge_NPCTalkMessage(npc.index, "Purge_Gunout_RocketBarrage_%d", true, GetRandomInt(1, 3));
 
 					if(npc.Anger)
 						npc.SetPlaybackRate(2.0);
@@ -557,21 +525,8 @@ static void ClotThink(int iNPC)
 					npc.m_flRangedArmor = 1.0;
 					npc.m_flMeleeArmor = 1.5;
 					EmitSoundToAll("mvm/mvm_cpoint_klaxon.wav", _, _, _, _, 1.0);
-					switch(GetRandomInt(0,2))
-					{
-						case 0:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Activation: Quad Burst Launcher.");
-						}
-						case 1:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Grenade Bombardment.");
-						}
-						case 2:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Pipes Of Plight.");
-						}
-					}
+					
+					ThePurge_NPCTalkMessage(npc.index, "Purge_Gunout_QuadLauncher_%d", true, GetRandomInt(1, 3));
 				}
 				case 9:	// Grenade -> Fists
 				{
@@ -587,21 +542,8 @@ static void ClotThink(int iNPC)
 
 					npc.m_flRangedArmor = 1.5;
 					npc.m_flMeleeArmor = 2.25;
-					switch(GetRandomInt(0,2))
-					{
-						case 0:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Activation: Bulldozer.");
-						}
-						case 1:
-						{
-							NPCTalkMessage(npc.index, "{crimson}ERROR: Run Over Targets.");
-						}
-						case 2:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Plowing Through The Terrain.");
-						}
-					}
+					
+					ThePurge_NPCTalkMessage(npc.index, "Purge_Gunout_Bulldozer_%d", true, GetRandomInt(1, 3));
 				}
 				case 10:	// Healing -> Fists
 				{
@@ -611,21 +553,8 @@ static void ClotThink(int iNPC)
 					npc.SetActivity("ACT_MP_RUN_MELEE");
 					npc.m_flSpeed = 500.0;
 					cooldown = 5.0;
-					switch(GetRandomInt(0,2))
-					{
-						case 0:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Re-Oiling Complete. Run Over Targets.");
-						}
-						case 1:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Oil Resupplied. Bulldozing Targets.");
-						}
-						case 2:
-						{
-							NPCTalkMessage(npc.index, "{crimson}Doubling Purging Efforts.");
-						}
-					}	
+					
+					ThePurge_NPCTalkMessage(npc.index, "Purge_Gunout_ReOil_%d", true, GetRandomInt(1, 3));
 				}
 			}
 
@@ -945,7 +874,8 @@ static void ClotDeathStartThink(int iNPC)
 {
 	ThePurge npc = view_as<ThePurge>(iNPC);
 	
-	NPCTalkMessage(npc.index, "{crimson}ERROR ERROR ERROR.");
+	ThePurge_NPCTalkMessage(npc.index, "Purge_Win", true);
+	
 	npc.m_bisWalking = false;
 	npc.SetActivity("taunt_mourning_mercs_heavy", true);
 	npc.m_flNextThinkTime = GetGameTime(npc.index) + 2.5;
@@ -969,8 +899,8 @@ static void ClotDeathLoopThink(int iNPC)
 		return;
 	
 	float vecMe[3]; WorldSpaceCenter(npc.index, vecMe);
-	CPrintToChatAll("{darkblue}??????????{default}: {crimson}You will regret this.");
-				
+	CPrintToChatAll("%t", "Purge_Win_1");
+	
 	npc.PlayBoomSound();
 	TE_Particle("asplode_hoodoo", vecMe, NULL_VECTOR, NULL_VECTOR, _, _, _, _, _, _, _, _, _, _, 0.0);
 
@@ -1077,22 +1007,8 @@ static void ClotDeath(int entity)
 
 public void ThePurge_Win(int entity)
 {
+	ThePurge_NPCTalkMessage(npc.index, "Purge_Lose_%d", true, GetRandomInt(1, 3));
 	
-	switch(GetRandomInt(0,2))
-		{
-			case 0:
-			{
-				NPCTalkMessage(entity, "{crimson}Annihilation Completed.");
-			}
-			case 1:
-			{
-				NPCTalkMessage(entity, "{crimson}Targets Purged.");
-			}
-			case 2:
-			{
-				NPCTalkMessage(entity, "{crimson}All Enemies Terminated.");
-			}
-		}
 	i_RaidGrantExtra[entity] = RAIDITEM_INDEX_WIN_COND;
 }
 

@@ -4072,6 +4072,137 @@
 		"ko"		"드디어.. 나의 승리다! 이 머저리 새기들..."
 	}
 	
+	// Purge.
+	"Purge_Encounter"
+	{
+		"en"		"{crimson}Termination: {crimson}Begin."
+		"ko"		"{crimson}말살: {crimson}개시."
+	}
+	
+	"Purge_TimeOver_1"
+	{
+		"en"		"{crimson}Annihilation Status: Absolute."
+		"ko"		"{crimson}섬멸 상태: 절대적."
+	}
+	"Purge_TimeOver_2"
+	{
+		"en"		"{crimson}Triggering Overclock Protocol."
+		"ko"		"{crimson}오버클럭 프로토콜 발동."
+	}
+	
+	"Purge_LastMann"
+	{
+		"en"		"{crimson}One Biological Signal Remaining."
+		"ko"		"{crimson}마지막 생체 신호 감지됨."
+	}
+	
+	"Purge_Gunout_Minigun_1"
+	{
+		"en"		"{crimson}Activation: Heavy Minigun."
+		"ko"		"{crimson}미니건 가동 준비."
+	}
+	"Purge_Gunout_Minigun_2"
+	{
+		"en"		"{crimson}Engaging The Targets."
+		"ko"		"{crimson}목표물과 교전 중."
+	}
+	"Purge_Gunout_Minigun_3"
+	{
+		"en"		"{crimson}Gunning Them Down."
+		"ko"		"{crimson}목표물 사격 시도."
+	}
+	
+	"Purge_Gunout_RocketBarrage_1"
+	{
+		"en"		"{crimson}Activation: Rocket Barrage."
+		"ko"		"{crimson}로켓 포화 가동."
+	}
+	"Purge_Gunout_RocketBarrage_2"
+	{
+		"en"		"{crimson}Rocket Storm."
+		"ko"		"{crimson}로켓 폭풍 투하."
+	}
+	"Purge_Gunout_RocketBarrage_3"
+	{
+		"en"		"{crimson}Explosive Typhoon."
+		"ko"		"{crimson}폭발물 난사 권한 승인."
+	}
+	
+	"Purge_Gunout_QuadLauncher_1"
+	{
+		"en"		"{crimson}Activation: Quad Burst Launcher."
+		"ko"		"{crimson}4연 속사 발사기 가동."
+	}
+	"Purge_Gunout_QuadLauncher_2"
+	{
+		"en"		"{crimson}Grenade Bombardment."
+		"ko"		"{crimson}유탄 포격 승인. 충격에 대비."
+	}
+	"Purge_Gunout_QuadLauncher_3"
+	{
+		"en"		"{crimson}Pipes Of Plight."
+		"ko"		"{crimson}공포의 유탄 세례 가동."
+	}
+	
+	"Purge_Gunout_Bulldozer_1"
+	{
+		"en"		"{crimson}Activation: Bulldozer."
+		"ko"		"{crimson}불도저 모드 가동."
+	}
+	"Purge_Gunout_Bulldozer_2"
+	{
+		"en"		"{crimson}ERROR: Run Over Targets."
+		"ko"		"{crimson}에러 발생- 목표물로 돌진."
+	}
+	"Purge_Gunout_Bulldozer_3"
+	{
+		"en"		"{crimson}Plowing Through The Terrain."
+		"ko"		"{crimson}에러 발생- 지형을 가로질러 압박 시도."
+	}
+	
+	"Purge_Gunout_ReOil_1"
+	{
+		"en"		"{crimson}Re-Oiling Complete. Run Over Targets."
+		"ko"		"{crimson}재급유 완료. 목표물로 돌진."
+	}
+	"Purge_Gunout_ReOil_2"
+	{
+		"en"		"{crimson}Oil Resupplied. Bulldozing Targets."
+		"ko"		"{crimson}오일 보충 완료. 목표물을 짓밟으러 이동."
+	}
+	"Purge_Gunout_ReOil_3"
+	{
+		"en"		"{crimson}Doubling Purging Efforts."
+		"ko"		"{crimson}재급유 완료. 말살 작업 효율. 2배로 증가."
+	}
+	
+	"Purge_Win"
+	{
+		"en"		"{crimson}ERROR ERROR ERROR."
+		"ko"		"{crimson}에러. 에러. 에러."
+	}
+	"Purge_Win_1"
+	{
+		"en"		"{darkblue}??????????{default}: {crimson}You will regret this."
+		"ko"		"{darkblue}??????????{default}: {crimson}이 일을 후회하게 될 거다."
+	}
+	
+	"Purge_Lose_1"
+	{
+		"en"		"{crimson}Annihilation Completed."
+		"ko"		"{crimson}말살. 완료."
+	}
+	"Purge_Lose_2"
+	{
+		"en"		"{crimson}Targets Purged."
+		"ko"		"{crimson}목표 제거 완료."
+	}
+	"Purge_Lose_3"
+	{
+		"en"		"{crimson}All Enemies Terminated."
+		"ko"		"{crimson}모든 적이 제거되었다."
+	}
+	
 	// Last Overlord.
 	"LastOverlord_Encounter"
 	{
