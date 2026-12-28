@@ -169,6 +169,9 @@ static Action Timer_KitOmega(Handle timer, DataPack pack)
 	else
 		holding = false;
 	KitOmega_Function(client, weapon, holding);*/
+	
+	b_IsCannibal[client] = true;
+	
 	KitOmega_HUD(client);
 
 	if(LastMann)
@@ -444,13 +447,15 @@ public void KitOmega_NPCTakeDamage_Melee(int attacker, int victim, float &damage
 {
 	if(!(damagetype & (DMG_CLUB | DMG_TRUEDAMAGE)))
 		return;
-	float energy;
-	energy = OMEGA_PREHITGAIN;
+	
+	float energy = OMEGA_PREHITGAIN;
 	
 	if(b_thisNpcIsARaid[victim])//击中的是raidboss(if is raid)
 		energy *= 1.25;
 	if(LastMann)//最后一人状态(last manm buff)
 		energy *= 1.25;
+	
+	/*
 	int Gun = EntRefToEntIndex(i_KitOmega_GunRef[attacker]);
 	if(IsValidEntity(Gun))
 	{
@@ -460,6 +465,7 @@ public void KitOmega_NPCTakeDamage_Melee(int attacker, int victim, float &damage
 				energy *= 0.0;
 		}
 	}
+	*/
 	
 	if(i_CustomWeaponEquipLogic[weapon] == WEAPON_KIT_OMEGA)
 	{

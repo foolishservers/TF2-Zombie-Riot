@@ -518,7 +518,6 @@ public void Weapon_FlagellantHealing_M1(int client, int weapon, bool crit, int s
 			base *= FLAGGELANT_GLOBAL_HP_NERF;
 			float healing = base * multi;
 
-
 			if(healing > 0.0)
 			{
 				int BeamIndex = ConnectWithBeam(client, target, 100, 250, 100, 3.0, 3.0, 1.35, "sprites/laserbeam.vmt");
@@ -551,28 +550,50 @@ public void Weapon_FlagellantHealing_M1(int client, int weapon, bool crit, int s
 				if(target <= MaxClients)
 					ClientCommand(target, "playgamesound items/smallmedkit1.wav");
 				
+				float duration = Attributes_Get(weapon, Attrib_DummyValue2, 0.0);
+				if(duration > 0.0)
+				{
+					ApplyStatusEffect(client, client, "Smeared Zealotry", duration);
+					ApplyStatusEffect(client, target, "Smeared Zealotry", duration);
+				}
+				
+				duration = Attributes_Get(weapon, Attrib_DummyValue3, 0.0);
+				if(duration > 0.0)
+				{
+					HealEntityGlobal(client, target, healing * duration, 1.0, 5.0, HEAL_ABSOLUTE);
+				}
+				
+				duration = Attributes_Get(weapon, Attrib_DummyValue4, 0.0);
+				if(duration > 0.0)
+				{
+					ApplyStatusEffect(client, client, "Baptism of Blood", duration);
+					ApplyStatusEffect(client, target, "Baptism of Blood", duration);
+				}
+				
 				float cooldown = 10.0;
-
+				
+				cooldown += Attributes_Get(weapon, Attrib_DummyValue1, 0.0);
+				
 				Ability_Apply_Cooldown(client, slot, cooldown);
 				
 				if(target > MaxClients)
 				{
-					PrintHintText(client, "You Healed Ally for %.0f HP!, you gain a %.0f healing cooldown.", healing, cooldown);
+					PrintHintText(client, "%T", "Shared Healing Ally Response", client, healing, cooldown);
 				}
 				else
 				{
-					PrintHintText(client, "You Healed %N for %.0f HP!, you gain a %.0f healing cooldown.", target, healing, cooldown);
+					PrintHintText(client, "%T", "Shared Healing Player Response", client, target, healing, cooldown);
 				}
 				return;
 			}
 		}
 		else if(target > MaxClients)
 		{
-			PrintHintText(client, "Ally Is already at full hp.");
+			PrintHintText(client, "%T", "Shared Full Health Ally Response", client);
 		}
 		else
 		{
-			PrintHintText(client, "%N Is already at full hp.", target);
+			PrintHintText(client, "%T", "Shared Full Health Player Response", client, target);
 		}
 	}
 
@@ -613,16 +634,21 @@ public void Weapon_FlagellantDamage_M1(int client, int weapon, bool crit, int sl
 
 		TriggerSelfDamage(client, 0.025);
 		
-		int secondary = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
+		// WTF artvin??
+		//int secondary = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
 		float multi = Attributes_Get(weapon, 122, 1.0);
 		multi *= Attributes_GetOnWeapon(client, weapon, 8, true);
 
 		int flags = i_ExplosiveProjectileHexArray[client];
 		i_ExplosiveProjectileHexArray[client] = EP_DEALS_PLASMA_DAMAGE|EP_GIBS_REGARDLESS;
-		Explode_Logic_Custom(600.0 * multi, client, client, secondary, pos, _, _, _, false, 4, false, _, Flagellant_AcidHitPost);
+		
+		//Explode_Logic_Custom(600.0 * multi, client, client, secondary, pos, _, _, _, false, 4, false, _, Flagellant_AcidHitPost);
+		
+		Explode_Logic_Custom(600.0 * multi, client, client, weapon, pos, _, _, _, false, 4, false, _, Flagellant_AcidHitPost, Flagellant_AcidHitPre);
+		
 		pos[2] += 5.0;
 		ParticleEffectAt(pos, "bombinomicon_burningdebris", 0.5);
-
+		
 		i_ExplosiveProjectileHexArray[client] = flags;
 
 		ParticleEffectAt(pos, PARTICLE_JARATE, 2.0);
@@ -642,6 +668,16 @@ public void Flagellant_AcidHitPost(int attacker, int victim, float damage, int w
 	multi *= 2.0;
 	StartBleedingTimer(victim, attacker, multi, HealLevel[attacker] > 1 ? 40 : 30, weapon, DMG_PLASMA);
 	StartBleedingTimer(victim, attacker, multi, HealLevel[attacker] > 1 ? 40 : 30, weapon, DMG_PLASMA);
+}
+
+static float Flagellant_AcidHitPre(int attacker, int victim, float &damage, int weapon)
+{
+	float elemental = Attributes_Get(weapon, Attrib_DummyValue2, 0.0);
+	if(elemental > 0.0)
+	{
+		Elemental_AddNecrosisDamage(victim, attacker, RoundToCeil(damage * elemental * 10.0), weapon, true);
+	}
+	return 0.0;
 }
 
 public void Weapon_FlagellantHealing_M2(int client, int weapon, bool crit, int slot)
@@ -844,7 +880,8 @@ public void Weapon_FlagellantDamage_M2(int client, int weapon, bool crit, int sl
 			}
 		}
 		
-		int secondary = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
+		// WTF???
+		//int secondary = GetPlayerWeaponSlot(client, TFWeaponSlot_Secondary);
 		float multi = Attributes_Get(weapon, 122, 1.0);
 		multi *= Attributes_GetOnWeapon(client, weapon, 8, true);
 		if(HealLevel[client] > 1)
@@ -857,10 +894,16 @@ public void Weapon_FlagellantDamage_M2(int client, int weapon, bool crit, int sl
 		float extra = bleed * 100.0 * multi;
 		//ApplyRapidSuturing(target);
 		
+		SDKHooks_TakeDamage(target, client, client, (1600.0 * multi), DMG_PLASMA, weapon);
+		if(extra)
+			SDKHooks_TakeDamage(target, client, client, extra, DMG_TRUEDAMAGE, weapon, _, _, false, ZR_DAMAGE_DO_NOT_APPLY_BURN_OR_BLEED);
+		
+		/*
 		SDKHooks_TakeDamage(target, client, client, (1600.0 * multi), DMG_PLASMA, secondary);
 		if(extra)
 			SDKHooks_TakeDamage(target, client, client, extra, DMG_TRUEDAMAGE, secondary, _, _, false, ZR_DAMAGE_DO_NOT_APPLY_BURN_OR_BLEED);
-
+		*/
+		
 		if(bleed == 20)
 			DisplayCritAboveNpc(target, client, true);
 
