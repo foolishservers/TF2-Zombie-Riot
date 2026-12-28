@@ -2137,11 +2137,6 @@
 		"en"		"Then that means there could still be Xenos here... Wait... Don't you hear something?"
 		"ko"		"그럼 이 곳엔 아직 제노가... 잠깐... 무슨 소리가 들리지 않나?"
 	}
-	"Bob_The_First_Sea_Coolwin_Xeno_5"
-	{
-		"en"		"Something's coming! Get ready for battle!"
-		"ko"		"무언가 오고 있다! 전투 준비!"
-	}
 	
 	"Bob_The_First_Real_Name"
 	{
