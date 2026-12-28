@@ -96,6 +96,7 @@ void Configs_ConfigsExecuted()
 	Items_SetupConfig();
 	InvItems_SetupConfig();
 	SkillTree_ConfigSetup();
+	Blacksmith_ConfigSetup();
 	Store_ConfigSetup();
 	Waves_SetupVote(kv);
 	Waves_SetupMiniBosses(kv);

@@ -158,6 +158,7 @@ enum struct ItemInfo
 	int Weapon_Override_Slot;
 	int Melee_AttackDelayFrame;
 	bool Melee_Allows_Headshots;
+	int EnchantGroup;
 	
 	int ScrapCost;
 	int UnboxRarity;
@@ -449,6 +450,10 @@ enum struct ItemInfo
 		
 		Format(buffer, sizeof(buffer), "%sint_ability_onequip", prefix);
 		this.CustomWeaponOnEquip 		= kv.GetNum(buffer);
+
+		Format(buffer, sizeof(buffer), "%senchant_group", prefix);
+		kv.GetString(buffer, buffer, sizeof(buffer));
+		this.EnchantGroup				= buffer[0] ? Blacksmith_FindEnchantGroup(buffer) : -1;
 
 		Format(buffer, sizeof(buffer), "%soverride_weapon_slot", prefix);
 		this.Weapon_Override_Slot 		= kv.GetNum(buffer, -1);
@@ -6380,6 +6385,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 
 				StoreWeapon[entity] = index;
 				i_CustomWeaponEquipLogic[entity] = 0;
+				Blacksmith_SetWeaponEnchantGroup(entity, -1);
 				i_SemiAutoWeapon[entity] = false;
 				i_WeaponCannotHeadshot[entity] = false;
 				i_WeaponDamageFalloff[entity] = 1.0;
@@ -6397,6 +6403,10 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 					if(info.CustomWeaponOnEquip != 0)
 					{
 						i_CustomWeaponEquipLogic[entity] = info.CustomWeaponOnEquip;
+					}
+					if(info.EnchantGroup != -1)
+					{
+						Blacksmith_SetWeaponEnchantGroup(entity, info.EnchantGroup);
 					}
 					i_OverrideWeaponSlot[entity] = info.Weapon_Override_Slot;
 					i_MeleeAttackFrameDelay[entity] = info.Melee_AttackDelayFrame;

@@ -97,6 +97,8 @@ enum
 {
 	Attrib_DummyValue1 = 6000,
 	Attrib_DummyValue2 = 6001,
+	Attrib_DummyValue3 = 6002,
+	Attrib_DummyValue4 = 6003,
 };
 
 StringMap WeaponAttributes[MAXENTITIES + 1];
