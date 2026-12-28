@@ -902,6 +902,27 @@
 		"ko"		"피해량이 35％ 증가합니다.\n{red}이 효과는 플라즈마 스태프를 든 아군이 없다면 사라집니다.\n{darkviolet}강한 전기장으로 가열된 치즈입니다. 맛있는 냄새가 나는군요.."
 	}
 	
+	"Smeared Zealotry"
+	{
+		"en"		"Smeared Zealotry"
+		"ko"		"스며든 광신"
+	}
+	"Smeared Zealotry Desc"
+	{
+		"en"		"Damage dealt is increased by 10％, attack speed is increased by 20％"
+		"ko"		"피해량이 10％ 증가하고, 공격 속도가 20％ 증가합니다."
+	}
+	"Baptism of Blood"
+	{
+		"en"		"Baptism of Blood"
+		"ko"		"피의 세례"
+	}
+	"Baptism of Blood Desc"
+	{
+		"en"		"Decrease Damage Taken by 25％."
+		"ko"		"받는 피해량이 25％ 감소합니다."
+	}
+	
 	//무기 이름
 	"Chaos Infected Launcher"
 	{
@@ -1564,6 +1585,30 @@
 		"#format"	"{1:d}"
 		"en"		"You Healed yourself for {1} HP!"
 		"ko"		"당신 자신의 체력을 {1} 만큼 회복했습니다!"
+	}
+	
+	"Shared Healing Player Response"
+	{
+		"#format"	"{1:N},{2:0.f},{3:.0f}"
+		"en"		"You healed {1} for {2} HP! You gain a {3}s of healing cooldown."
+		"ko"		"{1}의 체력을 {2}만큼 회복시켰습니다! 다음 치유 쿨타임: {3}초"
+	}
+	"Shared Healing Ally Response"
+	{
+		"#format"	"{1:0.f},{2:.0f}"
+		"en"		"You healed Ally for {1} HP! You gain a {2}s of healing cooldown."
+		"ko"		"당신 자신의 체력을 {1} 만큼 회복했습니다! 다음 치유 쿨타임: {2}초"
+	}
+	"Shared Full Health Player Response"
+	{
+		"#format"	"{1:N}"
+		"en"		"{1} is already at Full HP."
+		"ko"		"{1}의 체력이 이미 가득 찼습니다."
+	}
+	"Shared Full Health Ally Response"
+	{
+		"en"		"Ally is already at Full HP."
+		"ko"		"아군의 체력이 이미 가득 찼습니다."
 	}
 	
 	"Icicle Staff Desc"
@@ -3039,6 +3084,31 @@
 		"en"		"Direct Damage"
 		"ko"		"직격 피해량"
 	}
+	"TinkerAttrib_AcidRain_Necrosis"
+	{
+		"en"		"Deals Necrosis Elemental Damage"
+		"ko"		"쇠약 원소 피해 부여"
+	}
+	"TinkerAttrib_Skill_Cooltime_Addition"
+	{
+		"en"		"s Extra Skill Cooltime"
+		"ko"		"초의 추가 스킬 쿨타임"
+	}
+	"TinkerAttrib_Deathless_Zealotry"
+	{
+		"en"		"s of 'Zealotry' Buff to Self and Patient"
+		"ko"		"초간 치료 대상과 본인에게 '광신' 버프 부여"
+	}
+	"TinkerAttrib_Deathless_Undying"
+	{
+		"en"		"Additional Absolute Healing"
+		"ko"		"의 치유량만큼 추가 절대 치유 부여"
+	}
+	"TinkerAttrib_Deathless_Baptism"
+	{
+		"en"		"s of 'Baptism' Buff to Self and Patient"
+		"ko"		"초간 치료 대상과 본인에게 '세례' 버프 부여"
+	}
 	
 	"Tinker_HasteMage"
 	{
@@ -3264,6 +3334,11 @@
 		"en"		"Heavy Metal Pollution"
 		"ko"		"중금속 오염"
 	}
+	"Tinker_AcidRain_Necrosis"
+	{
+		"en"		"Curse of Necrosis"
+		"ko"		"쇠약의 저주"
+	}
 	
 	"Tinker_CC_QuickFix"
 	{
@@ -3348,6 +3423,22 @@
 	{
 		"en"		"Big Shot"
 		"ko"		"빅 샷"
+	}
+	
+	"Tinker_Deathless_Zealotry"
+	{
+		"en"		"Mark of Zealotry"
+		"ko"		"광신의 증표"
+	}
+	"Tinker_Deathless_Undying"
+	{
+		"en"		"Blessing of the Undying"
+		"ko"		"불사의 축복"
+	}
+	"Tinker_Deathless_Baptism"
+	{
+		"en"		"Baptism of Blood"
+		"ko"		"피의 세례"
 	}
 	
 	// Wave Vote.
