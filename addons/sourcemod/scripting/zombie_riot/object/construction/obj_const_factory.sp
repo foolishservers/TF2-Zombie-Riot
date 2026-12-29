@@ -4,7 +4,7 @@
 static const char Vehicles[][] =
 {
 	"vehicle_ambulance",
-	"vehicle_bus",
+	//"vehicle_bus",
 	"vehicle_camper",
 	"vehicle_dumptruck_empty",
 	"vehicle_landrover",
@@ -174,7 +174,9 @@ static void ThisBuildingMenu(int client)
 	char buffer[64];
 	for(int i; i < sizeof(Vehicles); i++)
 	{
-		NPC_GetNameByPlugin(Vehicles[i], buffer, sizeof(buffer));
+		if(!NPC_GetNameByPlugin(Vehicles[i], buffer, sizeof(buffer)))
+    		continue;
+		
 		Format(buffer, sizeof(buffer), "%t", buffer);
 		menu.AddItem(Vehicles[i], buffer);
 	}
