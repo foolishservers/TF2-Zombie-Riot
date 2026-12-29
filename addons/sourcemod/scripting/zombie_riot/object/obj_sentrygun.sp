@@ -201,7 +201,7 @@ void ObjectSentrygun_ClotThink(ObjectSentrygun npc)
 		return;
 	}
 	
-	if(IsValidClient(Owner) && TeutonType[Owner] != TEUTON_NONE)
+	if(IsValidClient(Owner) && (GetTeam(Owner) < 2 || TeutonType[Owner] != TEUTON_NONE))
 		return;
 	
 	float gameTime = GetGameTime(npc.index);

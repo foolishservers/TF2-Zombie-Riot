@@ -1980,7 +1980,7 @@ static void Vincent_Weapon_Lines(Vincent npc, int client)
 	// char Text_Lines[255];
 	// Text_Lines = "";
 	
-	if(Store_HasNamedItem(client, "Expidonsan Research Card") && !npc.Anger)
+	if((Store_HasNamedItem(client, "Expidonsan Research Card") || Store_HasNamedItem(client, "Scorched Expidonsan Research Card")) && !npc.Anger)
 	{
 		if(valid)
 		{
