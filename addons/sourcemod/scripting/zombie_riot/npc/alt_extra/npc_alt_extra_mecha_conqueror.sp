@@ -59,26 +59,83 @@ methodmap AltExtra_Mecha_Conqueror < AltExtra_Base {
 		EmitSoundToAll(g_MeleeHitSounds[GetRandomInt(0, sizeof(g_MeleeHitSounds) - 1)], this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
+	public bool AdjustWalkCycle(int walkCycle) {
+		if (this.m_iChanged_WalkCycle == walkCycle)
+			return false;
+		
+		bool bWasBackWalking = this.m_bAllowBackWalking;
+		this.m_iChanged_WalkCycle = walkCycle;
+		
+		switch (walkCycle) {
+			case 0: {
+				this.SetActivity("ACT_MP_RUN_MELEE");
+				this.m_bisWalking = true;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 320.0;
+				this.StartPathing();
+			}
+			case 1: {
+				this.SetActivity("ACT_MP_STAND_MELEE");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 0.0;
+				this.StopPathing();
+			}
+			case 2: {
+				this.SetActivity("ACT_MP_RUN_MELEE");
+				this.m_bisWalking = true;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 320.0;
+				this.StartPathing();
+			}
+			case 3: {
+				this.SetActivity("ACT_MP_JUMP_FLOAT_MELEE");
+				this.m_bisWalking = false;
+				this.SetBackWalking(false);
+				this.m_flSpeed = 320.0;
+				this.StartPathing();
+			}
+			case 4: {
+				this.SetActivity("ACT_MP_JUMP_FLOAT_MELEE");
+				this.m_bisWalking = false;
+				this.SetBackWalking(true);
+				this.m_flSpeed = 320.0;
+				this.StartPathing();
+			}
+		}
+		
+		if (bWasBackWalking != this.m_bAllowBackWalking) {
+			if (this.GetPathFollower().IsValid()) {
+				this.GetPathFollower().Invalidate();
+			}
+			return true;
+		}
+		
+		return false;
+	}
+	
 	public AltExtra_Mecha_Conqueror(float vecPos[3], float vecAng[3], int team) {
 		AltExtra_Mecha_Conqueror npc = view_as<AltExtra_Mecha_Conqueror>(CClotBody(vecPos, vecAng, "models/bots/soldier_boss/bot_soldier_boss.mdl", "1.0", "30000", team));
 		
 		i_NpcWeight[npc.index] = 3;
 		FormatEx(c_HeadPlaceAttachmentGibName[npc.index], sizeof(c_HeadPlaceAttachmentGibName[]), "head");
 		
-		npc.SetActivity("ACT_MP_RUN_MELEE");
-		
 		npc.m_flNextRangedAttack = 0.0;
+		npc.m_flNextMeleeAttack = 0.0;
+		npc.m_flGetClosestTargetTime = 0.0;
 		
 		npc.m_iBleedType = BLEEDTYPE_METAL;
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;	
 		npc.m_iNpcStepVariation = STEPTYPE_ROBOT;
 		
+		npc.RegisterBody();
+		
 		func_NPCDeath[npc.index] = AltExtra_Mecha_Conqueror_NPCDeath;
 		func_NPCOnTakeDamage[npc.index] = Generic_OnTakeDamage;
 		func_NPCThink[npc.index] = AltExtra_Mecha_Conqueror_ClotThink;
 		
-		npc.m_flSpeed = 320.0;
-		npc.StartPathing();
+		npc.m_iChanged_WalkCycle = -1;
+		npc.AdjustWalkCycle(0);
 		
 		int skin = (team == TFTeam_Red) ? 0 : 1;
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
@@ -110,6 +167,10 @@ static void AltExtra_Mecha_Conqueror_ClotThink(int iNPC) {
 	npc.m_flNextDelayTime = gameTime + DEFAULT_UPDATE_DELAY_FLOAT;
 	npc.Update();
 	
+	npc.HackMaxYawRate(false);
+	npc.UpdateBody();
+	npc.HackMaxYawRate(true);
+	
 	if (npc.m_blPlayHurtAnimation) {
 		npc.AddGesture("ACT_MP_GESTURE_FLINCH_CHEST", false);
 		npc.m_blPlayHurtAnimation = false;
@@ -133,41 +194,51 @@ static void AltExtra_Mecha_Conqueror_ClotThink(int iNPC) {
 		WorldSpaceCenter(npc.index, vecMe);
 		
 		float flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
-		if (flDistanceToTarget < npc.GetLeadRadius()) {
-			float vecPredictedPos[3];
-			PredictSubjectPosition(npc, target,_,_, vecPredictedPos);
-			npc.SetGoalVector(vecPredictedPos);
-		}
-		else {
-			npc.SetGoalEntity(target);
+		
+		if (!npc.CanSeeTarget(target)) {
+			int seenTarget = Can_I_See_Enemy(npc.index, target);
+			if (IsValidEnemy(npc.index, seenTarget)) {
+				npc.m_iTarget = seenTarget;
+				target = seenTarget;
+				WorldSpaceCenter(target, vecTarget);
+				flDistanceToTarget = GetVectorDistance(vecTarget, vecMe, true);
+			}
 		}
 		
-		AltExtra_Mecha_Conqueror_SelfDefense(npc, gameTime, target, flDistanceToTarget); 
+		bool bCanSeeTarget = npc.HasValidTargetInSight(gameTime);
+		int walkCycle;
+		if (!npc.IsOnGround()) {
+			walkCycle = bCanSeeTarget ? 4 : 3;
+		}
+		else {
+			float flCloseTrackDistSq = (npc.m_iChanged_WalkCycle == 2)
+				? (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 4.0)
+				: (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 3.0);
+			walkCycle = (bCanSeeTarget && flDistanceToTarget <= flCloseTrackDistSq) ? 2 : 0;
+		}
+		
+		bool bForceRepath = npc.AdjustWalkCycle(walkCycle);
+		
+		if (flDistanceToTarget < npc.GetLeadRadius()) {
+			float vecPredictedPos[3];
+			PredictSubjectPosition(npc, target, _, _, vecPredictedPos);
+			npc.SetGoalVector(vecPredictedPos, bForceRepath);
+		}
+		else {
+			npc.SetGoalEntity(target, bForceRepath);
+		}
+		
+		AltExtra_Mecha_Conqueror_SelfDefense(npc, gameTime, target, flDistanceToTarget);
 	}
 	else {
+		npc.AdjustWalkCycle(npc.IsOnGround() ? 1 : 3);
+		
 		npc.m_flGetClosestTargetTime = 0.0;
 		npc.m_iTarget = GetClosestTarget(npc.index);
 	}
 }
 
 void AltExtra_Mecha_Conqueror_SelfDefense(AltExtra_Mecha_Conqueror npc, float gameTime, int target, float distance) {
-	if (npc.IsOnGround()) {
-		if (npc.m_iChanged_WalkCycle != 3) {
-			npc.m_bisWalking = true;
-			npc.m_iChanged_WalkCycle = 3;
-			npc.SetActivity("ACT_MP_RUN_MELEE");
-			npc.StartPathing();
-		}	
-	}
-	else {
-		if (npc.m_iChanged_WalkCycle != 4) {
-			npc.m_bisWalking = false;
-			npc.m_iChanged_WalkCycle = 4;
-			npc.SetActivity("ACT_MP_JUMP_FLOAT_MELEE");
-			npc.StartPathing();
-		}	
-	}
-	
 	if (gameTime > npc.m_flNextRangedAttack) {
 		if (distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 2.0) && distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 10.0)) {
 			float flMyPos[3];
@@ -177,11 +248,10 @@ void AltExtra_Mecha_Conqueror_SelfDefense(AltExtra_Mecha_Conqueror npc, float ga
 			static float hullcheckmins[3] = { -35.0, -35.0, 17.0 };
 			
 			if (!IsSpaceOccupiedWorldOnly(flMyPos, hullcheckmins, hullcheckmaxs, npc.index)) {
-				int Enemy_I_See = Can_I_See_Enemy(npc.index, target);	
-				if (IsValidEnemy(npc.index, Enemy_I_See)) {
+				if (npc.CanSeeTarget(target) && npc.IsTargetInFiringCone(target, 45.0, 60.0)) {
 					static float flMyPos_2[3];
 					flMyPos[2] += 250.0;
-					WorldSpaceCenter(Enemy_I_See, flMyPos_2);
+					WorldSpaceCenter(target, flMyPos_2);
 
 					flMyPos[0] = flMyPos_2[0];
 					flMyPos[1] = flMyPos_2[1];
@@ -202,44 +272,43 @@ void AltExtra_Mecha_Conqueror_SelfDefense(AltExtra_Mecha_Conqueror npc, float ga
 		if (npc.m_flAttackHappens < gameTime) {
 			npc.m_flAttackHappens = 0.0;
 			
-			Handle swingTrace;
-			float VecEnemy[3];
-			WorldSpaceCenter(target, VecEnemy);
-			npc.FaceTowards(VecEnemy, 15000.0);
-			
-			static float MaxVec[3];
-			static float MinVec[3];
-			MaxVec = {64.0, 64.0, 64.0};
-			MinVec = {-64.0, -64.0, -64.0};
-			
-			if (!npc.IsOnGround()) {
-				MaxVec = {128.0, 128.0, 128.0};
-				MinVec = {-128.0, -128.0, -128.0};
-			}
-			
-			if (npc.DoSwingTrace(swingTrace, target, MaxVec, MinVec)) {
-				target = TR_GetEntityIndex(swingTrace);	
+			if (npc.IsTargetInFiringCone(target, 45.0, 60.0)) {
+				Handle swingTrace;
 				
-				float vecHit[3];
-				TR_GetEndPosition(vecHit, swingTrace);
+				static float MaxVec[3];
+				static float MinVec[3];
+				MaxVec = {64.0, 64.0, 64.0};
+				MinVec = {-64.0, -64.0, -64.0};
 				
-				if (IsValidEnemy(npc.index, target)) {
-					float damageDealt = 100.0;
-					if (ShouldNpcDealBonusDamage(target)) {
-						damageDealt *= 10.0;
-						
-						Explode_Logic_Custom(200.0, npc.index, npc.index, -1, vecHit, 200.0, 0.8, _, true, 20);
-						TE_Particle("ExplosionCore_MidAir", vecHit, NULL_VECTOR, {-90.0, 0.0, 0.0}, _, _, _, _, _, _, _, _, _, _, 0.0);
-						EmitSoundToAll(SOUND_WAND_LIGHTNING_ABILITY_PAP_SMITE, 0, SNDCHAN_AUTO, 100, SND_NOFLAGS, SNDVOL_NORMAL, SNDPITCH_NORMAL, -1, vecHit);
-					}
-					
-					SDKHooks_TakeDamage(target, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
-					
-					// Hit sound
-					npc.PlayMeleeHitSound();
+				if (!npc.IsOnGround()) {
+					MaxVec = {128.0, 128.0, 128.0};
+					MinVec = {-128.0, -128.0, -128.0};
 				}
+				
+				if (npc.DoSwingTrace(swingTrace, target, MaxVec, MinVec, _, 3)) {
+					int hitTarget = TR_GetEntityIndex(swingTrace);
+					
+					float vecHit[3];
+					TR_GetEndPosition(vecHit, swingTrace);
+					
+					if (IsValidEnemy(npc.index, hitTarget)) {
+						float damageDealt = 100.0;
+						if (ShouldNpcDealBonusDamage(hitTarget)) {
+							damageDealt *= 10.0;
+							
+							Explode_Logic_Custom(200.0, npc.index, npc.index, -1, vecHit, 200.0, 0.8, _, true, 20);
+							TE_Particle("ExplosionCore_MidAir", vecHit, NULL_VECTOR, {-90.0, 0.0, 0.0}, _, _, _, _, _, _, _, _, _, _, 0.0);
+							EmitSoundToAll(SOUND_WAND_LIGHTNING_ABILITY_PAP_SMITE, 0, SNDCHAN_AUTO, 100, SND_NOFLAGS, SNDVOL_NORMAL, SNDPITCH_NORMAL, -1, vecHit);
+						}
+						
+						SDKHooks_TakeDamage(hitTarget, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
+						
+						// Hit sound
+						npc.PlayMeleeHitSound();
+					}
+				}
+				delete swingTrace;
 			}
-			delete swingTrace;
 		}
 	}
 	
@@ -249,9 +318,7 @@ void AltExtra_Mecha_Conqueror_SelfDefense(AltExtra_Mecha_Conqueror npc, float ga
 			CheckDistance = GIANT_ENEMY_MELEE_RANGE_FLOAT_SQUARED;
 		
 		if (distance < CheckDistance) {
-			int Enemy_I_See = Can_I_See_Enemy(npc.index, npc.m_iTarget);
-			if (IsValidEnemy(npc.index, Enemy_I_See)) {
-				npc.m_iTarget = Enemy_I_See;
+			if (npc.CanSeeTarget(target) && npc.IsTargetInFiringCone(target, 45.0, 60.0)) {
 				npc.PlayMeleeSound();
 				npc.AddGesture("ACT_MP_ATTACK_STAND_MELEE");
 				
@@ -267,6 +334,8 @@ static void AltExtra_Mecha_Conqueror_NPCDeath(int entity) {
 	AltExtra_Mecha_Conqueror npc = view_as<AltExtra_Mecha_Conqueror>(entity);
 	if (!npc.m_bGib)
 		npc.PlayDeathSound();
+	
+	npc.ResetBody();
 	
 	if (IsValidEntity(npc.m_iWearable3))
 		RemoveEntity(npc.m_iWearable3);
