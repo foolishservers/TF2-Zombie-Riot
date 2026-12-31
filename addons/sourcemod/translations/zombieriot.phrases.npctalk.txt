@@ -1859,12 +1859,12 @@
 	"God_Alaxios_Win_2"
 	{
 		"en"		"You have to understand, WE have a {blue}common enemy{default}, and that is {blue}Dweller{default}."
-		"ko"		"반드시 이해해둬라. 너네가 생각하는 {blue}공공의 적{default}은 우리가 아니다. 진짜 적은 {blue}드웰러{default}지."
+		"ko"		"너희가 반드시 알아두어야 할 게 있다. 우리에게 {blue}공공의 적{default}이 있다는 거지. 그건 바로 {blue}드웰러{default}다."
 	}
 	"God_Alaxios_Win_3"
 	{
 		"en"		"More wars with each other means more opportunity for them to rise."
-		"ko"		"우리가 이렇게 서로 싸우기만 할수록, 그 놈들에게 더 성장할 기회만 주는 꼴이지."
+		"ko"		"그러므로 우리가 이렇게 서로 싸우기만 하는 건 그 놈들에게 더 성장할 기회만 주는 꼴이다."
 	}
 	"God_Alaxios_Win_4"
 	{
@@ -1905,7 +1905,7 @@
 	"God_Alaxios_Trophies"
 	{
 		"en"		"{default}You feel something around you... and gained: {lightblue}''Alaxios's Godly assistance''{default}!"
-		"ko"		"{default}무언가 알 수 없는 찬란한 기운이 감돕니다... 당신이 얻은 것: {lightblue}''알락시오스의 신성한 축복''{default}!"
+		"ko"		"{default}당신에게 알 수 없는 찬란한 기운이 감돕니다... 당신이 얻은 것: {lightblue}''알락시오스의 신성한 축복''{default}!"
 	}
 	"God_Alaxios_Sea_Trophies"
 	{
@@ -1962,7 +1962,7 @@
 	"God_Alaxios_Sea_Summon_4"
 	{
 		"en"		"{lightblue}God Alaxios is never alone, infected or not..."
-		"ko"		"{lightblue}갓 알락시오스에겐 늘 같이 싸울 전우가 있었습니다. 잠식된 후에도 말이죠..."
+		"ko"		"{lightblue}갓 알락시오스는 절대 홀로 싸우지 않습니다. 잠식된 후에도 말이죠..."
 	}
 	"God_Alaxios_Summon_1"
 	{
@@ -2003,7 +2003,7 @@
 	"God_Alaxios_Sea_Anger_4"
 	{
 		"en"		"{lightblue}Free him, help him."
-		"ko"		"{lightblue}그를 도와주십시오."
+		"ko"		"{lightblue}그를 도와 잠식으로부터 해방시켜주십시오."
 	}
 	"God_Alaxios_Anger_1"
 	{
@@ -2108,8 +2108,8 @@
 	}
 	"Bob_The_First_Sea_Encounter_Xeno_1"
 	{
-		"en"		"This place has gone beyond what you can handle. If you stay out of it, we'll take care of things."
-		"ko"		"이 곳은 너희가 감당할 수 있는 선을 넘어섰다. 가만히 있는다면 우리가 처리하도록 하지."
+		"en"		"However, this place has gone beyond what you can handle. If you stay out of it, we'll take care of things."
+		"ko"		"하지만 이 곳은 이미 너희가 감당할 수 있는 선을 넘어섰다. 가만히 있는다면 우리가 처리하도록 하지."
 	}
 	
 	"Bob_The_First_Sea_Fight_Xeno"

@@ -238,7 +238,7 @@
 	"Stella_Struggle_2"
 	{
 		"en"		"{snow}Oh lord.. this actually hurts..."
-		"ko"		"{snow}주여.. 너무 아픕니다.."
+		"ko"		"{snow}너무 아파.."
 	}
 	"Stella_Struggle_3"
 	{
@@ -367,13 +367,13 @@
 	{
 		"#format"	"{1:N}"
 		"en"		"Laser based spell's are one of Ruina's specialties, {gold}{1}{snow} You don't even know the first thing about them.."
-		"ko"		"레이저 기반 마법은 루이나의 전문 분야라고, {gold}{1}{snow}. 넌 전혀 몰랐지?"
+		"ko"		"레이저 기반 마법은 루이나의 전문 분야라고, {gold}{1}{snow}. 넌 전혀 몰랐겠지만 말야."
 	}
 	"Stella_Response_Prismatic_Wand_2"
 	{
 		"#format"	"{1:N}"
 		"en"		"Oi, {gold}{1}{snow} I helped create that spell, you can't just steal it and use it aggainst me."
-		"ko"		"야! {gold}{1}{snow}! 내 도움으로 만든 걸 훔쳐서 나한테 쓴다고? 절대 용서 못해!"
+		"ko"		"야! {gold}{1}{snow}! 내가 만든 걸 훔쳐서 나한테 쓴다고? 절대 용서 못해!"
 	}
 	
 	"Stella_Response_Pulse_Cannon_1"
@@ -425,8 +425,20 @@
 	
 	"Stella_Response_Dweller"
 	{
-		"en"		"{crimson}Karlas{default}? I think we should contact them to hurry up with the ion attack."
-		"ko"		"{crimson}카를라스{default}? 이온 공격 빨리 하라고 위에 연락해야 할 거 같아."
+		"en"		"Die! You ugly Sea Monster!"
+		"ko"		"죽어라! 못생긴 바다 괴물!"
+	}
+	
+	"Stella_Response_Icicle_Staff"
+	{
+		"en"		""
+		"ko"		"아 씨.. 지금도 추워 죽겠는데.. 자꾸 더 춥게 만들래??"
+	}
+	"Stella_Response_Fractal_Isomer"
+	{
+		"#format"	"{1:N}"
+		"en"		"I thought the {aqua}Fractal{snow} was still being developed... No.. {crimson}You aren't holding Fractal? Right?"
+		"ko"		"{aqua}프랙탈{snow}은 아직 개발 중이라고 들었는데... 아니지.. {crimson}니 손에 들린 건 프랙탈이 아니잖아? 그치?"
 	}
 	
 	// Karlas.
@@ -1705,12 +1717,33 @@
 	}
 	"Twirl_Response_Icicle_Staff_2"
 	{
-		"en"		""
-		"ko"		"냉기로 이 정도의 살상력을 보일 줄이야.. 엄청 정교하게 만들었네. 요즘 어떤 기업에서 마법 무기를 만든다는 소문이 있던데.. {crimson}명백히 불법이거든."
+		"en"		"That magic.. "
+		"ko"		"그 마법.. 나름대로 노력한 티가 보이네. 요즘 어떤 공장에서 마법 무기를 만든다는 소문이 있던데.. {crimson}그건 명백히 불법이거든."
 	}
 	"Twirl_Response_Icicle_Staff_3"
 	{
+		"en"		"Is this.. the Gravaton Spell? *sigh* {crimson}Who made IT?"
+		"ko"		"이건 중력 마법..? 하.. {crimson}누가 이런 걸 만들었지?"
+	}
+	"Twirl_Response_Fractal_Isomer_1"
+	{
+		"en"		"You... "
+		"ko"		"너... 설마 나를 따라하는 거야? {crimson}*루이나인 욕설*"
+	}
+	"Twirl_Response_Fractal_Isomer_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Tell me {gold}{1}{snow}, Do you take pleasure in stealing other people's belongings? Wait a minute.. That is NOT {purple}Magia Fractal{snow}. {crimson}Where did you get THAT?"
+		"ko"		"{gold}{1}{snow}, 손버릇이 좀 나쁜가봐? 남의 물건도 막 훔치고. 잠깐. 그건 {purple}마기아 프랙탈{snow}이 아니잖아? {crimson}그거 어디서 났어?"
+	}
+	"Twirl_Response_Fractal_Isomer_3"
+	{
 		"en"		""
-		"ko"		"그 무기.. 마나를 사용하지만 살상력은 과학적 원리에 기반하고 있어. {crimson}누가 이런 걸 만들었지?"
+		"ko"		"잠깐.. {crimson}너 죽고 싶냐? 내 앞에서 그런 걸 들이밀어?"
+	}
+	"Twirl_Response_Plasma_Staff"
+	{
+		"en"		""
+		"ko"		"어머~ 코시하고 친구였나봐? 플라즈마를 다루다니. 잠깐. 너는 마나를 사용하고 있고.. 걔는 마법사가 아닌데?"
 	}
 }
