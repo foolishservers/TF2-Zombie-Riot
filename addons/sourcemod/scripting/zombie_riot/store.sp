@@ -6703,6 +6703,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 					{
 						b_HasGlassBuilder[client] = true;
 					}
+					/*
 					if(info.SpecialAdditionViaNonAttribute == 5) //Left For Dead
 					{
 						b_LeftForDead[client] = true;
@@ -6712,6 +6713,7 @@ int Store_GiveItem(int client, int index, bool &use=false, bool &found=false, bo
 							i_AmountDowned[client] = 1;
 						}
 					}
+					*/
 					if(info.SpecialAdditionViaNonAttribute == 6) //Sticky Support Grenades
 					{
 						b_StickyExtraGrenades[client] = true;

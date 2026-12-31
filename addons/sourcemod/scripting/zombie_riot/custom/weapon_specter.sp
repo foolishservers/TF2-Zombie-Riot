@@ -356,6 +356,10 @@ bool SpecterCheckIfAutoRevive(int client)
 {
 	if(HasSpecificBuff(client, "Defibrillator"))
 		return true;
+	
+	if(HasSpecificBuff(client, "Call of the Heartbroken"))
+		return false;
+	
 	if(SpecterCharge[client] >= SpecterMaxCharge(client))
 	{
 		if(f_SpecterDeadDamage[client] == 0.0)
@@ -367,6 +371,7 @@ bool SpecterCheckIfAutoRevive(int client)
 			return true;
 		}
 	}
+	
 	return false;
 }
 
