@@ -142,8 +142,8 @@ static void DoDamageNeutronStar(Player_Laser_Logic Laser, float close_damage, fl
 		
 		Laser.DoDamage(victim, damage * targets_hit_fallOff, Laser.weapon, {0.0,0.0,0.0});
 		
-		if(fraction > 0.0)
-			StartBleedingTimer(victim, Laser.client, damage * 0.1 * fraction, 2, Laser.weapon, DMG_PLASMA);
+		//if(fraction > 0.0)
+		//	StartBleedingTimer(victim, Laser.client, damage * 0.1 * fraction, 2, Laser.weapon, DMG_PLASMA);
 		
 		if(duration > 0.0)
 			ApplyStatusEffect(Laser.client, victim, "Magnetic Confinement", duration);
