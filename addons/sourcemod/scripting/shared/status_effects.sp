@@ -1442,6 +1442,20 @@ void StatusEffects_BlackOak()
 	data.HudDisplay_Func			= Optical_Isomer_Hud_Func;
 	
 	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Magnetic Confinement");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⯉");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= 0.15;
+	data.MovementspeedModif			= 0.15;
+	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount = true;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	
+	StatusEffect_AddGlobal(data);
 }
 
 void ExtraDamage_Indicator_Hud_Func(int attacker, int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect, int SizeOfChar, char[] HudToDisplay)
@@ -4860,6 +4874,31 @@ void StatusEffects_Medieval()
 	data.AttackspeedBuff			= (1.0 / 1.1);
 	
 	data.OnTakeDamage_DealFunc 		= INVALID_FUNCTION;
+	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Smeared Zealotry");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "Ƶ");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageDealMulti			= 0.1;
+	data.AttackspeedBuff			= (1.0 / 1.2);
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+	
+	data.Blank();
+	
+	strcopy(data.BuffName, sizeof(data.BuffName), "Baptism of Blood");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "ʔ");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	data.DamageTakenMulti 			= 0.75;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
 	StatusEffect_AddGlobal(data);
 }
 #define MAXPIKEMAN_STACKS 10
