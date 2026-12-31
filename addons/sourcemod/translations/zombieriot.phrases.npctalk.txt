@@ -5010,6 +5010,242 @@
 		"ko"		"{gold}오메가{default}: 도대체 저게... 뭐야?"
 	}
 	
+	// Zilius.
+	"Zilius_Encounter_1"
+	{
+		"en"		"No other races even help us, we will wipe you out ourselves."
+		"ko"		"우릴 돕는 종족은 없다. 오직 우리의 힘만으로 너희를 쓸어주도록 하지."
+	}
+	"Zilius_Encounter_2"
+	{
+		"en"		"Extreme intelligence comes from foresight, dont you think?"
+		"ko"		"뛰어난 지능은 선견지명에서 나오지. 그렇지 않나?"
+	}
+	"Zilius_Encounter_3"
+	{
+		"en"		"Sensal and the other expidonsans are too nice, we do lack that weakness."
+		"ko"		"센살과 다른 엑스피돈사인들은 너무 친절해서 문제였지. 우리에겐 그런 약점따윈 없다."
+	}
+	
+	"Zilius_SayStuff_1"
+	{
+		"en"		"Chaos? If only {black}''Izan''{default} was still around to tell you himself."
+		"ko"		"혼돈? {black}'이잔'{default}이 이 자리에 있어서 그걸 대신 설명해줬으면 얼마나 좋았을까."
+	}
+	"Zilius_SayStuff_2"
+	{
+		"en"		"Ever think about what endless violence causes? Look at yourselves."
+		"ko"		"무엇이 이 끝없는 폭력을 야기하고 있는지 생각해본 적은 있나? 너희 스스로를 좀 돌아보도록."
+	}
+	"Zilius_SayStuff_3"
+	{
+		"en"		"You are just as bad as the {violet}curtain{default} and {violet}void{default} was."
+		"ko"		"너희는 {violet}장막 속 존재들{default}과 {violet}공허{default}에 견줄 정도로 나쁜 놈들이지."
+	}
+	"Zilius_SayStuff_4"
+	{
+		"en"		"Expidonsa wasn't just an underground city, it was the very planet you live on, Parasites."
+		"ko"		"엑스피돈사는 평범한 지하 도시가 아니다. 지금 너네가 밟고 있는 이 행성이란 말이다. 이 기생충들아."
+	}
+	"Zilius_SayStuff_5"
+	{
+		"en"		"If only the other higherups and {black}''Izan''{default} agreed to not save those others."
+		"ko"		"다른 지배자들과 {black}'이잔'{default}이 댜른 종족을 돕는 걸 거부했다면 얼마나 좋았을지.."
+	}
+	"Zilius_SayStuff_6"
+	{
+		"en"		"Whatever you think expidonsa doesn't have, it does."
+		"ko"		"엑스피돈사에 없다고 생각하는 것들? 그런 건 없다."
+	}
+	"Zilius_SayStuff_7"
+	{
+		"en"		"{blue}Sensal{default}, {gold}Silvester{default}, all those other expidonsans in that region are so clueless to whomever made chaos."
+		"ko"		"{blue}센살{default}, {gold}실베스터{default}, 그리고 이 지역에 있는 모든 엑스피돈사인들은 누가 혼돈을 만들었는지조차 모르고 있지."
+	}
+	"Zilius_SayStuff_8"
+	{
+		"en"		"Old Alminans are the only ones I respect, Mazeat is an amalgam of failures."
+		"ko"		"내가 존중하는 건 황금기의 알미나뿐이다. 마제트는 실패한 융합체에 불과했지."
+	}
+	"Zilius_SayStuff_9"
+	{
+		"en"		"Kahmlstein is such a wasted person, sadly he wasnt apart of the {gold}prime race{default}."
+		"ko"		"카멜슈타인에겐 재능이 있었어. 아쉽게도 그는 {gold}우월한 종족{default}이 아니었을뿐."
+	}
+	"Zilius_SayStuff_10"
+	{
+		"en"		"If you think very logically, extermination for all of you is the only to truly finish {violet}them{default}."
+		"ko"		"논리적으로 생각해보면, 너희 모두를 제거하는 게 {violet}그 놈{default}를 완전히 끝낼 방법이란 걸 알게 될 거다."
+	}
+	
+	"Zilius_Win_1"
+	{
+		"en"		"Guess you're far more useful than I thought. You might actually prove valuable against the {purple}void{default}."
+		"ko"		"아무래도 생각했던 것보다 훨씬 쓸모 있는 놈들이군. {purple}공허{default}에 맞서 꽤나 활약할 수 있겠어."
+	}
+	"Zilius_Win_2"
+	{
+		"en"		"{black}''Bob the second''{default} is still such an ass, but whatever."
+		"ko"		"그리고 {black}'밥 2세'{default}는 여전히 재수없게 구는군. 뭐, 큰 상관은 없나."
+	}
+	"Zilius_Win_3"
+	{
+		"en"		"We both suffered losses, so take it as a truce now."
+		"ko"		"우리 모두 적잖은 손실을 입었으니, 이제 이쯤에서 휴전한 것으로 하지."
+	}
+	"Zilius_Win_4"
+	{
+		"en"		"You proved to me that other races have the chance to not be useless... but most are regardless."
+		"ko"		"너희는 다른 종족들도 어쩌면 쓸모없는 존재만은 아닐 수 있다는 걸 증명했다. 물론 대부분은 여전히 쓸모없겠지만..."
+	}
+	"Zilius_Win_5"
+	{
+		"en"		"Whenever the {purple}void or curtain{default} surfaces we'll land a hand, dont you think sensal or whoever are the only ones."
+		"ko"		"{purple}공허나 장막{default}이 모습을 드러낼 때마다 우리가 도와줄 거다. 꼭 센살같은 자들만 나설 수 있다는 법은 없지 않나?"
+	}
+	"Zilius_Win_6"
+	{
+		"en"		"{snow}Zeina{default}: ... Why did you im-"
+		"ko"		"{snow}제이나{default}: ... 그럼 왜 저를...?"
+	}
+	"Zilius_Win_7"
+	{
+		"en"		"Because you created a simulation thats just pathetic, Don't mess with reality or even a fake of it."
+		"ko"		"네가 만든 시뮬레이션이 한심하기 짝이 없었으니까. 앞으로 현실이든 가짜 현실이든 함부로 건드리지 마라."
+	}
+	"Zilius_Win_8"
+	{
+		"en"		"{snow}Zeina{default}: ... wasnt even my.. ide-"
+		"ko"		"{snow}제이나{default}: ... 그건 제.. 아이디어도 아닌-"
+	}
+	"Zilius_Win_9"
+	{
+		"en"		"Whatever, Theres many more expidonsans to convince, you earned our respect, but not our trust yet."
+		"ko"		"뭐, 됐다. 아직 설득해야 할 엑스피돈사인들이 아직 많이 남아 있으니까. 확실하게 해두면, 너희는 우리의 존중을 받을 자격은 얻었지만, 아직 신뢰까지 얻은 건 아니다."
+	}
+	"Zilius_Win_10"
+	{
+		"en"		"for one, {black}''Bob the second''{default}, stop being so inactive and finally help against the chaos with your fellow expidonsans... {black}''Izan''{default}."
+		"ko"		"우선, {black}'밥 2세'{default}. 아니지.. {black}'이잔'{default}. 이제 그만 소극적으로 굴고 네 동료인 엑스피돈사를 도와 혼돈에 맞서지 그래?"
+	}
+	"Zilius_Win_11"
+	{
+		"en"		"{black}Izan{default}: ... Nobody can know, they'll have my head on a stick..."
+		"ko"		"{black}이잔{default}: ... 그 이름은 아무도 알아선 안 돼. 들키면 난 끝장이야..."
+	}
+	"Zilius_Win_12"
+	{
+		"en"		"Sure, just tell your Mercs to not spill the beans."
+		"ko"		"그럼. 너네 용병들이나 입단속 잘 시키라고."
+	}
+	"Zilius_Win_13"
+	{
+		"en"		"{black}Izan{default}: ... sure... whatever..."
+		"ko"		"{black}이잔{default}: ... 그래... 너 마음대로 해..."
+	}
+	
+	"Zilius_Trophies"
+	{
+		"en"		"{green}Obtained{yellow} ''Foreign Expidonsan Chip''"
+		"ko"		"{yellow}''이국적인 엑스피돈사 칩''{green}을 얻었습니다!"
+	}
+	
+	"Zilius_LastMann"
+	{
+		"en"		"If only we kept your gene modification tech to make you into something greater."
+		"ko"		"널 더 위대한 존재로 만들어줄 유전자 변형 기술이 남아있었다면 참 좋았을텐데."
+	}
+	
+	"Zilius_Response_Sensal_Scythe_1"
+	{
+		"en"		"Be lucky {blue}Sensal{default} didnt kill you for it."
+		"ko"		"{blue}센살{default}이 널 죽이지 않았다는 게 어이가 없군."
+	}
+	"Zilius_Response_Sensal_Scythe_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"Scythes are a farming tool {gold}{1}{default}, Not a weapon."
+		"ko"		"{gold}{1}{default}. 낫은 농기구지, 무기가 아니다."
+	}
+	
+	"Zilius_Response_Fusion_Melee_1"
+	{
+		"en"		"One of many, huh."
+		"ko"		"뭐. 그것도 수많은 블레이드 중 하나일 뿐이지."
+	}
+	"Zilius_Response_Fusion_Melee_2"
+	{
+		"#format"	"{1:N}"
+		"en"		"My blade is a eons ahead."
+		"ko"		"내 블레이드가 그것보단 훨씬 앞서있지."
+	}
+	
+	"Zilius_Response_Blitzkrieg_Kit"
+	{
+		"en"		"Truly upsetting that {crimson} He {default} failed.."
+		"ko"		"{crimson}블리츠크리그{default}가 패퇴했다니. 정말로 한탄스럽군."
+	}
+	
+	"Zilius_Response_Bobs_Sexy_Gun"
+	{
+		"en"		"{crimson}You think you have a chance with that against me?"
+		"ko"		"{crimson}지금 그걸로 날 상대하려는 거냐?"
+	}
+	
+	"Zilius_Response_Angelica_Shotgonnus"
+	{
+		"en"		"{lightblue}she{default} is a disgrace for being with others."
+		"ko"		"{lightblue}네말{default}은 우리에게 있어서 수치스러운 년이지."
+	}
+	
+	// Zeina.
+	"Zeina_Imprison_Encounter_1"
+	{
+		"en"		"He took me as a prisoner, help!"
+		"ko"		"도와주세요! 저 자가 절 묶어놨어요!"
+	}
+	"Zeina_Imprison_Encounter_2"
+	{
+		"en"		"I never liked your side of expidonsa..."
+		"ko"		"당신의 엑스피돈사는 늘 이런 식이었죠..."
+	}
+	"Zeina_Imprison_Encounter_3"
+	{
+		"en"		"This is not the solution..! {black}Zilius{default}!"
+		"ko"		"이런 건 해결책이 될 수 없어요..! {black}질리우스{default}!"
+	}
+	
+	"Zeina_Freed_1"
+	{
+		"en"		"You freed me..!"
+		"ko"		"절 구해주셨군요..!"
+	}
+	"Zeina_Freed_2"
+	{
+		"en"		"Thank you!! I'll help you!"
+		"ko"		"고마워요!! 제가 여러분을 도울게요!"
+	}
+	"Zeina_Freed_3"
+	{
+		"en"		"Face this {black}Zilius{default}!"
+		"ko"		"이거나 먹어라, {black}질리우스{default}!"
+	}
+	"Zeina_Freed_Zilius"
+	{
+		"en"		"{black}Zilius{default}: ..."
+		"ko"		"{black}질리우스{default}: ..."
+	}
+	
+	"Zeina_Freed_Escape_1"
+	{
+		"en"		"I'm off! Thank you for rescuing me!"
+		"ko"		"전 가볼게요! 구해줘서 정말 고마워요!"
+	}
+	"Zeina_Freed_Escape_2"
+	{
+		"en"		"Thank you everyone! Good luck with the simulation!"
+		"ko"		"모두들 고마워요! 시뮬레이션에서 행운을 빌어요!"
+	}
 	
 	// Knight of the Curtain.
 	"KnightOfTheCurtain_Encounter_Text"

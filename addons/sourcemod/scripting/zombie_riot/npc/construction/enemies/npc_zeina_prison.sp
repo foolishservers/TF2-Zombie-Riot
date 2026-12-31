@@ -120,21 +120,8 @@ methodmap ZeinaPrisoner < CClotBody
 		npc.m_iNpcStepVariation = STEPSOUND_NORMAL;
 		SetEntPropFloat(npc.index, Prop_Data, "m_flElementRes", 1.0, Element_Chaos);
 		VausMagicaGiveShield(npc.index, 10);
-		switch(GetRandomInt(1,3))
-		{
-			case 1:
-			{
-				Zeina_NPCTalkMessage(npc.index, "He took me as a prisoner, help!");
-			}
-			case 2:
-			{
-				Zeina_NPCTalkMessage(npc.index, "I never liked your side of expidonsa...");
-			}
-			case 3:
-			{
-				Zeina_NPCTalkMessage(npc.index, "This is not the solution..! {black}Zilius{default}!");
-			}
-		}
+		
+		Zeina_NPCTalkMessage(npc.index, "Zeina_Imprison_Encounter_%d", true, GetRandomInt(1, 3));
 		
 		//IDLE
 		npc.m_flSpeed = 300.0;
@@ -207,9 +194,11 @@ methodmap ZeinaPrisoner < CClotBody
 	}
 }
 
-void Zeina_NPCTalkMessage(int entity, const char[] message)
+void Zeina_NPCTalkMessage(int entity, const char[] message, bool translated = false, any ...)
 {
-	PrintNPCMessageWithPrefixes(entity, "snow", message);
+	char buffer[255];
+	VFormat(buffer, sizeof(buffer), message, 4);
+	PrintNPCMessageWithPrefixes(entity, "snow", buffer);
 }
 
 public void ZeinaPrisoner_ClotThink(int iNPC)
@@ -298,22 +287,10 @@ public void ZeinaPrisoner_NPCDeath(int entity)
 	ZeinaPrisoner npc = view_as<ZeinaPrisoner>(entity);
 	npc.PlayDeathSound();	
 	
-	switch(GetRandomInt(1,3))
-	{
-		case 1:
-		{
-			Zeina_NPCTalkMessage(npc.index, "You freed me..!");
-		}
-		case 2:
-		{
-			Zeina_NPCTalkMessage(npc.index, "Thank you!! Ill help you!");
-		}
-		case 3:
-		{
-			Zeina_NPCTalkMessage(npc.index, "Face this {black}Zilius{default}!");
-		}
-	}
-	CPrintToChatAll("{black}Zilius{default}...");
+	Zeina_NPCTalkMessage(npc.index, "Zeina_Freed_%d", true, GetRandomInt(1, 3));
+	
+	CPrintToChatAll("%t", "Zeina_Freed_Zilius");
+	
 	float pos[3]; GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", pos);
 	float ang[3]; GetEntPropVector(entity, Prop_Data, "m_angRotation", ang);
 

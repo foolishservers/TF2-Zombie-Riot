@@ -324,50 +324,9 @@ methodmap Construction_Raid_Zilius < CClotBody
 		if(GetRandomInt(1,3) != 3 || !Construction_Mode())
 			return;
 		
-		switch(GetRandomInt(1,10))
-		{
-			case 1:
-			{
-				NPCTalkMessage(this.index, "Chaos? If only {black}''Izan''{default} was still around to tell you himself.");
-			}
-			case 2:
-			{
-				NPCTalkMessage(this.index, "Ever think about what endless violence causes? Look at yourselves.");
-			}
-			case 3:
-			{
-				NPCTalkMessage(this.index, "You are just as bad as the {violet}curtain{default} and {violet}void{default} was.");
-			}
-			case 4:
-			{
-				NPCTalkMessage(this.index, "Expidonsa wasnt just an underground city, it was the very planet you live on, Parasites.");
-			}
-			case 5:
-			{
-				NPCTalkMessage(this.index, "If only the other higherups and {black}''Izan''{default} agreed to not save those others.");
-			}
-			case 6:
-			{
-				NPCTalkMessage(this.index, "Whatever you think expidonsa doesn't have, it does.");
-			}
-			case 7:
-			{
-				NPCTalkMessage(this.index, "{blue}Sensal{default}, {gold}Silvester{default}, all those other expidonsans in that region are so clueless to whomever made chaos.");
-			}
-			case 8:
-			{
-				NPCTalkMessage(this.index, "Alminans are the only ones I respect, Mazeat is an amalgam of failures.");
-			}
-			case 9:
-			{
-				NPCTalkMessage(this.index, "Kahmlstein is such a wasted person, sadly he wasnt apart of the {gold}prime race{default}.");
-			}
-			case 10:
-			{
-				NPCTalkMessage(this.index, "If you think very logically, extermination for all of you is the only to truly finish {violet}them{default}.");
-			}
-		}
+		Construction_Raid_Zilius_NPCTalkMessage(this.index, "Zilius_SayStuff_%d", true, GetRandomInt(1, 10));
 	}
+	
 	public Construction_Raid_Zilius(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		Construction_Raid_Zilius npc;
@@ -413,21 +372,9 @@ methodmap Construction_Raid_Zilius < CClotBody
 				ShowGameText(client_check, "item_armor", 1, "%t", "Zilius Arrived Arrived.");
 			}
 		}
-		switch(GetRandomInt(1,3))
-		{
-			case 1:
-			{
-				NPCTalkMessage(npc.index, "No other races even help us, we will wipe you out ourselves.");
-			}
-			case 2:
-			{
-				NPCTalkMessage(npc.index, "Extreme intelligence comes from foresight, dont you think?");
-			}
-			case 3:
-			{
-				NPCTalkMessage(npc.index, "Zilius and the other expidonsans are too nice, we do lack that weakness.");
-			}
-		}
+		
+		Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Encounter_%d", true, GetRandomInt(1, 3));
+		
 		RemoveAllDamageAddition();
 		bool final = StrContains(data, "final_item") != -1;
 		bool bossrush = StrContains(data, "bossrush") != -1;
@@ -587,9 +534,18 @@ methodmap Construction_Raid_Zilius < CClotBody
 	}
 }
 
-static void NPCTalkMessage(int entity, const char[] message)
+static void Construction_Raid_Zilius_NPCTalkMessage(int entity, const char[] message, bool translated = false, any ...)
 {
-	PrintNPCMessageWithPrefixes(entity, "black", message);
+	char buffer[255];
+	VFormat(buffer, sizeof(buffer), message, 4);
+	PrintNPCMessageWithPrefixes(entity, "black", buffer, translated);
+}
+
+static void Construction_Raid_Zilius_NPCTalkMessageAbout(int entity, const char[] message, int client, any ...)
+{
+	char buffer[255];
+	VFormat(buffer, sizeof(buffer), message, 4);
+	NPC_TalkMessageFormat(entity, "black", "%t", _, _, buffer, client);
 }
 
 static void Internal_ClotThink(int iNPC)
@@ -604,54 +560,54 @@ static void Internal_ClotThink(int iNPC)
 			{
 				case 0:
 				{
-					NPCTalkMessage(npc.index, "{black}''Bob the second''{default} is still such an ass, but whatever.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_2", true);
 				}
 				case 1:
 				{
-					NPCTalkMessage(npc.index, "We both suffered losses, so take it as a truce now.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_3", true);
 				}
 				case 2:
 				{
-					NPCTalkMessage(npc.index, "You proved to me that other races have the chance to not be useless... but most are regardless.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_4", true);
 				}
 				case 3:
 				{
-					NPCTalkMessage(npc.index, "Whenever the {purple}void or curtain{default} surfaces we'll land a hand, dont you think sensal or whoever are the only ones.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_5", true);
 				} 
 				case 4:
 				{
-					CPrintToChatAll("{snow}제이나{default}: ... 도대체 저를 왜-");
+					CPrintToChatAll("%t", "Zilius_Win_6");
 					npc.m_flWinAnimationSay = GetGameTime() + 1.0;
 				} 
 				case 5:
 				{
-					NPCTalkMessage(npc.index, "Because you created a simulation thats just pathetic, Dont mess with reality or even a fake of it.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_7", true);
 					npc.m_flWinAnimationSay = GetGameTime() + 3.0;
 				} 
 				case 6:
 				{
-					CPrintToChatAll("{snow}제이나{default}: ... 그건 제.. 아이디어도 아닌-");
+					CPrintToChatAll("%t", "Zilius_Win_8");
 					npc.m_flWinAnimationSay = GetGameTime() + 1.0;
 				} 
 				case 7:
 				{
-					NPCTalkMessage(npc.index, "Whatever, Theres many more expidonsans to convince, you earned our respect, but not our trust yet.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_9", true);
 				} 
 				case 8:
 				{
-					NPCTalkMessage(npc.index, "for one, {black}''Bob the second''{default}, stop being so inactive and finally help against the chaos with your fellow expidonsans... {black}''Izan''{default}.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_10", true);
 				} 
 				case 9:
 				{
-					CPrintToChatAll("{black}이잔{default}: ...그들이 또 나에게 어떠한 처벌을 내릴지를 생각하면... 정말 모르겠어.");
+					CPrintToChatAll("%t", "Zilius_Win_11");
 				} 
 				case 10:
 				{
-					NPCTalkMessage(npc.index, "Sure, just tell your Mercs to not spill the beans.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_12", true);
 				} 
 				case 11:
 				{
-					CPrintToChatAll("{black}이잔{default}: 그러니까...아니, 말을 말아야겠군. 전해두겠다.");
+					CPrintToChatAll("%t", "Zilius_Win_13");
 				} 
 				default:
 				{
@@ -661,7 +617,7 @@ static void Internal_ClotThink(int iNPC)
 						{
 							if(Items_GiveNamedItem(client, "Foreign Expidonsan Chip"))
 							{
-								CPrintToChat(client, "{green}Obtained{yellow} ''Foreign Expidonsan Chip''");
+								CPrintToChat(client, "%T", "Zilius_Trophies", client);
 							}
 						}
 					}
@@ -676,8 +632,6 @@ static void Internal_ClotThink(int iNPC)
 
 		if(npc.m_flWinAnimation < GetGameTime())
 		{
-
-			
 			return;
 		}
 		return;
@@ -693,7 +647,7 @@ static void Internal_ClotThink(int iNPC)
 			{
 				case 0:
 				{
-					NPCTalkMessage(npc.index, "If only we kept your gene modification tech to make you into something greater.");
+					Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_LastMann", true);
 				}
 			}
 		}
@@ -826,7 +780,7 @@ static Action Internal_OnTakeDamage(int victim, int &attacker, int &inflictor, f
 	{
 		if(Construction_Mode() || Dungeon_Mode())
 		{
-			NPCTalkMessage(npc.index, "Guess you lot are more then worthy. ill let you be, be usefull against the {purple}void{default}.");
+			Construction_Raid_Zilius_NPCTalkMessage(npc.index, "Zilius_Win_1", true);
 			npc.m_flWinAnimation = GetGameTime() + 50.0;
 			npc.m_flWinAnimationSay = GetGameTime() + 4.0;
 			i_RaidGrantExtra[npc.index] = 1111;
@@ -1160,44 +1114,81 @@ static void Internal_Weapon_Lines(Construction_Raid_Zilius npc, int client)
 		return;
 
 	bool valid = true;
+	bool translated = true;
+	bool mentionClient = false;
+	
 	char Text_Lines[255];
 
 	Text_Lines = "";
 
 	switch(i_CustomWeaponEquipLogic[weapon])
 	{
-		
 		case WEAPON_SENSAL_SCYTHE,WEAPON_SENSAL_SCYTHE_PAP_1,WEAPON_SENSAL_SCYTHE_PAP_2,WEAPON_SENSAL_SCYTHE_PAP_3:
-		 switch(GetRandomInt(0,1)) 	{case 0: Format(Text_Lines, sizeof(Text_Lines), "{blue}센살{default}이 네 사지를 찢지 않은게 정말 어이가 없군.");
-		  							case 1: Format(Text_Lines, sizeof(Text_Lines), "어이. {gold}%N{default). 농사하다 왔냐? 낫으로 나대고 있군.", client);}	//IT ACTUALLY WORKS, LMFAO
-		case WEAPON_FUSION,WEAPON_FUSION_PAP1,WEAPON_FUSION_PAP2, WEAPON_NEARL: switch(GetRandomInt(0,1)) 		{case 0: Format(Text_Lines, sizeof(Text_Lines), "어디서 장난감 팽이라도 사왔나보군?");
-		 							case 1: Format(Text_Lines, sizeof(Text_Lines), "내 검이 그딴 고철보다 수천년 더 앞서 있다.");}
-		case WEAPON_KIT_BLITZKRIEG_CORE:  Format(Text_Lines, sizeof(Text_Lines), "{crimson}블리츠크리그{default}가 패퇴한건 정말 한탄스럽기 짝이 없는 결과였다.");
+		{
+			switch(GetRandomInt(0, 1))
+			{
+				case 0:
+				{
+					FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Sensal_Scythe_1");
+				}
+				case 1:
+				{
+					FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Sensal_Scythe_2");
+					mentionClient = true;
+				}
+			}
+		}
+		case WEAPON_FUSION,WEAPON_FUSION_PAP1,WEAPON_FUSION_PAP2, WEAPON_NEARL:
+		{
+			switch(GetRandomInt(0, 1))
+			{
+				case 0:
+				{
+					FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Fusion_Melee_1");
+				}
+				case 1:
+				{
+					FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Fusion_Melee_2");
+				}
+			}
+		}
+		case WEAPON_KIT_BLITZKRIEG_CORE:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Blitzkrieg_Kit");
+		}
 		case WEAPON_BOBS_GUN:
 		{
-			Format(Text_Lines, sizeof(Text_Lines), "{crimson}네 놈이 지금 그걸로 날 상대하려는거냐?");
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Bobs_Sexy_Gun");
 			fl_Extra_Speed[npc.index] = 3.0;
 			fl_Extra_MeleeArmor[npc.index] = 0.01;
 			fl_Extra_RangedArmor[npc.index] = 0.01;
 			f_AttackSpeedNpcIncrease[npc.index] = 0.25;
 		} 
-		case WEAPON_ANGELIC_SHOTGUN:  Format(Text_Lines, sizeof(Text_Lines), "{lightblue}네말{default}은 우리에게 있어서 수치스러운 년이다.");
+		case WEAPON_ANGELIC_SHOTGUN:
+		{
+			FormatEx(Text_Lines, sizeof(Text_Lines), "Zilius_Response_Angelica_Shotgonnus");
+		}
 
 		default:
 		{
 			valid = false;
 		}
 	}
-
+	
 	if(valid)
 	{
-		NPCTalkMessage(npc.index, Text_Lines);
+		if(mentionClient)
+		{
+			Construction_Raid_Zilius_NPCTalkMessageAbout(npc.index, Text_Lines, client);
+		}
+		else
+		{
+			Construction_Raid_Zilius_NPCTalkMessage(npc.index, Text_Lines, translated);
+		}
 		fl_said_player_weaponline_time[npc.index] = GameTime + GetRandomFloat(17.0, 26.0);
 		b_said_player_weaponline[client] = true;
 	}
 }
-
-
 
 void ZiliusEarsApply(int iNpc, char[] attachment = "head")
 {

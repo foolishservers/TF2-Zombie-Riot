@@ -176,14 +176,9 @@ static void ClotThink(int iNPC)
 		if (escape)
 		{
 			RequestFrame(KillNpc, EntIndexToEntRef(npc.index));
-			switch (GetURandomInt() % 2)
-			{
-				case 0:
-					Zeina_NPCTalkMessage(npc.index, "I'm off! Thank you for rescuing me!");
-				
-				case 1:
-					Zeina_NPCTalkMessage(npc.index, "Thank you everyone! Good luck with the simulation!");
-			}
+			
+			Zeina_NPCTalkMessage(npc.index, "Zeina_Freed_Escape_%d", true, GetRandomInt(1, 2));
+			
 			return;
 		}
 	}
