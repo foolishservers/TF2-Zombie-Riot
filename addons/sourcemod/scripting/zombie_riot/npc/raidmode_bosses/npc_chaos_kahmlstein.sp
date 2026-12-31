@@ -508,7 +508,7 @@ methodmap ChaosKahmlstein < CClotBody
 
 		npc.m_flTimerInternalSelf = RaidModeTime;
 		
-		RequestFrame(SetTimerInternalSelf, EntIndexToEntRef(npc.index));
+		//RequestFrame(SetTimerInternalSelf, EntIndexToEntRef(npc.index));
 		
 		npc.m_iChanged_WalkCycle = -1;
 
@@ -580,6 +580,7 @@ static void NPCTalkMessage(int iNPC, const char[] message)
 	PrintNPCMessageWithPrefixes(iNPC, "darkblue", message, .customName = "Kahmlstein", .customNameIsTranslated = true);
 }
 
+/*
 static void SetTimerInternalSelf(int ref)
 {
 	int entity = EntRefToEntIndex(ref);
@@ -590,6 +591,7 @@ static void SetTimerInternalSelf(int ref)
 		npc.m_flTimerInternalSelf = RaidModeTime;
 	}
 }
+*/
 
 public void ChaosKahmlstein_ClotThink(int iNPC)
 {
