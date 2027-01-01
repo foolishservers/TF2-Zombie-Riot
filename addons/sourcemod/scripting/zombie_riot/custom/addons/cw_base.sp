@@ -156,6 +156,7 @@ void Weapon_AddonsCustom_WaveEnd()
 	/*웨이브 끝나면 트리거됨*/
 	MajorSteam_Launcher_WaveEnd();
 	KitSurvivalist_WaveEnd();
+	Kit_Alt_Blitzkrieg_WaveEnd();
 }
 
 void Weapon_AddonsCustom_OnKill(int attacker)
@@ -163,4 +164,14 @@ void Weapon_AddonsCustom_OnKill(int attacker)
 	/*처치하면 트리거됨*/
 	if(!IsValidEntity(attacker))
 		return;
+}
+
+void Weapon_AddonsCustom_OnSpawn(int client)
+{
+	//Kit_Alt_Blitzkrieg_OnSpawn(client);
+}
+
+void Weapon_AddonsCustom_OnDeath(int client)
+{
+	//Kit_Alt_Blitzkrieg_OnDeath(client);
 }

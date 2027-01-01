@@ -3538,4 +3538,145 @@
 		"en"		"Omega"
 		"ko"		"오메가"
 	}
+	
+	// Alt Blitzkrieg Kit
+	"Alt Blitzkrieg"
+	{
+		"en"		"Alt Blitzkrieg"
+		"ko"		"알트 블리츠크리그"
+	}
+	"Alt Hurricane-Blitz"
+	{
+		"en"		"Alt Hurricane-Blitz"
+		"ko"		"알트 허리케인 블리츠"
+	}
+	"Alt Blitz-Blade"
+	{
+		"en"		"Alt Blitz-Blade"
+		"ko"		"알트 블리츠 블레이드"
+	}
+	"Alt Blitzkrieg Kit Desc"
+	{
+		"en"		"Swaps to a random unlocked Rocket Launcher every 60s.\n-Each upgrade unlocks a new Rocket Launcher and increases granted ammo.\n-Close-range hits (<500 HU) stack toward Extra Lives; sustained combat builds Output up to Full Release.\n-Revives instantly on lethal damage while lives remain, permanently stacking weapon damage."
+		"ko"		"60초마다 해금된 로켓 발사기 중 무작위로 교체됩니다.\n-강화할 때마다 새로운 로켓 발사기가 추가되고 지급 탄약이 증가합니다.\n-근거리(500 HU 이내) 공격 시 추가 목숨 게이지가 쌓이며, 교전을 이어가면 출력이 상승해 Full Release가 발동합니다.\n-목숨이 남아있다면 치명상 시 즉시 부활하고 무기 피해량이 영구 중첩됩니다."
+	}
+	"Alt Hurricane-Blitz Desc"
+	{
+		"en"		"Fires custom rockets whose traits change every 60s.\n-Hold M2: Consumes Energy gained from attacking enemies to absorb enemy projectiles and gain ranged damage immunity.\n-R: Dash forward toward an enemy and deploy a parachute."
+		"ko"		"60초마다 특성이 바뀌는 커스텀 로켓을 발사합니다.\n-우클릭(유지): 적을 공격해 얻은 에너지를 소모하여 적 투사체를 흡수하고 원거리 피해에 면역이 됩니다.\n-R키: 적을 향해 돌진하며 낙하산을 펼칩니다."
+	}
+	"Alt Blitz-Blade Desc"
+	{
+		"en"		"Grants bonus max HP and generates more Energy per hit.\n-M2: Dash toward an enemy and empower your next melee hit within 2s to deal 3x damage."
+		"ko"		"추가 최대 체력을 부여하며, 적중 시 더 많은 에너지를 획득합니다.\n-우클릭: 적을 향해 돌진하고 2초 내 다음 근접 공격이 3배 피해를 입힙니다."
+	}
+	"Alt Blitzkrieg Pap Shared Desc"
+	{
+		"en"		"-Unlocks a new Rocket Launcher into the rotation\n-Increased damage, max HP, and granted rocket ammo"
+		"ko"		"-로켓 로테이션에 새로운 로켓 발사기 추가\n-피해량, 최대 체력 및 지급 로켓 탄약 증가"
+	}
+	"Alt Blitzkrieg Pap 6 Desc"
+	{
+		"en"		"-Unlocks the final Rocket Launcher (all 7 launchers unlocked)\n-Increased damage, max HP, and granted rocket ammo"
+		"ko"		"-마지막 로켓 발사기 해금 (7종 전부 해금)\n-피해량, 최대 체력 및 지급 로켓 탄약 증가"
+	}
+	"Alt Blitzkrieg Pap 7 Desc"
+	{
+		"en"		"-Massively increased damage, max HP, and granted rocket ammo"
+		"ko"		"-피해량, 최대 체력 및 지급 로켓 탄약 대폭 증가"
+	}
+	"Alt Blitz Launcher Normal"
+	{
+		"en"		"Rocket Launcher"
+		"ko"		"로켓 발사기"
+	}
+	"Alt Blitz Launcher Liberty"
+	{
+		"en"		"Liberty Launcher"
+		"ko"		"자유 투사"
+	}
+	"Alt Blitz Launcher DirectHit"
+	{
+		"en"		"Direct Hit"
+		"ko"		"직격포"
+	}
+	"Alt Blitz Launcher Beggar"
+	{
+		"en"		"Beggar's Bazooka"
+		"ko"		"거지의 바주카"
+	}
+	"Alt Blitz Launcher AirStrike"
+	{
+		"en"		"Air Strike"
+		"ko"		"공중 폭격포"
+	}
+	"Alt Blitz Launcher Jumper"
+	{
+		"en"		"Rocket Jumper"
+		"ko"		"로켓 점퍼"
+	}
+	"Alt Blitz Launcher BlackBox"
+	{
+		"en"		"Black Box"
+		"ko"		"블랙 박스"
+	}
+	"Alt Blitz HUD Rocket"
+	{
+		"#format"	"{1:s},{2:d},{3:d}"
+		"en"		"[{1}] Ammo: {2} ({3}s)"
+		"ko"		"[{1}] 탄약: {2} ({3}초)"
+	}
+	"Alt Blitz HUD Rocket Inf"
+	{
+		"#format"	"{1:s},{2:d}"
+		"en"		"[{1}] Ammo: INF ({2}s)"
+		"ko"		"[{1}] 탄약: ∞ ({2}초)"
+	}
+	"Alt Blitz HUD Energy"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"Energy: [{1} / {2}]"
+		"ko"		"에너지: [{1} / {2}]"
+	}
+	"Alt Blitz HUD Energy Absorbing"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"Energy: [{1} / {2}] [ABSORB]"
+		"ko"		"에너지: [{1} / {2}] [흡수 중]"
+	}
+	"Alt Blitz HUD Full Release"
+	{
+		"#format"	"{1:d}"
+		"en"		"Output: {1}％"
+		"ko"		"출력: {1}％"
+	}
+	"Alt Blitz HUD Full Release Ready"
+	{
+		"en"		"Output: FULL RELEASE!"
+		"ko"		"출력: FULL RELEASE!"
+	}
+	"Alt Blitz HUD Extra Life"
+	{
+		"#format"	"{1:d},{2:d},{3:d},{4:d}"
+		"en"		"Extra Life: [{1} / {2}] ({3}/{4})"
+		"ko"		"추가 목숨: [{1} / {2}] ({3}/{4})"
+	}
+	"Alt Blitz HUD Extra Life Max"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"Extra Life: MAX ({1}/{2})"
+		"ko"		"추가 목숨: MAX ({1}/{2})"
+	}
+	"Kit Alt Blitzkrieg Life Loss Alert"
+	{
+		"#format"	"{1:d}"
+		"en"		"Emergency Revive Activated! (Lives Left: {1})"
+		"ko"		"비상 부활 발동! (남은 목숨: {1})"
+	}
+	"Kit Alt Blitzkrieg Extra Life Gain"
+	{
+		"#format"	"{1:d}"
+		"en"		"Extra Life Gained! (Lives: {1})"
+		"ko"		"추가 목숨 획득! (현재 목숨: {1})"
+	}
 }

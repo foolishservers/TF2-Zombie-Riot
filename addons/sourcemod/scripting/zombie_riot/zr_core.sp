@@ -367,6 +367,8 @@ enum
 	WEAPON_Medikit = 1015,
 	WEAPON_DMR = 1016,
 	WEAPON_PLASMA_STAFF = 1017,
+	WEAPON_KIT_ALT_BLITZKRIEG_PRIMARY = 1018,
+	WEAPON_KIT_ALT_BLITZKRIEG_MELEE = 1019,
 };
 
 enum
@@ -788,6 +790,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/addons/weapon_double_barrel.sp"
 #include "custom/addons/weapon_toolgun.sp"
 #include "custom/addons/weapon_wand_plasma.sp"
+#include "custom/addons/kit_alt_blitzkrieg.sp"
 #include "custom/kit_soldine.sp"
 #include "custom/weapon_kritzkrieg.sp"
 #include "custom/wand/weapon_bubble_wand.sp"
