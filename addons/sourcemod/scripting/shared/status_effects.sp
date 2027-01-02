@@ -218,6 +218,7 @@ void InitStatusEffects()
 	StatusEffects_BlackOak();
 	StatusEffects_Survivalist();
 	StatusEffects_PlasmaStaff();
+	StatusEffects_Alt_Blitzkrieg();
 #endif
 	StatusEffects_Ludo();
 	StatusEffects_Cryo();
